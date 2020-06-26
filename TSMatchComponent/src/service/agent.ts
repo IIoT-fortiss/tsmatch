@@ -8,10 +8,7 @@ import { Db } from "../shared/db";
 
 import { agentInfo } from "./agent.info";
 import { FeatureOfInterestController } from "./FeatureOfInterest-controller";
-// import { MatchingController } from "./matching-controller";
 import { SensorController } from "./sensor-things";
-// import { SensorThingsController } from "./sensor-things-controller";
-// import { ThingSensorObservationObserverController } from "@coaty/core/sensor-things";
 import { TaskController } from "./task-controller";
 
 
@@ -19,15 +16,9 @@ import { TaskController } from "./task-controller";
 
 const components: Components = {
     controllers: {
-        // SensorThingsController,
         TaskController,
         SensorController,
         FeatureOfInterestController,
-        // MatchingController,
-        // AgentLifecycleController,
-        // LogController,
-        // TaskController,
-        // TaskSnapshotController,     // Extends HistorianController with logging side effects
     },
 };
 
@@ -41,10 +32,10 @@ const configuration: Configuration = mergeConfigurations(
                     objectId: Runtime.newUuid(),
                     objectType: CoreTypes.OBJECT_TYPE_USER,
                     coreType: "User",
-                    name: "Service User",
+                    name: "IoT App",
                     names: {
-                        givenName: "",
-                        familyName: "ServiceUser",
+                        givenName: "IIoT group",
+                        familyName: "IoT Lab",
                     },
                 } as User,
             },
@@ -57,20 +48,12 @@ const configuration: Configuration = mergeConfigurations(
                 shouldPersistLocalSnapshots: true,
                 shouldPersistObservedSnapshots: false,
                 shouldReplyToQueries: true,
-                /*database: {
-                    key: "db",
-                    collection: "historian",
-                },*/
             },
             TaskController: {
                 shouldAdvertiseSnapshots: false,
                 shouldPersistLocalSnapshots: true,
                 shouldPersistObservedSnapshots: false,
                 shouldReplyToQueries: true,
-                /*database: {
-                    key: "db",
-                    collection: "historian",
-                },*/
             },
             SensorController: {
                 shouldAdvertiseSnapshots: false,

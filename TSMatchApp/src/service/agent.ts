@@ -112,8 +112,8 @@ const configuration: Configuration = mergeConfigurations(
                     coreType: "User",
                     name: "IoT App",
                     names: {
-                        givenName: "",
-                        familyName: "IoT scenario",
+                        givenName: "IIoT group",
+                        familyName: "IoT Lab",
                     },
                 } as User,
             },
@@ -126,29 +126,10 @@ const configuration: Configuration = mergeConfigurations(
                     Threshold: answers.Threshold,
                     Location: answers.Location,
                 },
-                // Interval in milliseconds after which a new task request is generated
                  requestGenerationInterval: 10000,
             },
-
-            // Extends HistorianController with logging side effects
-            /*TaskSnapshotController: {
-                shouldAdvertiseSnapshots: false,
-                shouldPersistLocalSnapshots: true,
-                shouldPersistObservedSnapshots: false,
-                shouldReplyToQueries: true,
-                database: {
-                    key: "db",
-                    collection: "historian",
-                },
-            },*/
         },
     });
-// const container = Container.resolve(components, configuration);
-
-// NodeUtils.logCommunicationState(container);
-// Register database adapters before resolving a Coaty container so that
-// controllers can create database contexts on initialization.
-// Db.initDatabaseAdapters();
 Db.initDatabaseAdapters();
 
 // First, initialize the database

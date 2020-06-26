@@ -6,13 +6,10 @@ import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPr
 
 
 
-// Genrate a service request based on user input then advertize it as object request
+// Generate a service request based on user input then advertize it as object request
 export class TaskController extends Controller {
 
-    // private static _taskCounter = 1;
-
     private _dbCtx: DbContext;
-    // private _taskSnapshotController: TaskSnapshotController;
 
     onInit() {
         super.onInit();
@@ -21,8 +18,6 @@ export class TaskController extends Controller {
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        // this._observeUpdateRequests();
-        // this._observeAdvertiseTasks();
         this._generateRequests();
         this._observeAdvertiseLog();
     }
@@ -84,10 +79,6 @@ export class TaskController extends Controller {
     private _generateRequests() {
             const request = this._createRequest(this.options.answers);
             this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(request));
-                // .then(() => NodeUtils.logEvent(`Request advertised: ${request.name}`, "ADVERTISE", "Out"));
-                // .catch(error => this.logError(error, "Failed to advertise new task", LogTags.LOG_TAG_DB, LogTags.LOG_TAG_SERVICE));
-            // Generate a snapshot object of the new request and process it according to the controller config
-            // this._taskSnapshotController.generateSnapshot(request);
             NodeUtils.logInfo("-----> Your service request has been advertized ");
     }
 

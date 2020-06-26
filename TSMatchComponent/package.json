@@ -1,7 +1,7 @@
 {
-    "name": "hello-world",
-    "version": "2.0.0",
-    "description": "Hello world example for Coaty JS framework",
+    "name": "tsmatch_component",
+    "version": "1.0.0",
+    "description": "a first set-up for the TSMatch component responsible for dat matching between IoT devices and services",
     "scripts": {
         "build": "gulp build",
         "lint": "gulp lint",
@@ -18,7 +18,7 @@
         "docker-client": "docker exec -t coaty-hello-world npm run client"
     },
     "readme": "README.md",
-    "author": "Siemens AG",
+    "author": "Bnouhanna",
     "license": "MIT",
     "private": true,
     "dependencies": {

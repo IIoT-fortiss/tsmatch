@@ -1,7 +1,7 @@
 {
-    "name": "sensor-things-broker",
+    "name": "demonstartor-broker",
     "version": "2.0.0",
-    "description": "Development purpose MQTT broker for Sensor Things example",
+    "description": "Development purpose MQTT broker for demonstrator 2",
     "scripts": {
         "start": "coaty-scripts broker --nobonjour",
         "start:verbose": "coaty-scripts broker --verbose --nobonjour"

@@ -1,10 +1,8 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
 
 import { DbContext} from "@coaty/core/db";
-// import * as stringSimilarity from "string-similarity";
 import { Db } from "../shared/db";
 import * as matching from "./matchingFunctions";
-// import {SensorController} from "./sensor-things";
+
 
 
 

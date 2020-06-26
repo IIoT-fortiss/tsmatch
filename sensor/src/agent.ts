@@ -19,7 +19,7 @@ NodeUtils.handleProcessTermination();
 const configuration: Configuration = {
         common: {
             agentInfo,
-            agentIdentity: { name: "CO2 Sensor Service" },
+            agentIdentity: { name: "CO2 Sensor" },
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
@@ -28,11 +28,6 @@ const configuration: Configuration = {
         },
         controllers: {
             SensorThingsController: {
-                answers: {
-                    metrics: "CO2 concentartions",
-                    deviceName: "CO2 Device",
-                    roomName: "Room004",
-                },
                 monitoringInterval: 5000, // send metrics every 5 seconds
             },
         },

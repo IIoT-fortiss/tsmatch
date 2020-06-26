@@ -25,18 +25,12 @@ export class SensorController extends ThingSensorObservationObserverController {
         // Observe sensors
         this._sensorsSubscription = this.observeSensors();
         this._observeAdvertiseLog();
-
-        // Observe incoming sensor measurements
-        // this._observationSubscription = this.observeObservations();
-
-
     }
 
     onCommunicationManagerStopping() {
         super.onCommunicationManagerStopping();
 
         this._sensorsSubscription?.unsubscribe();
-        // this._observationSubscription?.unsubscribe();
     }
 
     observeSensors() {

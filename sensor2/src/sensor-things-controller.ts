@@ -17,7 +17,7 @@ import {
 } from "@coaty/core/sensor-things";
 
 /**
- * Handles registration and discovery of sensor objects.
+ * Handles registration of sensor objects.
  */
 export class SensorThingsController extends SensorSourceController {
 
@@ -25,11 +25,6 @@ export class SensorThingsController extends SensorSourceController {
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
 
-    /** 
-     * Store all sensor things objects of the system.
-     * All objects are stored in only one array to simplify object retrieval by discover.
-     * Observations should not be stored in dataStore because they are not relevant once they have been sent
-     */
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
@@ -38,7 +33,6 @@ export class SensorThingsController extends SensorSourceController {
 
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
-        // this._observeDiscover();
     }
 
     protected createObservation(
@@ -50,35 +44,12 @@ export class SensorThingsController extends SensorSourceController {
         return super.createObservation(
             container,
             Math.random() * 100,
-            // this._getMetricResult(container.sensor.objectId),
             resultQuality,
             validTime,
             parameters,
             this._featureOfInterest.objectId);
     }
 
-    /**
-     * Subscribe to discover events and resolve it if the discovered id is in the datastore.
-     * 
-     * There are two types of discover events that are considered. Discover event with an
-     * objectId (to find any sensor things object) and the discover event for Things (used
-     * by ThingsController to find all the things in the system).
-     */
-    /**
-     * private _observeDiscover() {
-     * this.communicationManager.observeDiscover()
-     * .subscribe(event => {
-     *  if (event.data.isDiscoveringObjectId) {
-     * if (this._dataStore.has(event.data.objectId)) {
-     * event.resolve(ResolveEvent.withObject(this._dataStore.get(event.data.objectId)));
-     * }
-     * } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_THING)) {
-     * event.resolve(ResolveEvent.withObject(this._thing));
-     * }
-     *  });
-     * }
-     * Creates a single Thing and FeatureOfInterest, and a Sensor for each metric. 
-     */
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {

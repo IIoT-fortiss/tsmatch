@@ -1,7 +1,7 @@
 {
-    "name": "hello-world",
-    "version": "2.0.0",
-    "description": "Hello world example for Coaty JS framework",
+    "name": "tsmatch_application",
+    "version": "1.0.0",
+    "description": "TSMatch application backend -- coaty part",
     "scripts": {
         "build": "gulp build",
         "lint": "gulp lint",
@@ -18,19 +18,16 @@
         "docker-client": "docker exec -t coaty-hello-world npm run client"
     },
     "readme": "README.md",
-    "author": "Siemens AG",
+    "author": "bnouhanna",
     "license": "MIT",
     "private": true,
     "dependencies": {
         "@coaty/core": "^2.0.0",
-        "chalk": "^4.1.0",
         "dotenv": "^8.2.0",
-        "figlet": "^1.4.0",
         "pg": "^7.18.2",
         "rxjs": "^6.5.4"
     },
     "devDependencies": {
-        "@types/figlet": "^1.2.0",
         "@types/node": "^13.9.0",
         "@types/prompts": "^2.0.8",
         "fs-extra": "^8.1.0",

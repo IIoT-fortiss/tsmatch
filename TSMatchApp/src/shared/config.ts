@@ -13,8 +13,7 @@ if (!process.env.BROKER_URL) {
 }
 
 /**
- * Gets common Configuration object for Hello World service and monitor
- * components.
+ * Gets common Configuration object for TSMatch App
  *
  * @param agentInfo the component's agent info
  */
@@ -26,7 +25,7 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            namespace: "coaty.examples.sensorthings",
+            namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
         databases: {
@@ -41,21 +40,3 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
         },
     };
 }
-
-/**
- * Gets a common Configuration object for Hello World clients.
- * 
- * @param agentInfo the client's agent info
- */
-/*export function clientConfig(agentInfo: AgentInfo): Configuration {
-    return {
-        common: {
-            agentInfo,
-            agentIdentity: { name: "IoT App" },
-        },
-        communication: {
-            brokerUrl: process.env.BROKER_URL,
-            namespace: "coaty.examples.sensorthings",
-            shouldAutoStart: true,
-        },
-    };*/

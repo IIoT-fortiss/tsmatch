@@ -1,5 +1,3 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
-
 import { DbContext } from "@coaty/core/db";
 import { Observable } from "rxjs";
 import { timeout } from "rxjs/operators";
@@ -16,10 +14,6 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
     private _dbCtx: DbContext;
     onInit() {
         super.onInit();
-
-        // this.objectFilter = (obj: CoatyObject) => {
-        //     return obj.objectType === SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST;
-        // }
         // tslint:disable-next-line: no-string-literal
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
     }
@@ -44,7 +38,6 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
             .observeAdvertiseWithObjectType(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)
             .subscribe(event => {
                 const featureOfInterest = event.data.object;
-                // as FeatureOfInterest;
                 this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
                 // console.log("Feature of Interest event observed", event.data.object as FeatureOfInterest);
             });
