@@ -23,7 +23,7 @@ const configuration: Configuration = {
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            namespace: "coaty.examples.sensorthings",
+            namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
         controllers: {
