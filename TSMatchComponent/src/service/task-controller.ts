@@ -59,27 +59,38 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     .then(() => console.log ("retrieved sensors are: ", retriedSensors))
                     .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retriedSensors))
                     .then(() => console.log("selected sensor ", selectedSensors))
-                    .then(() => this._dbCtx.findObjects("feature"))
-                    .then(iterator => iterator.forBatch(feature => { features = feature; }))
-                    .then(() => {
-                        if (serviceDescription.Location[0] === "Per-building") {
-                            console.log("grouping per building start");
-                            grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
-                        } else {
-                            if (serviceDescription.Location[0] === "Per-floor") {
-                                grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
+                    .then(() => {if (selectedSensors.length !== 0) {
+                        this._dbCtx.findObjects("feature")
+                        .then(iterator => iterator.forBatch(feature => { features = feature; }))
+                        .then(() => {
+                            if (serviceDescription.Location[0] === "Per-building") {
+                                console.log("grouping per building start");
+                                grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
                             } else {
+                                if (serviceDescription.Location[0] === "Per-floor") {
+                                    grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
+                                } else {
                                 grouping = matching.groupPerRoom(serviceDescription.objectId, selectedSensors, features);
+                                }
                             }
-                        }
-                    })
-                    .then(() => this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true))
-                    // .then(() => console.log("inserted grouping object in the DB"))
-                    .then(() => this._advertiseDatabaseChange())
-                    // .then(() => console.log("advertise Database Change"))
-                    .catch(error => {
-                    // Handle any errors, note that Async.inSeries fails fast console.log(matching.groupPerRoom(selectedSensors, features)
-                });
+                        })
+                        .then(() => this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true))
+                        // .then(() => console.log("inserted grouping object in the DB"))
+                        .then(() => this._advertiseDatabaseChange())
+                        // .then(() => console.log("advertise Database Change"))
+                        .catch(error => {
+                        // Handle any errors, note that Async.inSeries fails fast 
+                        });
+                    } else {
+                        grouping = matching.groupingNotPossible(serviceDescription);
+                        this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true)
+                        .then(() => this._advertiseDatabaseChange())
+                        // .then(() => console.log("advertise Database Change"))
+                        .catch(error => {
+                        // Handle any errors, note that Async.inSeries fails fast 
+                        });
+                    }});
+
             });
     }
     private _advertiseDatabaseChange() {

@@ -28,7 +28,7 @@ export enum ServieTaskRequestPriority {
 }
 
 export interface ObservationResults extends CoatyObject {
-    grouping: [];
+    grouping: any;
     results: number;
 }
 export interface DatabaseChange extends CoatyObject {

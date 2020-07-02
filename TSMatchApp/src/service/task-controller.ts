@@ -1,16 +1,15 @@
 
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import * as colors from "colors";
 import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
 
 
 
 // Generate a service request based on user input then advertize it as object request
 export class TaskController extends Controller {
-
+    serviceRequest;
     private _dbCtx: DbContext;
-
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
@@ -22,7 +21,8 @@ export class TaskController extends Controller {
         this._observeAdvertiseLog();
     }
     private _observeAdvertiseLog() {
-        NodeUtils.logInfo("-----> Your request is being processed ");
+        console.log("|-----> Your request is being processed------------------------------------------------|");
+        console.log("|--------------------------------------------------------------------------------------|");
         let groupings = [];
         let features = [];
         let sen;
@@ -37,49 +37,62 @@ export class TaskController extends Controller {
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
                         groupings = grouping;
-                        // console.log("grouping retrieved: ", grouping);
                     }))
                     .then(() => {
                         groupings.forEach((group, index) => {
-                            console.log("-----> Based on your request the following sensors have selected and grouped: ");
+                            if (group.name === "groupingNotPossible") {
+                                console.log(colors.red("Mapping is not possible because there is no sensor mathcing the selected feature"));
+                            } else {
+                            console.log("|---------------------------------------------------------------------------------------|");
+                            console.log("|-----> The response of your service request is:                  ----------------------|");
                             for (const grouping of group.grouping) {
+                                // console.log("|-----> The grouping:     ", grouping, "                      ----------------------|");
                                 for (const sensorObjectId of grouping.sensorObjectId) {
                                     this._dbCtx.findObjectById("sensor", sensorObjectId)
                                         .then(sensor => {
                                             sen = sensor;
-                                            console.log("  ***** grouping is:  ");
-                                            console.log(" *  Selected Sensor: ");
-                                            console.log("     + Sensor Name: ", sen.name);
+                                            console.log("|********  Selected Sensor :                                ----------------------------|");
+                                            console.log("|           +     Sensor name: ", colors.italic(sen.name), "--------------------------------------------|");
                                             for (const feature of features) {
                                                 // console.log("Available features' parentObjectId: ", feature.parentObjectId);
                                                 if (feature.parentObjectId === sen.thing.objectId) {
-                                                    console.log("     + Sensor location: \n     -room:  ", feature.metadata.room ,
-                                                     "\n     -floor: " , feature.metadata.floor,
-                                                      "\n     -building: ", feature.metadata.building);
+                                                    console.log("|           +     Sensor location: ", colors.italic(feature.metadata.room),
+                                                    colors.italic(feature.metadata.floor), colors.italic(feature.metadata.building),  "---------------------------|");
                                                 }
                                             }
                                         });
                                 }
+                                console.log("|---------------------------------------------------------------------------------------|");
                             }
                             this.communicationManager
                                 // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
                                 .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
                                 // tslint:disable-next-line: no-shadowed-variable
                                 .subscribe(event  => {
-                                    const v = event.data.object;
-                                    const j = v as ObservationResults;
-                                    console.log ("averages value is:", j.results);
-                                    console.log ("Single values are:", j.grouping);
+                                    // tslint:disable-next-line: max-line-length
+                                    console.log("|---------------------------------------------------------------------------------------|");
+                                    const j = event.data.object as ObservationResults;
+                                    // tslint:disable-next-line: max-line-length
+                                    console.log ("|--------> Average value: ", colors.yellow(j.results.toFixed(2)), colors.white(this.serviceRequest.unitOfMeasurement), "         -----------------------|");
+                                    // tslint:disable-next-line: max-line-length
+                                    console.log ("|--------> Location :", j.grouping.buildingName, j.grouping.floorName , j.grouping.roomName, "          ------------------------------|");
+                                    if (j.results >=  this.serviceRequest.threshold) {
+                                        console.log("|+++++++++++++++", colors.red( "!!!Notification!!!  the treshold value ("),
+                                        colors.yellow(this.serviceRequest.threshold), colors.red(") has been reached"), " -------|");
+                                    }
                                 });
+                            }
                        });
                     });
             });
     }
    // Generate the service request based on user inputs
     private _generateRequests() {
-            const request = this._createRequest(this.options.answers);
-            this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(request));
-            NodeUtils.logInfo("-----> Your service request has been advertized ");
+            this.serviceRequest = this._createRequest(this.options.answers);
+            this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
+            console.log("|-------------------------------------------------------------------------------------|");
+            console.log("|-----> Your service request has been advertized: ------------------------------------|");
+            console.log(this.serviceRequest);
     }
 
     /** 

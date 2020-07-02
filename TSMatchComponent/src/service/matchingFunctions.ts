@@ -170,6 +170,21 @@ export function groupPerRoom(serviceObjectId, deviceDescription, features) {
     }
 }
 
+export function groupingNotPossible(serviceObjectId) {
+    const uuid = require("uuid");
+    // tslint:disable-next-line: no-shadowed-variable
+    const groupNotPossible = {
+        name: "groupingNotPossible",
+        objectId : uuid.v4(),
+        status: "not_processed",
+        parentObject: serviceObjectId,
+        objectType: "coaty.examples.ServiceDescription.grouping",
+        coreType: "CoatyObject",
+        grouping: [],
+    };
+    return groupNotPossible;
+}
+
 // export function groupPerLocation(serviceDescription, deviceDescription, features) {
 //     let room: {
 //         roonName: string;

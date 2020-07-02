@@ -44,6 +44,6 @@ export interface DatabaseChange extends CoatyObject {
 }
 
 export interface ObservationResults extends CoatyObject {
-    grouping: [];
+    grouping: any;
     results: number;
 }

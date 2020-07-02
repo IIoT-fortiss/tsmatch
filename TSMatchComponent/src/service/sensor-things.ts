@@ -40,7 +40,10 @@ export class SensorController extends ThingSensorObservationObserverController {
             // const sensor = changeInfo.added as Sensor;
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            // console.log("Sensors removed", JSON.stringify(changeInfo.removed));
+            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
+            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
+            changeInfo.removed.forEach(sensor => console.log(sensor["thing"] as Thing));
+            changeInfo.removed.forEach(sensor => console.log(sensor));
             // console.log("Sensors changed", JSON.stringify(changeInfo.changed));
             // console.log("Sensors total (after changes)", JSON.stringify(changeInfo.total));
 
@@ -77,18 +80,20 @@ export class SensorController extends ThingSensorObservationObserverController {
                     }))
                     .then(() => {
                         groupings.forEach((group, index) => {
-                             if (group.status === "not_processed") {
+                             if (group.status === "not_processed" && group.name === "groupingNotPossible" ) {
                                  for (const gr of group.grouping) {
                                     gr.values = [];
                                     notProcessedGroupings.push(group);
+                                    group.status = "processed";
                                 }
                             }
                         });
                     })
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {
-                        console.log("not yet processed groupings are: ", notProcessedGroupings);
-                        this.sensorObservation$.subscribe(({ obs, sensor }) => {
+                        if (notProcessedGroupings.length !== 0) {
+                            console.log("not yet processed groupings are: ", notProcessedGroupings);
+                            this.sensorObservation$.subscribe(({ obs, sensor }) => {
                             // console.log("observation observed", obs);
                             for (const notProcessedGrouping of notProcessedGroupings) {
                                 // console.log("notProcessedGrouping", notProcessedGrouping);
@@ -108,7 +113,8 @@ export class SensorController extends ThingSensorObservationObserverController {
                                 }
                             }
                             // console.log("grouped ObservationsResults", sensorObservationsResults);
-                    });
+                        });
+                    }
                 });
             });
 

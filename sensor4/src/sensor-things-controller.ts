@@ -35,6 +35,13 @@ export class SensorThingsController extends SensorSourceController {
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
+    onCommunicationManagerStopping() {
+        super.onCommunicationManagerStopping();
+        for (const sensor of this._sensorsArray) {
+            console.log("Sensor unregistred");
+            this.unregisterSensor(sensor.objectId); }
+    }
+
 
     protected createObservation(
         container: SensorContainer,
@@ -110,8 +117,8 @@ export class SensorThingsController extends SensorSourceController {
             parentObjectId: this._thing.objectId,
             metadata: {
                building: "fortiss",
-                floor: "first floor",
-                room: "003",
+                floor: "ground floor",
+                room: "004",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);

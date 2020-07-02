@@ -34,6 +34,10 @@ export class SensorThingsController extends SensorSourceController {
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
+    onCommunicationManagerStopping() {
+        super.onCommunicationManagerStopping();
+        this.communicationManager.onDispose();
+    }
 
     protected createObservation(
         container: SensorContainer,
@@ -110,9 +114,9 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-               building: "fortiss",
+               building: "fortiss2",
                 floor: "ground floor",
-                room: "003",
+                room: "001",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
