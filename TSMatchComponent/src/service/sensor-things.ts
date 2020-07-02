@@ -55,15 +55,6 @@ export class SensorController extends ThingSensorObservationObserverController {
             // this.observeGrouping();
         });
     }
-    // observeObservations() {
-    //     // Monitor incoming sensor observations.
-    //     return this.sensorObservation$.subscribe(({ obs, sensor }) => {
-    //         SensorController.observations = obs;
-    //         console.log("Incoming observation for sensor", obs as Observation);
-    //         // observations = ${JSON.stringify(obs)} result=${obs.result} phenomenonTime=${obs.phenomenonTime};
-    //         // this._dbCtx.insertObjects(Db.COLLECTION_FEATUREOFINTEREST,  SensorController.observations as Observation, true);
-    //     });
-    // }
     private _observeAdvertiseLog() {
         console.log("_observeAdvertiseLog");
         const notProcessedGroupings = [];
@@ -72,7 +63,7 @@ export class SensorController extends ThingSensorObservationObserverController {
             // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                console.log("observed DB change", event.data.object);
+                console.log("observed DB change on the sensor controller", event.data.object);
                 // query DB collection grouping & select groupings that haven't been processed yet
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
@@ -80,7 +71,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                     }))
                     .then(() => {
                         groupings.forEach((group, index) => {
-                             if (group.status === "not_processed" && group.name === "groupingNotPossible" ) {
+                             if (group.status === "not_processed" && group.name !== "groupingNotPossible" ) {
                                  for (const gr of group.grouping) {
                                     gr.values = [];
                                     notProcessedGroupings.push(group);

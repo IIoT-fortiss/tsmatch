@@ -56,9 +56,9 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     .then(iterator => iterator.forBatch(sensor => {
                         retriedSensors = sensor;
                     }))
-                    .then(() => console.log ("retrieved sensors are: ", retriedSensors))
+                    // .then(() => console.log ("retrieved sensors are: ", retriedSensors))
                     .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retriedSensors))
-                    .then(() => console.log("selected sensor ", selectedSensors))
+                    // .then(() => console.log("selected sensor ", selectedSensors))
                     .then(() => {if (selectedSensors.length !== 0) {
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))

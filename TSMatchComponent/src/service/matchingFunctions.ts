@@ -76,7 +76,6 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
             if (feature.parentObjectId === deviceDescript.thing.objectId) {
                 const floor = {buildingName: "", floorName: "", sensorObjectId: []};
                 if (groupPerFloor.grouping.length === 0) {
-                    console.log("groupPerFloor is empty");
                     floor.buildingName = feature.metadata.building;
                     floor.floorName = feature.metadata.floor;
                     floor.sensorObjectId.push(deviceDescript.objectId);
@@ -84,7 +83,6 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
                 } else {
                     const index = compareFloor(groupPerFloor.grouping, feature);
                     if (index === -1) {
-                        console.log("New floor because floor name is new");
                         floor.buildingName = feature.metadata.building;
                         floor.floorName = feature.metadata.floor;
                         floor.sensorObjectId.push(deviceDescript.objectId);
