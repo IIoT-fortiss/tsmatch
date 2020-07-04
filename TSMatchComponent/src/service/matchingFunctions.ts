@@ -4,13 +4,10 @@ import * as stringSimilarity from "string-similarity";
 
 export function matchBasedOnStringSimilarity(serviceDescription, deviceDescription: any[]) {
         const results = [];
-        let rate: number;
         for (const deviceDescript of deviceDescription) {
-            rate = stringSimilarity.compareTwoStrings(serviceDescription.FeatureOfInterest[0], deviceDescript.observedProperty.name);
-            if (rate > 0.8) {
+            if (stringSimilarity.compareTwoStrings(serviceDescription.FeatureOfInterest[0], deviceDescript.observedProperty.name) > 0.8) {
                 results.push(deviceDescript);
-            }
-        }
+            }}
         return results;
 }
 export function groupPerBuilding(serviceObjectId,  deviceDescription, features) {
@@ -183,56 +180,26 @@ export function groupingNotPossible(serviceObjectId) {
     return groupNotPossible;
 }
 
-// export function groupPerLocation(serviceDescription, deviceDescription, features) {
-//     let room: {
-//         roonName: string;
-//         floorName: string;
-//         buildingName: string;
-//         sensorObjectId: string[];
-//     };
-//     let floor: {
-//         floorName: string;
-//         buildingName: string;
-//         sensorObjectId: string[];
-//     };
-//     let building: {
-//         buildingName: string;
-//         sensorObjectId: string[];
-//     };
-//     let groupPerFloor = [floor];
-//     let groupPerBuilding = [building];
-//     let groupPerRoom = [room];
+export function groupingPerDevice(serviceObjectId, deviceDescription) {
+    const uuid = require("uuid");
+    // tslint:disable-next-line: no-shadowed-variable
+    const groupPerDevice = {
+        name: "groupingPerDevice",
+        objectId : uuid.v4(),
+        status: "not_processed",
+        parentObject: serviceObjectId,
+        objectType: "coaty.examples.ServiceDescription.grouping",
+        coreType: "CoatyObject",
+        grouping: [],
+    };
+    let device = {deviceName: "", sensorObjectId: []};
+    for (const deviceDescript of deviceDescription) {
+        console.log("sensors", deviceDescript.objectId );
+        device.deviceName = deviceDescript.name;
+        device.sensorObjectId.push(deviceDescript.objectId);
+        groupPerDevice.grouping.push(device);
+        device = {deviceName: "", sensorObjectId: []};
+    }
 
-//     for (const deviceDescript of deviceDescription) {
-//         for (const feature of features) {
-//             if (feature.parentObjectId === deviceDescript.thing.objectId) {
-//                 switch (serviceDescription.Location) {
-//                     case "Per-building": {
-//                         let val = compareBuilding(building, feature.metadata.building);
-//                         if (val === -1) {
-//                             building.buildingName = feature.metadata.building;
-//                             building.sensorObjectId = deviceDescript.objectId;
-//                             groupPerBuilding.push(building);
-//                         } else {
-//                             groupPerBuilding[val].sensorObjectId =  deviceDescript.objectId;
-//                         }
-//                         building.buildingName = feature.metadata.building;
-//                         building.sensorObjectId = deviceDescript.objectId;
-//                         groupPerBuilding.push(building);
-
-//                     }
-//                 }
-//             }
-//         }
-//     }
-//     function compareBuilding(buildingGrouping, location) {
-//         buildingGrouping.forEach((group, index: number) => {
-//             if (group.buildingName === location) {
-//                 return index;
-//             } else {
-//                 return -1;
-//             }
-//         });
-//     }
-//     return features;
-// }
+    return groupPerDevice;
+}

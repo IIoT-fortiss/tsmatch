@@ -36,14 +36,15 @@ export class SensorController extends ThingSensorObservationObserverController {
     observeSensors() {
         // Monitor information about changes in the currently registered sensors.
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
-            // console.log("New Sensors added", JSON.stringify(changeInfo.added));
+            // console.log("Sensors changed: ", JSON.stringify(changeInfo.changed));
             // const sensor = changeInfo.added as Sensor;
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
-            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
-            changeInfo.removed.forEach(sensor => console.log(sensor["thing"] as Thing));
-            changeInfo.removed.forEach(sensor => console.log(sensor));
+            // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
+            // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
+            changeInfo.changed.forEach(sensor => console.log("changed sensor ", sensor["thing"] as Thing));
+            changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
+            changeInfo.removed.forEach(sensor => console.log("removed sensor ", sensor["thing"] as Thing));
             // console.log("Sensors changed", JSON.stringify(changeInfo.changed));
             // console.log("Sensors total (after changes)", JSON.stringify(changeInfo.total));
 
@@ -72,18 +73,21 @@ export class SensorController extends ThingSensorObservationObserverController {
                     .then(() => {
                         groupings.forEach((group, index) => {
                              if (group.status === "not_processed" && group.name !== "groupingNotPossible" ) {
-                                 for (const gr of group.grouping) {
+                                // console.log("groups list", group);
+                                for (const gr of group.grouping) {
                                     gr.values = [];
                                     notProcessedGroupings.push(group);
-                                    group.status = "processed";
+                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
+                                    // group.status = "processed";
                                 }
                             }
                         });
                     })
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {
+                        // To Do: update the collectionss.grouping DB -> group.status= "processed"
                         if (notProcessedGroupings.length !== 0) {
-                            console.log("not yet processed groupings are: ", notProcessedGroupings);
+                            // console.log("first loop of not yet processed groupings are: ");
                             this.sensorObservation$.subscribe(({ obs, sensor }) => {
                             // console.log("observation observed", obs);
                             for (const notProcessedGrouping of notProcessedGroupings) {
@@ -92,12 +96,9 @@ export class SensorController extends ThingSensorObservationObserverController {
                                     for (const sensorObjectId of grouping.sensorObjectId) {
                                         // console.log("notProcessedGrouping.grouping.sensorObjectId", sensorObjectId);
                                         if (sensorObjectId === sensor.objectId) {
-                                            // const resu = {
-                                            //     sensorId: sensor.objectId,
-                                            //     value: obs.result,
-                                            // };
                                             grouping.values.push( obs.result);
-                                            console.log("obs results in values array are: ", grouping.values, obs.result);
+                                            console.log("observation values", obs.result);
+                                            // console.log("obs results in values array are: ", grouping.values, obs.result);
                                             // sensorObservationsResults.push(resu);
                                         }
                                     }
@@ -115,7 +116,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         const average = arr => arr.reduce( ( p, c ) => p + c, 0 ) / arr.length;
                         console.log("average value in groupping in" , group, " is : ", average(group.values));
                         if (group.values.length !== 0) {
-                            this._advertiseDatabaseChange(group, average(group.values));
+                            this._advertiseAverageObsResults(group, average(group.values));
                             group.values = [];
                         }
                     });
@@ -123,7 +124,7 @@ export class SensorController extends ThingSensorObservationObserverController {
         }, 20000);
 
     }
-    private _advertiseDatabaseChange( gr , res) {
+    private _advertiseAverageObsResults( gr , res) {
         const obs: ObservationResults = {
             name: "observationResults",
             objectId: this.runtime.newUuid(),

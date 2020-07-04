@@ -63,8 +63,9 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
                         .then(() => {
-                            if (serviceDescription.Location[0] === "Per-building") {
-                                console.log("grouping per building start");
+                            if (serviceDescription.Location[0] === "Per-device") {
+                                grouping = matching.groupingPerDevice(serviceDescription.objectId, selectedSensors);
+                            } else if (serviceDescription.Location[0] === "Per-building") {
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
                             } else {
                                 if (serviceDescription.Location[0] === "Per-floor") {

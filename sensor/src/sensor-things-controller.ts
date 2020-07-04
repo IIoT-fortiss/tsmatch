@@ -36,7 +36,8 @@ export class SensorThingsController extends SensorSourceController {
     }
     onCommunicationManagerStopping() {
         super.onCommunicationManagerStopping();
-        this.communicationManager.onDispose();
+        this.unregisterSensor(this._thing.objectId);
+        console.log("unregistred sensor");
     }
 
     protected createObservation(
@@ -48,7 +49,6 @@ export class SensorThingsController extends SensorSourceController {
         return super.createObservation(
             container,
             Math.random() * 100,
-            // this._getMetricResult(container.sensor.objectId),
             resultQuality,
             validTime,
             parameters,

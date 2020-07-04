@@ -42,7 +42,6 @@ const configuration: Configuration = mergeConfigurations(
         },
         controllers: {
 
-            // Extends HistorianController with logging side effects
             FeatureOfInterestController: {
                 shouldAdvertiseSnapshots: false,
                 shouldPersistLocalSnapshots: true,
