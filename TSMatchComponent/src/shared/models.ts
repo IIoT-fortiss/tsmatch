@@ -1,10 +1,10 @@
 ﻿import { CoatyObject, Task } from "@coaty/core";
 
 export const modelTypes = {
-    OBJECT_TYPE_HELLO_WORLD_TASK: "coaty.examples.sensorthings.Task",
-    OBJECT_TYPE_HELLO_WORLD_SERVICE_DESCRIPTION: "coaty.examples.sensorthings.ServiceDescription",
-    OBJECT_TYPE_DATABASE_CHANGE: "com.helloworld.DatabaseChange",
-    OBJECT_TYPE_OBSERVATION_RESULTS: "com.helloworld.Observationresults",
+    OBJECT_TYPE_SERVICE_DESCRIPTION: "coaty.sensorthings.ServiceDescription",
+    OBJECT_TYPE_DATABASE_CHANGE: "coaty.DatabaseChange",
+    OBJECT_TYPE_OBSERVATION_RESULTS: "coaty.sensorthings.Observationresults",
+    OBJECT_TYPE_GROUPING: "coaty.SensorGrouping",
 };
 
 /**

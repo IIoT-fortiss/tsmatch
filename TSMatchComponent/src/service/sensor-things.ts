@@ -29,7 +29,6 @@ export class SensorController extends ThingSensorObservationObserverController {
 
     onCommunicationManagerStopping() {
         super.onCommunicationManagerStopping();
-
         this._sensorsSubscription?.unsubscribe();
     }
 
@@ -42,18 +41,9 @@ export class SensorController extends ThingSensorObservationObserverController {
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
-            changeInfo.changed.forEach(sensor => console.log("changed sensor ", sensor["thing"] as Thing));
-            changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
-            changeInfo.removed.forEach(sensor => console.log("removed sensor ", sensor["thing"] as Thing));
-            // console.log("Sensors changed", JSON.stringify(changeInfo.changed));
-            // console.log("Sensors total (after changes)", JSON.stringify(changeInfo.total));
-
-            // Access the Thing objects associated with added/removed/changed/total sensors.
-            // --changeInfo.added.forEach(sensor => console.log(sensor["thing"] as Thing));
-            // changeInfo.removed.forEach(sensor => console.log(sensor["thing"] as Thing));
-            // changeInfo.changed.forEach(sensor => console.log(sensor["thing"] as Thing));
-            // changeInfo.total.forEach(sensor => console.log(sensor["thing"] as Thing));
-            // this.observeGrouping();
+            // changeInfo.changed.forEach(sensor => console.log("changed sensor ", sensor["thing"] as Thing));
+            // changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
+            // changeInfo.removed.forEach(sensor => console.log("removed sensor ", sensor["thing"] as Thing));
         });
     }
     private _observeAdvertiseLog() {

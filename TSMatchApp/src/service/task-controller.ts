@@ -20,6 +20,7 @@ export class TaskController extends Controller {
         this._generateRequests();
         this._observeAdvertiseLog();
     }
+    // Observe grouping events 
     private _observeAdvertiseLog() {
         console.log("|-----> Your request is being processed------------------------------------------------|");
         console.log("|--------------------------------------------------------------------------------------|");
@@ -102,7 +103,7 @@ export class TaskController extends Controller {
          FeatureOfInterest: string, unitOfMeasurement: string, Threshold: number, Location: string}): ServiceTaskRequest {
         return {
             objectId: this.runtime.newUuid(),
-            objectType: modelTypes.OBJECT_TYPE_HELLO_WORLD_SERVICE_DESCRIPTION,
+            objectType: modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION,
             coreType: "Task",
             name: `Service Description`,
             creatorId: this.runtime.commonOptions.extra.serviceUser.objectId,

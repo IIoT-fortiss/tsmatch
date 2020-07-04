@@ -3,9 +3,6 @@ import { DbContext} from "@coaty/core/db";
 import { Db } from "../shared/db";
 import * as matching from "./matchingFunctions";
 
-
-
-
 import { AdvertiseEvent, ObjectCacheController} from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
 import { DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
@@ -41,24 +38,21 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
 
     private _observeAdvertiseServiceDesription() {
         this.communicationManager
-        .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_HELLO_WORLD_SERVICE_DESCRIPTION)
+        .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION)
             .subscribe(event => {
                 // tslint:disable-next-line: prefer-const
                 let grouping;
-                let retriedSensors = [];
+                let retrivedSensors = [];
                 let selectedSensors = [];
                 let features = [];
                 const serviceDescription = event.data.object as ServiceTaskRequest;
                 this._dbCtx.insertObjects(Db.COLLECTION_SERIVICE, serviceDescription, true);
                 NodeUtils.logInfo("service event observed");
-                // console.log("Service feature requested is: ", serviceDescription.FeatureOfInterest[0] as ServiceTaskRequest);
                 this._dbCtx.findObjects("sensor")
                     .then(iterator => iterator.forBatch(sensor => {
-                        retriedSensors = sensor;
+                        retrivedSensors = sensor;
                     }))
-                    // .then(() => console.log ("retrieved sensors are: ", retriedSensors))
-                    .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retriedSensors))
-                    // .then(() => console.log("selected sensor ", selectedSensors))
+                    .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
                     .then(() => {if (selectedSensors.length !== 0) {
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
@@ -67,28 +61,25 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 grouping = matching.groupingPerDevice(serviceDescription.objectId, selectedSensors);
                             } else if (serviceDescription.Location[0] === "Per-building") {
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
+                            } else if (serviceDescription.Location[0] === "Per-floor") {
+                                grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
                             } else {
-                                if (serviceDescription.Location[0] === "Per-floor") {
-                                    grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
-                                } else {
                                 grouping = matching.groupPerRoom(serviceDescription.objectId, selectedSensors, features);
                                 }
-                            }
                         })
                         .then(() => this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true))
-                        // .then(() => console.log("inserted grouping object in the DB"))
                         .then(() => this._advertiseDatabaseChange())
-                        // .then(() => console.log("advertise Database Change"))
                         .catch(error => {
-                        // Handle any errors, note that Async.inSeries fails fast 
+                        // Handle any errors
+                        NodeUtils.logError(error);
                         });
                     } else {
                         grouping = matching.groupingNotPossible(serviceDescription);
                         this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true)
                         .then(() => this._advertiseDatabaseChange())
-                        // .then(() => console.log("advertise Database Change"))
                         .catch(error => {
-                        // Handle any errors, note that Async.inSeries fails fast 
+                        // Handle any errors
+                        NodeUtils.logError(error);
                         });
                     }});
 

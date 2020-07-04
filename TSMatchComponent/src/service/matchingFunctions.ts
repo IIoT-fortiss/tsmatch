@@ -1,4 +1,5 @@
 import * as stringSimilarity from "string-similarity";
+import {modelTypes } from "../shared/models";
 
 
 
@@ -18,7 +19,7 @@ export function groupPerBuilding(serviceObjectId,  deviceDescription, features) 
         objectId : uuid.v4(),
         status: "not_processed",
         parentObject: serviceObjectId,
-        objectType: "coaty.examples.ServiceDescription.grouping",
+        objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
         grouping: [],
     };
@@ -63,7 +64,7 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
         objectId : uuid.v4(),
         status: "not_processed",
         parentObject: serviceObjectId,
-        objectType: "coaty.examples.ServiceDescription.grouping",
+        objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
         grouping: [],
     };
@@ -115,7 +116,7 @@ export function groupPerRoom(serviceObjectId, deviceDescription, features) {
         objectId : uuid.v4(),
         status: "not_processed",
         parentObject: serviceObjectId,
-        objectType: "coaty.examples.ServiceDescription.grouping",
+        objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
         grouping: [],
     };
@@ -173,7 +174,7 @@ export function groupingNotPossible(serviceObjectId) {
         objectId : uuid.v4(),
         status: "not_processed",
         parentObject: serviceObjectId,
-        objectType: "coaty.examples.ServiceDescription.grouping",
+        objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
         grouping: [],
     };
@@ -188,7 +189,7 @@ export function groupingPerDevice(serviceObjectId, deviceDescription) {
         objectId : uuid.v4(),
         status: "not_processed",
         parentObject: serviceObjectId,
-        objectType: "coaty.examples.ServiceDescription.grouping",
+        objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
         grouping: [],
     };
