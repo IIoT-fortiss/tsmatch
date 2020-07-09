@@ -42,11 +42,12 @@ export class SensorController extends ThingSensorObservationObserverController {
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
             // changeInfo.changed.forEach(sensor => console.log("changed sensor ", sensor["thing"] as Thing));
-            // changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
+            changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
             // changeInfo.removed.forEach(sensor => console.log("removed sensor ", sensor["thing"] as Thing));
         });
     }
     private _observeAdvertiseLog() {
+        let j = 0;
         console.log("_observeAdvertiseLog");
         const notProcessedGroupings = [];
         let groupings = [];
@@ -54,7 +55,7 @@ export class SensorController extends ThingSensorObservationObserverController {
             // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                console.log("observed DB change on the sensor controller", event.data.object);
+                console.log("A new grouping is observed: ", event.data.object);
                 // query DB collection grouping & select groupings that haven't been processed yet
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
@@ -64,38 +65,42 @@ export class SensorController extends ThingSensorObservationObserverController {
                         groupings.forEach((group, index) => {
                              if (group.status === "not_processed" && group.name !== "groupingNotPossible" ) {
                                 // console.log("groups list", group);
+                                notProcessedGroupings.push(group);
+                                this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
                                 for (const gr of group.grouping) {
                                     gr.values = [];
-                                    notProcessedGroupings.push(group);
-                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                    // group.status = "processed";
                                 }
                             }
                         });
                     })
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {
-                        // To Do: update the collectionss.grouping DB -> group.status= "processed"
                         if (notProcessedGroupings.length !== 0) {
-                            // console.log("first loop of not yet processed groupings are: ");
+                            let i = 0;
+                            // console.log("flength of the not processed grouping: ", notProcessedGroupings.length );
                             this.sensorObservation$.subscribe(({ obs, sensor }) => {
-                            // console.log("observation observed", obs);
+                            console.log(i, " ------- observation", obs.result , sensor.objectId);
                             for (const notProcessedGrouping of notProcessedGroupings) {
                                 // console.log("notProcessedGrouping", notProcessedGrouping);
                                 for (const grouping of notProcessedGrouping.grouping) {
-                                    for (const sensorObjectId of grouping.sensorObjectId) {
-                                        // console.log("notProcessedGrouping.grouping.sensorObjectId", sensorObjectId);
-                                        if (sensorObjectId === sensor.objectId) {
-                                            grouping.values.push( obs.result);
-                                            console.log("observation values", obs.result);
-                                            // console.log("obs results in values array are: ", grouping.values, obs.result);
-                                            // sensorObservationsResults.push(resu);
-                                        }
-                                    }
+                                    // console.log("grouping: ", grouping);
+                                    grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push( obs.result)
+                                    : console.log (" ");
+                                    // for (const sensorObjectId of grouping.sensorObjectId) {
+                                    //     console.log("sensorObjectId in the grouping", sensorObjectId);
+                                    //     if (sensorObjectId === sensor.objectId) {
+                                    //         i++;
+                                    //         grouping.values.push( obs.result);
+                                    //         // tslint:disable-next-line: max-line-length
+                                    //    console.log("observation value number", i, " for sensor ", sensor.objectId , "is: ", obs.result);
+                                    //         // console.log("obs results in values array are: ", grouping.values, obs.result);
+                                    //         // sensorObservationsResults.push(resu);
+                                    //     }
+                                    // }
                                 }
                             }
-                            // console.log("grouped ObservationsResults", sensorObservationsResults);
                         });
+                            i++;
                     }
                 });
             });
@@ -104,11 +109,12 @@ export class SensorController extends ThingSensorObservationObserverController {
                 for (const grouping of notProcessedGroupings) {
                     grouping.grouping.forEach( (group, i) => {
                         const average = arr => arr.reduce( ( p, c ) => p + c, 0 ) / arr.length;
-                        console.log("average value in groupping in" , group, " is : ", average(group.values));
+                        // console.log("average value in groupping in" , group, " is : ", average(group.values));
                         if (group.values.length !== 0) {
                             this._advertiseAverageObsResults(group, average(group.values));
-                            group.values = [];
+                            console.log(j++, "average value in groupping in" , group, " is : ", average(group.values));
                         }
+                        group.values = [];
                     });
                 }
         }, 20000);

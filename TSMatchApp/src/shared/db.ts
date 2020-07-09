@@ -20,7 +20,8 @@ export class Db {
 
     public static getAdminConnectionString() {
         // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-        return `postgres://postgres:postgres@localhost/postgres`;
+        // return `postgres://postgres:postgres@localhost/postgres`;
+         return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
     }
 
     public static initDatabaseAdapters() {

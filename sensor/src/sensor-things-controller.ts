@@ -26,7 +26,6 @@ export class SensorThingsController extends SensorSourceController {
     private _featureOfInterest: FeatureOfInterest;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
-
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._createObjects(this.options.answers);
@@ -39,7 +38,6 @@ export class SensorThingsController extends SensorSourceController {
         this.unregisterSensor(this._thing.objectId);
         console.log("unregistred sensor");
     }
-
     protected createObservation(
         container: SensorContainer,
         value: any,
@@ -54,7 +52,11 @@ export class SensorThingsController extends SensorSourceController {
             parameters,
             this._featureOfInterest.objectId);
     }
-
+    /**
+     * This function creates a Thing object with a set of sensors, and a feature of interest
+     * Regsiter the sensor object 
+     * Advertize all objects as events
+     */
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {

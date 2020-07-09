@@ -34,10 +34,12 @@ export class TaskController extends Controller {
                 this._dbCtx.findObjects("feature")
                 .then(iterator => iterator.forBatch(feature => {
                     features = feature;
+                    console.log(features);
                 }));
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
                         groupings = grouping;
+                        console.log(groupings);
                     }))
                     .then(() => {
                         groupings.forEach((group, index) => {
