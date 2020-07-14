@@ -16,12 +16,13 @@ export class Db {
 
     public static getConnectionString() {
         return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@localhost/${Db.DB_NAME}`;
+        // return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@10.200.4.129/${Db.DB_NAME}`;
     }
 
     public static getAdminConnectionString() {
         // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-        // return `postgres://postgres:postgres@localhost/postgres`;
-        return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
+        return `postgres://postgres:postgres@localhost/postgres`;
+        // return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
     }
 
     public static initDatabaseAdapters() {
