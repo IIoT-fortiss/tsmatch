@@ -20,6 +20,11 @@ npm install
 ### sensor
 
 ```bash
+cd OPCsensor
+npm install 
+```
+
+```bash
 cd sensor
 npm install 
 ```
@@ -79,6 +84,19 @@ npm start:verbose
 ### sensor
 
 To build the application and start the sensor coaty agent
+
+```bash
+cd OPCsensor
+npm run build
+```
+To start the OPC UA server 
+```bash
+npm run opcua:server
+```
+To start the sensor coaty agent
+```bash
+npm run producer
+```
 
 ```bash
 cd sensor
