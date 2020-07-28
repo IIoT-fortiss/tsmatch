@@ -116,8 +116,8 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-               building: "fortiss",
-                floor: "ground floor",
+               building: "WOM production",
+                floor: "Area2",
                 room: "004",
             },
         };

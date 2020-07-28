@@ -60,7 +60,7 @@ export class SensorThingsController extends SensorSourceController {
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {
-            name: "Air QUality Thing",
+            name: "Temperature",
             objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
@@ -85,20 +85,20 @@ export class SensorThingsController extends SensorSourceController {
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
         const sensor: Sensor = {
-            name: "CO2 Sensor ",
+            name: "Temperature Sensor ",
             objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Sensor measuring tempearture values`,
             unitOfMeasurement: {
-                name: "Parts per million",
-                symbol: "PPM",
-                definition: "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+                name: "DegreeCelsius",
+                symbol: "degC",
+                definition: "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "CO2 concentration",
-                description: "The concentration of CO2 in the air ",
+                name: "Temperature",
+                description: "The temeparture value in the environement ",
                 definition: "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
             },
             parentObjectId: this._thing.objectId,
@@ -116,8 +116,8 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-               building: "fortiss2",
-                floor: "ground floor",
+               building: "WOM production",
+                floor: "Area1",
                 room: "001",
             },
         };

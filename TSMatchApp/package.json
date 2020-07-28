@@ -6,16 +6,7 @@
         "build": "gulp build",
         "lint": "gulp lint",
         "lint:fix": "gulp lint:fix",
-        "broker": "coaty-scripts broker",
-        "broker:verbose": "coaty-scripts broker --verbose",
-        "client": "node -r dotenv/config dist/client/agent.js",
-        "monitor": "node -r dotenv/config dist/monitor/agent.js",
-        "service": "node -r dotenv/config dist/service/agent.js",
-        "docker-build": "docker build -t coaty/hello-world .",
-        "docker-run": "docker run -t --name coaty-hello-world coaty/hello-world",
-        "docker-service": "docker exec -t coaty-hello-world npm run service",
-        "docker-monitor": "docker exec -t coaty-hello-world npm run monitor",
-        "docker-client": "docker exec -t coaty-hello-world npm run client"
+        "service": "node -r dotenv/config dist/service/agent.js"
     },
     "readme": "README.md",
     "author": "bnouhanna",
@@ -23,6 +14,7 @@
     "private": true,
     "dependencies": {
         "@coaty/core": "^2.0.0",
+        "@types/express": "^4.17.7",
         "colors": "^1.4.0",
         "dotenv": "^8.2.0",
         "pg": "^7.18.2",

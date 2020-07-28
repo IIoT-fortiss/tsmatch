@@ -54,6 +54,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     }))
                     .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
                     .then(() => {if (selectedSensors.length !== 0) {
+                        console.log("selected sensors are :", selectedSensors);
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
                         .then(() => {
@@ -62,6 +63,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                             } else if (serviceDescription.Location[0] === "Per-building") {
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
                             } else if (serviceDescription.Location[0] === "Per-floor") {
+                                console.log("the values we re looking for: ", selectedSensors, features);
                                 grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
                             } else {
                                 grouping = matching.groupPerRoom(serviceDescription.objectId, selectedSensors, features);

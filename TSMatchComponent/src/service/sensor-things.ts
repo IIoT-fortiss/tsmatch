@@ -42,7 +42,7 @@ export class SensorController extends ThingSensorObservationObserverController {
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
             // changeInfo.changed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId));
             // changeInfo.changed.forEach(sensor => console.log("changed sensor ", sensor["thing"] as Thing));
-            changeInfo.added.forEach(sensor => console.log("added sensor ", sensor["thing"] as Thing));
+            // changeInfo.added.forEach(sensor => console.log("New sensor ", sensor as Sensor));
             // changeInfo.removed.forEach(sensor => console.log("removed sensor ", sensor["thing"] as Thing));
         });
     }

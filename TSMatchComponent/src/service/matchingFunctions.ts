@@ -69,7 +69,7 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
         grouping: [],
     };
     for (const deviceDescript of deviceDescription) {
-        // console.log(deviceDescript.name); 
+        // console.log("devices: ", deviceDescript.name);
         for (const feature of features) {
             if (feature.parentObjectId === deviceDescript.thing.objectId) {
                 const floor = {buildingName: "", floorName: "", sensorObjectId: []};
@@ -78,6 +78,7 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
                     floor.floorName = feature.metadata.floor;
                     floor.sensorObjectId.push(deviceDescript.objectId);
                     groupPerFloor.grouping.push(floor);
+                    // console.log("floor selected grouping is 0: ", floor);
                 } else {
                     const index = compareFloor(groupPerFloor.grouping, feature);
                     if (index === -1) {
@@ -85,9 +86,11 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
                         floor.floorName = feature.metadata.floor;
                         floor.sensorObjectId.push(deviceDescript.objectId);
                         groupPerFloor.grouping.push(floor);
+                        // console.log("floor selected: -1", floor);
 
                     } else {
                         groupPerFloor.grouping[index].sensorObjectId.push(deviceDescript.objectId);
+                        // console.log("floor selected else ", floor);
 
                     }
                 }
