@@ -1,4 +1,4 @@
-import { AdvertiseEvent, Components, Configuration, Container, CoreTypes, IoContext, Runtime } from "@coaty/core";
+import { AdvertiseEvent, CoatyObject, Components, Configuration, Container, CoreTypes, IoContext, ResolveEvent, Runtime, Uuid } from "@coaty/core";
 import { BasicIoRouter } from "@coaty/core/io-routing";
 import { NodeUtils } from "@coaty/core/runtime-node";
 import {
@@ -94,14 +94,16 @@ const opcuaMqttOptions: OpcuaMqttOptions = {
 
 const thingPlc2: Thing = {
     name: "PLC2",
-    objectId: Runtime.newUuid(),
+    objectId: "72c9b1f4-d362-4312-91f6-976f4fddda35",
+    // objectId: Runtime.newUuid(),
     objectType: SensorThingsTypes.OBJECT_TYPE_THING,
     coreType: "CoatyObject",
     description: "Thing PLC2",
 };
 
 const sensorPlc2Temperature: Sensor = {
-    objectId: Runtime.newUuid(),
+    objectId: "ef5018e1-52fe-4a0f-9cef-10b885b70951",
+    // objectId: Runtime.newUuid(),
     parentObjectId: thingPlc2.objectId,
     coreType: "CoatyObject",
     objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
@@ -139,14 +141,18 @@ const opcuaSensorOptions: OpcuaSensorOptions = {
 };
 
 class SensorThingsController extends SensorSourceController {
+    private _featureofinterestPlc2Temperature: FeatureOfInterest;
+    private _dataStore = new Map<Uuid, CoatyObject>();
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._createFeatureOfInterest();
+        this._observeDiscover();
     }
     protected _createFeatureOfInterest() {
-        const featureofinterestPlc2Temperature: FeatureOfInterest = {
+        this._featureofinterestPlc2Temperature = {
             name: "Location" ,
-            objectId: Runtime.newUuid(),
+            objectId: "70e3a864-02cb-43c9-b8ca-82c524a9ff3c",
+            // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
@@ -158,7 +164,16 @@ class SensorThingsController extends SensorSourceController {
                 room: "001",
             },
         };
-        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(featureofinterestPlc2Temperature));
+        this._dataStore.set(this._featureofinterestPlc2Temperature.objectId, this._featureofinterestPlc2Temperature);
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureofinterestPlc2Temperature));
+    }
+    private _observeDiscover() {
+        this.communicationManager.observeDiscover()
+            .subscribe(event => {
+                if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)) {
+                    event.resolve(ResolveEvent.withObject(this._featureofinterestPlc2Temperature));
+                }
+            });
     }
 }
 

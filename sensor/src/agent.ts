@@ -33,6 +33,7 @@ const configuration: Configuration = {
         controllers: {
             SensorThingsController: {
                 monitoringInterval: 5000, // send metrics every 5 seconds
+                ignoreSensorDeadvertise: false,
             },
         },
     };

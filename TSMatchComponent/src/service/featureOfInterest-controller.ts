@@ -1,17 +1,19 @@
+import { CoatyObject, DiscoverEvent, ObjectCacheController, Uuid } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
+import { FeatureOfInterest, SensorThingsTypes } from "@coaty/core/sensor-things";
 import { Observable } from "rxjs";
 import { timeout } from "rxjs/operators";
 import { Db } from "../shared/db";
 
-import { CoatyObject, ObjectCacheController, Uuid } from "@coaty/core";
-// import { NodeUtils } from "@coaty/core/runtime-node";
-import { FeatureOfInterest, SensorThingsTypes } from "@coaty/core/sensor-things";
+
+
 /**
  * Discovers sensor thing objects by given object Ids and maintains a local cache of
  * resolved objects.
  */
 export class FeatureOfInterestController extends ObjectCacheController<CoatyObject> {
     private _dbCtx: DbContext;
+    // private _featureOfInterests = new Map<Uuid, FeatureOfInterest>();
     onInit() {
         super.onInit();
         // tslint:disable-next-line: no-string-literal
@@ -31,6 +33,7 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._observeAdvertiseSensor();
+        this._discoverFeatureofInterest();
     }
 
     private _observeAdvertiseSensor() {
@@ -40,6 +43,16 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
                 const featureOfInterest = event.data.object;
                 this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
                 // console.log("Feature of Interest event observed", event.data.object as FeatureOfInterest);
+            });
+    }
+    private _discoverFeatureofInterest() {
+        return this.communicationManager.publishDiscover(DiscoverEvent
+            .withObjectTypes([SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST]))
+            .subscribe(event => {
+                // console.log(event);
+                const featureOfInterest = event.data.object;
+                this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
+                // console.log("Feature of Interest event observed", featureOfInterest as FeatureOfInterest);
             });
     }
 

@@ -63,7 +63,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                             } else if (serviceDescription.Location[0] === "Per-building") {
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
                             } else if (serviceDescription.Location[0] === "Per-floor") {
-                                console.log("the values we re looking for: ", selectedSensors, features);
+                                console.log(features, selectedSensors);
                                 grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
                             } else {
                                 grouping = matching.groupPerRoom(serviceDescription.objectId, selectedSensors, features);

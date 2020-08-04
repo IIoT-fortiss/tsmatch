@@ -1,6 +1,6 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
 
-import { AdvertiseEvent, CoatyObject, TimeInterval, Uuid} from "@coaty/core";
+
+import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
@@ -31,16 +31,16 @@ export class SensorThingsController extends SensorSourceController {
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._createObjects(this.options.answers);
-
+        this._observeDiscover();
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
-    onCommunicationManagerStopping() {
-        super.onCommunicationManagerStopping();
-        for (const sensor of this._sensorsArray) {
-            console.log("Sensor unregistred");
-            this.unregisterSensor(sensor.objectId); }
-    }
+    // onCommunicationManagerStopping() {
+    //     super.onCommunicationManagerStopping();
+    //     for (const sensor of this._sensorsArray) {
+    //         console.log("Sensor unregistred");
+    //         this.unregisterSensor(sensor.objectId); }
+    // }
 
 
     protected createObservation(
@@ -61,7 +61,8 @@ export class SensorThingsController extends SensorSourceController {
         this._sensorsArray = [];
         this._thing = {
             name: "Air QUality Thing",
-            objectId: this.runtime.newUuid(),
+            objectId: "77ff75f3-814c-4a75-97c2-d0fae7641184",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
             description: "A device that can measure the air quality",
@@ -86,7 +87,8 @@ export class SensorThingsController extends SensorSourceController {
 
         const sensor: Sensor = {
             name: "CO2 Sensor ",
-            objectId: this.runtime.newUuid(),
+            objectId: "b0b02e68-feaf-4774-a645-f450ad9bef49",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring CO2 levels`,
@@ -109,7 +111,8 @@ export class SensorThingsController extends SensorSourceController {
 
         this._featureOfInterest = {
            name: "Location" ,
-            objectId: this.runtime.newUuid(),
+           objectId: "725386ce-801c-4805-8ab8-1efb32cb8032",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
@@ -126,5 +129,19 @@ export class SensorThingsController extends SensorSourceController {
          // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+    }
+    private _observeDiscover() {
+        this.communicationManager.observeDiscover()
+            .subscribe(event => {
+                if (event.data.isDiscoveringObjectId) {
+                    if (this._dataStore.has(event.data.objectId)) {
+                        event.resolve(ResolveEvent.withObject(this._dataStore.get(event.data.objectId)));
+                    }
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_THING)) {
+                    event.resolve(ResolveEvent.withObject(this._thing));
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)) {
+                    event.resolve(ResolveEvent.withObject(this._featureOfInterest));
+                }
+            });
     }
 }
