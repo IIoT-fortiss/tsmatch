@@ -112,7 +112,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         const average = arr => arr.reduce( ( p, c ) => p + c, 0 ) / arr.length;
                         // console.log("average value in groupping in" , group, " is : ", average(group.values));
                         if (group.values.length !== 0) {
-                            this._advertiseAverageObsResults(group, average(group.values));
+                            this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject );
                             console.log(j++, "average value in groupping in" , group, " is : ", average(group.values));
                         }
                         group.values = [];
@@ -121,13 +121,14 @@ export class SensorController extends ThingSensorObservationObserverController {
         }, 20000);
 
     }
-    private _advertiseAverageObsResults( gr , res) {
+    private _advertiseAverageObsResults( gr , res, id ) {
         const obs: ObservationResults = {
             name: "observationResults",
             objectId: this.runtime.newUuid(),
             objectType: modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS,
             coreType: "CoatyObject",
             grouping: gr,
+            parentObjectId: id,
             results: res,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(obs));

@@ -1,7 +1,51 @@
+import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
 import {modelTypes } from "../shared/models";
 
 
+export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) {
+    const TfIdf = natural.TfIdf;
+    const tfidf = new TfIdf();
+    const results = [];
+    let val = "non";
+    console.log(serviceDescription.FeatureOfInterest);
+    tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
+
+    tfidf.tfidfs("temperature heat climate",  (i, measure) => {
+        console.log("temperature", measure);
+        if (measure >= 0.2) {
+            val = "Temperature";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("humidity water moisture wetness dampness moistness", (i, measure) => {
+        console.log("humidity", measure);
+        if (measure >= 1) {
+            val = "Humidity";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("air CO2 purity pollutant", (i, measure) => {
+        console.log("CO2", measure);
+        if (measure >= 0.3) {
+            val = "CO2 concentration";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("people headcount person", (i, measure) => {
+        console.log("Headcount", measure);
+        if (measure >= 0.3) {
+            val = "Headcount";
+        }
+    });
+    for (const deviceDescript of deviceDescription) {
+        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.8) {
+        // if (deviceDescript.observedProperty.name === val) {
+            results.push(deviceDescript);
+        }
+    }
+    return results;
+}
 
 export function matchBasedOnStringSimilarity(serviceDescription, deviceDescription: any[]) {
         const results = [];
@@ -11,13 +55,14 @@ export function matchBasedOnStringSimilarity(serviceDescription, deviceDescripti
             }}
         return results;
 }
-export function groupPerBuilding(serviceObjectId,  deviceDescription, features) {
+export function groupPerBuilding(serviceObjectId, featureOfInterest,  deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
     const groupPerBuilding = {
         name: "groupingPerBuilding",
         objectId : uuid.v4(),
         status: "not_processed",
+        featureOfInterest: featureOfInterest,
         parentObject: serviceObjectId,
         objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
@@ -56,13 +101,14 @@ export function groupPerBuilding(serviceObjectId,  deviceDescription, features) 
     }
 }
 
-export function groupPerFloor(serviceObjectId, deviceDescription, features) {
+export function groupPerFloor(serviceObjectId, featureOfInterest, deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
     const groupPerFloor = {
         name: "groupingPerFloor",
         objectId : uuid.v4(),
         status: "not_processed",
+        featureOfInterest: featureOfInterest,
         parentObject: serviceObjectId,
         objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
@@ -111,13 +157,14 @@ export function groupPerFloor(serviceObjectId, deviceDescription, features) {
     }
 }
 
-export function groupPerRoom(serviceObjectId, deviceDescription, features) {
+export function groupPerRoom(serviceObjectId, featureOfInterest, deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
     const groupPerRoom = {
         name: "groupingPerRoom",
         objectId : uuid.v4(),
         status: "not_processed",
+        featureOfInterest: featureOfInterest,
         parentObject: serviceObjectId,
         objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
@@ -169,13 +216,14 @@ export function groupPerRoom(serviceObjectId, deviceDescription, features) {
     }
 }
 
-export function groupingNotPossible(serviceObjectId) {
+export function groupingNotPossible(serviceObjectId, featureOfInterst) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
     const groupNotPossible = {
         name: "groupingNotPossible",
         objectId : uuid.v4(),
         status: "not_processed",
+        featureOfInterest: featureOfInterst,
         parentObject: serviceObjectId,
         objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",
@@ -184,13 +232,14 @@ export function groupingNotPossible(serviceObjectId) {
     return groupNotPossible;
 }
 
-export function groupingPerDevice(serviceObjectId, deviceDescription) {
+export function groupingPerDevice(serviceObjectId, featureOfInterest, deviceDescription) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
     const groupPerDevice = {
         name: "groupingPerDevice",
         objectId : uuid.v4(),
         status: "not_processed",
+        featureOfInterest: featureOfInterest,
         parentObject: serviceObjectId,
         objectType: modelTypes.OBJECT_TYPE_GROUPING,
         coreType: "CoatyObject",

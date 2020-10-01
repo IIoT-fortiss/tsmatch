@@ -52,21 +52,26 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     .then(iterator => iterator.forBatch(sensor => {
                         retrivedSensors = sensor;
                     }))
-                    .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
+                    // .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
+                    .then(() => selectedSensors = matching.matchBasedOnTFidF(serviceDescription, retrivedSensors))
                     .then(() => {if (selectedSensors.length !== 0) {
                         console.log("selected sensors are :", selectedSensors);
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
                         .then(() => {
                             if (serviceDescription.Location[0] === "Per-device") {
-                                grouping = matching.groupingPerDevice(serviceDescription.objectId, selectedSensors);
+                                // tslint:disable-next-line: max-line-length
+                                grouping = matching.groupingPerDevice(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors);
                             } else if (serviceDescription.Location[0] === "Per-building") {
-                                grouping = matching.groupPerBuilding(serviceDescription.objectId, selectedSensors, features);
+                                // tslint:disable-next-line: max-line-length
+                                grouping = matching.groupPerBuilding(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                             } else if (serviceDescription.Location[0] === "Per-floor") {
                                 console.log(features, selectedSensors);
-                                grouping = matching.groupPerFloor(serviceDescription.objectId, selectedSensors, features);
+                                // tslint:disable-next-line: max-line-length
+                                grouping = matching.groupPerFloor(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                             } else {
-                                grouping = matching.groupPerRoom(serviceDescription.objectId, selectedSensors, features);
+                                // tslint:disable-next-line: max-line-length
+                                grouping = matching.groupPerRoom(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                                 }
                         })
                         .then(() => this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true))
@@ -76,7 +81,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         NodeUtils.logError(error);
                         });
                     } else {
-                        grouping = matching.groupingNotPossible(serviceDescription);
+                        grouping = matching.groupingNotPossible(serviceDescription, serviceDescription.FeatureOfInterest);
                         this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true)
                         .then(() => this._advertiseDatabaseChange())
                         .catch(error => {

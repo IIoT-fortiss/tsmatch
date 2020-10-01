@@ -12,29 +12,35 @@ import { TaskController } from "./task-controller";
 
 prompts([
     {
-        type: "multiselect",
+        type: "text",
         name: "FeatureOfInterest",
         message: "What feature you want to monitor?",
-        choices: [
-            {
-                title: "Temperature",
-                value: "Temperature",
-            },
-            {
-                title: "Relative humidity",
-                value: "Humidity",
-            },
-            {
-                title: "CO2 level",
-                value: "CO2 concentration",
-            },
-            {
-                title: "Headcount",
-                value: "Headcount",
-            },
-        ],
-        max: 1,
+        initial: "e.g. I want to monitor the temparature values",
     },
+    // {
+    //     type: "multiselect",
+    //     name: "FeatureOfInterest",
+    //     message: "What feature you want to monitor?",
+    //     choices: [
+    //         {
+    //             title: "Temperature",
+    //             value: "Temperature",
+    //         },
+    //         {
+    //             title: "Relative humidity",
+    //             value: "Humidity",
+    //         },
+    //         {
+    //             title: "CO2 level",
+    //             value: "CO2 concentration",
+    //         },
+    //         {
+    //             title: "Headcount",
+    //             value: "Headcount",
+    //         },
+    //     ],
+    //     max: 1,
+    // },
     {
         type: "multiselect",
         name: "unitOfMeasurement",

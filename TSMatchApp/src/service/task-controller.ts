@@ -2,14 +2,15 @@
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import * as colors from "colors";
+import { Db } from "../shared/db";
 import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
-
 
 
 // Generate a service request based on user input then advertize it as object request
 export class TaskController extends Controller {
     serviceRequest;
     private _dbCtx: DbContext;
+    // private _dataStore = new Map<Uuid, CoatyObject>();
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
@@ -27,6 +28,7 @@ export class TaskController extends Controller {
         let groupings = [];
         let features = [];
         let sen;
+        let serReq;
         this.communicationManager
             // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
@@ -34,7 +36,7 @@ export class TaskController extends Controller {
                 this._dbCtx.findObjects("feature")
                 .then(iterator => iterator.forBatch(feature => {
                     features = feature;
-                    console.log(features);
+                    // console.log(features);
                 }));
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
@@ -44,7 +46,7 @@ export class TaskController extends Controller {
                     .then(() => {
                         groupings.forEach((group, index) => {
                             if (group.name === "groupingNotPossible") {
-                                console.log(colors.red("Mapping is not possible because there is no sensor mathcing the selected feature"));
+                                console.log(colors.red("Mapping for <" + group.featureOfInterest + "> is not possible because there is no sensor mathcing the selected feature"));
                             } else {
                             console.log("|---------------------------------------------------------------------------------------|");
                             console.log("|-----> The response of your service request is:                  ----------------------|");
@@ -75,14 +77,19 @@ export class TaskController extends Controller {
                                     // tslint:disable-next-line: max-line-length
                                     console.log("|---------------------------------------------------------------------------------------|");
                                     const j = event.data.object as ObservationResults;
-                                    // tslint:disable-next-line: max-line-length
-                                    console.log ("|--------> Average value: ", colors.yellow(j.results.toFixed(2)), colors.white(this.serviceRequest.unitOfMeasurement), "         -----------------------|");
-                                    // tslint:disable-next-line: max-line-length
-                                    console.log ("|--------> Location :", j.grouping.buildingName, j.grouping.floorName , j.grouping.roomName, "          ------------------------------|");
-                                    if (j.results >=  this.serviceRequest.threshold) {
-                                        console.log("|+++++++++++++++", colors.red( "!!!Notification!!!  the treshold value ("),
-                                        colors.yellow(this.serviceRequest.threshold), colors.red(") has been reached"), " -------|");
-                                    }
+                                    this._dbCtx.findObjectById("request", j.parentObjectId)
+                                    .then(serRequ => {
+                                        serReq = serRequ;
+                                        // console.log("DB value", serReq);
+                                        // tslint:disable-next-line: max-line-length
+                                        console.log ("|--------> Average value: ", colors.yellow(j.results.toFixed(2)), colors.white(serReq.unitOfMeasurement), "         -----------------------|");
+                                        // tslint:disable-next-line: max-line-length
+                                        console.log ("|--------> Location :", j.grouping.buildingName, j.grouping.floorName , j.grouping.roomName, "          ------------------------------|");
+                                        if (j.results >=  serReq.threshold) {
+                                            console.log("|+++++++++++++++", colors.red( "!!!Notification!!!  the treshold value ("),
+                                            colors.yellow(serReq.threshold.toString()), colors.red(") has been reached"), " -------|");
+                                        }
+                                    });
                                 });
                             }
                        });
@@ -93,6 +100,7 @@ export class TaskController extends Controller {
     private _generateRequests() {
             this.serviceRequest = this._createRequest(this.options.answers);
             this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
+            this._dbCtx.insertObjects(Db.COLLECTION_REQUEST, this.serviceRequest, true);
             console.log("|-------------------------------------------------------------------------------------|");
             console.log("|-----> Your service request has been advertized: ------------------------------------|");
             console.log(this.serviceRequest);
