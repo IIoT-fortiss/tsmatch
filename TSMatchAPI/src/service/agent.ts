@@ -1,0 +1,53 @@
+
+import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
+import { NodeUtils } from "@coaty/core/runtime-node";
+import { serviceConfig } from "../shared/config";
+
+import { Db } from "../shared/db";
+import { agentInfo } from "./agent.info";
+import { TaskController } from "./task-controller";
+
+
+const components: Components = {
+    controllers: {
+        TaskController,
+    },
+};
+
+const configuration: Configuration = mergeConfigurations(
+    serviceConfig(agentInfo, "Service"),
+    {
+        common: {
+            extra: {
+                // The service user that acts as creator for task requests.
+                serviceUser: {
+                    objectId: Runtime.newUuid(),
+                    objectType: CoreTypes.OBJECT_TYPE_USER,
+                    coreType: "User",
+                    name: "IoT App",
+                    names: {
+                        givenName: "IIoT group",
+                        familyName: "IoT Lab",
+                    },
+                } as User,
+            },
+        },
+        controllers: {
+            TaskController: {
+                 requestGenerationInterval: 10000,
+            },
+        },
+    });
+Db.initDatabaseAdapters();
+
+// First, initialize the database
+Db.initDatabase(configuration.databases)
+    .then(() => {
+        // Then, create the Coaty container with the specified components and
+        // autostart the communication manager.
+        const container = Container.resolve(components, configuration);
+
+        // Log broker connection state changes (online/offline) to the console.
+        NodeUtils.logCommunicationState(container);
+    })
+    .catch(error => NodeUtils.logError(error, "Failed to initialize database."));

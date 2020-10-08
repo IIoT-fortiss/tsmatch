@@ -35,6 +35,8 @@ export class SensorController extends ThingSensorObservationObserverController {
     observeSensors() {
         // Monitor information about changes in the currently registered sensors.
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
+            // tslint:disable-next-line: max-line-length
+            changeInfo.added.forEach(sensor => this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(sensor)));
             // console.log("Sensors changed: ", JSON.stringify(changeInfo.changed));
             // const sensor = changeInfo.added as Sensor;
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));

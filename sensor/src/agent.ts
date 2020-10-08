@@ -1,5 +1,3 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
-
 import { Components, Configuration, Container } from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
 
@@ -19,7 +17,7 @@ NodeUtils.handleProcessTermination();
 const configuration: Configuration = {
         common: {
             agentInfo,
-            agentIdentity: { name: "CO2 Sensor" },
+            agentIdentity: { name: "Temperature Sensor" },
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,

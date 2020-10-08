@@ -87,7 +87,7 @@ export class SensorThingsController extends SensorSourceController {
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
         const sensor: Sensor = {
-            name: "Temperature Sensor ",
+            name: "Temperature Sensor",
             objectId: "f0b82b67-4379-4752-b632-c5ac1ccb8748",
             // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,

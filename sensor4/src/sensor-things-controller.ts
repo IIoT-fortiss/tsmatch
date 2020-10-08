@@ -86,21 +86,21 @@ export class SensorThingsController extends SensorSourceController {
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
         const sensor: Sensor = {
-            name: "CO2 Sensor ",
+            name: "Temperature Sensor",
             objectId: "b0b02e68-feaf-4774-a645-f450ad9bef49",
             // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Sensor measuring tempearture values`,
             unitOfMeasurement: {
-                name: "Parts per million",
-                symbol: "PPM",
-                definition: "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+                name: "DegreeCelsius",
+                symbol: "degC",
+                definition: "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "CO2 concentration",
-                description: "The concentration of CO2 in the air ",
+                name: "Temperature",
+                description: "The temeparture value in the environement ",
                 definition: "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
             },
             parentObjectId: this._thing.objectId,
