@@ -1,4 +1,10 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * the config file for the coaty conatiner specifies the broker URL and initializes the DB
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { AgentInfo, Configuration} from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
