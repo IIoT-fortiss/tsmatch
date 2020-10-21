@@ -19,6 +19,6 @@ WORKDIR /opt/sensor
 
 COPY    . .
 
-
 RUN     npm install \
     &&  npm run build
+CMD  npm start
