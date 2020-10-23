@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * creates coaty container for the TSMatch API 
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
@@ -24,11 +31,7 @@ const configuration: Configuration = mergeConfigurations(
                     objectId: Runtime.newUuid(),
                     objectType: CoreTypes.OBJECT_TYPE_USER,
                     coreType: "User",
-                    name: "IoT App",
-                    names: {
-                        givenName: "IIoT group",
-                        familyName: "IoT Lab",
-                    },
+                    name: "TSMatch API",
                 } as User,
             },
         },

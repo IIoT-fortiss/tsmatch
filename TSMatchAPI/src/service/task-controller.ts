@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * an API that receives service request and publishes observation based on the specified request
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
 // import { NodeUtils } from "@coaty/core/runtime-node";

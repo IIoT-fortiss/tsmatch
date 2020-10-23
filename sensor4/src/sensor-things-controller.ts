@@ -1,4 +1,10 @@
-
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * generate the coaty agent for the IoT thing based on sensorThings controller
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
@@ -35,12 +41,6 @@ export class SensorThingsController extends SensorSourceController {
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
-    // onCommunicationManagerStopping() {
-    //     super.onCommunicationManagerStopping();
-    //     for (const sensor of this._sensorsArray) {
-    //         console.log("Sensor unregistred");
-    //         this.unregisterSensor(sensor.objectId); }
-    // }
 
 
     protected createObservation(

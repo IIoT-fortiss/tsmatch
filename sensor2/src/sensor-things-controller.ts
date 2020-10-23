@@ -1,5 +1,15 @@
 import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
+ * Uses coatyio Siemens AG. Licensed under the MIT License
+ */
+
+import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid  } from "@coaty/core";
+import { NodeUtils } from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
     FeatureOfInterest,
