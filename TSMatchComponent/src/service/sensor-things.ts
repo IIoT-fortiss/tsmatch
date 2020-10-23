@@ -36,7 +36,7 @@ export class SensorController extends ThingSensorObservationObserverController {
         // Monitor information about changes in the currently registered sensors.
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
             // tslint:disable-next-line: max-line-length
-            changeInfo.added.forEach(sensor => this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(sensor)));
+            changeInfo.added.forEach(sensor => this.communicationManager.publishRaw("INNOVINT/DISCOVERY/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(sensor)));
             // console.log("Sensors changed: ", JSON.stringify(changeInfo.changed));
             // const sensor = changeInfo.added as Sensor;
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
@@ -89,17 +89,6 @@ export class SensorController extends ThingSensorObservationObserverController {
                                     // console.log("grouping: ", grouping);
                                     grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push( obs.result)
                                     : console.log (" ");
-                                    // for (const sensorObjectId of grouping.sensorObjectId) {
-                                    //     console.log("sensorObjectId in the grouping", sensorObjectId);
-                                    //     if (sensorObjectId === sensor.objectId) {
-                                    //         i++;
-                                    //         grouping.values.push( obs.result);
-                                    //         // tslint:disable-next-line: max-line-length
-                                    //    console.log("observation value number", i, " for sensor ", sensor.objectId , "is: ", obs.result);
-                                    //         // console.log("obs results in values array are: ", grouping.values, obs.result);
-                                    //         // sensorObservationsResults.push(resu);
-                                    //     }
-                                    // }
                                 }
                             }
                         });
@@ -120,7 +109,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         group.values = [];
                     });
                 }
-        }, 20000);
+        }, 2000);
 
     }
     private _advertiseAverageObsResults( gr , res, id ) {

@@ -63,33 +63,33 @@ export class SensorThingsController extends SensorSourceController {
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {
-            name: "Air QUality Thing",
+            name: "Pressure Thing",
             objectId: "15f7a75e-9df0-4e24-985a-301a90b17fbb",
             // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
+            description: "A device that can measure pressure",
             // locationId: this._featureOfInterest.objectId,
         };
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
         const sensor: Sensor = {
-            name: "CO2 Sensor ",
+            name: "Pressure Sensor ",
             objectId: "51342cf4-efb9-4201-9bc1-c42acd1afac6",
            // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Sensor measuring the absolute pressure levels`,
             unitOfMeasurement: {
-                name: "Parts per million",
-                symbol: "PPM",
+                name: "kilo pascal",
+                symbol: "KPa",
                 definition: "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "CO2 concentration",
-                description: "The concentration of CO2 in the air ",
+                name: "Pressure",
+                description: "The absolute pressure in an environement",
                 definition: "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
             },
             parentObjectId: this._thing.objectId,

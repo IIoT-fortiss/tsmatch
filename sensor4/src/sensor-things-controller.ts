@@ -120,7 +120,7 @@ export class SensorThingsController extends SensorSourceController {
             parentObjectId: this._thing.objectId,
             metadata: {
                building: "WOM production",
-                floor: "Area2",
+                floor: "Area1",
                 room: "004",
             },
         };

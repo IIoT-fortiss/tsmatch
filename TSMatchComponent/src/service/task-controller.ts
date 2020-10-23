@@ -59,13 +59,13 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
                         .then(() => {
-                            if (serviceDescription.Location[0] === "Per-device") {
+                            if (serviceDescription.Location === "Per-device") {
                                 // tslint:disable-next-line: max-line-length
                                 grouping = matching.groupingPerDevice(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors);
-                            } else if (serviceDescription.Location[0] === "Per-building") {
+                            } else if (serviceDescription.Location === "Per-building") {
                                 // tslint:disable-next-line: max-line-length
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
-                            } else if (serviceDescription.Location[0] === "Per-floor") {
+                            } else if (serviceDescription.Location === "Per-floor") {
                                 console.log(features, selectedSensors);
                                 // tslint:disable-next-line: max-line-length
                                 grouping = matching.groupPerFloor(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);

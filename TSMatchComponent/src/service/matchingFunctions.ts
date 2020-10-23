@@ -20,22 +20,29 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("humidity water moisture wetness dampness moistness", (i, measure) => {
         console.log("humidity", measure);
-        if (measure >= 1) {
+        if (measure >= 0.2) {
             val = "Humidity";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("air CO2 purity pollutant", (i, measure) => {
         console.log("CO2", measure);
-        if (measure >= 0.3) {
+        if (measure >= 0.2) {
             val = "CO2 concentration";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("people headcount person", (i, measure) => {
         console.log("Headcount", measure);
-        if (measure >= 0.3) {
+        if (measure >= 0.2) {
             val = "Headcount";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("pressure  ", (i, measure) => {
+        console.log("Pressure", measure);
+        if (measure >= 0.2) {
+            val = "Pressure";
         }
     });
     for (const deviceDescript of deviceDescription) {

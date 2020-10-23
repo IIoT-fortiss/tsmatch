@@ -9,6 +9,7 @@ export class Db {
     public static readonly COLLECTION_THING = "thing";
     public static readonly COLLECTION_FEATURE = "feature";
     public static readonly COLLECTION_GROUPING = "grouping";
+    public static readonly COLLECTION_REQUEST = "request";
 
     private static readonly USER_NAME = "test_user";
     private static readonly USER_PWD = "test_user_pwd";
@@ -43,6 +44,7 @@ export class Db {
         return dbcAdmin.callExtension("initDatabase",
             // tslint:disable-next-line: no-string-literal
             options["db"],
-            [Db.COLLECTION_SENSOR, Db.COLLECTION_FEATURE, Db.COLLECTION_THING, Db.COLLECTION_SERIVICE, Db.COLLECTION_GROUPING], clearData);
+            // tslint:disable-next-line: max-line-length
+            [Db.COLLECTION_SENSOR, Db.COLLECTION_FEATURE, Db.COLLECTION_THING, Db.COLLECTION_SERIVICE, Db.COLLECTION_GROUPING, Db.COLLECTION_REQUEST], clearData);
     }
 }

@@ -27,7 +27,7 @@ export class TaskController extends Controller {
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this.communicationManager
-            .observeRaw("INNOVINT/HAMBURG_FACTORY/REQUEST")
+            .observeRaw("INNOVINT/HAMBURG_FACTORY1/REQUEST")
             .subscribe(([topic, payload]) => this._generateRequests(payload.toString()));
         this._observeAdvertiseLog();
     }
@@ -99,6 +99,7 @@ export class TaskController extends Controller {
             //  tslint:disable-next-line: max-line-length
                                             console.log("|---------------------------------------------------------------------------------------|");
                                             const j = event.data.object as ObservationResults;
+                                            console.log("ObservationResults", j);
                                             // tslint:disable-next-line: variable-name
                                             const Obs = {
                                                 name: j.name,
@@ -106,6 +107,13 @@ export class TaskController extends Controller {
                                                 objectType: j.objectType,
                                                 responseId: j.parentObjectId,
                                                 results: j.results,
+                                                timestamp : Date.now(),
+                                                sensorIds : j.grouping.sensorObjectId,
+                                                location : {
+                                                    room: j.grouping.roomName,
+                                                    floor: j.grouping.floorName,
+                                                    building: j.grouping.buildingName,
+                                                },
                                             };
                                             // tslint:disable-next-line: max-line-length
                                             this.communicationManager.publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(Obs));

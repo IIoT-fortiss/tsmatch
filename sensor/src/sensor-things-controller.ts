@@ -128,7 +128,7 @@ export class SensorThingsController extends SensorSourceController {
             metadata: {
                building: "WOM production",
                 floor: "Area1",
-                room: "001",
+                room: "004",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
