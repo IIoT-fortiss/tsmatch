@@ -1,4 +1,4 @@
-# Demonstartor2
+# Demonstrator2
 
 In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses on data exchange between IIoT devices and IoT services using data mapping based on service requirements. This achieved via TSMatch component and TSMatch Application.
 

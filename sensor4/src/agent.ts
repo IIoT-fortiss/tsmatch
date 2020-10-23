@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
  * @version 1.0
  * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { Components, Configuration, Container } from "@coaty/core";
@@ -25,7 +25,7 @@ NodeUtils.handleProcessTermination();
 const configuration: Configuration = {
         common: {
             agentInfo,
-            agentIdentity: { name: "CO2 Sensor Service" },
+            agentIdentity: { name: "Sound Sensor Service" },
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
@@ -33,13 +33,13 @@ const configuration: Configuration = {
             //     username: ${process.env.username},
             //     password: ${process.env.password},
             // },
-            namespace: "coaty.demonstartor2",
+            namespace: "coaty.demonstrator2",
             shouldAutoStart: true,
         },
         controllers: {
             SensorThingsController: {
                 answers: {
-                    metrics: "CO2 concentartions",
+                    metrics: "CO2 concentrations",
                     deviceName: "CO2 Device",
                     roomName: "Room004",
                 },

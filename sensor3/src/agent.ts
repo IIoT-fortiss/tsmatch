@@ -3,14 +3,14 @@
  * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
  * @version 1.0
  * create the coaty container for the IoT thing based on sensorThings controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { Components, Configuration, Container } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {Components, Configuration, Container} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 
-import { agentInfo } from "./agent.info";
-import { SensorThingsController } from "./sensor-things-controller";
+import {agentInfo} from "./agent.info";
+import {SensorThingsController} from "./sensor-things-controller";
 
 // define broker URL
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL}`);
@@ -23,34 +23,34 @@ if (!process.env.BROKER_URL) {
 NodeUtils.handleProcessTermination();
 
 const configuration: Configuration = {
-        common: {
-            agentInfo,
-            agentIdentity: { name: "CO2 Sensor Service" },
-        },
-        communication: {
-            brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: ${process.env.username},
-            //     password: ${process.env.password},
-            // },
-            namespace: "coaty.demonstartor2",
-            shouldAutoStart: true,
-        },
-        controllers: {
-            SensorThingsController: {
-                answers: {
-                    metrics: "CO2 concentartions",
-                    deviceName: "CO2 Device",
-                    roomName: "Room003",
-                },
-                monitoringInterval: 5000, // send metrics every 5 seconds
+    common: {
+        agentInfo,
+        agentIdentity: {name: "Sound Sensor Service"},
+    },
+    communication: {
+        brokerUrl: process.env.BROKER_URL,
+        // mqttClientOptions : {
+        //     username: ${process.env.username},
+        //     password: ${process.env.password},
+        // },
+        namespace: "coaty.demonstrator2",
+        shouldAutoStart: true,
+    },
+    controllers: {
+        SensorThingsController: {
+            answers: {
+                metrics: "Sound",
+                deviceName: "Sound device",
+                roomName: "Room003",
             },
+            monitoringInterval: 5000, // send metrics every 5 seconds
         },
-    };
+    },
+};
 const components: Components = {
-        controllers: {
-            SensorThingsController,
-        },
+    controllers: {
+        SensorThingsController,
+    },
 };
 
 // Create the Coaty container with the specified components and autostart

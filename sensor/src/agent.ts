@@ -1,16 +1,10 @@
-/**
- * Copyright (C) 2020 fortiss GmbH
- * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
- * @version 1.0
- * create the coaty container for the IoT thing based on sensorThings controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
- */
+/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
 
-import { Components, Configuration, Container } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {Components, Configuration, Container} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 
-import { agentInfo } from "./agent.info";
-import { SensorThingsController } from "./sensor-things-controller";
+import {agentInfo} from "./agent.info";
+import {SensorThingsController} from "./sensor-things-controller";
 
 // define broker URL
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL}`);
@@ -23,30 +17,29 @@ if (!process.env.BROKER_URL) {
 NodeUtils.handleProcessTermination();
 
 const configuration: Configuration = {
-        common: {
-            agentInfo,
-            agentIdentity: { name: "Temperature Sensor" },
+    common: {
+        agentInfo,
+        agentIdentity: {name: "Temperature Sensor"},
+    },
+    communication: {
+        brokerUrl: process.env.BROKER_URL,
+        // mqttClientOptions : {
+        //     username: "iiotlabadmin",
+        //     password: "iiotlabadmin",
+        // },
+        namespace: "coaty.demonstrator2",
+        shouldAutoStart: true,
+    },
+    controllers: {
+        SensorThingsController: {
+            monitoringInterval: 5000, // send metrics every 5 seconds
         },
-        communication: {
-            brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: ${process.env.username},
-            //     password: ${process.env.password},
-            // },
-            namespace: "coaty.demonstartor2",
-            shouldAutoStart: true,
-        },
-        controllers: {
-            SensorThingsController: {
-                monitoringInterval: 5000, // send metrics every 5 seconds
-                ignoreSensorDeadvertise: false,
-            },
-        },
-    };
+    },
+};
 const components: Components = {
-        controllers: {
-            SensorThingsController,
-        },
+    controllers: {
+        SensorThingsController,
+    },
 };
 
 // Create the Coaty container with the specified components and autostart

@@ -1,13 +1,5 @@
-/**
- * Copyright (C) 2020 fortiss GmbH
- * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
- * @version 1.0
- * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
- */
-
-import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
     FeatureOfInterest,
@@ -21,28 +13,24 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
+import * as sen from "node-dht-sensor";
 
 /**
  * Handles registration of sensor object.
  */
 export class SensorThingsController extends SensorSourceController {
-
     private _thing: Thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
-
     private _dataStore = new Map<Uuid, CoatyObject>();
+
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._createObjects(this.options.answers);
         this._observeDiscover();
+
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
-    }
-    onCommunicationManagerStopping() {
-        super.onCommunicationManagerStopping();
-        this.unregisterSensor(this._sensorsArray[0].objectId);
-        // this.communicationManager.publishDeadvertise(this._event);
     }
 
     protected createObservation(
@@ -53,49 +41,34 @@ export class SensorThingsController extends SensorSourceController {
         parameters?: { [key: string]: any; }): Observation {
         return super.createObservation(
             container,
-            Math.random() * 100,
+            sen.read(22, 4).temperature,
             resultQuality,
             validTime,
             parameters,
             this._featureOfInterest.objectId);
     }
+
     /**
      * This function creates a Thing object with a set of sensors, and a feature of interest
-     * Regsiter the sensor object 
+     * Regsiter the sensor object
      * Advertize all objects as events
      */
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {
-            name: "Temperature",
-            objectId: "868a4b67-6f8f-4909-a974-42c586d2b6ac",
-            // objectId: this.runtime.newUuid(),
+            name: "Temperature and Humidity",
+            objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
+            description: "A device that can measure the temperature and humidity",
         };
-        // this._location = {
-        //    name: "fortiss",
-        //    objectId: this.runtime.newUuid(),
-        //    objectType: CoreTypes.OBJECT_TYPE_LOCATION,
-        //    coreType: "Location",
-        //    locationId :  this.runtime.newUuid(),
-        //    geoLocation : {
-        //        coords : {
-        //           latitude :  1222,
-        //           longitude: 2333,
-        //           accuracy: 2,
-        //        },
-        //        timestamp : 22333333,
-        //    },
-        // };
+
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
         const sensor: Sensor = {
-            name: "Temperature Sensor",
-            objectId: "f0b82b67-4379-4752-b632-c5ac1ccb8748",
-            // objectId: this.runtime.newUuid(),
+            name: "Temperature Sensor ",
+            objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring tempearture values`,
@@ -115,29 +88,31 @@ export class SensorThingsController extends SensorSourceController {
             metadata: {},
         };
         this._dataStore.set(sensor.objectId, sensor);
+        // this._dataStore.set(sensor1.objectId, sensor1);
 
         this._featureOfInterest = {
-           name: "Location" ,
-            // objectId: this.runtime.newUuid(),
-            objectId: "fa79559a-abcd-429b-b70c-a26c660a1a69",
+            name: "Location",
+            objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-               building: "WOM production",
+                building: "WOM production",
                 floor: "Area1",
                 room: "001",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
-         // Register Sensor with SensorSourceController.
+        // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
+        // this._sensorsArray.push(sensor1);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
-        // this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._sensorsArray[0]));
+        // this.registerSensor(sensor1, new MockSensorIo(), "channel", this.options.monitoringInterval);
     }
+
     private _observeDiscover() {
         this.communicationManager.observeDiscover()
             .subscribe(event => {

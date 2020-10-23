@@ -1,18 +1,15 @@
 /*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
 
-import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 
-import { serviceConfig } from "../shared/config";
-import { Db } from "../shared/db";
+import {serviceConfig} from "../shared/config";
+import {Db} from "../shared/db";
 
-import { agentInfo } from "./agent.info";
-import { FeatureOfInterestController } from "./FeatureOfInterest-controller";
-import { SensorController } from "./sensor-things";
-import { TaskController } from "./task-controller";
-
-
-
+import {agentInfo} from "./agent.info";
+import {FeatureOfInterestController} from "./featureOfInterest-controller";
+import {SensorController} from "./sensor-things";
+import {TaskController} from "./task-controller";
 
 const components: Components = {
     controllers: {

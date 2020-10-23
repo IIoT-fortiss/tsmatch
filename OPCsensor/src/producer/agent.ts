@@ -204,7 +204,7 @@ const configuration: Configuration = {
     communication: {
         // brokerUrl: "mqtt://localhost:1883",
         brokerUrl: "mqtt://broker.hivemq.com:1883",
-        namespace: "coaty.demonstartor2",
+        namespace: "coaty.demonstrator2",
         shouldAutoStart: true,
     },
     controllers: {

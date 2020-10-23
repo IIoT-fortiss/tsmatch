@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
  * @version 1.0
  * create the coaty container for the IoT thing based on sensorThings controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { Components, Configuration, Container } from "@coaty/core";
@@ -33,13 +33,13 @@ const configuration: Configuration = {
             //     username: ${process.env.username},
             //     password: ${process.env.password},
             // },
-            namespace: "coaty.demonstartor2",
+            namespace: "coaty.demonstrator2",
             shouldAutoStart: true,
         },
         controllers: {
             SensorThingsController: {
                 answers: {
-                    metrics: "CO2 concentartions",
+                    metrics: "CO2 concentrations",
                     deviceName: "CO2 Device",
                     roomName: "Room003",
                 },

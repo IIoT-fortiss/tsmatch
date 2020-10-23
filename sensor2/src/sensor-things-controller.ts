@@ -1,5 +1,3 @@
-import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
-import {NodeUtils} from "@coaty/core/runtime-node";
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
@@ -39,7 +37,7 @@ export class SensorThingsController extends SensorSourceController {
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        this.listenSensorData();
+        this._listenSensorData();
         this._createObjects(this.options.answers);
         this._observeDiscover();
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
@@ -69,7 +67,7 @@ export class SensorThingsController extends SensorSourceController {
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {
-            name: "Air QUality Thing",
+            name: "Air Quality Thing",
             objectId: "15f7a75e-9df0-4e24-985a-301a90b17fbb",
             // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
@@ -141,10 +139,10 @@ export class SensorThingsController extends SensorSourceController {
             });
     }
 
-    private listenSensorData() {
+    private _listenSensorData() {
         const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_air_quality_sensor.py"]);
         airQualitySensor.stdout.on("data", (data) => {
-            console.log(data.toString());
+            console.log("CO2:" + data.toString());
             this._value = data;
         });
     }

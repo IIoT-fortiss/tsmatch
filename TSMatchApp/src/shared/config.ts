@@ -25,7 +25,7 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            namespace: "coaty.demonstartor2",
+            namespace: "coaty.demonstrator2",
             shouldAutoStart: true,
         },
         databases: {
