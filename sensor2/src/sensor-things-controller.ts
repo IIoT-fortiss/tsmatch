@@ -1,6 +1,5 @@
-
-import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid  } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
     FeatureOfInterest,
@@ -14,6 +13,7 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
+import {spawn} from "child_process";
 
 /**
  * Handles registration of sensor objects.
@@ -25,14 +25,17 @@ export class SensorThingsController extends SensorSourceController {
     private _featureOfInterest: FeatureOfInterest;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
+    private _value = 0;
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
+        this.listenSensorData();
         this._createObjects(this.options.answers);
         this._observeDiscover();
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
+
     // onCommunicationManagerStopping() {
     //     super.onCommunicationManagerStopping();
     //     this.communicationManager.onDispose();
@@ -46,7 +49,7 @@ export class SensorThingsController extends SensorSourceController {
         parameters?: { [key: string]: any; }): Observation {
         return super.createObservation(
             container,
-            Math.random() * 100,
+            this._value,
             resultQuality,
             validTime,
             parameters,
@@ -70,7 +73,7 @@ export class SensorThingsController extends SensorSourceController {
         const sensor: Sensor = {
             name: "CO2 Sensor ",
             objectId: "51342cf4-efb9-4201-9bc1-c42acd1afac6",
-           // objectId: Runtime.newUuid(),
+            // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring CO2 levels`,
@@ -92,8 +95,8 @@ export class SensorThingsController extends SensorSourceController {
         this._dataStore.set(sensor.objectId, sensor);
 
         this._featureOfInterest = {
-           name: "Location" ,
-           objectId: "e179d191-cf6f-455f-be7c-8e190cbb52a4",
+            name: "Location",
+            objectId: "e179d191-cf6f-455f-be7c-8e190cbb52a4",
             // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
@@ -101,17 +104,18 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-               building: "WOM production",
+                building: "WOM production",
                 floor: "Area1",
                 room: "002",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
-         // Register Sensor with SensorSourceController.
+        // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
     }
+
     private _observeDiscover() {
         this.communicationManager.observeDiscover()
             .subscribe(event => {
@@ -125,5 +129,13 @@ export class SensorThingsController extends SensorSourceController {
                     event.resolve(ResolveEvent.withObject(this._featureOfInterest));
                 }
             });
+    }
+
+    private listenSensorData() {
+        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_air_quality_sensor.py"]);
+        airQualitySensor.stdout.on("data", (data) => {
+            console.log(data.toString());
+            this._value = data;
+        });
     }
 }
