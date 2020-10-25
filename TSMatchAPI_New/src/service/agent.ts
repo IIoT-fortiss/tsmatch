@@ -14,12 +14,14 @@ import { serviceConfigRaw } from "../shared/configRaw";
 import { Db } from "../shared/db";
 import { agentInfo } from "./agent.info";
 import { RawController } from "./raw-controller";
+import { SensorController } from "./sensor-controller";
 import { TaskController } from "./task-controller";
 
 
 const components: Components = {
     controllers: {
         TaskController,
+        SensorController,
     },
 };
 
@@ -56,6 +58,9 @@ const configuration: Configuration = mergeConfigurations(
             TaskController: {
                  requestGenerationInterval: 10000,
             },
+            SensorController: {
+                requestGenerationInterval: 10000,
+           },
         },
     });
 Db.initDatabaseAdapters();
@@ -75,7 +80,12 @@ Db.initDatabase(configuration.databases)
 
         const rawController = containerRaw.getController<RawController>("RawController");
         const taskController = container.getController<TaskController>("TaskController");
+        const sensorController = container.getController<SensorController>("SensorController");
+
         taskController.registerRaw(rawController.rawObservable);
+        rawController.registerResponse(taskController.responseObservable);
+        rawController.registerResults (taskController.resultsObservable);
+        rawController.registerSensorDiscovery (sensorController.sensorDiscoveryObservable);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
 

@@ -9,6 +9,7 @@
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import * as colors from "colors";
+import { Subject } from "rxjs";
 // import { Observable } from "rxjs";
 import { Db } from "../shared/db";
 import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
@@ -18,6 +19,8 @@ import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPr
 export class TaskController extends Controller {
     serviceRequest;
     private _dbCtx: DbContext;
+    private _response = new Subject();
+    private _results = new Subject();
 
     onInit() {
         super.onInit();
@@ -36,6 +39,14 @@ export class TaskController extends Controller {
         rawObs.subscribe(([topic, payload]) => {
             this._generateRequests(payload.toString());
         });
+    }
+
+    get responseObservable() {
+        return this._response.asObservable();
+    }
+
+    get resultsObservable() {
+        return this._results.asObservable();
     }
     // Observe grouping events
     private _observeAdvertiseLog() {
@@ -57,8 +68,9 @@ export class TaskController extends Controller {
                      this._dbCtx.findObjects("grouping")
                             .then(iterator => iterator.forBatch(grouping => {
                                 groupings = grouping;
+                                this._response.next(groupings);
                                 // tslint:disable-next-line: max-line-length
-                                this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(groupings));
+                                // this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(groupings));
                                 console.log(groupings);
                             }))
                             .then(() => {
@@ -121,8 +133,9 @@ export class TaskController extends Controller {
                                                     building: j.grouping.buildingName,
                                                 },
                                             };
+                                            this._results.next(Obs);
                                             // tslint:disable-next-line: max-line-length
-                                            this.communicationManager.publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(Obs));
+                                            // this.communicationManager.publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(Obs));
                                             this._dbCtx.findObjectById("request", j.parentObjectId)
                                             .then(serRequ => {
                                                 serReq = serRequ;
