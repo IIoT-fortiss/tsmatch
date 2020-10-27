@@ -7,7 +7,7 @@
  */
 
 import { Controller } from "@coaty/core";
-
+import { NodeUtils } from "@coaty/core/runtime-node";
 import { Subject } from "rxjs";
 
 
@@ -18,15 +18,17 @@ export class RawController extends Controller {
 
     onInit() {
         super.onInit();
+        if (!process.env.TOPIC_DISCOVERY && !process.env.TOPIC_OBERVATION && !process.env.TOPIC_REQUEST && !process.env.TOPIC_RESPONSE) {
+            NodeUtils.logError(new Error("Missing MQTT topics"), "MQTT topics not specified.");
+            process.exit(1);
+        }
     }
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this.communicationManager
-            .observeRaw("INNOVINT/HAMBURG_FACTORY1/REQUEST")
+            .observeRaw(process.env.TOPIC_REQUEST)
             .subscribe(topicWithPayload => this._rawSubject.next(topicWithPayload));
-        // this.communicationManager
-        //     .publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", message);
     }
 
     get rawObservable() {
@@ -36,21 +38,30 @@ export class RawController extends Controller {
     registerResponse(rawResponse) {
         rawResponse.subscribe((response) => {
             this.communicationManager
-            .publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(response));
+            .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
         });
     }
 
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
             this.communicationManager
-            .publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(results));
+            .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
         });
     }
 
     registerSensorDiscovery(rawSensorDiscovery) {
         rawSensorDiscovery.subscribe((sensorDiscovery) => {
+            console.log("Sensor discovered");
             this.communicationManager
-            .publishRaw("INNOVINT/DISCOVERY/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(sensorDiscovery));
+            .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(sensorDiscovery));
+        });
+    }
+
+    registerSensorDeadvertize(rawSensorDeadvertize) {
+        rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
+            console.log("Sensor deadvertized");
+            this.communicationManager
+            .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });
     }
 }

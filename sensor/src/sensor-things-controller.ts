@@ -136,6 +136,8 @@ export class SensorThingsController extends SensorSourceController {
          // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+        // sensor.objectId = this.container.identity.objectId;
+        this._thing.parentObjectId = this.container.identity.objectId;
         // this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._sensorsArray[0]));
     }
     private _observeDiscover() {

@@ -86,6 +86,7 @@ Db.initDatabase(configuration.databases)
         rawController.registerResponse(taskController.responseObservable);
         rawController.registerResults (taskController.resultsObservable);
         rawController.registerSensorDiscovery (sensorController.sensorDiscoveryObservable);
+        rawController.registerSensorDeadvertize (sensorController.sensorDeadvertizedObservable);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
 

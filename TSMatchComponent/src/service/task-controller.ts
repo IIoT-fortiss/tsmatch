@@ -31,10 +31,10 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
         // Observe sensors
     }
 
-    onCommunicationManagerStopping() {
-        super.onCommunicationManagerStopping();
-        // this._observeAdvertiseServiceDesription?.unsubscribe();
-    }
+    // onCommunicationManagerStopping() {
+    //     super.onCommunicationManagerStopping();
+    //     // this._observeAdvertiseServiceDesription?.unsubscribe();
+    // }
 
     private _observeAdvertiseServiceDesription() {
         this.communicationManager

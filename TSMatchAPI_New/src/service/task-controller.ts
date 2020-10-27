@@ -162,7 +162,7 @@ export class TaskController extends Controller {
             message = JSON.parse(message);
             console.log("message value: ", message);
             // tslint:disable-next-line: max-line-length
-            this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location);
+            this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location, message.uuid);
             this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
             console.log(this.serviceRequest);
             this._dbCtx.insertObjects(Db.COLLECTION_REQUEST, this.serviceRequest, true);
@@ -175,9 +175,9 @@ export class TaskController extends Controller {
      */
     private _createRequest(
     // tslint:disable-next-line: max-line-length
-        featureOfInterest: string, unitOfMeasurement: string, creatorId: string, threshold: number, location: string): ServiceTaskRequest {
+        featureOfInterest: string, unitOfMeasurement: string, creatorId: string, threshold: number, location: string, uuid): ServiceTaskRequest {
         return {
-            objectId: this.runtime.newUuid(),
+            objectId: uuid,
             objectType: modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION,
             coreType: "Task",
             name: `Service Description`,

@@ -1,7 +1,7 @@
 import { AdvertiseEvent} from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import { Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-import { Subscription } from "rxjs";
+// import { Subscription } from "rxjs";
 import { Db } from "../shared/db";
 import {modelTypes,  ObservationResults } from "../shared/models";
 
@@ -10,7 +10,7 @@ import {modelTypes,  ObservationResults } from "../shared/models";
 
 export class SensorController extends ThingSensorObservationObserverController {
     public static  observations;
-    private _sensorsSubscription: Subscription;
+    // private _sensorsSubscription: Subscription;
     // private _observationSubscription: Subscription;
     private _dbCtx: DbContext;
 
@@ -23,14 +23,15 @@ export class SensorController extends ThingSensorObservationObserverController {
         super.onCommunicationManagerStarting();
 
         // Observe sensors
-        this._sensorsSubscription = this.observeSensors();
+        // this._sensorsSubscription = this.observeSensors();
+        this.observeSensors();
         this._observeAdvertiseLog();
     }
 
-    onCommunicationManagerStopping() {
-        super.onCommunicationManagerStopping();
-        this._sensorsSubscription?.unsubscribe();
-    }
+    // onCommunicationManagerStopping() {
+    //     super.onCommunicationManagerStopping();
+    //     // this._sensorsSubscription?.unsubscribe();
+    // }
 
     observeSensors() {
         // Monitor information about changes in the currently registered sensors.
