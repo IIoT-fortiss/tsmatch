@@ -14,7 +14,6 @@ export interface ServiceTaskRequest extends Task {
 
     urgency: ServieTaskRequestPriority;
     FeatureOfInterest: any;
-    unitOfMeasurement: any;
     threshold: any;
     Location: any;
     MQTTtopic: any;

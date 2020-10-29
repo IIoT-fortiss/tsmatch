@@ -149,13 +149,13 @@ npm run service
 
 ## Runtime
 
--   Upon start, the sensors are registred and advertized. The TSMatch component observe the registred sensors and store the sensor data(include sensor, thing, feature of interest description in the DB) 
--   Then, TSMatch App will ask you to fill in some basic service request through thecommand line, then the service request is advertized
+-   Upon start, the sensors are registred and advertised. The TSMatch component observe the registred sensors and store the sensor data(include sensor, thing, feature of interest description in the DB) 
+-   Then, TSMatch App will ask you to fill in some basic service request through thecommand line, then the service request is advertised
 -   The TSMatch componenent then:
 
 1.  received the service request and store the data in the DB. 
 2.  Sensors are first selected based on the feature of interest specified by the user (i.e. temperature) 
 3.  Sensors are grouped absed on the grouping defined by the user (i.e per-room)
-4.  Average value per group is then created and advertized
+4.  Average value per group is then created and advertised
 
--   The TSMatch app observes advertized events about sensor selection results and shows it in the command line
+-   The TSMatch app observes advertised events about sensor selection results and shows it in the command line

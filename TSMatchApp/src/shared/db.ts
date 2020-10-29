@@ -5,7 +5,7 @@ import { PostgresAdapter } from "@coaty/core/db/adapter-postgres";
 export class Db {
 
     public static readonly COLLECTION_SENSOR = "sensor";
-    public static readonly COLLECTION_SERIVICE = "service";
+    public static readonly COLLECTION_SERVICE = "service";
     public static readonly COLLECTION_THING = "thing";
     public static readonly COLLECTION_FEATURE = "feature";
     public static readonly COLLECTION_GROUPING = "grouping";
@@ -13,15 +13,17 @@ export class Db {
 
     private static readonly USER_NAME = "test_user";
     private static readonly USER_PWD = "test_user_pwd";
+    private static readonly ADMIN_USER_NAME = "postgres";
+    private static readonly ADMIN_USER_PWD = "postgres";
     private static readonly DB_NAME = "test_db";
 
     public static getConnectionString() {
-        return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@localhost/${Db.DB_NAME}`;
+        return `postgres://${this.USER_NAME}:${this.USER_PWD}@localhost/${this.DB_NAME}`;
     }
 
     public static getAdminConnectionString() {
         // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-         return `postgres://postgres:postgres@localhost/postgres`;
+        return `postgres://${this.ADMIN_USER_NAME}:${this.ADMIN_USER_PWD}@localhost/${this.DB_NAME}`;
         // return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
     }
 
@@ -37,13 +39,11 @@ export class Db {
      * @param clearData if true, clear all collection data from previous runs
      */
     public static initDatabase(options: DatabaseOptions, clearData: boolean = false): Promise<any> {
-        // tslint:disable-next-line: no-string-literal
         const dbcAdmin = new DbContext(options["admindb"]);
 
         return dbcAdmin.callExtension("initDatabase",
-            // tslint:disable-next-line: no-string-literal
             options["db"],
-            // tslint:disable-next-line: max-line-length
-            [Db.COLLECTION_SENSOR, Db.COLLECTION_FEATURE, Db.COLLECTION_THING, Db.COLLECTION_SERIVICE, Db.COLLECTION_GROUPING, Db.COLLECTION_REQUEST], clearData);
+            [Db.COLLECTION_SENSOR, Db.COLLECTION_FEATURE, Db.COLLECTION_THING,
+                Db.COLLECTION_SERVICE, Db.COLLECTION_GROUPING, Db.COLLECTION_REQUEST], clearData);
     }
 }

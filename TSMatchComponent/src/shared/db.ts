@@ -1,6 +1,6 @@
-import { DatabaseOptions } from "@coaty/core";
-import { DbAdapterFactory, DbContext } from "@coaty/core/db";
-import { PostgresAdapter } from "@coaty/core/db/adapter-postgres";
+import {DatabaseOptions} from "@coaty/core";
+import {DbAdapterFactory, DbContext} from "@coaty/core/db";
+import {PostgresAdapter} from "@coaty/core/db/adapter-postgres";
 
 export class Db {
 
@@ -10,18 +10,18 @@ export class Db {
     public static readonly COLLECTION_FEATURE = "feature";
     public static readonly COLLECTION_GROUPING = "grouping";
 
-    private static readonly USER_NAME = "test_user";
-    private static readonly USER_PWD = "test_user_pwd";
-    private static readonly DB_NAME = "test_db";
+    // private static readonly USER_NAME = "test_user";
+    // private static readonly USER_PWD = "test_user_pwd";
+    // private static readonly DB_NAME = "test_db";
 
     public static getConnectionString() {
-        return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@localhost/${Db.DB_NAME}`;
+        return `postgres://postgres:postgres@localhost/test_db`;
         // return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@10.200.4.129/${Db.DB_NAME}`;
     }
 
     public static getAdminConnectionString() {
         // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-        return `postgres://postgres:postgres@localhost/postgres`;
+        return `postgres://postgres:postgres@localhost/test_db`;
         // return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
     }
 

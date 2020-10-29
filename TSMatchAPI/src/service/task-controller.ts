@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
  * @version 1.0
  * an API that receives service request and publishes observation based on the specified request
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
@@ -40,7 +40,7 @@ export class TaskController extends Controller {
         let sen;
         let serReq;
         this.communicationManager
-        // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+        // Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs 
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
               .subscribe(event => {
                      this._dbCtx.findObjects("feature")
@@ -91,7 +91,7 @@ export class TaskController extends Controller {
                                     }
                                     this.communicationManager
             //  tslint:disable-next-line: max-line-length
-                                        //  Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+                                        //  Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs 
                                         .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
                                         //  tslint:disable-next-line: no-shadowed-variable
                                         .subscribe(event  => {
@@ -140,11 +140,11 @@ export class TaskController extends Controller {
             console.log(this.serviceRequest);
             this._dbCtx.insertObjects(Db.COLLECTION_REQUEST, this.serviceRequest, true);
             console.log("|-------------------------------------------------------------------------------------|");
-            console.log("|-----> Your service request has been advertized: ------------------------------------|");
+            console.log("|-----> Your service request has been advertised: ------------------------------------|");
             console.log(this.serviceRequest);
     }
-    /** 
-     * Creates a new service request 
+    /**
+     * Creates a new service request
      */
     private _createRequest(
     // tslint:disable-next-line: max-line-length

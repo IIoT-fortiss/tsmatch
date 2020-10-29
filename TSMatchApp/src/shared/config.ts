@@ -16,6 +16,7 @@ if (!process.env.BROKER_URL) {
  * Gets common Configuration object for TSMatch App
  *
  * @param agentInfo the component's agent info
+ * @param agentName
  */
 export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configuration {
     return {

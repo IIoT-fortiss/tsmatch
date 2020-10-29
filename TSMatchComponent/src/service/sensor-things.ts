@@ -55,7 +55,7 @@ export class SensorController extends ThingSensorObservationObserverController {
         const notProcessedGroupings = [];
         let groupings = [];
         this.communicationManager
-            // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+            // Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
                 console.log("A new grouping is observed: ", event.data.object);

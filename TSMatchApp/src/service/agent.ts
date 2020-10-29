@@ -1,73 +1,20 @@
 /*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
 
-import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 import * as prompts from "prompts";
-import { serviceConfig } from "../shared/config";
+import {serviceConfig} from "../shared/config";
 
-import { Db } from "../shared/db";
-import { agentInfo } from "./agent.info";
-import { TaskController } from "./task-controller";
-
+import {Db} from "../shared/db";
+import {agentInfo} from "./agent.info";
+import {TaskController} from "./task-controller";
 
 prompts([
     {
         type: "text",
         name: "FeatureOfInterest",
         message: "What feature you want to monitor?",
-        initial: "e.g. I want to monitor the temparature values",
-    },
-    // {
-    //     type: "multiselect",
-    //     name: "FeatureOfInterest",
-    //     message: "What feature you want to monitor?",
-    //     choices: [
-    //         {
-    //             title: "Temperature",
-    //             value: "Temperature",
-    //         },
-    //         {
-    //             title: "Relative humidity",
-    //             value: "Humidity",
-    //         },
-    //         {
-    //             title: "CO2 level",
-    //             value: "CO2 concentration",
-    //         },
-    //         {
-    //             title: "Headcount",
-    //             value: "Headcount",
-    //         },
-    //     ],
-    //     max: 1,
-    // },
-    {
-        type: "multiselect",
-        name: "unitOfMeasurement",
-        message: "What unit of measurement you would like to use?",
-        choices: [
-            {
-                title: "Celcius (°C)",
-                value: "Celcius",
-            },
-            {
-                title: "Fahrenheit (F)",
-                value: "Fahrenheit",
-            },
-            {
-                title: "Percentage (%)",
-                value: "Percentage",
-            },
-            {
-                title: "Parts Per Million (PPM)",
-                value: "Parts_Per_Million",
-            },
-            {
-                title: "Person",
-                value: "Person",
-            },
-        ],
-        max: 1,
+        initial: "e.g. I want to monitor the temperature values",
     },
     {
         type: "multiselect",
@@ -99,54 +46,52 @@ prompts([
         message: "What threshold you would like to set for the selected feature?",
     },
 ]).then(answers => {
-
-const components: Components = {
-    controllers: {
-        TaskController,
-    },
-};
-
-const configuration: Configuration = mergeConfigurations(
-    serviceConfig(agentInfo, "Service"),
-    {
-        common: {
-            extra: {
-                // The service user that acts as creator for task requests.
-                serviceUser: {
-                    objectId: Runtime.newUuid(),
-                    objectType: CoreTypes.OBJECT_TYPE_USER,
-                    coreType: "User",
-                    name: "IoT App",
-                    names: {
-                        givenName: "IIoT group",
-                        familyName: "IoT Lab",
-                    },
-                } as User,
-            },
-        },
+    const components: Components = {
         controllers: {
-            TaskController: {
-                answers: {
-                    FeatureOfInterest: answers.FeatureOfInterest,
-                    unitOfMeasurement: answers.unitOfMeasurement,
-                    Threshold: answers.Threshold,
-                    Location: answers.Location,
-                },
-                 requestGenerationInterval: 10000,
-            },
+            TaskController,
         },
-    });
-Db.initDatabaseAdapters();
+    };
 
-// First, initialize the database
-Db.initDatabase(configuration.databases)
-    .then(() => {
-        // Then, create the Coaty container with the specified components and
-        // autostart the communication manager.
-        const container = Container.resolve(components, configuration);
+    const configuration: Configuration = mergeConfigurations(
+        serviceConfig(agentInfo, "Service"),
+        {
+            common: {
+                extra: {
+                    // The service user that acts as creator for task requests.
+                    serviceUser: {
+                        objectId: Runtime.newUuid(),
+                        objectType: CoreTypes.OBJECT_TYPE_USER,
+                        coreType: "User",
+                        name: "IoT App",
+                        names: {
+                            givenName: "IIoT group",
+                            familyName: "IoT Lab",
+                        },
+                    } as User,
+                },
+            },
+            controllers: {
+                TaskController: {
+                    answers: {
+                        FeatureOfInterest: answers.FeatureOfInterest,
+                        Threshold: answers.Threshold,
+                        Location: answers.Location,
+                    },
+                    requestGenerationInterval: 10000,
+                },
+            },
+        });
+    Db.initDatabaseAdapters();
 
-        // Log broker connection state changes (online/offline) to the console.
-        NodeUtils.logCommunicationState(container);
-    })
-    .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
+    // First, initialize the database
+    Db.initDatabase(configuration.databases)
+        .then(() => {
+            // Then, create the Coaty container with the specified components and
+            // autostart the communication manager.
+            const container = Container.resolve(components, configuration);
+
+            // Log broker connection state changes (online/offline) to the console.
+            NodeUtils.logCommunicationState(container);
+        })
+        .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
 });
