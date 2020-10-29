@@ -3,19 +3,14 @@ FROM alpine:latest
 ENV TZ=Europe/Minsk
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-RUN     apt-get update \
-    &&  apt-get install -y \
-            locales \
+RUN     apk update \
+    &&  apk add --no-cache --update \
             nodejs \
-            npm \
-            sudo \
-    &&  rm -rf /var/lib/apt/lists/* \
-    &&  localedef -i en_US -c -f UTF-8 -A /usr/share/locale/locale.alias en_US.UTF-8
-ENV     LANG en_US.utf8
+            npm
 
 #  create installation directory
 
-WORKDIR /opt/sensor2
+WORKDIR /opt/sensor
 
 COPY    . .
 
