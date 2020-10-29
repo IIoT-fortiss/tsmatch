@@ -6,7 +6,7 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid  } from "@coaty/core";
+import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid } from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
@@ -24,7 +24,7 @@ import {
 import {spawn} from "child_process";
 
 /**
- * Handles registration of sensor objects.
+ * Handles registration of temperature objects.
  */
 export class SensorThingsController extends SensorSourceController {
 
@@ -40,14 +40,15 @@ export class SensorThingsController extends SensorSourceController {
         this._listenSensorData();
         this._createObjects(this.options.answers);
         this._observeDiscover();
+
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
     }
-
     // onCommunicationManagerStopping() {
     //     super.onCommunicationManagerStopping();
     //     this.communicationManager.onDispose();
     // }
+
 
     protected createObservation(
         container: SensorContainer,
@@ -58,21 +59,21 @@ export class SensorThingsController extends SensorSourceController {
         return super.createObservation(
             container,
             this._value,
+            // this._getMetricResult(container.temperature.objectId),
             resultQuality,
             validTime,
             parameters,
             this._featureOfInterest.objectId);
     }
-
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
         this._sensorsArray = [];
         this._thing = {
-            name: "Air Quality Thing",
-            objectId: "15f7a75e-9df0-4e24-985a-301a90b17fbb",
-            // objectId: Runtime.newUuid(),
+            name: "Sound Thing",
+            objectId: "d946898c-89d8-4004-84c4-6da172db4e79",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
+            description: "A device that can measure sound intensity",
             // locationId: this._featureOfInterest.objectId,
         };
         this._dataStore.set(this._thing.objectId, this._thing);
@@ -80,11 +81,11 @@ export class SensorThingsController extends SensorSourceController {
 
         const sensor: Sensor = {
             name: "CO2 Sensor ",
-            objectId: "51342cf4-efb9-4201-9bc1-c42acd1afac6",
-            // objectId: Runtime.newUuid(),
+            objectId: "73d280a6-103e-4762-8436-da0381b8d698",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Sensor measuring sound intensity`,
             unitOfMeasurement: {
                 name: "Parts per million",
                 symbol: "PPM",
@@ -92,9 +93,9 @@ export class SensorThingsController extends SensorSourceController {
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "CO2 concentration",
-                description: "The concentration of CO2 in the air ",
-                definition: "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+                name: "Sound intensity",
+                description: "The intensity of sound",
+                definition: "https://wiki.seeedstudio.com/Grove-Sound_Sensor/",
             },
             parentObjectId: this._thing.objectId,
             encodingType: SensorEncodingTypes.UNDEFINED,
@@ -103,23 +104,23 @@ export class SensorThingsController extends SensorSourceController {
         this._dataStore.set(sensor.objectId, sensor);
 
         this._featureOfInterest = {
-            name: "Location",
-            objectId: "e179d191-cf6f-455f-be7c-8e190cbb52a4",
-            // objectId: Runtime.newUuid(),
+           name: "Location" ,
+           objectId: "69bb8c42-247a-41e1-8347-66c7d9d16bd5",
+            // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-                building: "WOM production",
-                floor: "Area1",
-                room: "002",
+               building: "WOM production",
+                floor: "Area2",
+                room: "003",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
-        // Register Sensor with SensorSourceController.
+         // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
     }
@@ -140,9 +141,9 @@ export class SensorThingsController extends SensorSourceController {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_air_quality_sensor.py"]);
+        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_sound_sensor.py"]);
         airQualitySensor.stdout.on("data", (data) => {
-            console.log("CO2:" + data.toString());
+            console.log("Sound:" + data.toString());
             this._value = data;
         });
     }

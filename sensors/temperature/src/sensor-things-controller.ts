@@ -13,10 +13,10 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as sen from "node-dht-sensor";
+import * as sen from "node-dht-temperature";
 
 /**
- * Handles registration of sensor object.
+ * Handles registration of temperature object.
  */
 export class SensorThingsController extends SensorSourceController {
     private _thing: Thing;
@@ -50,7 +50,7 @@ export class SensorThingsController extends SensorSourceController {
 
     /**
      * This function creates a Thing object with a set of sensors, and a feature of interest
-     * Regsiter the sensor object
+     * Regsiter the temperature object
      * Advertize all objects as events
      */
     private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {

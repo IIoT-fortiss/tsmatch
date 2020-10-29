@@ -1,17 +1,9 @@
-version: "3.8"
+version: "3"
 services:
-    temperature-sensor:
-        build: ./sensor
+    sensors:
+        build:
+            context: ./sensors
         ports:
             - "5000:5000"
         privileged: true
-    co2-sensor:
-        build: ./sensor2
-        ports:
-            - "5001:5001"
-        privileged: true
-    sound-sensor:
-        build: ./sensor3
-        ports:
-            - "5002:5002"
-        privileged: true
+        restart: always
