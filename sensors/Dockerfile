@@ -14,23 +14,5 @@ COPY temperature ./temperature-sensor
 COPY co2 ./co2-sensor
 COPY sound ./sound-sensor
 
-# build and run temperature sensor
-RUN cd temperature-sensor && \
-    npm install && \
-    npm run build && \
-    npm start
-
-# build and run co2 sensor
-RUN cd ../co2-sensor && \
-    npm install && \
-    npm run build && \
-    npm start
-
-# build and run co2 sensor
-RUN cd ../sound-sensor && \
-    npm install && \
-    npm run build && \
-    npm start
-
 # keep the container running in the background
 RUN sleep infinity

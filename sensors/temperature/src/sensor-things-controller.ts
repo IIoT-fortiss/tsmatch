@@ -13,7 +13,7 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as sen from "node-dht-temperature";
+import * as sen from "node-dht-sensor";
 
 /**
  * Handles registration of temperature object.

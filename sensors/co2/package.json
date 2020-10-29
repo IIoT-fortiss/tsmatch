@@ -16,7 +16,8 @@
         "@coaty/core": "^2.0.0",
         "dotenv": "^8.2.0",
         "prompts": "^2.3.1",
-        "rxjs": "^6.5.4"
+        "rxjs": "^6.5.4",
+        "child_process": "^0.0.1"
     },
     "devDependencies": {
         "@types/node": "^13.7.0",

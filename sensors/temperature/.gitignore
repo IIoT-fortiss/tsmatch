@@ -35,3 +35,4 @@ Thumbs.db
 .typingsrc
 UserInterfaceState.xcuserstate
 agent.info.ts
+package-lock.json
