@@ -14,19 +14,20 @@ import {
     Thing,
 } from "@coaty/core/sensor-things";
 import * as sen from "node-dht-sensor";
+import * as agent from "../agent";
 
 /**
  * Handles registration of temperature object.
  */
 export class TemperatureSensorController extends SensorSourceController {
-    private _thing: Thing;
+    private _thing: Thing = agent.thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        this._createObjects(this.options.answers);
+        this._createObjects();
         this._observeDiscover();
 
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
@@ -55,14 +56,6 @@ export class TemperatureSensorController extends SensorSourceController {
      */
     private _createObjects() {
         this._sensorsArray = [];
-        this._thing = {
-            name: "Temperature and Humidity",
-            objectId: "33f7a75e-9df0-4e24-985a-301a90b17fbc",
-            objectType: SensorThingsTypes.OBJECT_TYPE_THING,
-            coreType: "CoatyObject",
-            description: "A device that can measure the temperature and humidity",
-        };
-
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 

@@ -22,13 +22,14 @@ import {
     Thing,
 } from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
+import * as agent from "../agent";
 
 /**
  * Handles registration of temperature objects.
  */
 export class CO2SensorController extends SensorSourceController {
 
-    private _thing: Thing;
+    private _thing: Thing = agent.thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
 
@@ -38,7 +39,7 @@ export class CO2SensorController extends SensorSourceController {
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._listenSensorData();
-        this._createObjects(this.options.answers);
+        this._createObjects();
         this._observeDiscover();
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
@@ -61,15 +62,6 @@ export class CO2SensorController extends SensorSourceController {
 
     private _createObjects() {
         this._sensorsArray = [];
-        this._thing = {
-            name: "Air Quality Thing",
-            objectId: "15f7a75e-9df0-4e24-985a-301a90b17fbb",
-            // objectId: Runtime.newUuid(),
-            objectType: SensorThingsTypes.OBJECT_TYPE_THING,
-            coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
-            // locationId: this._featureOfInterest.objectId,
-        };
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
@@ -135,7 +127,7 @@ export class CO2SensorController extends SensorSourceController {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3.8", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
+        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {
             console.log("CO2:" + data.toString());
             this._value = data;

@@ -2,6 +2,7 @@
 
 import {Components, Configuration, Container} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
+import {SensorThingsTypes, Thing} from "@coaty/core/sensor-things";
 
 import {agentInfo} from "./agent.info";
 import {CO2SensorController} from "./sensors/CO2SensorController";
@@ -17,6 +18,14 @@ if (!process.env.BROKER_URL) {
 }
 
 NodeUtils.handleProcessTermination();
+
+export const thing: Thing = {
+    name: "Name of the thing",
+    objectId: "33f7a75e-9df0-4e24-985a-301a90b17fbc",
+    objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+    coreType: "CoatyObject",
+    description: "A device that can measure the temperature, humidity, air quality and sound intensity,",
+};
 
 const configuration: Configuration = {
     common: {
