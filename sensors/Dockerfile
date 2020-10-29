@@ -4,7 +4,7 @@ ENV TZ=Europe/Minsk
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apk update && \
-  apk add --no-cache --update nodejs npm python3
+  apk add --no-cache --update nodejs npm python3 make
 
 # create installation directory
 WORKDIR /opt
@@ -21,13 +21,16 @@ RUN cd temperature-sensor && \
     npm start
 
 # build and run co2 sensor
-RUN cd co2-sensor && \
+RUN cd ../co2-sensor && \
     npm install && \
     npm run build && \
     npm start
 
 # build and run co2 sensor
-RUN cd sound-sensor && \
+RUN cd ../sound-sensor && \
     npm install && \
     npm run build && \
     npm start
+
+# keep the container running in the background
+RUN sleep infinity
