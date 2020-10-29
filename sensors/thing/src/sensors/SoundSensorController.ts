@@ -59,7 +59,7 @@ export class SoundSensorController extends SensorSourceController {
             this._featureOfInterest.objectId);
     }
 
-    private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
+    private _createObjects() {
         this._sensorsArray = [];
         this._thing = {
             name: "Sound Thing",
@@ -135,7 +135,7 @@ export class SoundSensorController extends SensorSourceController {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_sound_sensor.py"]);
+        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_sound_sensor.py"], "0");
         airQualitySensor.stdout.on("data", (data) => {
             console.log("Sound:" + data.toString());
             this._value = data;

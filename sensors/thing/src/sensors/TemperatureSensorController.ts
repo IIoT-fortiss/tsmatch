@@ -53,11 +53,11 @@ export class TemperatureSensorController extends SensorSourceController {
      * Regsiter the temperature object
      * Advertize all objects as events
      */
-    private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
+    private _createObjects() {
         this._sensorsArray = [];
         this._thing = {
             name: "Temperature and Humidity",
-            objectId: this.runtime.newUuid(),
+            objectId: "33f7a75e-9df0-4e24-985a-301a90b17fbc",
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             coreType: "CoatyObject",
             description: "A device that can measure the temperature and humidity",

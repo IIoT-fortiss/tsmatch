@@ -44,11 +44,6 @@ export class CO2SensorController extends SensorSourceController {
 
     }
 
-    // onCommunicationManagerStopping() {
-    //     super.onCommunicationManagerStopping();
-    //     this.communicationManager.onDispose();
-    // }
-
     protected createObservation(
         container: SensorContainer,
         value: any,
@@ -64,7 +59,7 @@ export class CO2SensorController extends SensorSourceController {
             this._featureOfInterest.objectId);
     }
 
-    private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
+    private _createObjects() {
         this._sensorsArray = [];
         this._thing = {
             name: "Air Quality Thing",
@@ -140,7 +135,7 @@ export class CO2SensorController extends SensorSourceController {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3.8", [__dirname + "/../driver/grove_air_quality_sensor.py"]);
+        const airQualitySensor = spawn("python3.8", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {
             console.log("CO2:" + data.toString());
             this._value = data;
