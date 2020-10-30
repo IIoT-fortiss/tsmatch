@@ -38,7 +38,6 @@ const configuration: Configuration = mergeConfigurations(
             },
         },
         controllers: {
-
             FeatureOfInterestController: {
                 shouldAdvertiseSnapshots: false,
                 shouldPersistLocalSnapshots: true,

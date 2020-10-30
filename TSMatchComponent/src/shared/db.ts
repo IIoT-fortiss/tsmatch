@@ -15,13 +15,13 @@ export class Db {
     // private static readonly DB_NAME = "test_db";
 
     public static getConnectionString() {
-        return `postgres://postgres:postgres@localhost/test_db`;
+        return `postgres://postgres:postgres@10.0.33.39/test_db`;
         // return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@10.200.4.129/${Db.DB_NAME}`;
     }
 
     public static getAdminConnectionString() {
         // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-        return `postgres://postgres:postgres@localhost/test_db`;
+        return `postgres://postgres:postgres@10.0.33.39/test_db`;
         // return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
     }
 
