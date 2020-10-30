@@ -36,3 +36,4 @@ Thumbs.db
 UserInterfaceState.xcuserstate
 agent.info.ts
 package-lock.json
+.editorconfig
