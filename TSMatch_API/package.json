@@ -1,0 +1,37 @@
+{
+    "name": "tsmatch_application",
+    "version": "1.0.0",
+    "description": "TSMatch application backend -- coaty part",
+    "scripts": {
+        "build": "gulp build",
+        "lint": "gulp lint",
+        "lint:fix": "gulp lint:fix",
+        "service": "node -r dotenv/config dist/service/agent.js"
+    },
+    "readme": "README.md",
+    "author": "bnouhanna",
+    "license": "MIT",
+    "private": true,
+    "dependencies": {
+        "@coaty/binding.mqtt": "^2.0.2",
+        "@coaty/core": "^2.0.0",
+        "@types/express": "^4.17.7",
+        "colors": "^1.4.0",
+        "dotenv": "^8.2.0",
+        "mqtt": "^4.2.1",
+        "pg": "^7.18.2",
+        "prompts": "^2.3.2",
+        "rxjs": "^6.5.4"
+    },
+    "devDependencies": {
+        "@types/node": "^13.9.0",
+        "@types/prompts": "^2.0.8",
+        "fs-extra": "^8.1.0",
+        "gulp": "^4.0.2",
+        "gulp-sourcemaps": "^2.6.5",
+        "gulp-tslint": "^8.1.4",
+        "gulp-typescript": "^5.0.1",
+        "tslint": "^5.20.1",
+        "typescript": "^3.8.3"
+    }
+}
