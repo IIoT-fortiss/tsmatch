@@ -1,0 +1,33 @@
+{
+    "name": "sensor",
+    "version": "1.0.0",
+    "description": "Sensor service for Coaty Sensor Things example",
+    "scripts": {
+        "build": "gulp build",
+        "lint": "gulp lint",
+        "lint:fix": "gulp lint:fix",
+        "start": "nohup node -r dotenv/config dist/agent.js > /dev/null 2>out.log &"
+    },
+    "readme": "README.md",
+    "author": "Siemens AG",
+    "license": "MIT",
+    "private": true,
+    "dependencies": {
+        "@coaty/core": "^2.0.0",
+        "dotenv": "^8.2.0",
+        "node-dht-sensor": "^0.4.3",
+        "prompts": "^2.3.1",
+        "rxjs": "^6.5.4"
+    },
+    "devDependencies": {
+        "@types/node": "^13.7.0",
+        "@types/prompts": "^2.0.3",
+        "fs-extra": "^8.1.0",
+        "gulp": "^4.0.2",
+        "gulp-sourcemaps": "^2.6.5",
+        "gulp-tslint": "^8.1.4",
+        "gulp-typescript": "^5.0.1",
+        "tslint": "^5.20.1",
+        "typescript": "^3.7.5"
+    }
+}
