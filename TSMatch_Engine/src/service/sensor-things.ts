@@ -1,7 +1,14 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * creates Sensor Thing controller for the TSMatch Engine
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
+
 import { AdvertiseEvent} from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import { Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-// import { Subscription } from "rxjs";
 import { Db } from "../shared/db";
 import {modelTypes,  ObservationResults } from "../shared/models";
 

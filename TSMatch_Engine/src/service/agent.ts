@@ -1,4 +1,10 @@
-/*! Copyright (c) 2018 Siemens AG. Licensed under the MIT License. */
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * creates coaty container for the TSMatch Engine
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";

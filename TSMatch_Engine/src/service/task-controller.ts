@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * creates task controller for the TSMatch Engine
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { DbContext} from "@coaty/core/db";
 import { Db } from "../shared/db";

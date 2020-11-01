@@ -1,3 +1,11 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * matching and grouping functions
+ * Uses natural and StringSimilarity libreries
+ */
+
 import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
 import {modelTypes } from "../shared/models";

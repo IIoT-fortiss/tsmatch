@@ -1,3 +1,11 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * creates feature of Interest controller for the TSMatch Engine
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
+
 import { CoatyObject, DiscoverEvent, ObjectCacheController, Uuid } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import { FeatureOfInterest, SensorThingsTypes } from "@coaty/core/sensor-things";

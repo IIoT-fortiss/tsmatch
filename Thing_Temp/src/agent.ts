@@ -1,6 +1,6 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
- * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * create the coaty container for the IoT thing based on sensorThings controller
  * Uses coatyio Siemens AG. Licensed under the MIT License 
