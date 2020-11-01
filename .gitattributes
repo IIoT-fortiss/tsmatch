@@ -1,0 +1,2 @@
+dataset/word2vec/vectors_300k.txt filter=lfs diff=lfs merge=lfs -text
+vectors_300k.txt filter=lfs diff=lfs merge=lfs -text
