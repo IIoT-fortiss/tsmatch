@@ -16,15 +16,12 @@ import { Db } from "../shared/db";
 
 
 /**
- * Discovers sensor thing objects by given object Ids and maintains a local cache of
- * resolved objects.
+ * Discover feature of interest objects related to a specific sensor thing
  */
 export class FeatureOfInterestController extends ObjectCacheController<CoatyObject> {
-    private _dbCtx: DbContext;
-    // private _featureOfInterests = new Map<Uuid, FeatureOfInterest>();
+    private _dbCtx: DbContext;;
     onInit() {
         super.onInit();
-        // tslint:disable-next-line: no-string-literal
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
     }
     /**
@@ -50,17 +47,14 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
             .subscribe(event => {
                 const featureOfInterest = event.data.object;
                 this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
-                // console.log("Feature of Interest event observed", event.data.object as FeatureOfInterest);
             });
     }
     private _discoverFeatureofInterest() {
         return this.communicationManager.publishDiscover(DiscoverEvent
             .withObjectTypes([SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST]))
             .subscribe(event => {
-                // console.log(event);
                 const featureOfInterest = event.data.object;
                 this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
-                // console.log("Feature of Interest event observed", featureOfInterest as FeatureOfInterest);
             });
     }
 

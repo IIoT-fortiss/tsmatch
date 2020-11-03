@@ -15,34 +15,20 @@ import { NodeUtils } from "@coaty/core/runtime-node";
 import { DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
 
 
-/**
- * Discovers sensor thing objects by given object Ids and maintains a local cache of
- * resolved objects.
- */
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     private _dbCtx: DbContext;
+
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
     }
-    /**
-     * Resolves the sensor thing object for the given object ID. Resolution
-     * times out after 5 seconds.
-     *
-     * @param objectId the object id of the object to resolve
-     */
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._observeAdvertiseServiceDesription();
-        // Observe sensors
     }
 
-    // onCommunicationManagerStopping() {
-    //     super.onCommunicationManagerStopping();
-    //     // this._observeAdvertiseServiceDesription?.unsubscribe();
-    // }
-
+    // observe service request and creating grouping based on the service requirements
     private _observeAdvertiseServiceDesription() {
         this.communicationManager
         .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION)
@@ -99,6 +85,8 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
 
             });
     }
+
+    // Publish an DB change of the newly created grouping
     private _advertiseDatabaseChange() {
         const change: DatabaseChange = {
             name: "Db collectiongrouping change",

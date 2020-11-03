@@ -18,8 +18,6 @@ import { SensorController } from "./sensor-things";
 import { TaskController } from "./task-controller";
 
 
-
-
 const components: Components = {
     controllers: {
         TaskController,

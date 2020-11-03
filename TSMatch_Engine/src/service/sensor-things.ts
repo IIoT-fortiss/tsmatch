@@ -13,8 +13,6 @@ import { Db } from "../shared/db";
 import {modelTypes,  ObservationResults } from "../shared/models";
 
 
-
-
 export class SensorController extends ThingSensorObservationObserverController {
     public static  observations;
     private _dbCtx: DbContext;
@@ -30,20 +28,15 @@ export class SensorController extends ThingSensorObservationObserverController {
         this.observeSensors();
         this._observeAdvertiseLog();
     }
-
-    // onCommunicationManagerStopping() {
-    //     super.onCommunicationManagerStopping();
-    //     // this._sensorsSubscription?.unsubscribe();
-    // }
-
+    // Monitor information about changes in the currently registered sensors.
     observeSensors() {
-        // Monitor information about changes in the currently registered sensors.
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
             changeInfo.added.forEach(sensor => console.log("New sensor ", sensor["thing"] as Thing));
         });
     }
+    // Observe new groupings and subscribing to related sensor observations 
     private _observeAdvertiseLog() {
         let j = 0;
         console.log("_observeAdvertiseLog");
@@ -76,13 +69,10 @@ export class SensorController extends ThingSensorObservationObserverController {
                     .then(() => {
                         if (notProcessedGroupings.length !== 0) {
                             let i = 0;
-                            // console.log("flength of the not processed grouping: ", notProcessedGroupings.length );
                             this.sensorObservation$.subscribe(({ obs, sensor }) => {
                             console.log(i, " ------- observation", obs.result );
                             for (const notProcessedGrouping of notProcessedGroupings) {
-                                // console.log("notProcessedGrouping", notProcessedGrouping);
                                 for (const grouping of notProcessedGrouping.grouping) {
-                                    // console.log("grouping: ", grouping);
                                     grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push( obs.result)
                                     : console.log (" ");
                                 }
@@ -106,17 +96,12 @@ export class SensorController extends ThingSensorObservationObserverController {
                             }
                             group.values = [];
                         });
-                        // && this._dbCtx.findObjectById("grouping", group.objectId
-                        // if (group.values.length !== 0  && vals !== undefined) {
-                        //     this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject );
-                        //     console.log(j++, "average value in groupping is : ", average(group.values));
-                        // }
-                        // group.values = [];
                     });
                 }
         }, 2000);
 
     }
+    // advertize observation values
     private _advertiseAverageObsResults( gr , res, id ) {
         const obs: ObservationResults = {
             name: "observationResults",
