@@ -83,6 +83,7 @@ Db.initDatabase(configuration.databases)
         const sensorController = container.getController<SensorController>("SensorController");
 
         taskController.registerRaw(rawController.rawObservable);
+        taskController.usubscribeRequestRaw(rawController.deleteRequestObservable);
         rawController.registerResponse(taskController.responseObservable);
         rawController.registerResults (taskController.resultsObservable);
         rawController.registerSensorDiscovery (sensorController.sensorDiscoveryObservable);

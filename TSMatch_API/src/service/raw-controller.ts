@@ -15,6 +15,7 @@ import { Subject } from "rxjs";
 export class RawController extends Controller {
 
     private _rawSubject = new Subject();
+    private _deleteRequest = new Subject();
 
     onInit() {
         super.onInit();
@@ -29,8 +30,14 @@ export class RawController extends Controller {
         this.communicationManager
             .observeRaw(process.env.TOPIC_REQUEST)
             .subscribe(topicWithPayload => this._rawSubject.next(topicWithPayload));
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_DELETE_REQUEST)
+            .subscribe(topicWithPayload => this._deleteRequest.next(topicWithPayload));
     }
 
+    get deleteRequestObservable() {
+        return this._deleteRequest.asObservable();
+    }
     get rawObservable() {
         return this._rawSubject.asObservable();
     }

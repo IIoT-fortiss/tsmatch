@@ -8,11 +8,11 @@
 
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
-import * as colors from "colors";
+// import * as colors from "colors";
 import { Subject } from "rxjs";
 // import { Observable } from "rxjs";
 import { Db } from "../shared/db";
-import {modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
+import { modelTypes , ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
 
 
 // Generate a service request based on user input then advertize it as object request
@@ -29,15 +29,18 @@ export class TaskController extends Controller {
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        // this.communicationManager
-        //     .observeRaw("INNOVINT/HAMBURG_FACTORY1/REQUEST")
-        //     .subscribe(([topic, payload]) => this._generateRequests(payload.toString()));
-        this._observeAdvertiseLog();
+        // this._observeAdvertiseLog();
+        this._observeMatchingResults();
     }
 
     registerRaw(rawObs) {
         rawObs.subscribe(([topic, payload]) => {
             this._generateRequests(payload.toString());
+        });
+    }
+    usubscribeRequestRaw(rawUnsubscribeRaw) {
+        rawUnsubscribeRaw.subscribe(([topic, payload]) => {
+            this._deleteRequest(payload.toString());
         });
     }
 
@@ -49,114 +52,169 @@ export class TaskController extends Controller {
         return this._results.asObservable();
     }
     // Observe grouping events
-    private _observeAdvertiseLog() {
-        console.log("|-----> Your request is being processed------------------------------------------------|");
-        console.log("|--------------------------------------------------------------------------------------|");
-        let groupings = [];
-        let features = [];
-        let sen;
-        let serReq;
+
+    private _observeMatchingResults() {
+        let groupings;
         this.communicationManager
-        // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
-            .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
-              .subscribe(event => {
-                     this._dbCtx.findObjects("feature")
-                     .then(iterator => iterator.forBatch(feature => {
-                            features = feature;
-                            // console.log(features);
-                        }));
-                     this._dbCtx.findObjects("grouping")
-                            .then(iterator => iterator.forBatch(grouping => {
-                                groupings = grouping;
-                                // tslint:disable-next-line: max-line-length
-                                // this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(groupings));
-                            }))
-                            .then(() => {
-                                console.log("response is: ", groupings);
-                                this._response.next(groupings);
-                                groupings.forEach((group, index) => {
-                                    if (group.name === "groupingNotPossible") {
-                                    //  tslint:disable-next-line: max-line-length
-                                        console.log(colors.red("Mapping for <" + group.featureOfInterest + "> is not possible because there is no sensor mathcing the selected feature"));
-                                    } else {
-        // tslint:disable-next-line: max-line-length
-                                    console.log("|---------------------------------------------------------------------------------------|");
-        // tslint:disable-next-line: max-line-length
-                                    console.log("|-----> The response of your service request is:                  ----------------------|");
-                                    for (const grouping of group.grouping) {
-        // tslint:disable-next-line: max-line-length
-                                        // console.log("|-----> The grouping:     ", grouping, "                      ----------------------|");
-                                        for (const sensorObjectId of grouping.sensorObjectId) {
-                                            this._dbCtx.findObjectById("sensor", sensorObjectId)
-                                                .then(sensor => {
-                                                    sen = sensor;
-            //  tslint:disable-next-line: max-line-length
-                                                    console.log("|********  Selected Sensor :                                ----------------------------|");
-            //  tslint:disable-next-line: max-line-length
-                                                    console.log("|           +     Sensor name: ", colors.italic(sen.name), "--------------------------------------------|");
-                                                    for (const feature of features) {
-                                                        //  console.log("Available features' parentObjectId: ", feature.parentObjectId);
-                                                        if (feature.parentObjectId === sen.thing.objectId) {
-            //  tslint:disable-next-line: max-line-length
-                                                            console.log("|           +     Sensor location: ", colors.italic(feature.metadata.room),
-            //  tslint:disable-next-line: max-line-length
-                                                            colors.italic(feature.metadata.floor), colors.italic(feature.metadata.building),  "---------------------------|");
-                                                        }
-                                                    }
-                                                });
-                                        }
-                                        console.log("|---------------------------------------------------------------------------------------|");
-                                    }
-                                    this.communicationManager
-            //  tslint:disable-next-line: max-line-length
-                                        //  Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
-                                        .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
-                                        //  tslint:disable-next-line: no-shadowed-variable
-                                        .subscribe(event  => {
-                                            //  tslint:disable-next-line: max-line-length
-            //  tslint:disable-next-line: max-line-length
-                                            console.log("|---------------------------------------------------------------------------------------|");
-                                            const j = event.data.object as ObservationResults;
-                                            // console.log("ObservationResults", j);
-                                            // tslint:disable-next-line: variable-name
-                                            const Obs = {
-                                                name: j.name,
-                                                objectId: j.objectId,
-                                                objectType: j.objectType,
-                                                responseId: j.parentObjectId,
-                                                results: j.results,
-                                                timestamp : Date.now(),
-                                                sensorIds : j.grouping.sensorObjectId,
-                                                location : {
-                                                    room: j.grouping.roomName,
-                                                    floor: j.grouping.floorName,
-                                                    building: j.grouping.buildingName,
-                                                },
-                                            };
-                                            this._results.next(Obs);
-                                            // tslint:disable-next-line: max-line-length
-                                            // this.communicationManager.publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(Obs));
-                                            this._dbCtx.findObjectById("request", j.parentObjectId)
-                                            .then(serRequ => {
-                                                serReq = serRequ;
-                                                //  console.log("DB value", serReq);
-                                                //  tslint:disable-next-line: max-line-length
-            //  tslint:disable-next-line: max-line-length
-                                                console.log ("|--------> Average value: ", colors.yellow(j.results.toFixed(2)), colors.white(serReq.unitOfMeasurement), "         -----------------------|");
-                                                //  tslint:disable-next-line: max-line-length
-            //  tslint:disable-next-line: max-line-length
-                                                console.log ("|--------> Location :", j.grouping.buildingName, j.grouping.floorName , j.grouping.roomName, "          ------------------------------|");
-                                                if (j.results >=  serReq.threshold) {
-                                                    console.log("|+++++++++++++++", colors.red( "!!!Notification!!!  the treshold value ("),
-                                                    colors.yellow(serReq.threshold.toString()), colors.red(") has been reached"), " -------|");
-                                                }
-                                            });
-                                        });
-                                    }
-                               });
-                            });
-                    });
+        .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
+        .subscribe(event => {
+            this._dbCtx.findObjects("grouping")
+                .then(iterator => iterator.forBatch(grouping => {
+                    groupings = grouping;
+                 }))
+                 .then(() => {
+                    console.log("response is: ", groupings);
+                    this._response.next(groupings);
+                });
+        });
+        this.communicationManager
+         //  Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+        .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
+        .subscribe(event  => {
+            const j = event.data.object as ObservationResults;
+            const obs = {
+                name: j.name,
+                objectId: j.objectId,
+                objectType: j.objectType,
+                responseId: j.parentObjectId,
+                results: j.results,
+                timestamp : Date.now(),
+                sensorIds : j.grouping.sensorObjectId,
+                location : {
+                    room: j.grouping.roomName,
+                    floor: j.grouping.floorName,
+                    building: j.grouping.buildingName,
+                },
+            };
+            this._results.next(obs);
+        });
     }
+
+    // private _observeAdvertiseLog() {
+    //     console.log("|-----> Your request is being processed------------------------------------------------|");
+    //     console.log("|--------------------------------------------------------------------------------------|");
+    //     let groupings = [];
+    //     let features = [];
+    //     let sen;
+    //     let serReq;
+    //     this.communicationManager
+    //     // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+    //         .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
+    //           .subscribe(event => {
+    //                  this._dbCtx.findObjects("feature")
+    //                     .then(iterator => iterator.forBatch(feature => {
+    //                         features = feature;
+    //                         // console.log(features);
+    //                     }));
+    //                  this._dbCtx.findObjects("grouping")
+    //                         .then(iterator => iterator.forBatch(grouping => {
+    //                             groupings = grouping;
+    //                             // tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                             // this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(groupings));
+    //                         }))
+    //                         .then(() => {
+    //                             console.log("response is: ", groupings);
+    //                             this._response.next(groupings);
+    //                             groupings.forEach((group, index) => {
+    //                                 if (group.name === "groupingNotPossible") {
+    //                                 //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                     console.log(colors.red("Mapping for <" + group.featureOfInterest + "> is not possible because there is no sensor mathcing the selected feature"));
+    //                                 } else {
+    //     // tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                 console.log("|---------------------------------------------------------------------------------------|");
+    //     // tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                 console.log("|-----> The response of your service request is:                  ----------------------|");
+    //                                 for (const grouping of group.grouping) {
+    //     // tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                     // console.log("|-----> The grouping:     ", grouping, "                      ----------------------|");
+    //                                     for (const sensorObjectId of grouping.sensorObjectId) {
+    //                                         this._dbCtx.findObjectById("sensor", sensorObjectId)
+    //                                             .then(sensor => {
+    //                                                 sen = sensor;
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                                 console.log("|********  Selected Sensor :                                ----------------------------|");
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                                 console.log("|           +     Sensor name: ", colors.italic(sen.name), "--------------------------------------------|");
+    //                                                 for (const feature of features) {
+    //                                                     //  console.log("Available features' parentObjectId: ", feature.parentObjectId);
+    //                                                     if (feature.parentObjectId === sen.thing.objectId) {
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                                         console.log("|           +     Sensor location: ", colors.italic(feature.metadata.room),
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                                         colors.italic(feature.metadata.floor), colors.italic(feature.metadata.building),  "---------------------------|");
+    //                                                     }
+    //                                                 }
+    //                                             });
+    //                                     }
+    // tslint:disable-next-line: max-line-length
+    //                                     console.log("|---------------------------------------------------------------------------------------|");
+    //                                 }
+    //                                 this.communicationManager
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                     //  Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+    //                                     .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
+    //                                     //  tslint:disable-next-line: no-shadowed-variable
+    //                                     .subscribe(event  => {
+    //                                         //  tslint:disable-next-line: max-line-length
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                         console.log("|---------------------------------------------------------------------------------------|");
+    //                                         const j = event.data.object as ObservationResults;
+    //                                         // console.log("ObservationResults", j);
+    //                                         // tslint:disable-next-line: variable-name
+    //                                         const Obs = {
+    //                                             name: j.name,
+    //                                             objectId: j.objectId,
+    //                                             objectType: j.objectType,
+    //                                             responseId: j.parentObjectId,
+    //                                             results: j.results,
+    //                                             timestamp : Date.now(),
+    //                                             sensorIds : j.grouping.sensorObjectId,
+    //                                             location : {
+    //                                                 room: j.grouping.roomName,
+    //                                                 floor: j.grouping.floorName,
+    //                                                 building: j.grouping.buildingName,
+    //                                             },
+    //                                         };
+    //                                         this._results.next(Obs);
+    //                                         // tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                         // this.communicationManager.publishRaw("INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(Obs));
+    //                                         this._dbCtx.findObjectById("request", j.parentObjectId)
+    //                                         .then(serRequ => {
+    //                                             serReq = serRequ;
+    //                                             //  console.log("DB value", serReq);
+    //                                             //  tslint:disable-next-line: max-line-length
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                             console.log ("|--------> Average value: ", colors.yellow(j.results.toFixed(2)), colors.white(serReq.unitOfMeasurement), "         -----------------------|");
+    //                                             //  tslint:disable-next-line: max-line-length
+    //         //  tslint:disable-next-line: max-line-length
+    // tslint:disable-next-line: max-line-length
+    //                                             console.log ("|--------> Location :", j.grouping.buildingName, j.grouping.floorName , j.grouping.roomName, "          ------------------------------|");
+    //                                             if (j.results >=  serReq.threshold) {
+    // tslint:disable-next-line: max-line-length
+    //                                                 console.log("|+++++++++++++++", colors.red( "!!!Notification!!!  the treshold value ("),
+    // tslint:disable-next-line: max-line-length
+    //                                                 colors.yellow(serReq.threshold.toString()), colors.red(") has been reached"), " -------|");
+    //                                             }
+    //                                         });
+    //                                     });
+    //                                 }
+    //                            });
+    //                         });
+    //                 });
+    // }
     // Generate the service request based on user inputs
     private _generateRequests(message) {
             message = JSON.parse(message);
@@ -191,5 +249,36 @@ export class TaskController extends Controller {
             MQTTtopic: "updates",
             urgency: ServieTaskRequestPriority.Critical,
         };
+    }
+    private _deleteRequest(message) {
+        let  groupingToBeDeleted ;
+        message = JSON.parse(message);
+        console.log("deleteRequest", message);
+        this._dbCtx.deleteObjectsById("request", message.requestId);
+        this._dbCtx.findObjects("grouping")
+            .then(iterator => iterator.forBatch(grouping => {
+                 groupingToBeDeleted = grouping;
+            }))
+            .then(() => {
+                groupingToBeDeleted.forEach((group, index) => {
+                    console.log(group.parentObject);
+                    if (group.parentObject === message.requestId) {
+                        console.log("delete grouping");
+                        this._dbCtx.deleteObjectsById("grouping", group.objectId);
+                        // this._dbCtx.updateObjectProperty("grouping", group.objectId, "name", "deleted");
+                    }
+                });
+            });
+            // .then(() => {
+            //     const change: DatabaseChange = {
+            //         name: "Db collectiongrouping change",
+            //         objectId: this.runtime.newUuid(),
+            //         objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
+            //         coreType: "CoatyObject",
+            //         hasLogChanged: false,
+            //         hasTaskChanged: true,
+            //     };
+            //     this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
+            // });
     }
 }
