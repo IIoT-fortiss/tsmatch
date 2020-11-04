@@ -1,3 +1,11 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * DB configuration
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
+
 import { DatabaseOptions } from "@coaty/core";
 import { DbAdapterFactory, DbContext } from "@coaty/core/db";
 import { PostgresAdapter } from "@coaty/core/db/adapter-postgres";

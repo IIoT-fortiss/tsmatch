@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * creates task controller for the TSMatch Engine
+ * Uses coatyio Siemens AG. Licensed under the MIT License 
+ */
 
 import { DbContext} from "@coaty/core/db";
 import { Db } from "../shared/db";
@@ -8,34 +15,20 @@ import { NodeUtils } from "@coaty/core/runtime-node";
 import { DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
 
 
-/**
- * Discovers sensor thing objects by given object Ids and maintains a local cache of
- * resolved objects.
- */
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     private _dbCtx: DbContext;
+
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
     }
-    /**
-     * Resolves the sensor thing object for the given object ID. Resolution
-     * times out after 5 seconds.
-     *
-     * @param objectId the object id of the object to resolve
-     */
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._observeAdvertiseServiceDesription();
-        // Observe sensors
     }
 
-    // onCommunicationManagerStopping() {
-    //     super.onCommunicationManagerStopping();
-    //     // this._observeAdvertiseServiceDesription?.unsubscribe();
-    // }
-
+    // observe service request and creating grouping based on the service requirements
     private _observeAdvertiseServiceDesription() {
         this.communicationManager
         .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION)
@@ -55,7 +48,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     // .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
                     .then(() => selectedSensors = matching.matchBasedOnTFidF(serviceDescription, retrivedSensors))
                     .then(() => {if (selectedSensors.length !== 0) {
-                        console.log("selected sensors are :", selectedSensors);
+                        // console.log("selected sensors are :", selectedSensors);
                         this._dbCtx.findObjects("feature")
                         .then(iterator => iterator.forBatch(feature => { features = feature; }))
                         .then(() => {
@@ -66,7 +59,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 // tslint:disable-next-line: max-line-length
                                 grouping = matching.groupPerBuilding(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                             } else if (serviceDescription.Location === "Per-floor") {
-                                console.log(features, selectedSensors);
+                                // console.log(features, selectedSensors);
                                 // tslint:disable-next-line: max-line-length
                                 grouping = matching.groupPerFloor(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                             } else {
@@ -92,6 +85,8 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
 
             });
     }
+
+    // Publish an DB change of the newly created grouping
     private _advertiseDatabaseChange() {
         const change: DatabaseChange = {
             name: "Db collectiongrouping change",

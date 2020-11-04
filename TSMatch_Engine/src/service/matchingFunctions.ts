@@ -1,8 +1,16 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @version 1.0
+ * matching and grouping functions
+ * Uses natural and StringSimilarity libreries
+ */
+
 import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
 import {modelTypes } from "../shared/models";
 
-
+// grouping based on the functionality required by the service request e.g. temperature, presure ...
 export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) {
     const TfIdf = natural.TfIdf;
     const tfidf = new TfIdf();
@@ -62,6 +70,7 @@ export function matchBasedOnStringSimilarity(serviceDescription, deviceDescripti
             }}
         return results;
 }
+// Grouping available Things based on location: grouping per building
 export function groupPerBuilding(serviceObjectId, featureOfInterest,  deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
@@ -107,7 +116,7 @@ export function groupPerBuilding(serviceObjectId, featureOfInterest,  deviceDesc
         return value;
     }
 }
-
+// Grouping available Things based on location: grouping per floor
 export function groupPerFloor(serviceObjectId, featureOfInterest, deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
@@ -163,7 +172,7 @@ export function groupPerFloor(serviceObjectId, featureOfInterest, deviceDescript
         return value;
     }
 }
-
+// Grouping available Things based on location: grouping per room 
 export function groupPerRoom(serviceObjectId, featureOfInterest, deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
@@ -222,7 +231,7 @@ export function groupPerRoom(serviceObjectId, featureOfInterest, deviceDescripti
         return value;
     }
 }
-
+// Grouping available Things based on location: when grouping is not possible 
 export function groupingNotPossible(serviceObjectId, featureOfInterst) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
@@ -238,7 +247,7 @@ export function groupingNotPossible(serviceObjectId, featureOfInterst) {
     };
     return groupNotPossible;
 }
-
+// Grouping available Things based on location: grouping per device
 export function groupingPerDevice(serviceObjectId, featureOfInterest, deviceDescription) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
