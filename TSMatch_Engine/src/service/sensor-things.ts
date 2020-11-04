@@ -28,12 +28,15 @@ export class SensorController extends ThingSensorObservationObserverController {
         this.observeSensors();
         this._observeAdvertiseLog();
     }
+
     // Monitor information about changes in the currently registered sensors.
     observeSensors() {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
-            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
-            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            changeInfo.added.forEach(sensor => console.log("New sensor ", sensor["thing"] as Thing));
+            changeInfo.total.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
+            changeInfo.total.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
+            // changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
+            // changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
+            changeInfo.total.forEach(sensor => console.log("New sensor ", sensor["thing"].name as Thing));
         });
     }
     // Observe new groupings and subscribing to related sensor observations 

@@ -68,7 +68,7 @@ export class RawController extends Controller {
 
     registerSensorDeadvertize(rawSensorDeadvertize) {
         rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
-            console.log("Sensor deadvertized");
+            console.log("Sensor deadvertized", sensorDeadvertize.name);
             this.communicationManager
             .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });

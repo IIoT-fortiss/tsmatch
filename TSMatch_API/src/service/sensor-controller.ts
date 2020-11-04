@@ -6,18 +6,20 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License 
  */
 import { DbContext } from "@coaty/core/db";
+// import { Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
 import { Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
 import { Subject } from "rxjs";
 import { map } from "rxjs/operators";
 import { Db } from "../shared/db";
 
-
+// export class SensorController extends ObjectCacheController<CoatyObject> {
 export class SensorController extends ThingSensorObservationObserverController {
     private _sensorsSubscription = new Subject();
     private _sensorsDeadvertize = new Subject();
     private onlineThings: Thing[] = [];
     private onlineSensors = [];
     private _dbCtx: DbContext;
+    // private i = 0;
 
     onInit() {
         super.onInit();
@@ -43,14 +45,22 @@ export class SensorController extends ThingSensorObservationObserverController {
     observeSensors() {
         // Monitor information about changes in the currently registered sensors.
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
-            changeInfo.added.forEach( sensor =>
+            // console.log(this.i, "--------------------------------------------");
+            // console.log("removed", changeInfo.removed.length);
+            // console.log("added",  changeInfo.added.length);
+            // console.log("total",  changeInfo.total.length);
+            // console.log("changed", changeInfo.changed.length);
+            // this.i++;
+            changeInfo.total.forEach( sensor =>
                 this.onlineSensors.push(sensor),
             );
-            changeInfo.added.forEach( sensor =>
+            changeInfo.total.forEach( sensor =>
                 this.onlineThings.push(sensor["thing"] as Thing),
             );
-            changeInfo.added.forEach( sensor =>
-                this._sensorsSubscription.next(sensor),
+            changeInfo.total.forEach( sensor  =>
+                // this.sen.add(sensor),
+                console.log("sensor discovered", sensor),
+                // this._sensorsSubscription.next(),
             );
         });
     }

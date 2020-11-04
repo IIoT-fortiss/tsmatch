@@ -19,7 +19,7 @@ import { Db } from "../shared/db";
  * Discover feature of interest objects related to a specific sensor thing
  */
 export class FeatureOfInterestController extends ObjectCacheController<CoatyObject> {
-    private _dbCtx: DbContext;;
+    private _dbCtx: DbContext;
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);

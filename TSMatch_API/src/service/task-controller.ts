@@ -218,15 +218,16 @@ export class TaskController extends Controller {
     // Generate the service request based on user inputs
     private _generateRequests(message) {
             message = JSON.parse(message);
-            // console.log("message value: ", message);
-            // tslint:disable-next-line: max-line-length
-            this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location, message.uuid);
-            this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
-            console.log(this.serviceRequest);
-            this._dbCtx.insertObjects(Db.COLLECTION_REQUEST, this.serviceRequest, true);
-            console.log("|-------------------------------------------------------------------------------------|");
-            console.log("|-----> Your service request has been advertized: ------------------------------------|");
-            console.log(this.serviceRequest);
+            if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined  && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
+                // tslint:disable-next-line: max-line-length
+                this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location, message.uuid);
+                this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
+                console.log(this.serviceRequest);
+                this._dbCtx.insertObjects(Db.COLLECTION_REQUEST, this.serviceRequest, true);
+                console.log("|-------------------------------------------------------------------------------------|");
+                console.log("|-----> Your service request has been advertized: ------------------------------------|");
+                console.log(this.serviceRequest);
+            } else { console.log ("service request is not valid"); }
     }
     /** 
      * Creates a new service request 
@@ -253,22 +254,24 @@ export class TaskController extends Controller {
     private _deleteRequest(message) {
         let  groupingToBeDeleted ;
         message = JSON.parse(message);
-        console.log("deleteRequest", message);
-        this._dbCtx.deleteObjectsById("request", message.requestId);
-        this._dbCtx.findObjects("grouping")
-            .then(iterator => iterator.forBatch(grouping => {
-                 groupingToBeDeleted = grouping;
-            }))
-            .then(() => {
-                groupingToBeDeleted.forEach((group, index) => {
-                    console.log(group.parentObject);
-                    if (group.parentObject === message.requestId) {
-                        console.log("delete grouping");
-                        this._dbCtx.deleteObjectsById("grouping", group.objectId);
-                        // this._dbCtx.updateObjectProperty("grouping", group.objectId, "name", "deleted");
-                    }
+        if (message.hasOwnProperty("requestId" && message.requestId !== undefined)) {
+            console.log("deleteRequest", message);
+            this._dbCtx.deleteObjectsById("request", message.requestId);
+            this._dbCtx.findObjects("grouping")
+                .then(iterator => iterator.forBatch(grouping => {
+                    groupingToBeDeleted = grouping;
+                }))
+                .then(() => {
+                    groupingToBeDeleted.forEach((group, index) => {
+                        console.log(group.parentObject);
+                        if (group.parentObject === message.requestId) {
+                            console.log("delete grouping");
+                            this._dbCtx.deleteObjectsById("grouping", group.objectId);
+                            // this._dbCtx.updateObjectProperty("grouping", group.objectId, "name", "deleted");
+                        }
+                    });
                 });
-            });
+        } else {console.log("delet request is not valid"); }
             // .then(() => {
             //     const change: DatabaseChange = {
             //         name: "Db collectiongrouping change",
