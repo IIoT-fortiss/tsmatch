@@ -5,11 +5,8 @@ WORKDIR /opt
 # update. upgrade packages and install nodejs and npm
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache nodejs npm && \
+    apk add --no-cache openrc mosquitto && \
     mkdir ./broker
-
-# copy package json into container
-COPY package.json ./broker/
 
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
