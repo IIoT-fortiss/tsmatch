@@ -37,6 +37,7 @@ export class RawController extends Controller {
 
     registerResponse(rawResponse) {
         rawResponse.subscribe((response) => {
+            console.log("Response to the service request published !!");
             this.communicationManager
             .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
         });
@@ -44,6 +45,7 @@ export class RawController extends Controller {
 
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
+            console.log("observation published !!");
             this.communicationManager
             .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
         });
@@ -51,7 +53,7 @@ export class RawController extends Controller {
 
     registerSensorDiscovery(rawSensorDiscovery) {
         rawSensorDiscovery.subscribe((sensorDiscovery) => {
-            console.log("Sensor discovered");
+            console.log("Sensor discovered", sensorDiscovery.name);
             this.communicationManager
             .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(sensorDiscovery));
         });

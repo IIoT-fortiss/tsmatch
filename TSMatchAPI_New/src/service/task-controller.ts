@@ -68,12 +68,12 @@ export class TaskController extends Controller {
                      this._dbCtx.findObjects("grouping")
                             .then(iterator => iterator.forBatch(grouping => {
                                 groupings = grouping;
-                                this._response.next(groupings);
                                 // tslint:disable-next-line: max-line-length
                                 // this.communicationManager.publishRaw("INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1", JSON.stringify(groupings));
-                                console.log(groupings);
                             }))
                             .then(() => {
+                                console.log("response is: ", groupings);
+                                this._response.next(groupings);
                                 groupings.forEach((group, index) => {
                                     if (group.name === "groupingNotPossible") {
                                     //  tslint:disable-next-line: max-line-length
@@ -117,7 +117,7 @@ export class TaskController extends Controller {
             //  tslint:disable-next-line: max-line-length
                                             console.log("|---------------------------------------------------------------------------------------|");
                                             const j = event.data.object as ObservationResults;
-                                            console.log("ObservationResults", j);
+                                            // console.log("ObservationResults", j);
                                             // tslint:disable-next-line: variable-name
                                             const Obs = {
                                                 name: j.name,
@@ -160,7 +160,7 @@ export class TaskController extends Controller {
     // Generate the service request based on user inputs
     private _generateRequests(message) {
             message = JSON.parse(message);
-            console.log("message value: ", message);
+            // console.log("message value: ", message);
             // tslint:disable-next-line: max-line-length
             this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location, message.uuid);
             this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));

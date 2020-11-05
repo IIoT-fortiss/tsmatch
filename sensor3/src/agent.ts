@@ -25,7 +25,7 @@ NodeUtils.handleProcessTermination();
 const configuration: Configuration = {
         common: {
             agentInfo,
-            agentIdentity: { name: "CO2 Sensor Service" },
+            agentIdentity: { name: "Environemnt Monitoring Thing" },
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,

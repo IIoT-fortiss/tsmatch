@@ -30,8 +30,8 @@ const configuration: Configuration = {
         communication: {
             brokerUrl: process.env.BROKER_URL,
             // mqttClientOptions : {
-            //     username: ${process.env.username},
-            //     password: ${process.env.password},
+            //     username: "iiotlabadmin",
+            //     password: "iiotlabadmin",
             // },
             namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
