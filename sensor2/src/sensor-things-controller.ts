@@ -67,6 +67,7 @@ export class SensorThingsController extends SensorSourceController {
             objectId: "15f7a75e-9df0-4e24-985a-301a90b17fbb",
             // objectId: Runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+            parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure pressure",
             // locationId: this._featureOfInterest.objectId,
@@ -118,7 +119,6 @@ export class SensorThingsController extends SensorSourceController {
          // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
-        this._thing.parentObjectId = this.container.identity.objectId;
     }
     private _observeDiscover() {
         this.communicationManager.observeDiscover()

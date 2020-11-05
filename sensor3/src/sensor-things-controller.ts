@@ -51,7 +51,6 @@ export class SensorThingsController extends SensorSourceController {
         parameters?: { [key: string]: any; }): Observation {
         return super.createObservation(
             container,
-            // Math.random() * 100,
             this._observation(container.sensor.objectId),
             resultQuality,
             validTime,
@@ -65,6 +64,7 @@ export class SensorThingsController extends SensorSourceController {
             objectId: "d946898c-89d8-4004-84c4-6da172db4e79",
             // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+            parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure the air quality",
             // locationId: this._featureOfInterest.objectId,
@@ -141,8 +141,6 @@ export class SensorThingsController extends SensorSourceController {
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
-         // Register Sensor with SensorSourceController.
-        this._thing.parentObjectId = this.container.identity.objectId;
     }
 
     private _observeDiscover() {
