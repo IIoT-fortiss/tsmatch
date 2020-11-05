@@ -28,6 +28,7 @@ import {
 } from "@coaty/core/sensor-things";
 import * as sen from "node-dht-sensor";
 
+
 /**
  * Handles registration of temperature object.
  */
@@ -72,6 +73,7 @@ export class SensorThingsController extends SensorSourceController {
             name: "Temperature and Humidity",
             objectId: "d4d85192-0b95-4dbf-b063-79c935a455ab",
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+            parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure the temperature and humidity",
         };
@@ -121,7 +123,6 @@ export class SensorThingsController extends SensorSourceController {
         // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
-        this._thing.parentObjectId = this.container.identity.objectId;
     }
 
     private _observeDiscover() {

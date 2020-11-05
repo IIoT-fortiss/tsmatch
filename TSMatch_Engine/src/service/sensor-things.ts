@@ -32,11 +32,12 @@ export class SensorController extends ThingSensorObservationObserverController {
     // Monitor information about changes in the currently registered sensors.
     observeSensors() {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
-            changeInfo.total.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
-            changeInfo.total.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            // changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
-            // changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            changeInfo.total.forEach(sensor => console.log("New sensor ", sensor["thing"].name as Thing));
+            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
+            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
+            changeInfo.added.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId)),
+            changeInfo.removed.forEach( sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
+            changeInfo.added.forEach(sensor => console.log("New Thing ", sensor["thing"].name as Thing));
+            changeInfo.removed.forEach(sensor => console.log("Thing Deleted ", sensor["thing"].name as Thing));
         });
     }
     // Observe new groupings and subscribing to related sensor observations 
