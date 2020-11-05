@@ -59,8 +59,8 @@ export class SensorController extends ThingSensorObservationObserverController {
             );
             changeInfo.total.forEach( sensor  =>
                 // this.sen.add(sensor),
-                console.log("sensor discovered", sensor),
-                // this._sensorsSubscription.next(),
+                // console.log("sensor discovered", sensor),
+                this._sensorsSubscription.next(sensor),
             );
         });
     }

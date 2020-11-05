@@ -54,6 +54,7 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
         }
     });
     for (const deviceDescript of deviceDescription) {
+        console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
         if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.8) {
         // if (deviceDescript.observedProperty.name === val) {
             results.push(deviceDescript);

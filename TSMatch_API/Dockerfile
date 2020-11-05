@@ -23,7 +23,7 @@ ENV     LANG en_US.utf8
 #--------------------------------------------------
 #  create installation directory
 
-WORKDIR /opt/tsmatch
+WORKDIR /opt/tsmatchapi
 
 COPY    . .
 

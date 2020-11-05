@@ -254,7 +254,7 @@ export class TaskController extends Controller {
     private _deleteRequest(message) {
         let  groupingToBeDeleted ;
         message = JSON.parse(message);
-        if (message.hasOwnProperty("requestId" && message.requestId !== undefined)) {
+        if (message.hasOwnProperty("requestId") && message.requestId !== undefined) {
             console.log("deleteRequest", message);
             this._dbCtx.deleteObjectsById("request", message.requestId);
             this._dbCtx.findObjects("grouping")
@@ -271,7 +271,7 @@ export class TaskController extends Controller {
                         }
                     });
                 });
-        } else {console.log("delet request is not valid"); }
+        } else {console.log("paylaod of DELETE_REQUEST is not valid"); }
             // .then(() => {
             //     const change: DatabaseChange = {
             //         name: "Db collectiongrouping change",

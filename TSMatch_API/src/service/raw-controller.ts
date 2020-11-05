@@ -60,7 +60,7 @@ export class RawController extends Controller {
 
     registerSensorDiscovery(rawSensorDiscovery) {
         rawSensorDiscovery.subscribe((sensorDiscovery) => {
-            console.log("Sensor discovered", sensorDiscovery.name);
+            console.log("Sensor discovered");
             this.communicationManager
             .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(sensorDiscovery));
         });
@@ -68,7 +68,7 @@ export class RawController extends Controller {
 
     registerSensorDeadvertize(rawSensorDeadvertize) {
         rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
-            console.log("Sensor deadvertized", sensorDeadvertize.name);
+            console.log("Sensor deadvertized");
             this.communicationManager
             .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });
