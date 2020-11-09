@@ -10,8 +10,15 @@ mosquitto_passwd -U passwordfile
 mv passwordfile /etc/mosquitto/
 
 # update mosquitto configurations to not to allow anonymous logins and enable authentication
-echo "allow_anonymous false" >> /etc/mosquitto/mosquitto.conf
-echo "password_file /etc/mosquitto/passwordfile" >> /etc/mosquitto/mosquitto.conf
+if ! grep -Fxq "allow_anonymous false" /etc/mosquitto/mosquitto.conf
+then
+    echo "allow_anonymous false" >> /etc/mosquitto/mosquitto.conf
+fi
+
+if ! grep -Fxq "password_file /etc/mosquitto/passwordfile" /etc/mosquitto/mosquitto.conf
+then
+    echo "password_file /etc/mosquitto/passwordfile" >> /etc/mosquitto/mosquitto.conf
+fi
 
 # enable openrc for service related operations, e.g. restart mosquitto.service
 mkdir /run/openrc
