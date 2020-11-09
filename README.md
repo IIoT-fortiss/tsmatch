@@ -1,27 +1,28 @@
-# Demonstrator2 implemnatation for EFPF pilots
+# Demonstrator2 implementation for EFPF pilots
 
 In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses on data exchange between IIoT devices and IoT services using data mapping based on service requirements. This achieved via TSMatch component and TSMatch Application.
 
-## Installation, Building, and Runing The TSMatch Components
+## Installation, Building, and Running The TSMatch Components
 
 Use the package manager [npm](https://www.npmjs.com/) to installation of modules for each folder 
 
 ### database
-
+Database uses latest [Postgres image](https://hub.docker.com/_/postgres). Run the container automatically with the provided script:
 ```bash
-docker image build db
-docker run db
+cd database
+chmod +x start_database.sh
+./start_database.sh
 ```
 
 ### broker
-
+Broker uses [Alpine image](https://hub.docker.com/_/alpine?tab=tags) version 3.8: Run the container automatically with the provided script:
 ```bash
-docker image build broker
-docker run broker
+cd broker
+chmod +x start_broker.sh
+./start_broker.sh
 ```
 
 ### sensor
-
 ```bash
 cd Thing_Temp
 npm install
@@ -30,19 +31,31 @@ npm start
 ```
 
 ### TSMatch API
-
+Run with NPM:
 ```bash
 cd TSMatch_API
 npm install 
 npm run build
 npm run service
 ```
+Run with provided docker container runner script:
+```bash
+cd TSMatch_API
+chmod +x start_tsmatch_api.sh
+./start_tsmatch_api.sh
+```
 
 ### TSMatch Engine
-
+Run with NPM:
 ```bash
 cd TSMatch_Engine
 npm install 
 npm run build
 npm run service
+```
+Run with provided docker container runner script:
+```bash
+cd TSMatch_Engine
+chmod +x start_tsmatch_engine.sh
+./start_tsmatch_engine.sh
 ```
