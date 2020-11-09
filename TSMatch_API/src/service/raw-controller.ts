@@ -30,9 +30,11 @@ export class RawController extends Controller {
         this.communicationManager
             .observeRaw(process.env.TOPIC_REQUEST)
             .subscribe(topicWithPayload => this._rawSubject.next(topicWithPayload));
+        console.log("request publsihed");
         this.communicationManager
             .observeRaw(process.env.TOPIC_DELETE_REQUEST)
             .subscribe(topicWithPayload => this._deleteRequest.next(topicWithPayload));
+        console.log("request deleted");
     }
 
     get deleteRequestObservable() {

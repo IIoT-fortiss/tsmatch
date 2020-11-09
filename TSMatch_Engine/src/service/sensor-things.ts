@@ -95,18 +95,18 @@ export class SensorController extends ThingSensorObservationObserverController {
                         this._dbCtx.findObjectById("grouping", grouping.objectId.toString())
                         .then(val => {
                             if (group.values.length !== 0  && val !== undefined) {
-                                this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject );
+                                this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject, Date.now());
                                 console.log(j++, "average value in groupping is : ", average(group.values));
                             }
                             group.values = [];
                         });
                     });
                 }
-        }, 2000);
+        }, 1000);
 
     }
     // advertize observation values
-    private _advertiseAverageObsResults( gr , res, id ) {
+    private _advertiseAverageObsResults( gr , res, id, time ) {
         const obs: ObservationResults = {
             name: "observationResults",
             objectId: this.runtime.newUuid(),
@@ -115,6 +115,7 @@ export class SensorController extends ThingSensorObservationObserverController {
             grouping: gr,
             parentObjectId: id,
             results: res,
+            timestamp: time,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(obs));
     }

@@ -63,8 +63,9 @@ export class TaskController extends Controller {
                     groupings = grouping;
                  }))
                  .then(() => {
-                    console.log("response is: ", groupings);
-                    this._response.next(groupings);
+                    const j = groupings.length;
+                    console.log("response is: ", j);
+                    this._response.next(groupings[(j - 1)]);
                 });
         });
         this.communicationManager
@@ -78,7 +79,7 @@ export class TaskController extends Controller {
                 objectType: j.objectType,
                 responseId: j.parentObjectId,
                 results: j.results,
-                timestamp : Date.now(),
+                timestamp : j.timestamp,
                 sensorIds : j.grouping.sensorObjectId,
                 location : {
                     room: j.grouping.roomName,

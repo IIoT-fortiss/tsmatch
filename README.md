@@ -4,7 +4,7 @@ In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses 
 
 ## Installation, Building, and Runing The TSMatch Components
 
-Use the package manager [npm](https://www.npmjs.com/) to installation of modules for each folder 
+Use the package manager [npm](https://www.npmjs.com/) for the installation of modules and packages
 
 ### database
 
