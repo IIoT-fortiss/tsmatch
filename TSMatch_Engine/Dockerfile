@@ -1,7 +1,7 @@
 FROM alpine:3.12
 
 # change local date time to Europe/Berlin
-RUN apt-get install tzdata && \
+RUN apk add tzdata && \
     cp /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
     echo "Europe/Berlin" > /etc/timezone
 
