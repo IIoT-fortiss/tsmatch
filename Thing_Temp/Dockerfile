@@ -1,6 +1,6 @@
 FROM alpine:3.10
 
-WORKDIR /opt
+WORKDIR /opt/thing
 
 # update. upgrade packages and install nodejs and npm
 RUN apk update && \
@@ -8,10 +8,10 @@ RUN apk update && \
     apk add --no-cache python make g++ nodejs npm
 
 # copy sensor files
-COPY . ./thing
+COPY . .
 
 # install dependencies, build and run the application
-RUN cd ./thing && \
-    npm install && \
-    npm run build && \
-    npm start
+RUN npm install && \
+    npm run build
+
+CMD npm start
