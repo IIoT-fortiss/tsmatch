@@ -42,42 +42,24 @@ export class SensorThingsController extends SensorSourceController {
         super.onCommunicationManagerStarting();
         this._createObjects();
         this._observeDiscover();
-        this._listenSensorData();
 
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
-
     }
 
-    // protected createObservation(
-    //     container: SensorContainer,
-    //     value: any,
-    //     resultQuality?: string[],
-    //     validTime?: TimeInterval,
-    //     parameters?: { [key: string]: any; }): Observation {
-    //     return super.createObservation(
-    //         container,
-    //         sen.read(22, 4).temperature,
-    //         resultQuality,
-    //         validTime,
-    //         parameters,
-    //         this._featureOfInterest.objectId);
-    // }
     protected createObservation(
         container: SensorContainer,
         value: any,
         resultQuality?: string[],
         validTime?: TimeInterval,
         parameters?: { [key: string]: any; }): Observation {
-        const obs = super.createObservation(
-        container,
-        value.result,
-        resultQuality,
-        validTime,
-        parameters);
-        // Use the real time provided by the external sensor measurement.
-        obs.resultTime = obs.phenomenonTime = value.resultTime;
-        return obs;
-       }
+        return super.createObservation(
+            container,
+            sen.read(22, 4).temperature,
+            resultQuality,
+            validTime,
+            parameters,
+            this._featureOfInterest.objectId);
+    }
 
     /**
      * This function creates a Thing object with a set of sensors, and a feature of interest
@@ -157,16 +139,4 @@ export class SensorThingsController extends SensorSourceController {
                 }
             });
     }
-    // Invoke this method anytime an external sensor measurement is received.
-    private publishExternalObservation(sensorObjectId: Uuid, timestamp: number, value: any) {
-        // Write sensor data to MockIo so that publishChanneledObservation can use it.
-        this.getSensorIo(sensorObjectId).write({ resultTime: timestamp, result: value});
-        this.publishChanneledObservation(sensorObjectId);
-    }
-
-    private _listenSensorData() {
-        const value = sen.read(22, 4).temperature;
-        this.publishExternalObservation("3d24888e-5a58-4430-9ce3-ffb4468721b4", Date.now(), value );
-    }
-
 }
