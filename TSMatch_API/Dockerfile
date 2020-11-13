@@ -1,33 +1,19 @@
-# Copyright (c) Guenter Sandner. Licensed under the MIT License.
+FROM alpine:3.12
 
-#--------------------------------------------------
-FROM    ubuntu
+# change local date time to Europe/Berlin
+RUN apt-get install tzdata && \
+    cp /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
+    echo "Europe/Berlin" > /etc/timezone
 
-#--------------------------------------------------
-#  install and configure PostgreSQL:
-
-ENV     DEBIAN_FRONTEND=noninteractive
-
-RUN     apt-get update \
-    &&  apt-get install -y \
-            locales \
-            nodejs \
-            npm \
-            sudo \
-    &&  rm -rf /var/lib/apt/lists/* \
-    &&  localedef -i en_US -c -f UTF-8 -A /usr/share/locale/locale.alias en_US.UTF-8
-
-ENV     LANG en_US.utf8
-
-
-#--------------------------------------------------
-#  create installation directory
+RUN apk update && \
+    apk upgrade && \
+    apk add --no-cache nodejs npm sudo
 
 WORKDIR /opt/tsmatchapi
 
-COPY    . .
+COPY . .
 
-RUN     npm install \
-    &&  npm run build
+RUN npm install && \
+    npm run build
 
-CMD     npm run service
+CMD npm run service
