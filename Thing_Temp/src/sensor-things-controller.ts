@@ -3,12 +3,12 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 // ************** To-Do
 // ** Adjust the BROKER URL & Username/Password
 // ** Adjust the _featureOfInterest to the location of the use case
-// ** Check if all file in the driver file is required to read temperature values 
+// ** Check if all file in the driver file is required to read temperature values
 
 
 import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
