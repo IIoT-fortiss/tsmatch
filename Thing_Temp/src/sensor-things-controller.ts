@@ -6,8 +6,8 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 import {
     EncodingTypes,
     FeatureOfInterest,
@@ -43,7 +43,6 @@ export class SensorThingsController extends SensorSourceController {
 
     }
 
-
     protected createObservation(
         container: SensorContainer,
         value: any,
@@ -58,6 +57,7 @@ export class SensorThingsController extends SensorSourceController {
             parameters,
             this._featureOfInterest.objectId);
     }
+
     private _createObjects() {
         this._sensorsArray = [];
         this._thing = {
@@ -124,7 +124,7 @@ export class SensorThingsController extends SensorSourceController {
         this.registerSensor(tempSensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
 
         this._featureOfInterest = {
-            name: "Location" ,
+            name: "Location",
             objectId: "69bb8c42-247a-41e1-8347-66c7d9d16bd5",
             // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
@@ -140,7 +140,6 @@ export class SensorThingsController extends SensorSourceController {
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
-        // Register Sensor with SensorSourceController.
     }
 
     private _observeDiscover() {
@@ -161,7 +160,6 @@ export class SensorThingsController extends SensorSourceController {
 
     private _observation(sensorId: string): number {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
-        console.log(sen.read(22, 4).humidity, " -- ", sen.read(22, 4).temperature);
         switch (metricIndex) {
             case 0:
                 return sen.read(22, 4).humidity;

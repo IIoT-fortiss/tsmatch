@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * create the coaty container for the IoT thing based on sensorThings controller
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import {Components, Configuration, Container} from "@coaty/core";
@@ -29,10 +29,10 @@ const configuration: Configuration = {
     },
     communication: {
         brokerUrl: process.env.BROKER_URL,
-        // mqttClientOptions : {
-        //     username: "iiotlabadmin",
-        //     password: "iiotlabadmin",
-        // },
+        mqttClientOptions : {
+            username: "iiotlabadmin",
+            password: "iiotlabadmin",
+        },
         namespace: "coaty.demonstrator2",
         shouldAutoStart: true,
     },
