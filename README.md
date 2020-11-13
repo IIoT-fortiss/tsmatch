@@ -23,11 +23,18 @@ chmod +x start_broker.sh
 ```
 
 ### sensor
+Run with NPM:
 ```bash
 cd Thing_Temp
 npm install
 npm run build
 npm start 
+```
+Run with provided docker container runner script:
+```bash
+cd Thing_Temp
+chmod +x start_sensor.sh
+./start_sensor.sh
 ```
 
 ### TSMatch API
