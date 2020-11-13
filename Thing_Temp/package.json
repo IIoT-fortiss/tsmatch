@@ -6,7 +6,7 @@
         "build": "gulp build",
         "lint": "gulp lint",
         "lint:fix": "gulp lint:fix",
-        "start": "nohup node -r dotenv/config dist/agent.js > /dev/null 2>out.log &"
+        "start": "node -r dotenv/config dist/agent.js"
     },
     "readme": "README.md",
     "author": "Siemens AG",
