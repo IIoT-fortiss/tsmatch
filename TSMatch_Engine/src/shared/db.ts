@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * DB configuration
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { DatabaseOptions } from "@coaty/core";
@@ -19,23 +19,20 @@ export class Db {
     public static readonly COLLECTION_GROUPING = "grouping";
     public static readonly COLLECTION_REQUEST = "request";
 
-    private static readonly USER_NAME = "test_user";
-    private static readonly USER_PWD = "test_user_pwd";
-    // private static readonly USER_NAME = "postgres";
-    // private static readonly USER_PWD = "postgres";
-    private static readonly DB_NAME = "test_db";
+    private static readonly DB_HOST = process.env.DB_HOST;
+    private static readonly DB_PORT = process.env.DB_PORT;
+    private static readonly DB_NAME = process.env.DB_NAME;
+    private static readonly DB_USERNAME = process.env.DB_USERNAME;
+    private static readonly DB_PASSWORD = process.env.DB_PASSWORD;
+    private static readonly DB_ADMIN_USERNAME = process.env.DB_ADMIN_USERNAME;
+    private static readonly DB_ADMIN_PASSWORD = process.env.DB_ADMIN_PASSWORD;
 
     public static getConnectionString() {
-        return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@localhost/${Db.DB_NAME}`;
-        // return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@10.200.4.129/${Db.DB_NAME}`;
-        // return `postgres://${Db.USER_NAME}:${Db.USER_PWD}@192.168.178.23/${Db.DB_NAME}`;
+        return `postgres://${this.DB_USERNAME}:${this.DB_PASSWORD}@${this.DB_HOST}:${this.DB_PORT}/${Db.DB_NAME}`;
     }
 
     public static getAdminConnectionString() {
-        // Connect as admin user (postgres) with password (postgres) to admin database (postgres).
-        return `postgres://postgres:postgres@localhost/postgres`;
-        // return `postgres://postgres:tsmatch@10.200.4.129/postgres`;
-        // return `postgres://postgres:postgres@192.168.178.23/postgres`;
+        return `postgres://${this.DB_ADMIN_USERNAME}:${this.DB_ADMIN_PASSWORD}@${this.DB_HOST}:${this.DB_PORT}/${Db.DB_NAME}`;
     }
 
     public static initDatabaseAdapters() {
