@@ -10,7 +10,7 @@ import { AdvertiseEvent} from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import { Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
 import { Db } from "../shared/db";
-import {modelTypes,  ObservationResults } from "../shared/models";
+import {DatabaseChange,  modelTypes, ObservationResults } from "../shared/models";
 
 
 export class SensorController extends ThingSensorObservationObserverController {
@@ -34,7 +34,7 @@ export class SensorController extends ThingSensorObservationObserverController {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
             changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            changeInfo.added.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId)),
+            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId)),
             changeInfo.removed.forEach( sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
             changeInfo.added.forEach(sensor => console.log("New Thing ", sensor["thing"].name as Thing));
             changeInfo.removed.forEach(sensor => console.log("Thing Deleted ", sensor["thing"].name as Thing));
@@ -50,24 +50,38 @@ export class SensorController extends ThingSensorObservationObserverController {
             // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                console.log("A new grouping is observed: ");
+                console.log("A new grouping is observed: ", event.data.object);
+                const status = event.data.object as DatabaseChange;
                 // query DB collection grouping & select groupings that haven't been processed yet
                 this._dbCtx.findObjects("grouping")
                     .then(iterator => iterator.forBatch(grouping => {
                         groupings = grouping;
                     }))
                     .then(() => {
-                        console.log(groupings);
-                        groupings.forEach((group, index) => {
-                             if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
-                                console.log("calculating observation proceded");
-                                notProcessedGroupings.push(group);
-                                this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                for (const gr of group.grouping) {
-                                    gr.values = [];
-                                }
-                            }
-                        });
+                        if (status.hasLogChanged === false) {
+                            groupings.forEach((group, index) => {
+                                if (group.status === "processed") {
+                                   // console.log("calculating observation proceded");
+                                   notProcessedGroupings.push(group);
+                                   this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
+                                   for (const gr of group.grouping) {
+                                       gr.values = [];
+                                   }
+                               }
+                           });
+                        } else {
+                            groupings.forEach((group, index) => {
+                                if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
+                                   // console.log("calculating observation proceded");
+                                   notProcessedGroupings.push(group);
+                                   this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
+                                   for (const gr of group.grouping) {
+                                       gr.values = [];
+                                   }
+                               }
+                           });
+                        }
+                        console.log("groupings: ", notProcessedGroupings);
                     })
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {

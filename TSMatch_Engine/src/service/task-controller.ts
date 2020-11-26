@@ -21,6 +21,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     onInit() {
         super.onInit();
         this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
+        this._advertiseGroupingOnRestart();
     }
 
     onCommunicationManagerStarting() {
@@ -95,6 +96,17 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
             coreType: "CoatyObject",
             hasLogChanged: true,
             hasTaskChanged: true,
+        };
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
+    }
+    private _advertiseGroupingOnRestart() {
+        const change: DatabaseChange = {
+            name: "Db collectiongrouping change",
+            objectId: this.runtime.newUuid(),
+            objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
+            coreType: "CoatyObject",
+            hasLogChanged: false,
+            hasTaskChanged: false,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
     }
