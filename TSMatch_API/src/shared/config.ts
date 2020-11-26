@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * the config file for the coaty conatiner specifies the broker URL and initializes the DB
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { AgentInfo, Configuration} from "@coaty/core";
@@ -31,10 +31,10 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: "iiotlabadmin",
-            //     password: "iiotlabadmin",
-            //  },
+            mqttClientOptions : {
+                username: process.env.BROKER_USERNAME,
+                password: process.env.BROKER_PASSWORD,
+            },
             namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
