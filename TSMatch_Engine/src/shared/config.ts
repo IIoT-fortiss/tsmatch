@@ -32,10 +32,10 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: "iiotlabadmin",
-            //     password: "iiotlabadmin",
-            //  },
+            mqttClientOptions : {
+                username: "iiotlabadmin",
+                password: "iiotlabadmin",
+             },
             namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
