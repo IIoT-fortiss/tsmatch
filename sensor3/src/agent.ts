@@ -29,21 +29,16 @@ const configuration: Configuration = {
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: ${process.env.username},
-            //     password: ${process.env.password},
-            // },
+            mqttClientOptions : {
+                username: process.env.BROKER_USERNAME,
+                password: process.env.BROKER_PASSWORD,
+            },
             namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
         controllers: {
             SensorThingsController: {
-                answers: {
-                    metrics: "CO2 concentartions",
-                    deviceName: "CO2 Device",
-                    roomName: "Room003",
-                },
-                monitoringInterval: 5000, // send metrics every 5 seconds
+                monitoringInterval: 500, // send metrics every 5 seconds
             },
         },
     };

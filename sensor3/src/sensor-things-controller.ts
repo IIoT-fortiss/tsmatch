@@ -100,7 +100,7 @@ export class SensorThingsController extends SensorSourceController {
 
         const tempSensor: Sensor = {
             name: "Temperature Sensor",
-            objectId: "f0b82b67-4379-4752-b632-c5ac1ccb8748",
+            objectId: "a4a4f89d-20cb-4f18-955a-3aaf12399107",
             // objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
@@ -135,7 +135,7 @@ export class SensorThingsController extends SensorSourceController {
             parentObjectId: this._thing.objectId,
             metadata: {
                building: "WOM production",
-                floor: "Area2",
+                floor: "Area1",
                 room: "003",
             },
         };
@@ -164,9 +164,9 @@ export class SensorThingsController extends SensorSourceController {
         // console.log(metricIndex);
         switch (metricIndex) {
             case 0:
-                return 0;
+                return Math.random() * (240 - 200) + 200;
             case 1:
-                return 120;
+                return Math.random() * (22 - 20) + 20;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);
         }

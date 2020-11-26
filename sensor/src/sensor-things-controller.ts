@@ -34,7 +34,7 @@ export class SensorThingsController extends SensorSourceController {
     private _dataStore = new Map<Uuid, CoatyObject>();
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        this._createObjects(this.options.answers);
+        this._createObjects();
         this._observeDiscover();
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
 
@@ -53,7 +53,7 @@ export class SensorThingsController extends SensorSourceController {
         parameters?: { [key: string]: any; }): Observation {
         return super.createObservation(
             container,
-            Math.random() * 100,
+            Math.random() * (22 - 20) + 20,
             resultQuality,
             validTime,
             parameters,
@@ -64,7 +64,7 @@ export class SensorThingsController extends SensorSourceController {
      * Regsiter the sensor object 
      * Advertize all objects as events
      */
-    private _createObjects(answers: { metrics: string[], deviceName: string, roomName: string }) {
+    private _createObjects() {
         this._sensorsArray = [];
         this._thing = {
             name: "Temperature",
@@ -73,23 +73,8 @@ export class SensorThingsController extends SensorSourceController {
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
+            description: "A device that can measure the temperature  of an environment",
         };
-        // this._location = {
-        //    name: "fortiss",
-        //    objectId: this.runtime.newUuid(),
-        //    objectType: CoreTypes.OBJECT_TYPE_LOCATION,
-        //    coreType: "Location",
-        //    locationId :  this.runtime.newUuid(),
-        //    geoLocation : {
-        //        coords : {
-        //           latitude :  1222,
-        //           longitude: 2333,
-        //           accuracy: 2,
-        //        },
-        //        timestamp : 22333333,
-        //    },
-        // };
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
@@ -136,8 +121,8 @@ export class SensorThingsController extends SensorSourceController {
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
          // Register Sensor with SensorSourceController.
         this._sensorsArray.push(sensor);
-        // this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
-        this.registerSensor(sensor, new MockSensorIo(), "none");
+        this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+        // this.registerSensor(sensor, new MockSensorIo(), "none");
         // sensor.objectId = this.container.identity.objectId;
         // this._thing.parentObjectId = this.container.identity.objectId;
         // this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._sensorsArray[0]));

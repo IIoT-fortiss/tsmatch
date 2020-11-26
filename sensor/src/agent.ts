@@ -29,16 +29,16 @@ const configuration: Configuration = {
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            // mqttClientOptions : {
-            //     username: "iiotlabadmin",
-            //     password: "iiotlabadmin",
-            // },
+            mqttClientOptions : {
+                username: process.env.BROKER_USERNAME,
+                password: process.env.BROKER_PASSWORD,
+            },
             namespace: "coaty.demonstartor2",
             shouldAutoStart: true,
         },
         controllers: {
             SensorThingsController: {
-                monitoringInterval: 5000, // send metrics every 5 seconds
+                monitoringInterval: 500, // send metrics every 5 seconds
                 ignoreSensorDeadvertise: false,
             },
         },
