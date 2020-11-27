@@ -11,3 +11,4 @@ RUN apt-get install tzdata && \
 EXPOSE 5432
 
 COPY setup_db.sql /docker-entrypoint-initdb.d/
+
