@@ -36,7 +36,7 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
                 username: process.env.BROKER_USERNAME,
                 password: process.env.BROKER_PASSWORD,
             },
-            namespace: "coaty.demonstartor2",
+            namespace: "coaty.demonstrator2",
             shouldAutoStart: true,
         },
         databases: {
