@@ -13,15 +13,13 @@ import {
     FeatureOfInterest,
     MockSensorIo,
     Observation,
-    ObservationTypes,
     Sensor,
     SensorContainer,
-    SensorEncodingTypes,
     SensorSourceController,
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as sen from "node-dht-sensor";
+import * as sensor_config from "../sensor";
 
 /**
  * Handles registration of sensor objects.
@@ -31,11 +29,17 @@ export class SensorThingsController extends SensorSourceController {
     private _thing: Thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
+    // private _airQualitySensor: sensor_config.AirQualitySensor;
+    // private _soundSensor: sensor_config.SoundSensor;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
+
+        // this._airQualitySensor = new sensor_config.AirQualitySensor();
+        // this._soundSensor = new sensor_config.SoundSensor();
+
         this._createObjects();
         this._observeDiscover();
 
@@ -73,55 +77,10 @@ export class SensorThingsController extends SensorSourceController {
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
-        const humiditySensor: Sensor = {
-            name: "Humidity Sensor ",
-            objectId: "73d280a6-103e-4762-8436-da0381b8d698",
-            objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
-            coreType: "CoatyObject",
-            description: `Sensor measuring the relative humidity levels`,
-            unitOfMeasurement: {
-                name: "percentage",
-                symbol: "%",
-                definition: "http://qudt.org/schema/qudt/qudt:integerPercentage",
-            },
-            observationType: ObservationTypes.MEASUREMENT,
-            observedProperty: {
-                name: "Humidity",
-                description: "The relative humidity in the air ",
-                definition: "http://qudt.org/vocab/quantitykind/RelativeHumidity",
-            },
-            parentObjectId: this._thing.objectId,
-            encodingType: SensorEncodingTypes.UNDEFINED,
-            metadata: {},
-        };
-        this._dataStore.set(humiditySensor.objectId, humiditySensor);
-        this._sensorsArray.push(humiditySensor);
-        this.registerSensor(humiditySensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
-
-        const tempSensor: Sensor = {
-            name: "Temperature Sensor",
-            objectId: "f0b82b67-4379-4752-b632-c5ac1ccb8748",
-            objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
-            coreType: "CoatyObject",
-            description: `Sensor measuring tempearture values`,
-            unitOfMeasurement: {
-                name: "DegreeCelsius",
-                symbol: "degC",
-                definition: "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
-            },
-            observationType: ObservationTypes.MEASUREMENT,
-            observedProperty: {
-                name: "Temperature",
-                description: "The temeparture value in the environement ",
-                definition: "http://qudt.org/vocab/quantitykind/Temperature",
-            },
-            parentObjectId: this._thing.objectId,
-            encodingType: SensorEncodingTypes.UNDEFINED,
-            metadata: {},
-        };
-        this._dataStore.set(tempSensor.objectId, tempSensor);
-        this._sensorsArray.push(tempSensor);
-        this.registerSensor(tempSensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+        this._registerSensor(sensor_config.humiditySensorConfig(this._thing.objectId));
+        this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
+        // this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
+        // this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
 
         this._featureOfInterest = {
             name: "Location",
@@ -133,13 +92,19 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-                building: "INNOVENT production",
-                floor: "1",
-                room: "003",
+                building: "HT",
+                floor: "15",
+                room: "1",
             },
         };
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
+    }
+
+    private _registerSensor(sensor: Sensor) {
+        this._dataStore.set(sensor.objectId, sensor);
+        this._sensorsArray.push(sensor);
+        this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
     }
 
     private _observeDiscover() {
@@ -157,14 +122,14 @@ export class SensorThingsController extends SensorSourceController {
             });
     }
 
-
     private _observation(sensorId: string): number {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
+        console.log(100, " -- ", 200);
         switch (metricIndex) {
             case 0:
-                return sen.read(22, 4).humidity;
+                return 100;
             case 1:
-                return sen.read(22, 4).temperature;
+                return 200;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);
         }

@@ -9,8 +9,8 @@
 import {Components, Configuration, Container} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
 
-import {agentInfo} from "./agent.info";
-import {SensorThingsController} from "./sensor-things-controller";
+import {SensorThingsController} from "../controller/sensor-things-controller";
+import {agentInfo} from "./../agent.info";
 
 // define broker URL
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL}`);

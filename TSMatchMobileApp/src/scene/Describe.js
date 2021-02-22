@@ -1,0 +1,597 @@
+import React from 'react';
+import {View, Text, SafeAreaView, TextInput, ToastAndroid, TouchableOpacity, FlatList, ScrollView} from 'react-native';
+import {Picker} from '@react-native-picker/picker'
+import {connect} from 'react-redux';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import BottomNavigation from "../component/BottomNavigation";
+import Constants from "../constant/constants";
+import MQTTClientService from "../service/MQTTClientService";
+import uuid from 'react-native-uuid';
+import store from "../config/store";
+import CardView from "react-native-cardview";
+import Icon from "react-native-vector-icons/Entypo";
+import AspectService from "../service/AspectService";
+import MeasurementUnitService from "../service/MeasurementUnitService";
+
+// Describe screen
+class Describe extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = {
+            updateSchedule: this.props.messages.everyDay,
+            areaOfInterest: this.props.messages.perRoom,
+            threshold: "30",
+            selectedMeasurementType: "environment",
+            selectedMeasurementTypeDetail: "temperature",
+            selectedMonitoringAspect: "places",
+            selectedMonitoringAspectDetail: "environment",
+            selectedDomain: "buildingManagement",
+            selectedDomainDetail: "offices",
+            label: this.props.messages.temperature,
+            monitoredAspectList: [],
+            isMounted: false
+        };
+
+        // type of the aspects that can be monitored
+        this.measurementTypes = new Map();
+        this.measurementTypes.set("motion", this.props.messages.motion);
+        this.measurementTypes.set("position", this.props.messages.position);
+        this.measurementTypes.set("energy", this.props.messages.energy);
+        this.measurementTypes.set("environment", this.props.messages.environment);
+        this.measurementTypes.set("mass", this.props.messages.mass);
+        this.measurementTypes.set("biosensor", this.props.messages.biosensor);
+
+        this.domainTypes = new Map();
+        this.domainTypes.set("health", this.props.messages.health);
+        this.domainTypes.set("logistics", this.props.messages.logistics);
+        this.domainTypes.set("agriculture", this.props.messages.agriculture);
+        this.domainTypes.set("smartCity", this.props.messages.smartCity);
+        this.domainTypes.set("buildingManagement", this.props.messages.buildingManagement);
+        this.domainTypes.set("manufacturing", this.props.messages.manufacturing);
+
+        this.monitoringAspectSentenceTypes = new Map();
+        this.monitoringAspectSentenceTypes.set("objectsThings", this.props.messages.objects + "/" + this.props.messages.things);
+        this.monitoringAspectSentenceTypes.set("places", this.props.messages.places);
+    }
+
+    componentDidMount() {
+        // update monitored aspect list
+        this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+    }
+
+    // Create lists for update schedule and area of interests
+    getAreaOfInterestList() {
+        let areaOfInterest = [];
+        areaOfInterest.push(this.props.messages.perDevice);
+        areaOfInterest.push(this.props.messages.perRoom);
+        areaOfInterest.push(this.props.messages.perFloor);
+        areaOfInterest.push(this.props.messages.perBuilding);
+
+        return areaOfInterest;
+    }
+
+    // Triggered when user submits a request
+    submit = () => {
+        // check if all necessary fields are filled
+        if (this.state.updateSchedule == null || this.state.areaOfInterest == null ||
+            this.state.threshold == null || this.state.selectedMeasurementType == null) {
+            ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+            return;
+        }
+
+        // create a request object
+        let request = {
+            "featureOfInterest": this.state.selectedMeasurementTypeDetail,
+            "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
+            "threshold": this.state.threshold,
+            "creatorId": Constants.constants.CREATOR_ID,
+            "location": this.state.areaOfInterest,
+            "uuid": uuid.v4()
+        }
+
+        // publish request on mqtt broker
+        if (MQTTClientService.mqtt.isConnected()) {
+            MQTTClientService.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(request));
+            store.dispatch({type: "ADD_REQUEST", request: request});
+        } else {
+            ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+            return;
+        }
+
+        // wait for a response
+        setTimeout(() => {
+            this.waitForResponse(request, 0);
+        }, 1000)
+    }
+
+    /**
+     * Check if a response is published through MQTT broker
+     * @param request: request object
+     * @param seconds: how many seconds to wait for a response
+     */
+    waitForResponse(request, seconds) {
+        // Loop through responses and look for a match for the new request
+        for (let i = 0; i < this.props.responseList.length; i++) {
+            let response = this.props.responseList[i];
+            if (response.parentObject === request.uuid) {
+                if (response.name !== "groupingNotPossible") {
+                    // extract list of sensors used to process describe request
+                    let sensorList = [];
+                    response.grouping.forEach(grouping => {
+                        grouping.sensorObjectId.forEach(sensorId => {
+                            this.props.deviceList.forEach(device => {
+                                if (device.objectId === sensorId) {
+                                    sensorList.push(device.name);
+                                }
+                            })
+                        })
+                    })
+
+                    this.setState({isMounted: true, monitoredAspectList: this.getMonitoredAspectList()});
+
+                    // navigate to describe result page with success message
+                    this.props.navigation.navigate("AspectInsertResult", {
+                        aspectInsertResult: true,
+                        label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                        type: this.state.selectedMeasurementType,
+                        function: this.props.messages.meanFunction,
+                        sensors: sensorList
+                    });
+
+                    return;
+                } else {
+                    // navigate to describe result page with unsuccessful message
+                    this.props.navigation.navigate("AspectInsertResult", {
+                        aspectInsertResult: false,
+                        type: this.state.selectedMeasurementType,
+                        label: this.state.selectedMeasurementType,
+                        error: "Grouping is not possible"
+                    });
+                    return;
+                }
+            }
+        }
+
+        // wait up to 10 seconds for a response
+        if (seconds < 10) {
+            setTimeout(() => {
+                this.waitForResponse(request, seconds + 1);
+            }, 1000)
+        } else {
+            // if no response arrived, then return unsuccessful message
+            this.props.navigation.navigate("AspectInsertResult", {
+                aspectInsertResult: false,
+                type: this.state.selectedMeasurementType,
+                label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                error: "Couldn't receive any response from the broker!"
+            });
+        }
+
+    }
+
+    /**
+     * Delete a describe request from the list
+     * @param itemValue: describe request
+     * @param itemPosition: describe request position in the list
+     */
+    deleteAspect = (itemValue, itemPosition) => {
+        // create a delete request for mqtt broker
+        let deleteRequest = {
+            "requestId": itemValue.parentObject
+        }
+
+        // send delete request
+        if (MQTTClientService.mqtt.isConnected()) {
+            MQTTClientService.send(Constants.constants.DELETE_REQUEST_TOPIC, JSON.stringify(deleteRequest));
+        } else {
+            ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+        }
+
+        // delete related observations
+        this.props.observationList.forEach((observation) => {
+            if (observation.responseId === itemValue.parentObject) {
+                store.dispatch({type: "REMOVE_OBSERVATION", observation: observation});
+            }
+        });
+
+        // delete response and request
+        store.dispatch({type: "REMOVE_RESPONSE", response: itemValue});
+        store.dispatch({
+            type: "REMOVE_REQUEST",
+            request: AspectService.findRequestById(itemValue.parentObject, this.props.requestList)
+        });
+        this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+        ToastAndroid.showWithGravityAndOffset(this.props.messages.deleteAspectRequest, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+    }
+
+    // get list of monitored aspects
+    getMonitoredAspectList() {
+        let monitoredAspects = [];
+        for (let response of this.props.responseList) {
+            if (response.name !== "groupingNotPossible" && !monitoredAspects.includes(response)) {
+                monitoredAspects.push(response);
+            }
+        }
+
+        return monitoredAspects;
+    }
+
+    // Create a monitored aspect list item, $(temperature) aspect $(perRoom) with $(30) $(celcius) threshold.
+    getMonitoredAspectListText(response) {
+        let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
+        this.props.requestList.forEach((request) => {
+            if (request.uuid === response.parentObject) {
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", this.detailedAspectTypes.get(response.featureOfInterest));
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
+
+                return monitoredAspectListItem;
+            }
+        })
+
+        return monitoredAspectListItem;
+    }
+
+    getDomainSelectionCardView() {
+        let domainSelectionSentence = this.props.messages.domainSelectionSentence.split("$");
+
+        let domainSelectionSentenceItems = [];
+        this.domainTypes.forEach((value, key) => {
+            domainSelectionSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+        });
+
+        let domainSelectionSentenceDetailsItems = [];
+        MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages).forEach((value, key) => {
+            domainSelectionSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+        });
+
+        let domainSelectionSentenceView = (
+            <View style={styles.aspectPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.selectedDomain}
+                    onValueChange={(itemValue, itemPosition) => {
+                        this.setState({selectedDomain: itemValue});
+                    }}>
+                    {domainSelectionSentenceItems}
+                </Picker>
+            </View>
+        );
+
+        let domainSelectionSentenceDetailView = (
+            <View style={styles.aspectPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.selectedDomainDetail}
+                    onValueChange={(itemValue, itemPosition) => {
+                        this.setState({selectedDomainDetail: itemValue});
+                    }}>
+                    {domainSelectionSentenceDetailsItems}
+                </Picker>
+            </View>
+        );
+
+        return (
+            <CardView
+                cornerRadius={5}
+                style={styles.sentenceContainer}>
+                <Text style={styles.sentence}>
+                    {domainSelectionSentence[0]}
+                </Text>
+                {domainSelectionSentenceView}
+                <Text style={styles.sentence}>
+                    {" " + domainSelectionSentence[1]}
+                </Text>
+                {domainSelectionSentenceDetailView}
+                <Text style={styles.sentence}>
+                    {domainSelectionSentence[2]}
+                </Text>
+            </CardView>
+        );
+    }
+
+    getMonitoringAspectCardView() {
+        let monitoringAspectSentence = this.props.messages.monitoringAspectSentence.split("$");
+
+        let monitoringAspectSentenceItems = [];
+        this.monitoringAspectSentenceTypes.forEach((value, key) => {
+            monitoringAspectSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+        });
+
+        let monitoringAspectSentenceDetailsItems = [];
+        MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect, this.props.messages).forEach((value, key) => {
+            monitoringAspectSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+        });
+
+        let monitoringAspectSentenceView = (
+            <View style={styles.aspectPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.selectedMonitoringAspect}
+                    onValueChange={(itemValue, itemPosition) => {
+                        this.setState({selectedMonitoringAspect: itemValue});
+                    }}>
+                    {monitoringAspectSentenceItems}
+                </Picker>
+            </View>
+        );
+
+        let monitoringAspectSentenceDetailView = (
+            <View style={styles.aspectPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.selectedMonitoringAspectDetail}
+                    onValueChange={(itemValue, itemPosition) => {
+                        this.setState({selectedMonitoringAspectDetail: itemValue});
+                    }}>
+                    {monitoringAspectSentenceDetailsItems}
+                </Picker>
+            </View>
+        );
+
+        return (
+            <CardView
+                cornerRadius={5}
+                style={styles.sentenceContainer}>
+                <Text style={styles.sentence}>
+                    {monitoringAspectSentence[0]}
+                </Text>
+                {monitoringAspectSentenceView}
+                <Text style={styles.sentence}>
+                    {" " + monitoringAspectSentence[1]}
+                </Text>
+                {monitoringAspectSentenceDetailView}
+                <Text style={styles.sentence}>
+                    {monitoringAspectSentence[2]}
+                </Text>
+            </CardView>
+        );
+    }
+
+    getDescribeSentenceCardView() {
+        const unitOfMeasurement = MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementTypeDetail);
+        const areaOfInterest = this.getAreaOfInterestList();
+
+        let measurementTypeSentence = this.props.messages.measurementTypeSentence.split("$");
+
+        // Create a picker from list of area of interests
+        let areaOfInterestItems = areaOfInterest.map((s, i) => {
+            return <Picker.Item key={i} value={i} label={s}/>
+        });
+
+        let detailedAspectViewItems = [];
+        this.detailedAspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
+        this.detailedAspectTypes.forEach(((value, key) => {
+            detailedAspectViewItems.push(<Picker.Item label={value} key={key} value={key}/>);
+        }));
+
+        // Create a picker from list of aspects
+        let detailedAspectView = (
+            <View style={styles.aspectPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.selectedMeasurementTypeDetail}
+                    onValueChange={(itemValue, itemPosition) => {
+                        this.setState({selectedMeasurementTypeDetail: itemValue});
+                    }}>
+                    {detailedAspectViewItems}
+                </Picker>
+            </View>
+        );
+
+        let thresholdView = (
+            <View style={styles.thresholdView}>
+                <TextInput
+                    style={styles.thresholdTextInput}
+                    value={this.state.threshold}
+                    onChange={(event) => this.setState({threshold: event.nativeEvent.text})}/>
+            </View>
+        );
+
+        let areaOfInterestView = (
+            <View style={styles.areaOfInterestPicker}>
+                <Picker
+                    mode="dropdown"
+                    selectedValue={this.state.areaOfInterest}
+                    onValueChange={(itemValue) => this.setState({areaOfInterest: itemValue})}>
+                    {areaOfInterestItems}
+                </Picker>
+            </View>
+        );
+
+        return (
+            <CardView
+                cornerRadius={5}
+                style={styles.sentenceContainer}>
+                <Text style={styles.sentence}>
+                    {measurementTypeSentence[0]}
+                </Text>
+                {detailedAspectView}
+                {areaOfInterestView}
+                <Text style={styles.sentence}>
+                    {measurementTypeSentence[2]}
+                </Text>
+                {thresholdView}
+                <Text style={styles.sentence}>
+                    {" " + unitOfMeasurement}
+                </Text>
+                <Text style={styles.sentence}>
+                    {measurementTypeSentence[3] + "."}
+                </Text>
+            </CardView>
+        );
+    }
+
+    render() {
+        let domainSelectionSentenceView = this.getDomainSelectionCardView();
+        let measurementTypeSentenceView = this.getDescribeSentenceCardView();
+        let monitoringAspectSentenceView = this.getMonitoringAspectCardView();
+
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.describe}>
+                    {this.props.messages.describe}
+                </Text>
+                <Text style={styles.describePageHeader}>
+                    {this.props.messages.describePageDefinition}
+                </Text>
+                <ScrollView style={styles.container}>
+                    {domainSelectionSentenceView}
+                    {monitoringAspectSentenceView}
+                    {measurementTypeSentenceView}
+                    <TouchableOpacity
+                        onPress={() => {
+                            this.submit(this.state.selectedMeasurementType);
+                        }}
+                        style={styles.submitButton}>
+                        <Text>{this.props.messages.submit}</Text>
+                    </TouchableOpacity>
+                    <View style={styles.monitoredAspectsView}>
+                        <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
+                        <ScrollView
+                            nestedScrollEnabled = {true}
+                            style={styles.monitoredAspectList}>
+                            {this.state.monitoredAspectList.map((item, index) => {
+                                return (
+                                    <View key={index} style={styles.monitoredAspectListItem}>
+                                        <Text style={styles.monitoredAspectText}>
+                                            {this.getMonitoredAspectListText(item)}
+                                        </Text>
+                                        <TouchableOpacity style={styles.deleteIcon}
+                                                          onPress={() => this.deleteAspect(item, index)}>
+                                            <Icon name="trash" size={20}/>
+                                        </TouchableOpacity>
+                                    </View>
+                                );
+                            })}
+                        </ScrollView>
+                    </View>
+                    <View style={{flex: 0.5}}/>
+                </ScrollView>
+                <BottomNavigation navigation={this.props.navigation}/>
+            </SafeAreaView>
+        );
+    }
+}
+
+let styles = EStyleSheet.create({
+    container: {
+        flex: 10,
+        backgroundColor: "#D5D8DC"
+    },
+    describe: {
+        textAlign: 'center',
+        margin: '10rem',
+        fontSize: '40rem',
+        fontWeight: 'bold'
+    },
+    describePageHeader: {
+        textAlign: 'center',
+        fontSize: '16rem',
+        marginHorizontal: '15rem'
+    },
+    aspectPicker: {
+        width: "170rem",
+        height: "30rem",
+        borderWidth: "1rem",
+        justifyContent: "center",
+        marginVertical: '5rem'
+    },
+    thresholdView: {
+        width: "50rem",
+        height: "35rem",
+        borderWidth: "1rem",
+    },
+    thresholdTextInput: {
+        textAlign: "center",
+        justifyContent: "center",
+        fontSize: "12rem"
+    },
+    updateSchedulePicker: {
+        width: "150rem",
+        height: "30rem",
+        borderWidth: "1rem",
+        justifyContent: "center",
+        marginVertical: '5rem'
+    },
+    areaOfInterestPicker: {
+        width: "150rem",
+        height: "30rem",
+        fontSize: "12rem",
+        borderWidth: "1rem",
+        justifyContent: "center",
+        marginVertical: '5rem'
+    },
+    submitButton: {
+        borderWidth: "1rem",
+        borderRadius: "5rem",
+        marginTop: "15rem",
+        marginLeft: "10rem",
+        width: "100rem",
+        height: "30rem",
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    sentence: {
+        "fontSize": "15rem"
+    },
+    sentenceContainer: {
+        padding: "5rem",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        margin: "10rem",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#AEB6BF"
+    },
+    monitoredAspectsView: {
+        flex: 3,
+        marginHorizontal: "10rem",
+        marginBottom: "15rem",
+        fontSize: "12rem",
+        height: "200rem",
+        width: "350rem",
+        alignSelf: "center"
+    },
+    monitoredAspectDescription: {
+        marginTop: "30rem",
+        marginVertical: "15rem",
+        textAlign: 'center',
+        fontSize: "15rem"
+    },
+    monitoredAspectList: {
+        borderWidth: 1,
+        flex: 2.5,
+        height: "200rem",
+        borderRadius: "5rem"
+    },
+    monitoredAspectListItem: {
+        margin: "10rem",
+        flexDirection: "row",
+        borderWidth: "1rem",
+        padding: "3rem",
+        borderRadius: "5rem"
+    },
+    monitoredAspectText: {
+        margin: "5rem",
+        fontSize: "15rem",
+        width: "285rem"
+    },
+    deleteIcon: {
+        alignItems: "center",
+        justifyContent: "center"
+    }
+});
+
+const mapStateToProps = (state) => ({
+    messages: state.language.messages,
+    requestList: state.request.requestList,
+    responseList: state.response.responseList,
+    deviceList: state.device.deviceList,
+    observationList: state.observation.observationList
+});
+
+const mapDispatchToProps = {};
+
+export default connect(mapStateToProps, mapDispatchToProps)(Describe);

@@ -1,22 +1,35 @@
 FROM alpine:3.12
 
-WORKDIR /opt
-
-# update. upgrade packages and install nodejs and npm
-RUN apk update && \
-    apk upgrade && \
-    apk add --no-cache openrc mosquitto && \
-    mkdir ./broker
-
 # change local date time to Europe/Berlin
 RUN apk add tzdata && \
     cp /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
     echo "Europe/Berlin" > /etc/timezone
 
-COPY entrypoint.sh .
+# update. upgrade packages and install nodejs and npm
+RUN apk update && \
+    apk upgrade && \
+    apk add --no-cache nano openrc build-base git openssl-dev c-ares-dev util-linux-dev libwebsockets-dev && \
+    mkdir ./broker
+
+WORKDIR /opt/broker
+
+# create mosquitto user
+RUN adduser -D mosquitto
+
+# clone and build mosquitto with websockets feature
+RUN git clone https://github.com/eclipse/mosquitto.git && \
+    cd mosquitto && \
+    sed -i.bak s/WITH_WEBSOCKETS:=no/WITH_WEBSOCKETS:=yes/g config.mk && \
+    make; exit 0 && \
+    make test; exit 0 && \
+    make install; exit 0 && \
+    cd ..
+
+COPY . .
 RUN chmod +x entrypoint.sh
 
 # expose broker TCP port
 EXPOSE 1883
+EXPOSE 9001
 
 ENTRYPOINT [ "./entrypoint.sh" ]
