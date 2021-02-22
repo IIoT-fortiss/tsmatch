@@ -19,7 +19,9 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
+import * as dhtSensorDriver from "node-dht-sensor";
 import * as sensor_config from "../sensor";
+
 
 /**
  * Handles registration of sensor objects.
@@ -29,16 +31,16 @@ export class SensorThingsController extends SensorSourceController {
     private _thing: Thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
-    // private _airQualitySensor: sensor_config.AirQualitySensor;
-    // private _soundSensor: sensor_config.SoundSensor;
+    private _airQualitySensor: sensor_config.AirQualitySensor;
+    private _soundSensor: sensor_config.SoundSensor;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
 
-        // this._airQualitySensor = new sensor_config.AirQualitySensor();
-        // this._soundSensor = new sensor_config.SoundSensor();
+        this._airQualitySensor = new sensor_config.AirQualitySensor();
+        this._soundSensor = new sensor_config.SoundSensor();
 
         this._createObjects();
         this._observeDiscover();
@@ -79,8 +81,8 @@ export class SensorThingsController extends SensorSourceController {
 
         this._registerSensor(sensor_config.humiditySensorConfig(this._thing.objectId));
         this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
-        // this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
-        // this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
+        this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
+        this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
 
         this._featureOfInterest = {
             name: "Location",
@@ -127,9 +129,13 @@ export class SensorThingsController extends SensorSourceController {
         console.log(100, " -- ", 200);
         switch (metricIndex) {
             case 0:
-                return 100;
+                return dhtSensorDriver.read(22, 4).humidity;
             case 1:
-                return 200;
+                return dhtSensorDriver.read(22, 4).temperature;
+            case 2:
+                return this._airQualitySensor._value;
+            case 3:
+                return this._soundSensor._value;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);
         }
