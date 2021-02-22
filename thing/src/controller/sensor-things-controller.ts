@@ -46,7 +46,6 @@ export class SensorThingsController extends SensorSourceController {
         this._observeDiscover();
 
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
-
     }
 
     protected createObservation(
@@ -126,7 +125,6 @@ export class SensorThingsController extends SensorSourceController {
 
     private _observation(sensorId: string): number {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
-        console.log(100, " -- ", 200);
         switch (metricIndex) {
             case 0:
                 return dhtSensorDriver.read(22, 4).humidity;
