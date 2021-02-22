@@ -1,0 +1,1 @@
+export const GET_USER_LOCALE = 'GET_USER_LOCALE'

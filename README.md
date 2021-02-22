@@ -1,4 +1,4 @@
-# Demonstrator2 
+# Demonstrator2 implementation for EFPF pilots
 
 In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses on data exchange between IIoT devices and IoT services using data mapping based on service requirements. This achieved via TSMatch component and TSMatch Application.
 
@@ -23,31 +23,18 @@ chmod +x start_broker.sh
 ```
 
 ### sensor
-
+Run with NPM:
 ```bash
-cd OPCsensor
-npm install 
-```
-
-```bash
-cd sensor
-npm install
-npm run build
-npm start  
-```
-
-```bash
-cd sensor2
+cd Thing_Temp
 npm install
 npm run build
 npm start 
 ```
-
+Run with provided docker container runner script:
 ```bash
-cd sensor3
-npm install 
-npm run build
-npm start 
+cd Thing_Temp
+chmod +x start_sensor.sh
+./start_sensor.sh
 ```
 
 ### TSMatch API
@@ -79,25 +66,3 @@ cd TSMatch_Engine
 chmod +x start_tsmatch_engine.sh
 ./start_tsmatch_engine.sh
 ```
-
-## Runtime
-
--   Upon start, the sensors are registred and advertized. The TSMatch Engine observe the registred sensors and store the sensor data(include sensor, thing, feature of interest description in the DB) 
--   Then, TSMatch App will ask you to fill in some basic service request through thecommand line, then the service request is advertized
--   The TSMatch Engine then:
-
-1.  received the service request and store the data in the DB. 
-2.  Sensors are first selected based on the feature of interest specified by the user (i.e. temperature) 
-3.  Sensors are grouped absed on the grouping defined by the user (i.e per-room)
-4.  Average value per group is then created and advertized
-
--   The TSMatch app observes advertized events about sensor selection results and shows it in the command line
-
-- comunication between TSMatch Engine and TSMatch App is through the TSMatch API which provide the following functionalities:
-
-1. Send request 
-2. Delete request 
-3. receive response based on a specific request 
-4. Advertized sensors 
-5. De-advertize sensors that go offline 
-6. Receive observations based on a specific request

@@ -1,0 +1,119 @@
+import React from 'react';
+import {
+    View,
+    Text,
+    SafeAreaView,
+    TouchableOpacity,
+    FlatList
+} from 'react-native';
+import {connect} from 'react-redux';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import BottomNavigation from "../component/BottomNavigation";
+
+// The screen that shows a describe result
+class AspectInsertResult extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = {};
+    }
+
+    componentDidMount() {
+
+    }
+
+    render() {
+        // Result of the describe request is sent from the previous describe page
+        const params = this.props.route.params;
+
+        // Create a list containing describe request results
+        const list = [];
+        if (params.aspectInsertResult) {
+            list.push(params.label + " " + this.props.messages.isMonitored);
+            list.push("\t" + params.function);
+            for (let sensor in params.sensors) {
+                list.push("\t\t" + params.sensors[sensor]);
+            }
+        } else {
+            list.push(params.label + " " + this.props.messages.isNotMonitored);
+            list.push("\t" + params.error);
+        }
+
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.describe}>
+                    {this.props.messages.describe}
+                </Text>
+                <Text style={styles.successfulAspectMonitoring}>
+                    {params.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
+                        this.props.messages.unSuccessfulAspectMonitoring}
+                </Text>
+                <FlatList data={list}
+                          keyExtractor={(item, index) => index.toString()}
+                          renderItem={({item, index}) => (
+                              <View style={styles.listView}>
+                                  <Text style={index === 0 ? styles.listHeader : ""}>
+                                      {item}
+                                  </Text>
+                              </View>)}/>
+                {!params.aspectInsertResult ?
+                    <TouchableOpacity style={styles.tryAgainButton}
+                                      onPress={() => this.props.navigation.navigate('Describe')}>
+                        <Text>{this.props.messages.tryAgain}</Text>
+                    </TouchableOpacity> : <TouchableOpacity/>
+                }
+                <View style={{flex: 7}}/>
+                <BottomNavigation navigation={this.props.navigation}/>
+            </SafeAreaView>
+        );
+    }
+}
+
+let styles = EStyleSheet.create({
+    container: {
+        flex: 10,
+        backgroundColor: "#D5D8DC"
+    },
+    describe: {
+        flex: 1,
+        textAlign: 'center',
+        margin: '10rem',
+        fontSize: '40rem',
+        fontWeight: 'bold'
+    },
+    successfulAspectMonitoring: {
+        flex: 0.5,
+        marginLeft: "15rem",
+        fontWeight: 'bold',
+        fontSize: '16rem',
+        textAlign: "center",
+        marginBottom: "20rem"
+    },
+    listHeader: {
+        color: "white",
+        backgroundColor: 'gray'
+    },
+    listView: {
+        flex: 1,
+        marginHorizontal: "15rem",
+        borderWidth: "1rem"
+    },
+    tryAgainButton: {
+        flex: 0.5,
+        borderWidth: "2rem",
+        borderRadius: "5rem",
+        width: "80rem",
+        height: "30rem",
+        alignItems: "center",
+        justifyContent: "center",
+        alignSelf: "flex-end",
+        marginRight: "15rem"
+    }
+});
+
+const mapStateToProps = (state) => ({
+    messages: state.language.messages,
+});
+
+const mapDispatchToProps = {};
+
+export default connect(mapStateToProps, mapDispatchToProps)(AspectInsertResult);

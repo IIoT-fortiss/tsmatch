@@ -1,0 +1,64 @@
+# For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
+
+# Define stages that contain groups of jobs. The stages are executed in the order given here
+# Jobs from the same stage run in parallel
+stages:
+  - build
+  # - test
+  - deploy
+
+# At the top level of the yml, you define jobs
+# It could have any name, except the reserved keywords
+build_docker:
+  # stage is defined per-job and relies on stages (see above), which is defined globally.
+  # Use stage to define which stage a job runs in, and jobs of the same stage are executed in parallel
+  stage: build
+
+  # image is used to specify a Docker image to use for the job.
+  # The image called docker:19.03.12 is used to build docker images. Often called as Docker-in-docker
+  image: docker:19.03.12
+
+  # This is needed to make the docker image building work
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+
+  # tags indicate in which runner it will run.
+  # You MUST use the bionic-group-runner-iiot for it, since it has priviledge accses rights
+  tags:
+    - bionic-group-runner-iiot
+
+  # This is needed only to build docker images
+  services:
+    - docker:19.03.12-dind
+
+  # Use before_script to define an array of commands that should run before each job, but after artifacts are restored.
+  before_script:
+    - docker login -u D2_ACCESS_TOKEN -p $CI_ACCESS_TOKEN git.fortiss.org:5001
+
+  # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
+  # A good practice is to have the scripts in files and call the files here
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-api:latest -f ./TSMatch_API/Dockerfile ./TSMatch_API
+    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-engine:latest -f ./TSMatch_Engine/Dockerfile ./TSMatch_Engine
+    - docker build -t $CI_REGISTRY_IMAGE/database:latest -f ./database/Dockerfile ./database
+    - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
+    - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/Dockerfile ./thing
+    - docker push $CI_REGISTRY_IMAGE/tsmatch-api:latest
+    - docker push $CI_REGISTRY_IMAGE/tsmatch-engine:latest
+    - docker push $CI_REGISTRY_IMAGE/database:latest
+    - docker push $CI_REGISTRY_IMAGE/broker:latest
+    - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
+
+    # run_images:
+    # stage: test
+    # image: $CI_REGISTRY_IMAGE/tsmatch-api:latest
+    # script:
+    # - docker run -d -p 5001:5001 $CI_REGISTRY_IMAGE/tsmatch-api:latest
+
+
+deploy_to_device:
+  stage: deploy
+  tags:
+    - bionic-group-runner-iiot
+  script:
+    - ping -c 4 10.0.33.1

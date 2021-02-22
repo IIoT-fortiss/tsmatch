@@ -1,0 +1,201 @@
+import init from 'react_native_mqtt';
+import uuid from 'react-native-uuid';
+import AsyncStorage from "@react-native-community/async-storage";
+import Constants from "../constant/constants";
+import store from '../config/store'
+import PushNotification from "react-native-push-notification";
+import DeviceService from "./DeviceService";
+import ObservationService from "./ObservationService";
+
+init({
+    size: 10000,
+    storageBackend: AsyncStorage,
+    defaultExpires: 1000 * 3600 * 24,
+    enableCache: true,
+    sync: {},
+});
+
+const defaultConnectOptions = {
+    reconnect: false,
+    cleanSession: true,
+    mqttVersion: 3,
+    keepAliveInterval: 60,
+    timeout: 60
+}
+
+export default class MQTTClientService {
+    static mqtt = null;
+    static QOS = 2; // exactly once
+    static RETAIN = true;
+
+    /**
+     * Connect to the mqtt broker
+     */
+    static connect() {
+        // Get constants from react-redux storage and update Constants class
+        Constants.updateConstants(store.getState().constants.constantsObject);
+        let host = Constants.constants.BROKER_URL;
+        let port = parseInt(Constants.constants.BROKER_PORT);
+        let options = {
+            userName: Constants.constants.BROKER_USERNAME,
+            password: Constants.constants.BROKER_PASSWORD
+        };
+
+        let currentTime = +new Date();
+        let clientID = currentTime + uuid.v1();
+        clientID = clientID.slice(0, 23);
+
+        this.mqtt = new Paho.MQTT.Client(host, port, clientID);
+        this.mqtt.onConnectionLost = (res) => {
+            MQTTClientService.onMQTTLost();
+        };
+        this.mqtt.onFailure = (res) => {
+            MQTTClientService.onMQTTLost();
+        }
+        this.mqtt.onMessageArrived = (message) => {
+            MQTTClientService.onMQTTMessageArrived(message);
+        };
+
+        const connectOptions = options ? options : defaultConnectOptions;
+
+        this.mqtt.connect({
+            onSuccess: MQTTClientService.onMQTTSuccess,
+            onFailure: MQTTClientService.onMQTTFailure,
+            ...connectOptions
+        });
+    }
+
+    static onMQTTSuccess = () => {
+        MQTTClientService.onMQTTConnect()
+    }
+
+    static onMQTTFailure = () => {
+        MQTTClientService.onMQTTLost()
+    }
+
+    static subscribeChannel(channel) {
+        console.log('Subscribe to channel: ', channel)
+        if (!this.mqtt || !this.mqtt.isConnected()) {
+            return;
+        }
+        this.mqtt.subscribe(channel, this.QOS);
+    }
+
+    static unsubscribeChannel(channel) {
+        console.log('Unsubscribe to channel: ', channel);
+        if (!this.mqtt || !this.mqtt.isConnected()) {
+            return;
+        }
+        this.mqtt.unsubscribe(channel);
+    }
+
+    /**
+     * Publish given payload into given channel
+     * @param channel
+     * @param payload
+     * @returns {boolean}
+     */
+    static send(channel = null, payload) {
+        console.log("Publish data to channel: ", channel, " <-- ", payload);
+        if (!this.mqtt || !this.mqtt.isConnected() || !channel || !payload) {
+            return;
+        }
+
+        this.mqtt.publish(channel, payload, this.QOS, this.RETAIN);
+    }
+
+    static close() {
+        if (this.mqtt != null) {
+            if (this.mqtt.isConnected()) {
+                clearTimeout(this.connectionTimer);
+                this.mqtt.disconnect();
+            }
+        }
+        this.mqtt = null;
+        console.log("MQTT Broker connection is closed!")
+    }
+
+    /**
+     * Triggered when a message is published
+     */
+    static onMQTTMessageArrived(message) {
+        let topic = message.destinationName;
+        let payload = JSON.parse(message.payloadString);
+
+        // handle the message according to it's topic
+        switch (topic) {
+            case Constants.constants.DISCOVERY_TOPIC:
+                DeviceService.storeDevice(payload);
+                break;
+            case Constants.constants.DEADVERTISE_TOPIC:
+                // find the deadvertised device in react redux
+                for (let i = 0; i < store.getState().device.deviceList.length; i++) {
+                    let device = store.getState().device.deviceList[i];
+                    if (device.parentObjectId === payload.objectId ||
+                        device.objectId === payload.objectId) {
+                        console.log("Device de-advertised: ", device);
+                        // remove device and all it's observation from react-redux
+                        store.dispatch({type: "REMOVE_DEVICE", device: device});
+                        store.dispatch({type: "REMOVE_OBSERVATION", objectId: device.objectId});
+                    }
+                }
+                break;
+            case Constants.constants.RESPONSE_TOPIC:
+                // save response into react redux
+                ObservationService.storeResponse(payload);
+                break;
+            case Constants.constants.OBSERVATION_TOPIC:
+                // save observation into react redux
+                console.log("Observation arrived: ", payload);
+                store.dispatch({type: "ADD_OBSERVATION", observation: payload})
+
+                let requestList = store.getState().request.requestList;
+
+                requestList.forEach(request => {
+                    // check if the observation value exceeds the previously set threshold
+                    if (request.uuid === payload.responseId) {
+                        if (payload.results > request.threshold) {
+                            console.log("Threshold exceeded! Value: ",
+                                payload.results, ", Threshold: ", request.threshold);
+                            // create push notification if it exceeds
+                            PushNotification.localNotification({
+                                channelId: "threshold", // (required) channelId, if the channel doesn't exist, it will be created with options passed above (importance, vibration, sound). Once the channel is created, the channel will not be update. Make sure your channelId is different if you change these options. If you have created a custom channel, it will apply options of the channel.
+                                vibration: 300, // vibration length in milliseconds, ignored if vibrate=false, default: 1000
+                                actions: ["Ok", "Open app"], // (Android only) See the doc for notification actions to know more
+                                invokeApp: false,
+                                title: "Threshold exceeded!", // (optional)
+                                message: "Value: " + payload.results + ", Threshold: " + request.threshold, // (required)
+                            });
+                        }
+                    }
+                });
+                break;
+            case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+                DeviceService.storeDevice(payload);
+                break;
+        }
+    }
+
+    static onMQTTLost() {
+        if (this.mqtt !== null && this.mqtt.isConnected()) {
+            return;
+        }
+
+        console.log('Connection to the broker is lost!');
+        console.log('Trying to reconnect in 10 seconds ...');
+        this.connectionTimer = setTimeout(() => {
+            MQTTClientService.connect();
+        }, 10000)
+    }
+
+    static onMQTTConnect(test) {
+        console.log('Connected to broker.');
+        this.subscribeChannel(Constants.constants.DISCOVERY_TOPIC);
+        this.subscribeChannel(Constants.constants.DEADVERTISE_TOPIC);
+        this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
+        this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
+        this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
+        this.send(Constants.constants.DISCOVERY_ALL_TOPIC, "{}");
+    }
+}
+

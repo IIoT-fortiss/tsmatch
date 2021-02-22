@@ -16,6 +16,7 @@ export class RawController extends Controller {
 
     private _rawSubject = new Subject();
     private _deleteRequest = new Subject();
+    private _AllDiscoveredSensors = new Subject();
 
     onInit() {
         super.onInit();
@@ -33,6 +34,13 @@ export class RawController extends Controller {
         this.communicationManager
             .observeRaw(process.env.TOPIC_DELETE_REQUEST)
             .subscribe(topicWithPayload => this._deleteRequest.next(topicWithPayload));
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_REQUEST_DISCOVERY_ALL)
+            .subscribe(topicWithPayload => this._AllDiscoveredSensors.next(topicWithPayload));
+    }
+
+    get AllDiscoveredSensors() {
+        return this._AllDiscoveredSensors.asObservable();
     }
 
     get deleteRequestObservable() {
@@ -71,6 +79,14 @@ export class RawController extends Controller {
             console.log("Sensor deadvertized");
             this.communicationManager
             .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
+        });
+    }
+
+    registerAllSensorDiscovery(rawAllSensorDiscovery) {
+        rawAllSensorDiscovery.subscribe((allSensorDiscovery) => {
+            console.log("All available sensor pusblished ");
+            this.communicationManager
+            .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(allSensorDiscovery));
         });
     }
 }

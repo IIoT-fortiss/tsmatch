@@ -46,7 +46,7 @@ export class Db {
      * @param options Database options
      * @param clearData if true, clear all collection data from previous runs
      */
-    public static initDatabase(options: DatabaseOptions, clearData: boolean = false): Promise<any> {
+    public static initDatabase(options: DatabaseOptions, clearData: boolean = true): Promise<any> {
         // tslint:disable-next-line: no-string-literal
         const dbcAdmin = new DbContext(options["admindb"]);
 
