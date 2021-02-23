@@ -10,7 +10,7 @@ export class AirQualitySensor {
 
     public _getSensorConfig(parentObjectId: string) {
         const airQualitySensor: Sensor = {
-            name: "CO2 Sensor ",
+            name: "CO2 Sensor",
             objectId: "51342cf4-efb9-4201-9bc1-c42acd1afac6",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",

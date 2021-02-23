@@ -10,7 +10,7 @@ export class SoundSensor {
 
     public _getSensorConfig(parentObjectId: string) {
         const soundSensor: Sensor = {
-            name: "Sound Sensor ",
+            name: "Sound Sensor",
             objectId: "cf6278f8-1ee7-4f05-99d9-3d9109b08a86",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",

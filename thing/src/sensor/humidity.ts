@@ -2,7 +2,7 @@ import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "
 
 export default function getHumiditySensorConfig(parentObjectId: string) {
     const humiditySensor: Sensor = {
-        name: "Humidity Sensor ",
+        name: "Humidity Sensor",
         objectId: "73d280a6-103e-4762-8436-da0381b8d698",
         objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
         coreType: "CoatyObject",

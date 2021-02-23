@@ -15,7 +15,7 @@ export default class DeviceService {
             return <Icon name="water" size={50}/>;
         } else if (name.toLowerCase().includes("sound")) {
             return <Icon name="sound" size={50}/>;
-        } else if (name.toLowerCase().includes("air-quality")) {
+        } else if (name.toLowerCase().includes("co2")) {
             return <Icon name="air" size={50}/>;
         } else {
             return <Icon name="help" size={50}/>;
