@@ -20,6 +20,8 @@ RUN adduser -D mosquitto
 RUN git clone https://github.com/eclipse/mosquitto.git && \
     cd mosquitto && \
     sed -i.bak s/WITH_WEBSOCKETS:=no/WITH_WEBSOCKETS:=yes/g config.mk && \
+    sed -i.bak s/WITH_CJSON:=yes/WITH_CJSON:=no/g config.mk && \
+    sed -i.bak s/WITH_DOCS:=yes/WITH_DOCS:=no/g config.mk && \
     make; exit 0 && \
     make test; exit 0 && \
     make install; exit 0 && \
