@@ -1,5 +1,6 @@
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
+import { v4 as uuidv4 } from "uuid";
 
 export class SoundSensor {
     _value: number = 0;
@@ -11,7 +12,7 @@ export class SoundSensor {
     public _getSensorConfig(parentObjectId: string) {
         const soundSensor: Sensor = {
             name: "Sound Sensor",
-            objectId: "cf6278f8-1ee7-4f05-99d9-3d9109b08a86",
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring sound intensity`,

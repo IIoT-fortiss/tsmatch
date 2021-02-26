@@ -21,7 +21,7 @@ import {
 } from "@coaty/core/sensor-things";
 import * as dhtSensorDriver from "node-dht-sensor";
 import * as sensor_config from "../sensor";
-
+import { v4 as uuidv4 } from "uuid";
 
 /**
  * Handles registration of sensor objects.
@@ -67,13 +67,12 @@ export class SensorThingsController extends SensorSourceController {
         this._sensorsArray = [];
         this._thing = {
             name: "Environment monitoring Thing",
-            objectId: "d946898c-89d8-4004-84c4-6da172db4e79",
-            // objectId: this.runtime.newUuid(),
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure the air quality",
-            // locationId: this._featureOfInterest.objectId,
+            locationId: this._featureOfInterest.objectId,
         };
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
@@ -85,8 +84,7 @@ export class SensorThingsController extends SensorSourceController {
 
         this._featureOfInterest = {
             name: "Location",
-            objectId: "69bb8c42-247a-41e1-8347-66c7d9d16bd5",
-            // objectId: this.runtime.newUuid(),
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
@@ -127,12 +125,16 @@ export class SensorThingsController extends SensorSourceController {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
         switch (metricIndex) {
             case 0:
+                console.log("Humidity: ", dhtSensorDriver.read(22, 4).humidity);
                 return dhtSensorDriver.read(22, 4).humidity;
             case 1:
+                console.log("Temperature: ", dhtSensorDriver.read(22, 4).temperature);
                 return dhtSensorDriver.read(22, 4).temperature;
             case 2:
+                console.log("Air Quality: ", this._airQualitySensor._value);
                 return this._airQualitySensor._value;
             case 3:
+                console.log("Sound: ", this._soundSensor._value);
                 return this._soundSensor._value;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);

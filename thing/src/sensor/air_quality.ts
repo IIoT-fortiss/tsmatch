@@ -1,5 +1,6 @@
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
+import { v4 as uuidv4 } from "uuid";
 
 export class AirQualitySensor {
     _value: number = 0;
@@ -11,7 +12,7 @@ export class AirQualitySensor {
     public _getSensorConfig(parentObjectId: string) {
         const airQualitySensor: Sensor = {
             name: "CO2 Sensor",
-            objectId: "51342cf4-efb9-4201-9bc1-c42acd1afac6",
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring CO2 levels`,
