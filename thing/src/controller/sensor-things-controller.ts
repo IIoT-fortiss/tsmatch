@@ -138,6 +138,9 @@ export class SensorThingsController extends SensorSourceController {
             case 3:
                 console.log("Sound: ", this._soundSensor._value);
                 return this._soundSensor._value;
+            case 4:
+                console.log("Particulate: ", this._particulateSensor._value);
+                return this._particulateSensor._value;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);
         }
