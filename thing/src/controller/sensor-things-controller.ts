@@ -125,12 +125,16 @@ export class SensorThingsController extends SensorSourceController {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
         switch (metricIndex) {
             case 0:
+                console.log("Humidity: ", dhtSensorDriver.read(22, 4).humidity);
                 return dhtSensorDriver.read(22, 4).humidity;
             case 1:
+                console.log("Temperature: ", dhtSensorDriver.read(22, 4).temperature);
                 return dhtSensorDriver.read(22, 4).temperature;
             case 2:
+                console.log("Air Quality: ", this._airQualitySensor._value);
                 return this._airQualitySensor._value;
             case 3:
+                console.log("Sound: ", this._soundSensor._value);
                 return this._soundSensor._value;
             default:
                 throw new TypeError("There are only three metrics. Got index " + metricIndex);
