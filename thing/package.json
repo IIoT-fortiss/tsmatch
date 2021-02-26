@@ -16,6 +16,7 @@
         "@coaty/core": "^2.0.0",
         "dotenv": "^8.2.0",
         "node-dht-sensor": "^0.4.3",
+        "uuid": "^8.3.2",
         "prompts": "^2.3.1",
         "rxjs": "^6.5.4"
     },

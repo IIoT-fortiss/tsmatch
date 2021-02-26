@@ -1,9 +1,10 @@
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
+import { v4 as uuidv4 } from "uuid";
 
 export default function getTemperatureSensorConfig(parentObjectId: string) {
     const temperatureSensor: Sensor = {
         name: "Temperature Sensor",
-        objectId: "f0b82b67-4379-4752-b632-c5ac1ccb8748",
+        objectId: uuidv4(),
         objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
         coreType: "CoatyObject",
         description: `Sensor measuring temperature values`,

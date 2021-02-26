@@ -1,9 +1,10 @@
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
+import { v4 as uuidv4 } from "uuid";
 
 export default function getHumiditySensorConfig(parentObjectId: string) {
     const humiditySensor: Sensor = {
         name: "Humidity Sensor",
-        objectId: "73d280a6-103e-4762-8436-da0381b8d698",
+        objectId: uuidv4(),
         objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
         coreType: "CoatyObject",
         description: `Sensor measuring the relative humidity levels`,

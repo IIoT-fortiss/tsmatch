@@ -67,13 +67,12 @@ export class SensorThingsController extends SensorSourceController {
         this._sensorsArray = [];
         this._thing = {
             name: "Environment monitoring Thing",
-            objectId: "d946898c-89d8-4004-84c4-6da172db4e79",
-            // objectId: this.runtime.newUuid(),
+            objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure the air quality",
-            // locationId: this._featureOfInterest.objectId,
+            locationId: this._featureOfInterest.objectId,
         };
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
@@ -85,8 +84,7 @@ export class SensorThingsController extends SensorSourceController {
 
         this._featureOfInterest = {
             name: "Location",
-            objectId: "69bb8c42-247a-41e1-8347-66c7d9d16bd5",
-            // objectId: this.runtime.newUuid(),
+            objectId: this.runtime.newUuid(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
