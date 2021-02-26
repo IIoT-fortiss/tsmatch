@@ -21,7 +21,7 @@ import {
 } from "@coaty/core/sensor-things";
 import * as dhtSensorDriver from "node-dht-sensor";
 import * as sensor_config from "../sensor";
-
+import { v4 as uuidv4 } from "uuid";
 
 /**
  * Handles registration of sensor objects.
@@ -67,7 +67,7 @@ export class SensorThingsController extends SensorSourceController {
         this._sensorsArray = [];
         this._thing = {
             name: "Environment monitoring Thing",
-            objectId: this.runtime.newUuid(),
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
@@ -84,7 +84,7 @@ export class SensorThingsController extends SensorSourceController {
 
         this._featureOfInterest = {
             name: "Location",
-            objectId: this.runtime.newUuid(),
+            objectId: uuidv4(),
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",
