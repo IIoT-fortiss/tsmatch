@@ -10,8 +10,8 @@ RUN apk add tzdata && \
 # update. upgrade packages and install nodejs and npm
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache python make g++ nodejs npm
-
+    apk add --no-cache python python3-pip make g++ nodejs npm && \
+    pip3 install setuptools wheel pyserial adafruit-io
 # copy sensor files
 COPY . .
 

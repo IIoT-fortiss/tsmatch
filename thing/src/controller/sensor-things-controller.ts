@@ -21,7 +21,6 @@ import {
 } from "@coaty/core/sensor-things";
 import * as dhtSensorDriver from "node-dht-sensor";
 import * as sensor_config from "../sensor";
-import { v4 as uuidv4 } from "uuid";
 
 /**
  * Handles registration of sensor objects.
@@ -33,6 +32,7 @@ export class SensorThingsController extends SensorSourceController {
     private _featureOfInterest: FeatureOfInterest;
     private _airQualitySensor: sensor_config.AirQualitySensor;
     private _soundSensor: sensor_config.SoundSensor;
+    private _particulateSensor: sensor_config.NovaParticulateSensor;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
 
@@ -41,6 +41,7 @@ export class SensorThingsController extends SensorSourceController {
 
         this._airQualitySensor = new sensor_config.AirQualitySensor();
         this._soundSensor = new sensor_config.SoundSensor();
+        this._particulateSensor = new sensor_config.NovaParticulateSensor();
 
         this._createObjects();
         this._observeDiscover();
@@ -67,7 +68,7 @@ export class SensorThingsController extends SensorSourceController {
         this._sensorsArray = [];
         this._thing = {
             name: "Environment monitoring Thing",
-            objectId: uuidv4(),
+            objectId: "d37695f9-8eda-40ce-a2b2-0298abf137c6",
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
@@ -81,10 +82,11 @@ export class SensorThingsController extends SensorSourceController {
         this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
         this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
         this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
+        this._registerSensor(this._particulateSensor._getSensorConfig(this._thing.objectId));
 
         this._featureOfInterest = {
             name: "Location",
-            objectId: uuidv4(),
+            objectId: "0814c659-e3cf-4246-a300-7c44a3698be9",
             objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
             coreType: "CoatyObject",
             description: "The location of the Thing",

@@ -1,6 +1,6 @@
 import serial
 import time
-from ADAfruit_IO import Client
+from Adafruit_IO import Client
 
 ser = serial.Serial('/dev/ttyUSB0')
 
@@ -8,17 +8,13 @@ ser = serial.Serial('/dev/ttyUSB0')
 class NovaAirQualitySensor:
     # taken from official raspberry pi tutorials: // https://www.raspberrypi.org/app/uploads/2019/07/carbon.png
     def air_quality(self):
-        while True:
-            data = []
-            for index in range(0, 10):
-                datum = ser.read()
-                data.append(datum)
+        data = []
+        for index in range(0, 10):
+            datum = ser.read()
+            data.append(datum)
 
-            pmtwofive = int.from_bytes(b''.join(data[2:4]), byteorder='little') / 10
-            pmten = int.from_bytes(b''.join(data[2:4]), byteorder='little') / 10
-            print(pmtwofive)
-            print(pmten)
-            return pmtwofive
+        pmtwofive = int.from_bytes(b''.join(data[2:4]), byteorder='little') / 10
+        return pmtwofive
 
 
 def main():

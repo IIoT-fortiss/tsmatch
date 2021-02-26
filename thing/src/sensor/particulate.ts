@@ -22,9 +22,9 @@ export class NovaParticulateSensor {
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "CO2 concentration",
-                description: "The concentration of CO2 in the air ",
-                definition: "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+                name: "Particulate density sensor",
+                description: "Collects particulates in the air and measures density",
+                definition: "https://aqicn.org/sensor/sds011/",
             },
             parentObjectId: parentObjectId,
             encodingType: SensorEncodingTypes.UNDEFINED,
