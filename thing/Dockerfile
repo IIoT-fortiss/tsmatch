@@ -10,7 +10,7 @@ RUN apk add tzdata && \
 # update. upgrade packages and install nodejs and npm
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache python3 py3-pip make g++ nodejs npm && \
+    apk add --no-cache python3 py3-pip python3-dev make g++ nodejs npm curl sudo bash git && \
     pip3 install setuptools wheel pyserial adafruit-io
 
 # install grove sensors' (air quality and sound) drivers

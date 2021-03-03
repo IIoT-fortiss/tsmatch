@@ -41,7 +41,7 @@ export class NovaParticulateSensor {
     private _listenSensorData() {
         const airQualitySensor = spawn("python3", [__dirname + "/../../driver/nova_particulate_sensor.py"]);
         airQualitySensor.stdout.on("data", (data) => {
-            this._value = parseFloat(new Buffer(data).toString());
+            this._value = parseFloat(Buffer.from(data).toString());
         });
     }
 }
