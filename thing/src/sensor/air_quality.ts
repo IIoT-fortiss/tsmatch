@@ -1,6 +1,5 @@
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
-import { v4 as uuidv4 } from "uuid";
 
 export class AirQualitySensor {
     _value: number = 0;
@@ -12,7 +11,7 @@ export class AirQualitySensor {
     public _getSensorConfig(parentObjectId: string) {
         const airQualitySensor: Sensor = {
             name: "CO2 Sensor",
-            objectId: uuidv4(),
+            objectId: "78787fe1-e39e-4f23-b2ae-60d9aa857f9c",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
             description: `Sensor measuring CO2 levels`,
@@ -40,9 +39,9 @@ export class AirQualitySensor {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
+        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {
-            this._value = parseFloat(new Buffer(data).toString());
+            this._value = parseFloat(Buffer.from(data).toString());
         });
     }
 }
