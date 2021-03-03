@@ -146,7 +146,5 @@ export class SensorThingsController extends SensorSourceController {
             default:
                 throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
         }
-
-        return 100;
     }
 }
