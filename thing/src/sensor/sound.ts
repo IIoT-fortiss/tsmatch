@@ -34,8 +34,12 @@ export class SoundSensor {
         return soundSensor;
     }
 
+    public _getValue() {
+        return this._value;
+    }
+
     private _listenSensorData() {
-        const soundSensor = spawn("python", [__dirname + "/../../driver/grove_sound_sensor.py", "0"]);
+        const soundSensor = spawn("python3", [__dirname + "/../../driver/grove_sound_sensor.py", "0"]);
         soundSensor.stdout.on("data", (data) => {
             this._value = parseFloat(new Buffer(data).toString());
         });

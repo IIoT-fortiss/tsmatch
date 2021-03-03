@@ -73,8 +73,9 @@ export class SensorThingsController extends SensorSourceController {
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
             description: "A device that can measure the air quality",
-            locationId: this._featureOfInterest.objectId,
+            // locationId: this._featureOfInterest.objectId,
         };
+
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
@@ -98,6 +99,7 @@ export class SensorThingsController extends SensorSourceController {
                 room: "1",
             },
         };
+
         this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
     }
@@ -133,16 +135,18 @@ export class SensorThingsController extends SensorSourceController {
                 console.log("Temperature: ", dhtSensorDriver.read(22, 4).temperature);
                 return dhtSensorDriver.read(22, 4).temperature;
             case 2:
-                console.log("Air Quality: ", this._airQualitySensor._value);
-                return this._airQualitySensor._value;
+                console.log("Air Quality: ", this._airQualitySensor._getValue());
+                return this._airQualitySensor._getValue();
             case 3:
-                console.log("Sound: ", this._soundSensor._value);
-                return this._soundSensor._value;
+                console.log("Sound: ", this._soundSensor._getValue());
+                return this._soundSensor._getValue();
             case 4:
-                console.log("Particulate: ", this._particulateSensor._value);
-                return this._particulateSensor._value;
+                console.log("Particulate: ", this._particulateSensor._getValue());
+                return this._particulateSensor._getValue();
             default:
-                throw new TypeError("There are only three metrics. Got index " + metricIndex);
+                throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
         }
+
+        return 100;
     }
 }

@@ -1,5 +1,6 @@
 import serial
 import time
+import sys
 from Adafruit_IO import Client
 
 ser = serial.Serial('/dev/ttyUSB0')
@@ -22,7 +23,7 @@ def main():
 
     print('Detecting air quality with nova sensor...')
     while True:
-        print(format(sensor.air_quality))
+        print(format(sensor.air_quality()))
         time.sleep(1)
         sys.stdout.flush()
 

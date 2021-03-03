@@ -39,7 +39,7 @@ export class AirQualitySensor {
     }
 
     private _listenSensorData() {
-        const airQualitySensor = spawn("python", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
+        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {
             this._value = parseFloat(new Buffer(data).toString());
         });
