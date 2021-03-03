@@ -14,7 +14,7 @@ export class NovaParticulateSensor {
             objectId: "29e7e27e-36c5-422a-8628-713e408d4dd2",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Sensor measuring particulate matter in the air`,
             unitOfMeasurement: {
                 name: "Microgram per meter cube",
                 symbol: "µg/m3",
