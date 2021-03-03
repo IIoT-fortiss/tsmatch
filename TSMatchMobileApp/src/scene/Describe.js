@@ -357,7 +357,7 @@ class Describe extends React.Component {
 
         // Create a picker from list of area of interests
         let areaOfInterestItems = areaOfInterest.map((s, i) => {
-            return <Picker.Item key={i} value={i} label={s}/>
+            return <Picker.Item key={i} value={s} label={s}/>
         });
 
         let detailedAspectViewItems = [];
@@ -394,7 +394,9 @@ class Describe extends React.Component {
                 <Picker
                     mode="dropdown"
                     selectedValue={this.state.areaOfInterest}
-                    onValueChange={(itemValue) => this.setState({areaOfInterest: itemValue})}>
+                    onValueChange={(itemValue) => {
+                        this.setState({areaOfInterest: itemValue});
+                    }}>
                     {areaOfInterestItems}
                 </Picker>
             </View>
@@ -450,7 +452,7 @@ class Describe extends React.Component {
                     <View style={styles.monitoredAspectsView}>
                         <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
                         <ScrollView
-                            nestedScrollEnabled = {true}
+                            nestedScrollEnabled={true}
                             style={styles.monitoredAspectList}>
                             {this.state.monitoredAspectList.map((item, index) => {
                                 return (
