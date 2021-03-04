@@ -109,10 +109,12 @@ class Describe extends React.Component {
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
+        let aspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
+
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
             let response = this.props.responseList[i];
-            if (response.parentObject === request.uuid) {
+            if (response.parentObject === request.uuid || response.parentObject.objectId === request.uuid) {
                 if (response.name !== "groupingNotPossible") {
                     // extract list of sensors used to process describe request
                     let sensorList = [];
@@ -131,7 +133,7 @@ class Describe extends React.Component {
                     // navigate to describe result page with success message
                     this.props.navigation.navigate("AspectInsertResult", {
                         aspectInsertResult: true,
-                        label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                        label: aspectTypes.get(this.state.selectedMeasurementType),
                         type: this.state.selectedMeasurementType,
                         function: this.props.messages.meanFunction,
                         sensors: sensorList
@@ -143,7 +145,7 @@ class Describe extends React.Component {
                     this.props.navigation.navigate("AspectInsertResult", {
                         aspectInsertResult: false,
                         type: this.state.selectedMeasurementType,
-                        label: this.state.selectedMeasurementType,
+                        label: aspectTypes.get(this.state.selectedMeasurementType),
                         error: "Grouping is not possible"
                     });
                     return;
@@ -161,7 +163,7 @@ class Describe extends React.Component {
             this.props.navigation.navigate("AspectInsertResult", {
                 aspectInsertResult: false,
                 type: this.state.selectedMeasurementType,
-                label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                label: aspectTypes.get(this.state.selectedMeasurementType),
                 error: "Couldn't receive any response from the broker!"
             });
         }
@@ -502,7 +504,7 @@ let styles = EStyleSheet.create({
         justifyContent: "center",
         fontSize: "14rem"
     },
-    aspectTextInputView:{
+    aspectTextInputView: {
         width: "150rem",
         height: "40rem",
         borderWidth: "1rem",
