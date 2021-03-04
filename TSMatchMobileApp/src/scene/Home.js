@@ -76,7 +76,7 @@ class Home extends React.Component {
                         {/* Create a row of key-value pairs for each of the constants */}
                         {Object.keys(settingsElements).map((key) => (
                             // First, show only broker settings unless user clicked on advanced settings
-                            key.includes("BROKER") || this.state.showAdvancedSettings ?
+                            !key.includes("version") && (key.includes("BROKER") || this.state.showAdvancedSettings) ?
                                 <View key={key} style={styles.inputItem}>
                                     <Text style={styles.settingsKeyText}>
                                         {key.split("_").join(" ") + ": "}
