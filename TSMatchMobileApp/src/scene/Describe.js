@@ -21,8 +21,7 @@ class Describe extends React.Component {
             updateSchedule: this.props.messages.everyDay,
             areaOfInterest: this.props.messages.perRoom,
             threshold: "30",
-            selectedMeasurementType: "environment",
-            selectedMeasurementTypeDetail: "temperature",
+            selectedMeasurementType: "temperature",
             selectedMonitoringAspect: "places",
             selectedMonitoringAspectDetail: "environment",
             selectedDomain: "buildingManagement",
@@ -81,7 +80,7 @@ class Describe extends React.Component {
 
         // create a request object
         let request = {
-            "featureOfInterest": this.state.selectedMeasurementTypeDetail,
+            "featureOfInterest": this.state.selectedMeasurementType,
             "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
             "threshold": this.state.threshold,
             "creatorId": Constants.constants.CREATOR_ID,
@@ -110,10 +109,12 @@ class Describe extends React.Component {
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
+        let aspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
+
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
             let response = this.props.responseList[i];
-            if (response.parentObject === request.uuid) {
+            if (response.parentObject === request.uuid || response.parentObject.objectId === request.uuid) {
                 if (response.name !== "groupingNotPossible") {
                     // extract list of sensors used to process describe request
                     let sensorList = [];
@@ -132,7 +133,7 @@ class Describe extends React.Component {
                     // navigate to describe result page with success message
                     this.props.navigation.navigate("AspectInsertResult", {
                         aspectInsertResult: true,
-                        label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                        label: aspectTypes.get(this.state.selectedMeasurementType),
                         type: this.state.selectedMeasurementType,
                         function: this.props.messages.meanFunction,
                         sensors: sensorList
@@ -144,7 +145,7 @@ class Describe extends React.Component {
                     this.props.navigation.navigate("AspectInsertResult", {
                         aspectInsertResult: false,
                         type: this.state.selectedMeasurementType,
-                        label: this.state.selectedMeasurementType,
+                        label: aspectTypes.get(this.state.selectedMeasurementType),
                         error: "Grouping is not possible"
                     });
                     return;
@@ -162,7 +163,7 @@ class Describe extends React.Component {
             this.props.navigation.navigate("AspectInsertResult", {
                 aspectInsertResult: false,
                 type: this.state.selectedMeasurementType,
-                label: this.measurementTypes.get(this.state.selectedMeasurementType),
+                label: aspectTypes.get(this.state.selectedMeasurementType),
                 error: "Couldn't receive any response from the broker!"
             });
         }
@@ -219,9 +220,10 @@ class Describe extends React.Component {
     // Create a monitored aspect list item, $(temperature) aspect $(perRoom) with $(30) $(celcius) threshold.
     getMonitoredAspectListText(response) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
+        let aspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
         this.props.requestList.forEach((request) => {
             if (request.uuid === response.parentObject) {
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", this.detailedAspectTypes.get(response.featureOfInterest));
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", aspectTypes.get(response.featureOfInterest));
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
@@ -350,33 +352,25 @@ class Describe extends React.Component {
     }
 
     getDescribeSentenceCardView() {
-        const unitOfMeasurement = MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementTypeDetail);
+        const unitOfMeasurement = MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType);
         const areaOfInterest = this.getAreaOfInterestList();
 
         let measurementTypeSentence = this.props.messages.measurementTypeSentence.split("$");
 
         // Create a picker from list of area of interests
         let areaOfInterestItems = areaOfInterest.map((s, i) => {
-            return <Picker.Item key={i} value={i} label={s}/>
+            return <Picker.Item key={i} value={s} label={s}/>
         });
-
-        let detailedAspectViewItems = [];
-        this.detailedAspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
-        this.detailedAspectTypes.forEach(((value, key) => {
-            detailedAspectViewItems.push(<Picker.Item label={value} key={key} value={key}/>);
-        }));
 
         // Create a picker from list of aspects
         let detailedAspectView = (
-            <View style={styles.aspectPicker}>
-                <Picker
-                    mode="dropdown"
-                    selectedValue={this.state.selectedMeasurementTypeDetail}
-                    onValueChange={(itemValue, itemPosition) => {
-                        this.setState({selectedMeasurementTypeDetail: itemValue});
-                    }}>
-                    {detailedAspectViewItems}
-                </Picker>
+            <View style={styles.aspectTextInputView}>
+                <TextInput
+                    style={styles.aspectTextInput}
+                    value={this.state.selectedMeasurementType} onChangeText={(text) => {
+                    this.setState({selectedMeasurementType: text});
+                }}>
+                </TextInput>
             </View>
         );
 
@@ -394,7 +388,9 @@ class Describe extends React.Component {
                 <Picker
                     mode="dropdown"
                     selectedValue={this.state.areaOfInterest}
-                    onValueChange={(itemValue) => this.setState({areaOfInterest: itemValue})}>
+                    onValueChange={(itemValue) => {
+                        this.setState({areaOfInterest: itemValue});
+                    }}>
                     {areaOfInterestItems}
                 </Picker>
             </View>
@@ -450,7 +446,7 @@ class Describe extends React.Component {
                     <View style={styles.monitoredAspectsView}>
                         <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
                         <ScrollView
-                            nestedScrollEnabled = {true}
+                            nestedScrollEnabled={true}
                             style={styles.monitoredAspectList}>
                             {this.state.monitoredAspectList.map((item, index) => {
                                 return (
@@ -502,6 +498,18 @@ let styles = EStyleSheet.create({
         width: "50rem",
         height: "35rem",
         borderWidth: "1rem",
+    },
+    aspectTextInput: {
+        textAlign: "center",
+        justifyContent: "center",
+        fontSize: "14rem"
+    },
+    aspectTextInputView: {
+        width: "150rem",
+        height: "40rem",
+        borderWidth: "1rem",
+        justifyContent: "center",
+        marginVertical: '5rem'
     },
     thresholdTextInput: {
         textAlign: "center",

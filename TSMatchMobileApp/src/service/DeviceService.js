@@ -1,5 +1,6 @@
 import React from "react";
 import Icon from "react-native-vector-icons/Entypo";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
 
 export default class DeviceService {
@@ -15,8 +16,10 @@ export default class DeviceService {
             return <Icon name="water" size={50}/>;
         } else if (name.toLowerCase().includes("sound")) {
             return <Icon name="sound" size={50}/>;
-        } else if (name.toLowerCase().includes("co2") || name.toLowerCase().includes("particulate")) {
+        } else if (name.toLowerCase().includes("co2")) {
             return <Icon name="air" size={50}/>;
+        } else if (name.toLowerCase().includes("particulate")) {
+            return <MaterialCommunityIcons name="air-filter" size={50}/>
         } else {
             return <Icon name="help" size={50}/>;
         }
