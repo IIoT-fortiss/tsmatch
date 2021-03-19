@@ -1,13 +1,14 @@
 import React from 'react';
-import {View, Text, ScrollView, SafeAreaView, FlatList} from 'react-native';
+import {View, Text, ScrollView, SafeAreaView} from 'react-native';
 import {connect} from 'react-redux';
 import BottomNavigation from "../component/BottomNavigation";
-import EStyleSheet, {value} from 'react-native-extended-stylesheet';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import {LineChart, Grid, YAxis} from 'react-native-svg-charts'
 import store from "../config/store";
 import _ from "underscore";
 import AspectService from "../service/AspectService";
 import ObservationService from "../service/ObservationService";
+import * as Colors from '../constant/string/Colors';
 
 // Updates screen
 class Updates extends React.Component {
@@ -99,8 +100,8 @@ class Updates extends React.Component {
                         data={observations.values}
                         contentInset={contentInset}
                         svg={{
-                            fill: 'black',
-                            fontSize: 10,
+                            fill: Colors.blue,
+                            fontSize: 12,
                         }}
                         numberOfTicks={10}
                         formatLabel={(value) => value}
@@ -108,7 +109,7 @@ class Updates extends React.Component {
                     <LineChart
                         style={styles.lineChart}
                         data={observations.values}
-                        svg={{stroke: 'black'}}
+                        svg={{stroke: Colors.blue}}
                         contentInset={contentInset}
                     >
                         <Grid/>
@@ -138,30 +139,36 @@ class Updates extends React.Component {
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     updates: {
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     pageDescription: {
         textAlign: 'center',
         fontSize: '16rem',
-        marginHorizontal: '15rem'
+        marginHorizontal: '15rem',
+        color: Colors.blue
     },
     graphTitle: {
         textAlign: 'center',
         marginTop: '10rem',
         fontSize: '15rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     graph: {
         flexDirection: "row",
         marginHorizontal: "15rem",
         height: "200rem",
-        width: "340rem"
+        width: "340rem",
+        padding: "10rem",
+        marginTop: "10rem",
+        backgroundColor: Colors.light_blue
     },
     lineChart: {
         flex: 1,

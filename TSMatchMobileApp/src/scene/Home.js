@@ -3,10 +3,8 @@ import {View, Text, Image, TouchableOpacity, Modal, ScrollView, TextInput, Toast
 import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Constants from "../constant/constants";
+import * as Colors from "../constant/string/Colors";
 import Feather from "react-native-vector-icons/Feather";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
-import AntDesign from "react-native-vector-icons/AntDesign";
-import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import MQTTClientService from "../service/MQTTClientService";
 import {Tooltip} from "react-native-elements";
 
@@ -137,11 +135,15 @@ class Home extends React.Component {
                         <Tooltip
                             skipAndroidStatusBar={true}
                             withOverlay={false}
+                            backgroundColor={Colors.light_blue}
                             popover={
-                                <Text>{this.state.brokerState ? this.props.messages.connectedToBroker : this.props.messages.disconnectedToBroker}</Text>}>
+                                <Text style={styles.brokerStatusText}>
+                                    {this.state.brokerState ? this.props.messages.connectedToBroker : this.props.messages.disconnectedToBroker}
+                                </Text>}>
                             {this.state.brokerState ?
-                                <AntDesign name="check" size={40}/> :
-                                <AntDesign name="close" size={40}/>
+                                <Image source={require("../asset/image/check.png")} style={styles.brokerStatusIcon}/> :
+                                <Image source={require("../asset/image/exclamation.png")}
+                                       style={styles.brokerStatusIcon}/>
                             }
                         </Tooltip>
                     </View>
@@ -163,37 +165,28 @@ class Home extends React.Component {
                 <View style={styles.navigations}>
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Discover')}>
-                            <MaterialCommunityIcons name="telescope" size={60}/>
+                            <Image source={require("../asset/image/discover.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
                         <Text style={styles.navigationItemTitle}>
                             {this.props.messages.discover}
-                        </Text>
-                        <Text style={styles.navigationItemDescription}>
-                            {this.props.messages.discoverDefinition}
                         </Text>
                     </View>
 
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Describe')}>
-                            <MaterialIcons name="article" size={60}/>
+                            <Image source={require("../asset/image/describe.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
                         <Text style={styles.navigationItemTitle}>
                             {this.props.messages.describe}
-                        </Text>
-                        <Text style={styles.navigationItemDescription}>
-                            {this.props.messages.describeDefinition}
                         </Text>
                     </View>
 
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Updates')}>
-                            <AntDesign name="linechart" size={60}/>
+                            <Image source={require("../asset/image/graph.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
                         <Text style={styles.navigationItemTitle}>
                             {this.props.messages.getUpdates}
-                        </Text>
-                        <Text style={styles.navigationItemDescription}>
-                            {this.props.messages.getUpdatesDefinition}
                         </Text>
                     </View>
                 </View>
@@ -201,7 +194,7 @@ class Home extends React.Component {
                 <TouchableOpacity style={styles.settingsIcon} onPress={() => {
                     this.setState({settingsModalVisible: true});
                 }}>
-                    <Feather name="settings" size={40}/>
+                    <Feather name="settings" color={Colors.blue} size={40}/>
                 </TouchableOpacity>
                 <Text style={styles.versionText}>
                     {"Version: " + Constants.constants.version}
@@ -215,7 +208,8 @@ let styles = EStyleSheet.create({
     container: {
         flex: 1,
         flexDirection: 'column',
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF",
+        fontFamily: "museo-sans"
     },
     topView: {
         flexDirection: "row"
@@ -239,31 +233,26 @@ let styles = EStyleSheet.create({
     appTitleShortText: {
         fontSize: "40rem",
         textAlign: 'center',
-        fontWeight: 'bold'
-    },
-    howtoUseApp: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center'
+        fontWeight: 'bold',
+        color: Colors.blue,
+        fontFamily: "Verdana"
     },
     fullAppTitle: {
         textAlign: 'center',
-        fontSize: "16rem",
-        fontWeight: "bold"
-    },
-    howtoUseAppDescriptionView: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center'
-    },
-    howtoUseAppDescription: {
-        textAlign: 'center',
-        fontSize: "12rem"
+        fontSize: "25rem",
+        fontWeight: "bold",
+        color: Colors.blue,
+        fontFamily: "MuseoSans"
     },
     navigations: {
         flex: 2,
+        marginTop: "80rem",
         justifyContent: 'center',
         flexDirection: 'row'
+    },
+    navigationIcon: {
+        width: "100rem",
+        height: "100rem"
     },
     navigationItem: {
         marginVertical: "40rem",
@@ -276,21 +265,21 @@ let styles = EStyleSheet.create({
     },
     navigationItemTitle: {
         fontWeight: 'bold',
-        fontSize: "16rem"
-    },
-    navigationItemDescription: {
-        marginTop: "20rem",
-        fontSize: "12rem",
-        textAlign: 'center'
+        fontSize: "16rem",
+        marginTop: "10rem",
+        color: Colors.blue
     },
     settingsIcon: {
         alignItems: "flex-end",
-        margin: "25rem"
+        marginRight: "20rem",
+        marginBottom: "10rem"
     },
     settingsModal: {
         marginTop: "20rem",
         backgroundColor: "white",
         borderRadius: "10rem",
+        borderColor: Colors.blue,
+        borderWidth: "1rem",
         width: "350rem",
         height: "360rem",
         flexDirection: "column",
@@ -302,21 +291,25 @@ let styles = EStyleSheet.create({
         marginVertical: "20rem"
     },
     cancelButton: {
-        backgroundColor: "gray",
+        backgroundColor: Colors.light_blue,
+        borderColor: Colors.blue,
+        borderWidth: "1rem",
         width: "100rem",
         textAlign: "center",
         marginHorizontal: "20rem",
         padding: "5rem",
-        color: "white",
+        color: Colors.blue,
         borderRadius: "10rem"
     },
     saveButton: {
-        backgroundColor: "gray",
+        backgroundColor: Colors.light_blue,
+        borderColor: Colors.blue,
+        borderWidth: "1rem",
         width: "100rem",
         textAlign: "center",
         marginHorizontal: "20rem",
         padding: "5rem",
-        color: "white",
+        color: Colors.blue,
         borderRadius: "10rem",
     },
     centeredView: {
@@ -325,12 +318,14 @@ let styles = EStyleSheet.create({
     },
     settingsKeyText: {
         width: "130rem",
-        fontSize: "12rem"
+        fontSize: "12rem",
+        color: Colors.blue
     },
     settingsInput: {
         fontSize: "12rem",
         borderBottomWidth: "1rem",
-        width: "200rem"
+        width: "200rem",
+        color: Colors.blue
     },
     inputItem: {
         alignItems: "center",
@@ -343,7 +338,7 @@ let styles = EStyleSheet.create({
         margin: "15rem"
     },
     advancedSettingsText: {
-        color: "blue",
+        color: Colors.blue,
         fontSize: "14rem"
     },
     settingsHeaderView: {
@@ -352,7 +347,8 @@ let styles = EStyleSheet.create({
     },
     settingsHeaderText: {
         fontSize: "20rem",
-        textAlign: "center"
+        textAlign: "center",
+        color: Colors.blue
     },
     brokerIcon: {
         alignItems: "flex-start",
@@ -361,7 +357,16 @@ let styles = EStyleSheet.create({
     versionText: {
         fontSize: "10rem",
         marginHorizontal: "15rem",
-        marginBottom: "15rem"
+        marginBottom: "15rem",
+        color: Colors.blue
+    },
+    brokerStatusIcon: {
+        width: "30rem",
+        height: "30rem",
+    },
+    brokerStatusText: {
+        fontSize: "12rem",
+        color: Colors.blue
     }
 })
 

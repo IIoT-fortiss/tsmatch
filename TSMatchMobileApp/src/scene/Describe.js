@@ -5,6 +5,7 @@ import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
 import Constants from "../constant/constants";
+import * as Colors from "../constant/string/Colors";
 import MQTTClientService from "../service/MQTTClientService";
 import uuid from 'react-native-uuid';
 import store from "../config/store";
@@ -240,12 +241,12 @@ class Describe extends React.Component {
 
         let domainSelectionSentenceItems = [];
         this.domainTypes.forEach((value, key) => {
-            domainSelectionSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            domainSelectionSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
         let domainSelectionSentenceDetailsItems = [];
         MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages).forEach((value, key) => {
-            domainSelectionSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            domainSelectionSentenceDetailsItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
         let domainSelectionSentenceView = (
@@ -298,12 +299,12 @@ class Describe extends React.Component {
 
         let monitoringAspectSentenceItems = [];
         this.monitoringAspectSentenceTypes.forEach((value, key) => {
-            monitoringAspectSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            monitoringAspectSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
         let monitoringAspectSentenceDetailsItems = [];
         MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect, this.props.messages).forEach((value, key) => {
-            monitoringAspectSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            monitoringAspectSentenceDetailsItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
         let monitoringAspectSentenceView = (
@@ -359,7 +360,7 @@ class Describe extends React.Component {
 
         // Create a picker from list of area of interests
         let areaOfInterestItems = areaOfInterest.map((s, i) => {
-            return <Picker.Item key={i} value={s} label={s}/>
+            return <Picker.Item color={Colors.blue} key={i} value={s} label={s}/>
         });
 
         // Create a picker from list of aspects
@@ -441,7 +442,7 @@ class Describe extends React.Component {
                             this.submit(this.state.selectedMeasurementType);
                         }}
                         style={styles.submitButton}>
-                        <Text>{this.props.messages.submit}</Text>
+                        <Text style={styles.submitText}>{this.props.messages.submit}</Text>
                     </TouchableOpacity>
                     <View style={styles.monitoredAspectsView}>
                         <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
@@ -456,7 +457,7 @@ class Describe extends React.Component {
                                         </Text>
                                         <TouchableOpacity style={styles.deleteIcon}
                                                           onPress={() => this.deleteAspect(item, index)}>
-                                            <Icon name="trash" size={20}/>
+                                            <Icon name="trash" color={Colors.blue} size={20}/>
                                         </TouchableOpacity>
                                     </View>
                                 );
@@ -474,54 +475,62 @@ class Describe extends React.Component {
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     describe: {
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     describePageHeader: {
         textAlign: 'center',
         fontSize: '16rem',
-        marginHorizontal: '15rem'
+        marginHorizontal: '15rem',
+        color: Colors.blue
     },
     aspectPicker: {
         width: "170rem",
         height: "30rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue
     },
     thresholdView: {
         width: "50rem",
         height: "35rem",
         borderWidth: "1rem",
+        borderColor: Colors.blue
     },
     aspectTextInput: {
         textAlign: "center",
         justifyContent: "center",
-        fontSize: "14rem"
+        fontSize: "14rem",
+        color: Colors.blue
     },
     aspectTextInputView: {
         width: "150rem",
         height: "40rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue
     },
     thresholdTextInput: {
         textAlign: "center",
         justifyContent: "center",
-        fontSize: "12rem"
+        fontSize: "12rem",
+        color: Colors.blue
     },
     updateSchedulePicker: {
         width: "150rem",
         height: "30rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue
     },
     areaOfInterestPicker: {
         width: "150rem",
@@ -529,7 +538,8 @@ let styles = EStyleSheet.create({
         fontSize: "12rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue
     },
     submitButton: {
         borderWidth: "1rem",
@@ -539,10 +549,15 @@ let styles = EStyleSheet.create({
         width: "100rem",
         height: "30rem",
         justifyContent: "center",
-        alignItems: "center"
+        alignItems: "center",
+        borderColor: Colors.blue
+    },
+    submitText: {
+        color: Colors.blue
     },
     sentence: {
-        "fontSize": "15rem"
+        "fontSize": "15rem",
+        color: Colors.blue
     },
     sentenceContainer: {
         padding: "5rem",
@@ -551,7 +566,7 @@ let styles = EStyleSheet.create({
         margin: "10rem",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#AEB6BF"
+        backgroundColor: Colors.light_blue
     },
     monitoredAspectsView: {
         flex: 3,
@@ -566,25 +581,28 @@ let styles = EStyleSheet.create({
         marginTop: "30rem",
         marginVertical: "15rem",
         textAlign: 'center',
-        fontSize: "15rem"
+        fontSize: "15rem",
+        color: Colors.blue
     },
     monitoredAspectList: {
         borderWidth: 1,
         flex: 2.5,
         height: "200rem",
-        borderRadius: "5rem"
+        borderRadius: "5rem",
+        borderColor: Colors.blue
     },
     monitoredAspectListItem: {
+        justifyContent: "center",
         margin: "10rem",
         flexDirection: "row",
-        borderWidth: "1rem",
-        padding: "3rem",
-        borderRadius: "5rem"
+        borderRadius: "5rem",
+        backgroundColor: Colors.light_blue
     },
     monitoredAspectText: {
         margin: "5rem",
         fontSize: "15rem",
-        width: "285rem"
+        width: "285rem",
+        color: Colors.blue
     },
     deleteIcon: {
         alignItems: "center",

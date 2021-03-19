@@ -9,6 +9,7 @@ import {
 import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
+import * as Colors from '../constant/string/Colors';
 
 // The screen that shows a describe result
 class AspectInsertResult extends React.Component {
@@ -51,14 +52,14 @@ class AspectInsertResult extends React.Component {
                           keyExtractor={(item, index) => index.toString()}
                           renderItem={({item, index}) => (
                               <View style={styles.listView}>
-                                  <Text style={index === 0 ? styles.listHeader : ""}>
+                                  <Text style={index === 0 ? styles.listHeader : styles.listContent}>
                                       {item}
                                   </Text>
                               </View>)}/>
                 {!params.aspectInsertResult ?
                     <TouchableOpacity style={styles.tryAgainButton}
                                       onPress={() => this.props.navigation.navigate('Describe')}>
-                        <Text>{this.props.messages.tryAgain}</Text>
+                        <Text style={styles.tryAgainButtonText}>{this.props.messages.tryAgain}</Text>
                     </TouchableOpacity> : <TouchableOpacity/>
                 }
                 <View style={{flex: 7}}/>
@@ -71,14 +72,15 @@ class AspectInsertResult extends React.Component {
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     describe: {
         flex: 1,
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     successfulAspectMonitoring: {
         flex: 0.5,
@@ -86,27 +88,41 @@ let styles = EStyleSheet.create({
         fontWeight: 'bold',
         fontSize: '16rem',
         textAlign: "center",
-        marginBottom: "20rem"
+        marginBottom: "20rem",
+        color: Colors.blue
     },
     listHeader: {
         color: "white",
-        backgroundColor: 'gray'
+        backgroundColor: Colors.blue
+    },
+    listContent: {
+        fontSize: "12rem",
+        color: Colors.blue
     },
     listView: {
         flex: 1,
         marginHorizontal: "15rem",
-        borderWidth: "1rem"
+        borderWidth: "1rem",
+        borderColor: Colors.blue,
+        backgroundColor: Colors.light_blue,
+        color: Colors.blue
     },
     tryAgainButton: {
         flex: 0.5,
-        borderWidth: "2rem",
+        borderWidth: "1rem",
         borderRadius: "5rem",
+        borderColor: Colors.blue,
+        backgroundColor: Colors.light_blue,
         width: "80rem",
         height: "30rem",
         alignItems: "center",
         justifyContent: "center",
         alignSelf: "flex-end",
         marginRight: "15rem"
+    },
+    tryAgainButtonText: {
+        color: Colors.blue,
+        fontSize: "12rem"
     }
 });
 

@@ -41,6 +41,7 @@ export default class MQTTClientService {
             password: Constants.constants.BROKER_PASSWORD
         };
 
+        console.log(host, port);
         let currentTime = +new Date();
         let clientID = currentTime + uuid.v1();
         clientID = clientID.slice(0, 23);

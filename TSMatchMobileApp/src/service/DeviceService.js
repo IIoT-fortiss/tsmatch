@@ -2,6 +2,7 @@ import React from "react";
 import Icon from "react-native-vector-icons/Entypo";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
+import * as Colors from '../constant/string/Colors';
 
 export default class DeviceService {
     /**
@@ -11,15 +12,15 @@ export default class DeviceService {
      */
     static getDeviceIconByType(name) {
         if (name.toLowerCase().includes("temperature")) {
-            return <Icon name="thermometer" size={50}/>;
+            return <Icon color={Colors.blue} name="thermometer" size={50}/>;
         } else if (name.toLowerCase().includes("humidity")) {
-            return <Icon name="water" size={50}/>;
+            return <Icon color={Colors.blue} name="water" size={50}/>;
         } else if (name.toLowerCase().includes("sound")) {
-            return <Icon name="sound" size={50}/>;
+            return <Icon color={Colors.blue} name="sound" size={50}/>;
         } else if (name.toLowerCase().includes("co2")) {
-            return <Icon name="air" size={50}/>;
+            return <Icon color={Colors.blue} name="air" size={50}/>;
         } else if (name.toLowerCase().includes("particulate")) {
-            return <MaterialCommunityIcons name="air-filter" size={50}/>
+            return <MaterialCommunityIcons color={Colors.blue} name="air-filter" size={50}/>
         } else {
             return <Icon name="help" size={50}/>;
         }
