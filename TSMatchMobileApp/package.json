@@ -20,6 +20,7 @@
     "buffer": "^6.0.3",
     "react": "16.13.1",
     "react-native": "0.63.3",
+    "react-native-dropdown-picker": "4.0.2",
     "react-native-cardview": "^2.0.5",
     "react-native-elements": "^3.0.0-alpha.1",
     "react-native-extended-stylesheet": "^0.12.0",

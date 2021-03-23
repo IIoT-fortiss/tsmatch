@@ -19,7 +19,7 @@ export default class Constants {
         DISCOVERY_ALL_TOPIC: "INNOVINT/HAMBURG_FACTORY1/REQUEST_DISCOVERY_ALL",
         DISCOVERY_ALL_RESPONSE_TOPIC: "INNOVINT/DISCOVERY_ALL/NDATA/TSMATCH_INNOVINT_1",
         CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
-        version: "1.0.0"
+        version: "1.1.0"
     };
 
     /**
@@ -28,7 +28,9 @@ export default class Constants {
      */
     static updateConstants(newConstants) {
         Object.keys(newConstants).map((constant) => {
-            this.constants[constant] = newConstants[constant];
+            if (constant !== "version"){
+                this.constants[constant] = newConstants[constant];
+            }
         });
 
         store.dispatch({type: "UPDATE_CONSTANTS", constants: this.constants})

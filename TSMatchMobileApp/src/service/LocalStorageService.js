@@ -31,7 +31,6 @@ export default class LocalStorageService {
                 });
                 store.dispatch({type: "UPDATE_CONSTANTS", constants: oldStoreObject.constants});
             }
-            // connect to mqtt broker after load operation
             MQTTClientService.connect();
         });
     }

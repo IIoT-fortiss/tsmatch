@@ -16,7 +16,7 @@ export default class MeasurementUnitService {
         return unitOfMeasurement;
     }
 
-    static getSensorMapByType(measurementType, messages) {
+    static getSensorMap(messages) {
         let sensorMap = new Map();
         sensorMap.set("movement", messages.movement);
         sensorMap.set("velocity", messages.velocity);

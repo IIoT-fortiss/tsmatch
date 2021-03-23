@@ -29,13 +29,13 @@ class AspectInsertResult extends React.Component {
         // Create a list containing describe request results
         const list = [];
         if (params.aspectInsertResult) {
-            list.push(params.label + " " + this.props.messages.isMonitored);
+            list.push(params.type + " " + this.props.messages.isMonitored);
             list.push("\t" + params.function);
             for (let sensor in params.sensors) {
                 list.push("\t\t" + params.sensors[sensor]);
             }
         } else {
-            list.push(params.label + " " + this.props.messages.isNotMonitored);
+            list.push(params.type + " " + this.props.messages.isNotMonitored);
             list.push("\t" + params.error);
         }
 

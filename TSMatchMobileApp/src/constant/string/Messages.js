@@ -141,6 +141,7 @@ const Messages = {
         retail: "Retail",
         rotation: "Rotation",
         save: "Save",
+        search: "Search",
         searchBarPlaceHolder: "Search device...",
         selectAspect: "Select an aspect",
         settings: "Settings",
