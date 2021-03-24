@@ -101,7 +101,7 @@ const Messages = {
         manufacturing: "Manufacturing",
         mass: "Mass",
         meanFunction: "Mean Function",
-        measurementTypeSentence: "Notify me as soon as the $ measurement $ exceeds $ $",
+        measurementTypeSentence: "Notify me as soon as the $ measurement value $ exceeds $ $",
         microbialStructure: "Microbial Structure",
         mobility: "Mobility",
         moisture: "Moisture",

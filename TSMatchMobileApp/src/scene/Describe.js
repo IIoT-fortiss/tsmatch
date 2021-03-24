@@ -514,13 +514,15 @@ let styles = EStyleSheet.create({
         borderWidth: "1rem",
         justifyContent: "center",
         marginVertical: '5rem',
-        borderColor: Colors.blue
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
     },
     thresholdView: {
-        width: "90rem",
+        width: "70rem",
         height: "35rem",
         borderWidth: "1rem",
-        borderColor: Colors.blue
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
     },
     thresholdTextInput: {
         textAlign: "center",
@@ -543,11 +545,14 @@ let styles = EStyleSheet.create({
         borderWidth: "1rem",
         justifyContent: "center",
         marginVertical: '5rem',
-        borderColor: Colors.blue
+        marginHorizontal: "7rem",
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
     },
     dropdownAspectPickerContainer: {
         width: "150rem",
-        height: "40rem",
+        height: "35rem",
+        marginHorizontal: "5rem"
     },
     dropdownAspectPicker: {
         backgroundColor: Colors.light_blue,
@@ -564,7 +569,7 @@ let styles = EStyleSheet.create({
         borderColor: Colors.blue
     },
     dropdownAspectPickerText: {
-        fontSize: "12rem",
+        fontSize: "15rem",
         color: Colors.blue
     },
     submitButton: {
