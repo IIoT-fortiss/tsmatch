@@ -506,7 +506,8 @@ let styles = EStyleSheet.create({
         textAlign: 'center',
         fontSize: '16rem',
         marginHorizontal: '15rem',
-        color: Colors.blue
+        color: Colors.blue,
+        marginBottom: "10rem"
     },
     aspectPicker: {
         width: "170rem",
