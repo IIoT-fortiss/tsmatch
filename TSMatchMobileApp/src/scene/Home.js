@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Main/Home page of the app UI
+ */
+
 import React from 'react';
 import {View, Text, Image, TouchableOpacity, Modal, ScrollView, TextInput, ToastAndroid} from 'react-native';
 import {connect} from 'react-redux';
@@ -8,7 +15,9 @@ import Feather from "react-native-vector-icons/Feather";
 import MQTTClientService from "../service/MQTTClientService";
 import {Tooltip} from "react-native-elements";
 
-// Home screen
+/**
+ * This class includes UI and business logic of the Home screen
+ */
 class Home extends React.Component {
     constructor(props) {
         super(props);
@@ -28,6 +37,9 @@ class Home extends React.Component {
         }, 1000);
     }
 
+    /**
+     * Check if the mobile app connected to a broker or not
+     */
     checkBrokerState() {
         this.setState({brokerState: MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected()});
         this.brokerStateTimer = setTimeout(() => {
@@ -39,7 +51,9 @@ class Home extends React.Component {
         clearTimeout(this.brokerStateTimer);
     }
 
-    // This method is triggered when user click on save settings button
+    /**
+     * This method is triggered when user click on save settings button
+     */
     setSettings() {
         this.setState({settingsModalVisible: false});
 
@@ -51,12 +65,16 @@ class Home extends React.Component {
         ToastAndroid.showWithGravityAndOffset(this.props.messages.settingsSavedSuccessfully, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
     }
 
-    // close settings modal
+    /**
+     * close settings modal
+     */
     cancelSettings() {
         this.setState({settingsModalVisible: false});
     }
 
-    // render settings modal
+    /**
+     * render settings modal
+     */
     settingsModal() {
         let settingsElements = this.props.constantsObject;
         return (
@@ -71,24 +89,26 @@ class Home extends React.Component {
                                 {this.props.messages.settings}
                             </Text>
                         </View>
-                        {/* Create a row of key-value pairs for each of the constants */}
-                        {Object.keys(settingsElements).map((key) => (
-                            // First, show only broker settings unless user clicked on advanced settings
-                            !key.includes("version") && (key.includes("BROKER") || this.state.showAdvancedSettings) ?
-                                <View key={key} style={styles.inputItem}>
-                                    <Text style={styles.settingsKeyText}>
-                                        {key.split("_").join(" ") + ": "}
-                                    </Text>
-                                    <TextInput style={styles.settingsInput}
-                                               secureTextEntry={key.includes("PASSWORD")}
-                                               defaultValue={settingsElements[key].toString()}
-                                               onChangeText={(text) => {
-                                                   let newSettings = this.state.settings;
-                                                   newSettings[key] = text;
-                                                   this.setState({settings: newSettings});
-                                               }}/>
-                                </View> : <View key={key}/>
-                        ))}
+                        {
+                            /* Create a row of key-value pairs for each of the constants */
+                            Object.keys(settingsElements).map((key) => (
+                                // First, show only broker settings unless user clicked on advanced settings
+                                !key.includes("version") && (key.includes("BROKER") || this.state.showAdvancedSettings) ?
+                                    <View key={key} style={styles.inputItem}>
+                                        <Text style={styles.settingsKeyText}>
+                                            {key.split("_").join(" ") + ": "}
+                                        </Text>
+                                        <TextInput style={styles.settingsInput}
+                                                   secureTextEntry={key.includes("PASSWORD")}
+                                                   defaultValue={settingsElements[key].toString()}
+                                                   onChangeText={(text) => {
+                                                       let newSettings = this.state.settings;
+                                                       newSettings[key] = text;
+                                                       this.setState({settings: newSettings});
+                                                   }}/>
+                                    </View> : <View key={key}/>
+                            ))
+                        }
                         {/* Advanced settings button */}
                         <View style={styles.advancedSettingsView}>
                             <TouchableOpacity onPress={() => {
@@ -204,6 +224,7 @@ class Home extends React.Component {
     }
 }
 
+// CSS styles
 let styles = EStyleSheet.create({
     container: {
         flex: 1,
@@ -370,6 +391,7 @@ let styles = EStyleSheet.create({
     }
 })
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     deviceList: state.device.deviceList,

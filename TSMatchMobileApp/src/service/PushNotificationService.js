@@ -1,8 +1,17 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes configurations for sending push notification functions
+ */
+
 import PushNotificationIOS from "@react-native-community/push-notification-ios";
 import PushNotification from "react-native-push-notification";
 import invokeApp from 'react-native-invoke-app';
 
-
+/**
+ * Push notifications related operations
+ */
 export default class PushNotificationService {
     /**
      * General settings of push notifications

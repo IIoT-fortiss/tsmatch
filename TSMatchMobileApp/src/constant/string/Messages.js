@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes all the UI text in different languages
+ */
+
 const Messages = {
     en: {
         accuracy: "Accuracy",

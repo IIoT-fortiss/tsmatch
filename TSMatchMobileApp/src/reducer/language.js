@@ -1,14 +1,28 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * UI language related operations on react-redux storage
+ */
+
 import {GET_USER_LOCALE} from '../action/language'
 import Messages from '../constant/string/Messages'
 
-// default language is English
+/**
+ * default language is English
+ */
 const defaultLang = 'en'
 const initialState = {
     code: defaultLang,
     messages: Messages[defaultLang]
 }
 
-// get messages according to user's language
+/**
+ * et messages according to user's language
+ * @param state
+ * @param action
+ * @returns {{code: *, messages: *}|{code: string, messages: *}}
+ */
 const language = (state = initialState, action) => {
     switch (action.type) {
         case GET_USER_LOCALE:

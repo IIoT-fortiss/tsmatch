@@ -1,9 +1,19 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Includes device/sensor related common operations
+ */
+
 import React from "react";
 import Icon from "react-native-vector-icons/Entypo";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
 import * as Colors from '../constant/string/Colors';
 
+/**
+ * This class contains common utilities of devices/sensors' and related objects
+ */
 export default class DeviceService {
     /**
      * Create an icon for specific sensors/devices
@@ -26,6 +36,11 @@ export default class DeviceService {
         }
     }
 
+    /**
+     * Extract location string from a device object and formats it
+     * @param device
+     * @returns {string}
+     */
     static getLocationTextFromDeviceDefinition(device) {
         let locationString = "";
         Object.keys(device.location).map((key) => {
@@ -35,6 +50,10 @@ export default class DeviceService {
         return locationString;
     }
 
+    /**
+     * Store a given device into react redux storage
+     * @param payload
+     */
     static storeDevice(payload) {
         // check if the advertised device exists in react redux
         for (let i = 0; i < store.getState().device.deviceList.length; i++) {

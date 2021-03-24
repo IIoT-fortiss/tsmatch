@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file contains UI and business logic of "Updates" page, which includes graphs of observations
+ */
+
 import React from 'react';
 import {View, Text, ScrollView, SafeAreaView} from 'react-native';
 import {connect} from 'react-redux';
@@ -10,7 +17,9 @@ import AspectService from "../service/AspectService";
 import ObservationService from "../service/ObservationService";
 import * as Colors from '../constant/string/Colors';
 
-// Updates screen
+/**
+ * Creates graphs for observation results
+ */
 class Updates extends React.Component {
     constructor(props) {
         super(props);
@@ -90,6 +99,7 @@ class Updates extends React.Component {
         const contentInset = {top: 20, bottom: 20}
         let graphIndex = 0;
 
+        // create a graph for each of the entry in observationList, which is grouped by location and responseId
         let renderList = this.state.observationList.map(observations => (
             <View key={graphIndex++}>
                 <Text style={styles.graphTitle}>
@@ -136,6 +146,7 @@ class Updates extends React.Component {
     }
 }
 
+// CSS style
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
@@ -176,6 +187,7 @@ let styles = EStyleSheet.create({
     }
 });
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     observationList: state.observation.observationList,

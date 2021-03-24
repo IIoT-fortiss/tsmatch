@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Service request's response related operations on react-redux storage
+ */
+
 const initialState = {
     responseList: []
 }

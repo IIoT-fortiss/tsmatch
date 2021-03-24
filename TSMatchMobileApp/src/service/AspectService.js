@@ -1,3 +1,15 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file contains some common utilities of measurement aspects
+ */
+
+import store from "../config/store";
+
+/**
+ * Common utilities of service request and responses
+ */
 export default class AspectService {
     /**
      * Find a response object from the given list by it's id
@@ -31,5 +43,21 @@ export default class AspectService {
         })
 
         return searchedRequest;
+    }
+
+    /**
+     * Extract response from the given payload and store it in react redux
+     * @param payload
+     */
+    static storeResponse(payload) {
+        let responseList = store.getState().response.responseList;
+        for (let i = 0; i < responseList.length; i++) {
+            if (responseList[i].parentObject === payload.parentObject) {
+                return;
+            }
+        }
+
+        store.dispatch({type: "ADD_RESPONSE", response: payload})
+        console.log("Response arrived:", JSON.stringify(payload));
     }
 }

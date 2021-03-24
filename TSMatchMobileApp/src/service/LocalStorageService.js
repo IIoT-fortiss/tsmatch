@@ -1,8 +1,18 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file contains the functions that interacts with local storage of the device
+ */
+
 import store from "../config/store";
 import AsyncStorage from "@react-native-community/async-storage";
 import MQTTClientService from "./MQTTClientService";
 import Constants from "../constant/constants";
 
+/**
+ * This class is used to store/restore data from local storage
+ */
 export default class LocalStorageService {
     /**
      * Get latest react redux storage and store locally the ones that we are interested

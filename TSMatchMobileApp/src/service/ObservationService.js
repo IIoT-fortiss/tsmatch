@@ -1,8 +1,17 @@
-import store from "../config/store";
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Includes observation object related operations
+ */
 
+/**
+ * This class includes common functions related with observations
+ */
 export default class ObservationService {
     /**
      * Extract location info from given observation and format it
+     * @param observation
      */
     static getLocationTextFromObservation(observation) {
         let locationString = "";
@@ -11,17 +20,5 @@ export default class ObservationService {
         })
 
         return locationString;
-    }
-
-    static storeResponse(payload) {
-        let responseList = store.getState().response.responseList;
-        for (let i = 0; i < responseList.length; i++) {
-            if (responseList[i].parentObject === payload.parentObject) {
-                return;
-            }
-        }
-
-        store.dispatch({type: "ADD_RESPONSE", response: payload})
-        console.log("Response arrived:", JSON.stringify(payload));
     }
 }

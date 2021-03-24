@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes MQTT broker interactions
+ */
+
 import init from 'react_native_mqtt';
 import uuid from 'react-native-uuid';
 import AsyncStorage from "@react-native-community/async-storage";
@@ -6,6 +13,7 @@ import store from '../config/store'
 import PushNotification from "react-native-push-notification";
 import DeviceService from "./DeviceService";
 import ObservationService from "./ObservationService";
+import AspectService from "./AspectService";
 
 init({
     size: 10000,
@@ -23,6 +31,9 @@ const defaultConnectOptions = {
     timeout: 60
 }
 
+/**
+ * This class is used to connect/disconnect to/from an MQTT broker, send/receive messages and subscribe to topics
+ */
 export default class MQTTClientService {
     static mqtt = null;
     static QOS = 2; // exactly once
@@ -41,6 +52,7 @@ export default class MQTTClientService {
             password: Constants.constants.BROKER_PASSWORD
         };
 
+        // create a client ID based on current datetime
         let currentTime = +new Date();
         let clientID = currentTime + uuid.v1();
         clientID = clientID.slice(0, 23);
@@ -65,14 +77,24 @@ export default class MQTTClientService {
         });
     }
 
+    /**
+     * Successfully connected to a broker
+     */
     static onMQTTSuccess = () => {
         MQTTClientService.onMQTTConnect()
     }
 
+    /**
+     * Failed while connecting to a broker or disconnected with a failure
+     */
     static onMQTTFailure = () => {
         MQTTClientService.onMQTTLost()
     }
 
+    /**
+     * Subscribe to a given channel
+     * @param channel
+     */
     static subscribeChannel(channel) {
         console.log('Subscribe to channel: ', channel)
         if (!this.mqtt || !this.mqtt.isConnected()) {
@@ -81,6 +103,10 @@ export default class MQTTClientService {
         this.mqtt.subscribe(channel, this.QOS);
     }
 
+    /**
+     * Unsubscribe from a given channel
+     * @param channel
+     */
     static unsubscribeChannel(channel) {
         console.log('Unsubscribe to channel: ', channel);
         if (!this.mqtt || !this.mqtt.isConnected()) {
@@ -104,6 +130,9 @@ export default class MQTTClientService {
         this.mqtt.publish(channel, payload, this.QOS, this.RETAIN);
     }
 
+    /**
+     * Close the MQTT broker connection
+     */
     static close() {
         if (this.mqtt != null) {
             if (this.mqtt.isConnected()) {
@@ -142,7 +171,7 @@ export default class MQTTClientService {
                 break;
             case Constants.constants.RESPONSE_TOPIC:
                 // save response into react redux
-                ObservationService.storeResponse(payload);
+                AspectService.storeResponse(payload);
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
                 // save observation into react redux
@@ -177,18 +206,25 @@ export default class MQTTClientService {
         }
     }
 
+    /**
+     * Runs when a broker connection is lost with a failure
+     */
     static onMQTTLost() {
         if (this.mqtt !== null && this.mqtt.isConnected()) {
             return;
         }
 
-        console.log('Connection to the broker is lost!');
+        console.log('Connection to a broker is lost!');
         console.log('Trying to reconnect in 10 seconds ...');
         this.connectionTimer = setTimeout(() => {
             MQTTClientService.connect();
         }, 10000)
     }
 
+    /**
+     * Runs when the app successfully connected to a broker
+     * @param test
+     */
     static onMQTTConnect(test) {
         console.log('Connected to broker.');
         this.subscribeChannel(Constants.constants.DISCOVERY_TOPIC);

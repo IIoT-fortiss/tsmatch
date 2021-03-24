@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Bottom navigation component UI and functionalities
+ */
+
 import React from 'react';
 import {View, Image, TouchableOpacity} from 'react-native';
 import {connect} from 'react-redux';
@@ -5,7 +12,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import * as Colors from '../constant/string/Colors';
 
 /**
- * Bottom navigation component
+ * @file Bottom navigation component
  */
 class BottomNavigation extends React.Component {
     constructor(props) {
@@ -71,12 +78,16 @@ let styles = EStyleSheet.create({
     }
 });
 
-// map states to redux props
+/**
+ * map states to redux props
+ */
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
 });
 
 const mapDispatchToProps = {};
 
-// connect to react redux redux
+/**
+ * connect to react redux redux
+ */
 export default connect(mapStateToProps, mapDispatchToProps)(BottomNavigation);

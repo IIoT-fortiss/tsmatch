@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes device discovery page's UI and business logic
+ */
+
 import React from 'react';
 import store from "../config/store";
 import {View, Text, SafeAreaView, TextInput, Image, FlatList, TouchableOpacity, Modal} from 'react-native';
@@ -9,7 +16,9 @@ import {bindActionCreators} from "redux";
 import {addDevice, removeDevice} from "../action/device";
 import * as Colors from "../constant/string/Colors";
 
-// Discover screen
+/**
+ * This class is used to discover alive sensors and list them in the UI
+ */
 class Discover extends React.Component {
     constructor(props) {
         super(props);
@@ -63,7 +72,10 @@ class Discover extends React.Component {
         this.unsubscribe();
     }
 
-    // This method is triggered when user clicked on a device
+    /**
+     * This method is triggered when user clicked on a device
+     * @param device
+     */
     showDeviceDetailModal(device) {
         this.setState({
             deviceDetailModalVisible: true,
@@ -95,6 +107,9 @@ class Discover extends React.Component {
         );
     }
 
+    /**
+     * Renders a modal which includes detailed information about the selected device/sensor
+     */
     renderDeviceDetailsModal() {
         return (
             <Modal
@@ -153,6 +168,7 @@ class Discover extends React.Component {
     }
 }
 
+// CSS style
 let styles = EStyleSheet.create({
     container: {
         flex: 1,
@@ -269,6 +285,7 @@ let styles = EStyleSheet.create({
     }
 });
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     deviceList: state.device.deviceList

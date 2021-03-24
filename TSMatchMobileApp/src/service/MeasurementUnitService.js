@@ -1,4 +1,19 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes functions related with measurement units and types
+ */
+
+/**
+ * Includes pre-defined measurement units, domains and monitoring aspects
+ */
 export default class MeasurementUnitService {
+    /**
+     * Get unit of measurement by the key of a measurement aspect
+     * @param aspect
+     * @returns {string}
+     */
     static getUnitOfMeasurementByAspect(aspect) {
         let unitOfMeasurement;
         switch (aspect) {
@@ -16,6 +31,11 @@ export default class MeasurementUnitService {
         return unitOfMeasurement;
     }
 
+    /**
+     * Get a map of measurement aspects!?
+     * @param messages
+     * @returns {Map<any, any>}
+     */
     static getSensorMap(messages) {
         let sensorMap = new Map();
         sensorMap.set("movement", messages.movement);
@@ -92,6 +112,12 @@ export default class MeasurementUnitService {
         return sensorMap;
     }
 
+    /**
+     * Get a map of monitoring aspects by type
+     * @param monitoringAspect
+     * @param messages
+     * @returns {Map<any, any>}
+     */
     static getMonitoringAspectMapByType(monitoringAspect, messages) {
         let monitoringAspectMap = new Map();
         switch (monitoringAspect) {
@@ -114,6 +140,12 @@ export default class MeasurementUnitService {
         return monitoringAspectMap;
     }
 
+    /**
+     * Get a map of sub-domains by a more general domain
+     * @param domain
+     * @param messages
+     * @returns {Map<any, any>}
+     */
     static getDomainMapByType(domain, messages) {
         let domainMapType = new Map();
         switch (domain) {

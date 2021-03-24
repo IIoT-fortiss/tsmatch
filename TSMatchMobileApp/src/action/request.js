@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * defines message structure for storing and removing service requests into redux store
+ */
+
 export const addRequest = request => (
     {
         type: 'ADD_REQUEST',
