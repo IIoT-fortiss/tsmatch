@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes device discovery page's UI and business logic
+ */
+
 import React from 'react';
 import store from "../config/store";
 import {View, Text, SafeAreaView, TextInput, Image, FlatList, TouchableOpacity, Modal} from 'react-native';
@@ -7,8 +14,11 @@ import BottomNavigation from "../component/BottomNavigation";
 import DeviceService from "../service/DeviceService";
 import {bindActionCreators} from "redux";
 import {addDevice, removeDevice} from "../action/device";
+import * as Colors from "../constant/string/Colors";
 
-// Discover screen
+/**
+ * This class is used to discover alive sensors and list them in the UI
+ */
 class Discover extends React.Component {
     constructor(props) {
         super(props);
@@ -62,7 +72,10 @@ class Discover extends React.Component {
         this.unsubscribe();
     }
 
-    // This method is triggered when user clicked on a device
+    /**
+     * This method is triggered when user clicked on a device
+     * @param device
+     */
     showDeviceDetailModal(device) {
         this.setState({
             deviceDetailModalVisible: true,
@@ -86,7 +99,7 @@ class Discover extends React.Component {
                         {DeviceService.getDeviceIconByType(item.name)}
                     </View>
                     <View style={styles.deviceListColumnRight}>
-                        <Text style={{fontWeight: 'bold'}}>Description</Text>
+                        <Text style={styles.deviceDescriptionText}>Description</Text>
                         <Text style={styles.deviceDescription}>{item.description}</Text>
                     </View>
                 </View>
@@ -94,6 +107,9 @@ class Discover extends React.Component {
         );
     }
 
+    /**
+     * Renders a modal which includes detailed information about the selected device/sensor
+     */
     renderDeviceDetailsModal() {
         return (
             <Modal
@@ -136,6 +152,7 @@ class Discover extends React.Component {
                 <View style={styles.searchBarView}>
                     <TextInput
                         value={this.state.searchValue}
+                        placeholderTextColor={Colors.blue}
                         placeholder={this.props.messages.searchBarPlaceHolder}
                         onChange={this.updateSearchText} style={styles.searchBar}/>
                 </View>
@@ -151,22 +168,25 @@ class Discover extends React.Component {
     }
 }
 
+// CSS style
 let styles = EStyleSheet.create({
     container: {
         flex: 1,
         flexDirection: 'column',
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     discover: {
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     discoverPageHeader: {
         flex: 0.1,
         textAlign: 'center',
-        fontSize: '16rem'
+        fontSize: '16rem',
+        color: Colors.blue
     },
     searchBarView: {
         marginVertical: "20rem"
@@ -177,12 +197,15 @@ let styles = EStyleSheet.create({
         borderWidth: "1rem",
         borderRadius: "5rem",
         fontSize: "12rem",
-        marginHorizontal: "20rem"
+        marginHorizontal: "20rem",
+        borderColor: Colors.blue,
+        color: Colors.blue
     },
     deviceList: {
         flex: 0.65,
         marginBottom: "20rem",
         borderWidth: "1rem",
+        borderColor: Colors.blue,
         marginHorizontal: "20rem",
         borderRadius: "5rem"
     },
@@ -190,14 +213,19 @@ let styles = EStyleSheet.create({
         flexDirection: 'row',
         marginHorizontal: "10rem",
         marginVertical: "10rem",
-        borderWidth: "1rem",
         padding: "5rem",
-        borderRadius: "5rem"
+        borderRadius: "5rem",
+        backgroundColor: Colors.light_blue
     },
     deviceName: {
         textAlign: 'center',
         fontSize: "14rem",
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
+    },
+    deviceDescriptionText: {
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     deviceListColumnRight: {
         marginHorizontal: "5rem",
@@ -211,21 +239,25 @@ let styles = EStyleSheet.create({
     },
     deviceDescription: {
         width: "200rem",
-        fontSize: "12rem"
+        fontSize: "12rem",
+        color: Colors.blue
     },
     modalView: {
-        backgroundColor: "white",
         width: "300rem",
-        height: "200rem",
+        height: "160rem",
         alignSelf: "center",
         top: "25%",
-        borderRadius: "10rem"
+        borderRadius: "10rem",
+        borderColor: Colors.blue,
+        borderWidth: "1rem",
+        backgroundColor: "#FFF"
     },
     modalHeader: {
         fontSize: "20rem",
         fontWeight: "bold",
         textAlign: "center",
-        margin: "10rem"
+        margin: "10rem",
+        color: Colors.blue
     },
     modalRowView: {
         flexDirection: "row",
@@ -233,16 +265,19 @@ let styles = EStyleSheet.create({
     },
     boldText: {
         fontSize: "12rem",
-        fontWeight: "bold"
+        fontWeight: "bold",
+        color: Colors.blue
     },
     text: {
-        fontSize: "12rem"
+        fontSize: "12rem",
+        color: Colors.blue
     },
     modalCloseButton: {
         padding: "10rem",
-        backgroundColor: "grey",
+        backgroundColor: Colors.light_blue,
         borderRadius: "15rem",
-        textAlign: "left"
+        textAlign: "left",
+        color: Colors.blue
     },
     leftAlignment: {
         alignItems: "flex-end",
@@ -250,6 +285,7 @@ let styles = EStyleSheet.create({
     }
 });
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     deviceList: state.device.deviceList

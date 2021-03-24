@@ -1,8 +1,19 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Includes device/sensor related common operations
+ */
+
 import React from "react";
 import Icon from "react-native-vector-icons/Entypo";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
+import * as Colors from '../constant/string/Colors';
 
+/**
+ * This class contains common utilities of devices/sensors' and related objects
+ */
 export default class DeviceService {
     /**
      * Create an icon for specific sensors/devices
@@ -11,20 +22,25 @@ export default class DeviceService {
      */
     static getDeviceIconByType(name) {
         if (name.toLowerCase().includes("temperature")) {
-            return <Icon name="thermometer" size={50}/>;
+            return <Icon color={Colors.blue} name="thermometer" size={50}/>;
         } else if (name.toLowerCase().includes("humidity")) {
-            return <Icon name="water" size={50}/>;
+            return <Icon color={Colors.blue} name="water" size={50}/>;
         } else if (name.toLowerCase().includes("sound")) {
-            return <Icon name="sound" size={50}/>;
+            return <Icon color={Colors.blue} name="sound" size={50}/>;
         } else if (name.toLowerCase().includes("co2")) {
-            return <Icon name="air" size={50}/>;
+            return <Icon color={Colors.blue} name="air" size={50}/>;
         } else if (name.toLowerCase().includes("particulate")) {
-            return <MaterialCommunityIcons name="air-filter" size={50}/>
+            return <MaterialCommunityIcons color={Colors.blue} name="air-filter" size={50}/>
         } else {
             return <Icon name="help" size={50}/>;
         }
     }
 
+    /**
+     * Extract location string from a device object and formats it
+     * @param device
+     * @returns {string}
+     */
     static getLocationTextFromDeviceDefinition(device) {
         let locationString = "";
         Object.keys(device.location).map((key) => {
@@ -34,6 +50,10 @@ export default class DeviceService {
         return locationString;
     }
 
+    /**
+     * Store a given device into react redux storage
+     * @param payload
+     */
     static storeDevice(payload) {
         // check if the advertised device exists in react redux
         for (let i = 0; i < store.getState().device.deviceList.length; i++) {

@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Main react redux reducers, which combines all other reducers
+ */
+
 import {combineReducers} from 'redux'
 import language from './language'
 import device from './device'

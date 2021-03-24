@@ -1,14 +1,18 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Bottom navigation component UI and functionalities
+ */
+
 import React from 'react';
-import {View, Text, Image, TouchableOpacity} from 'react-native';
+import {View, Image, TouchableOpacity} from 'react-native';
 import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import FontAwesome from "react-native-vector-icons/FontAwesome";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
-import AntDesign from "react-native-vector-icons/AntDesign";
-import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import * as Colors from '../constant/string/Colors';
 
 /**
- * Bottom navigation component
+ * @file Bottom navigation component
  */
 class BottomNavigation extends React.Component {
     constructor(props) {
@@ -25,35 +29,23 @@ class BottomNavigation extends React.Component {
                 <View style={styles.bottomNavigation}>
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Home')}>
-                            <FontAwesome name="home" size={50}/>
+                            <Image source={require("../asset/image/home.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
-                        <Text>
-                            {this.props.messages.home}
-                        </Text>
                     </View>
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Discover')}>
-                            <MaterialCommunityIcons name="telescope" size={50}/>
+                            <Image source={require("../asset/image/discover.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
-                        <Text>
-                            {this.props.messages.discover}
-                        </Text>
                     </View>
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Describe')}>
-                            <MaterialIcons name="article" size={50}/>
+                            <Image source={require("../asset/image/describe.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
-                        <Text>
-                            {this.props.messages.describe}
-                        </Text>
                     </View>
                     <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Updates')}>
-                            <AntDesign name="linechart" size={50}/>
+                            <Image source={require("../asset/image/graph.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
-                        <Text>
-                            {this.props.messages.getUpdates}
-                        </Text>
                     </View>
                 </View>
             </View>
@@ -68,23 +60,34 @@ let styles = EStyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        borderTopWidth: 1
+        borderTopWidth: 1,
+        backgroundColor: Colors.blue
     },
     navigationItem: {
-        marginHorizontal: "20rem",
+        marginHorizontal: "15rem",
         marginVertical: "10rem",
         flexDirection: 'column',
         justifyContent: "center",
         alignItems: "center"
+    },
+    navigationIcon: {
+        backgroundColor: "white",
+        width: "60rem",
+        height: "60rem",
+        borderRadius: "30rem"
     }
 });
 
-// map states to redux props
+/**
+ * map states to redux props
+ */
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
 });
 
 const mapDispatchToProps = {};
 
-// connect to react redux redux
+/**
+ * connect to react redux redux
+ */
 export default connect(mapStateToProps, mapDispatchToProps)(BottomNavigation);

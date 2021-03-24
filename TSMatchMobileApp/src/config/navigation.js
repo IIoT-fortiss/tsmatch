@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes page navigations inside mobile app
+ */
+
 import Home from '../scene/Home';
 import {createStackNavigator} from "@react-navigation/stack";
 import Discover from "../scene/Discover";

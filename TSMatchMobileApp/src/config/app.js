@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Main react native component of the mobile app
+ */
+
 import React from 'react';
 import store from './store'
 import {Provider} from 'react-redux';

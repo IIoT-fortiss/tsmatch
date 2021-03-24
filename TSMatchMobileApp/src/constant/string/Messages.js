@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file includes all the UI text in different languages
+ */
+
 const Messages = {
     en: {
         accuracy: "Accuracy",
@@ -5,7 +12,7 @@ const Messages = {
         acoustic: "Acoustic",
         agriculture: "Agriculture",
         animal: "Animal",
-        appTitleShort: "IoT TSMatch",
+        appTitleShort: "TSMatch",
         areaOfInterest: "Area of Interest",
         biosensor: "Biosensor",
         bloodPressure: "Blood Pressure",
@@ -58,10 +65,10 @@ const Messages = {
         facility: "Facility",
         fillAllPlacesError: "Please fill all the input fields!",
         flow: "Flow",
-        fullAppTitle: "IoT Things to Service Matching Application that allows you to discover, describe and get updates about your IoT Things",
+        fullAppTitle: "Things To Service Matching",
         gait: "Gait",
         gas: "Gas",
-        getUpdates: "Get Updates",
+        getUpdates: "Updates",
         getUpdatesDefinition: "Get updates from available IoT Things",
         glucoseLevel: "Glucose Level",
         goods: "Goods",
@@ -101,7 +108,7 @@ const Messages = {
         manufacturing: "Manufacturing",
         mass: "Mass",
         meanFunction: "Mean Function",
-        measurementTypeSentence: "Notify me as soon as the $ measurement $ exceeds $ $",
+        measurementTypeSentence: "Notify me as soon as the $ measurement value $ exceeds $ $",
         microbialStructure: "Microbial Structure",
         mobility: "Mobility",
         moisture: "Moisture",
@@ -141,6 +148,7 @@ const Messages = {
         retail: "Retail",
         rotation: "Rotation",
         save: "Save",
+        search: "Search",
         searchBarPlaceHolder: "Search device...",
         selectAspect: "Select an aspect",
         settings: "Settings",

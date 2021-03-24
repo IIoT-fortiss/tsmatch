@@ -1,19 +1,28 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Create/describe list, and delete service requests
+ */
+
 import React from 'react';
 import {View, Text, SafeAreaView, TextInput, ToastAndroid, TouchableOpacity, FlatList, ScrollView} from 'react-native';
 import {Picker} from '@react-native-picker/picker'
 import {connect} from 'react-redux';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import EStyleSheet, {value} from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
 import Constants from "../constant/constants";
+import * as Colors from "../constant/string/Colors";
 import MQTTClientService from "../service/MQTTClientService";
 import uuid from 'react-native-uuid';
 import store from "../config/store";
-import CardView from "react-native-cardview";
 import Icon from "react-native-vector-icons/Entypo";
 import AspectService from "../service/AspectService";
 import MeasurementUnitService from "../service/MeasurementUnitService";
+import _ from "underscore";
+import DropDownPicker from 'react-native-dropdown-picker';
 
-// Describe screen
+// This class includes UI and business logic of creating, listing and deleting service requests
 class Describe extends React.Component {
     constructor(props) {
         super(props);
@@ -21,7 +30,7 @@ class Describe extends React.Component {
             updateSchedule: this.props.messages.everyDay,
             areaOfInterest: this.props.messages.perRoom,
             threshold: "30",
-            selectedMeasurementType: "temperature",
+            selectedMeasurementType: "",
             selectedMonitoringAspect: "places",
             selectedMonitoringAspectDetail: "environment",
             selectedDomain: "buildingManagement",
@@ -40,6 +49,7 @@ class Describe extends React.Component {
         this.measurementTypes.set("mass", this.props.messages.mass);
         this.measurementTypes.set("biosensor", this.props.messages.biosensor);
 
+        // initiate domain types
         this.domainTypes = new Map();
         this.domainTypes.set("health", this.props.messages.health);
         this.domainTypes.set("logistics", this.props.messages.logistics);
@@ -48,6 +58,7 @@ class Describe extends React.Component {
         this.domainTypes.set("buildingManagement", this.props.messages.buildingManagement);
         this.domainTypes.set("manufacturing", this.props.messages.manufacturing);
 
+        // initiate monitoring aspect types
         this.monitoringAspectSentenceTypes = new Map();
         this.monitoringAspectSentenceTypes.set("objectsThings", this.props.messages.objects + "/" + this.props.messages.things);
         this.monitoringAspectSentenceTypes.set("places", this.props.messages.places);
@@ -109,7 +120,7 @@ class Describe extends React.Component {
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
-        let aspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
+        let aspectTypes = MeasurementUnitService.getSensorMap(this.props.messages);
 
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
@@ -133,7 +144,6 @@ class Describe extends React.Component {
                     // navigate to describe result page with success message
                     this.props.navigation.navigate("AspectInsertResult", {
                         aspectInsertResult: true,
-                        label: aspectTypes.get(this.state.selectedMeasurementType),
                         type: this.state.selectedMeasurementType,
                         function: this.props.messages.meanFunction,
                         sensors: sensorList
@@ -163,7 +173,7 @@ class Describe extends React.Component {
             this.props.navigation.navigate("AspectInsertResult", {
                 aspectInsertResult: false,
                 type: this.state.selectedMeasurementType,
-                label: aspectTypes.get(this.state.selectedMeasurementType),
+                label: aspectTypes.get(this.state.selectedMeasurementType) ?? this.state.selectedMeasurementType,
                 error: "Couldn't receive any response from the broker!"
             });
         }
@@ -205,7 +215,9 @@ class Describe extends React.Component {
         ToastAndroid.showWithGravityAndOffset(this.props.messages.deleteAspectRequest, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
     }
 
-    // get list of monitored aspects
+    /**
+     * get list of monitored aspects
+     */
     getMonitoredAspectList() {
         let monitoredAspects = [];
         for (let response of this.props.responseList) {
@@ -217,13 +229,15 @@ class Describe extends React.Component {
         return monitoredAspects;
     }
 
-    // Create a monitored aspect list item, $(temperature) aspect $(perRoom) with $(30) $(celcius) threshold.
+    /**
+     * Create a monitored aspect list item, e.g. $(temperature) aspect $(perRoom) with $(30) $(celcius) threshold.
+     * @param response
+     */
     getMonitoredAspectListText(response) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
-        let aspectTypes = MeasurementUnitService.getSensorMapByType(this.state.selectedMeasurementType, this.props.messages);
         this.props.requestList.forEach((request) => {
             if (request.uuid === response.parentObject) {
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", aspectTypes.get(response.featureOfInterest));
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", response.featureOfInterest);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
@@ -235,19 +249,28 @@ class Describe extends React.Component {
         return monitoredAspectListItem;
     }
 
+    /**
+     * create the UI of domain selection card view
+     * @returns {JSX.Element}
+     */
     getDomainSelectionCardView() {
+        // get the domain selection sentence
         let domainSelectionSentence = this.props.messages.domainSelectionSentence.split("$");
 
+        // create picker entries for each of the domain type
         let domainSelectionSentenceItems = [];
         this.domainTypes.forEach((value, key) => {
-            domainSelectionSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            domainSelectionSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
+        // create picker entries for each of the sub-domain
         let domainSelectionSentenceDetailsItems = [];
         MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages).forEach((value, key) => {
-            domainSelectionSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            domainSelectionSentenceDetailsItems.push(<Picker.Item color={Colors.blue} label={value} key={key}
+                                                                  value={key}/>);
         });
 
+        // create picker for domain type selection
         let domainSelectionSentenceView = (
             <View style={styles.aspectPicker}>
                 <Picker
@@ -261,6 +284,7 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create picker for sub-domain type selection
         let domainSelectionSentenceDetailView = (
             <View style={styles.aspectPicker}>
                 <Picker
@@ -274,9 +298,9 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create final ui component and return
         return (
-            <CardView
-                cornerRadius={5}
+            <View
                 style={styles.sentenceContainer}>
                 <Text style={styles.sentence}>
                     {domainSelectionSentence[0]}
@@ -289,23 +313,32 @@ class Describe extends React.Component {
                 <Text style={styles.sentence}>
                     {domainSelectionSentence[2]}
                 </Text>
-            </CardView>
+            </View>
         );
     }
 
+    /**
+     * create the UI of monitoring aspects' cardview, second cardview on UI
+     * @returns {JSX.Element}
+     */
     getMonitoringAspectCardView() {
+        // get the sentence from language file
         let monitoringAspectSentence = this.props.messages.monitoringAspectSentence.split("$");
 
+        // create picker entries for monitoring aspect type, places or objects
         let monitoringAspectSentenceItems = [];
         this.monitoringAspectSentenceTypes.forEach((value, key) => {
-            monitoringAspectSentenceItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            monitoringAspectSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
         });
 
+        // create picker for each sub-type, e.g. space for places
         let monitoringAspectSentenceDetailsItems = [];
         MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect, this.props.messages).forEach((value, key) => {
-            monitoringAspectSentenceDetailsItems.push(<Picker.Item label={value} key={key} value={key}/>);
+            monitoringAspectSentenceDetailsItems.push(<Picker.Item color={Colors.blue} label={value} key={key}
+                                                                   value={key}/>);
         });
 
+        // create a picker for monitoring aspect
         let monitoringAspectSentenceView = (
             <View style={styles.aspectPicker}>
                 <Picker
@@ -319,6 +352,7 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create a picker for sub-types of monitoring aspect
         let monitoringAspectSentenceDetailView = (
             <View style={styles.aspectPicker}>
                 <Picker
@@ -332,9 +366,9 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create final ui component and return
         return (
-            <CardView
-                cornerRadius={5}
+            <View
                 style={styles.sentenceContainer}>
                 <Text style={styles.sentence}>
                     {monitoringAspectSentence[0]}
@@ -347,33 +381,55 @@ class Describe extends React.Component {
                 <Text style={styles.sentence}>
                     {monitoringAspectSentence[2]}
                 </Text>
-            </CardView>
+            </View>
         );
     }
 
+    /**
+     * Create UI component for notification creation sentence
+     */
     getDescribeSentenceCardView() {
         const unitOfMeasurement = MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType);
         const areaOfInterest = this.getAreaOfInterestList();
 
+        // get the sentence from language file
         let measurementTypeSentence = this.props.messages.measurementTypeSentence.split("$");
 
         // Create a picker from list of area of interests
         let areaOfInterestItems = areaOfInterest.map((s, i) => {
-            return <Picker.Item key={i} value={s} label={s}/>
+            return <Picker.Item color={Colors.blue} key={i} value={s} label={s}/>
         });
 
-        // Create a picker from list of aspects
+        // Get sensor map and sort them alphabetically
+        let sortedSensors = _.sortBy(Array.from(MeasurementUnitService.getSensorMap(this.props.messages).values()), function (sensor) {
+            return sensor;
+        });
+
+        let sensorList = [];
+        sortedSensors.forEach((sensorType) => {
+            sensorList.push({value: sensorType, label: sensorType});
+        })
+
+        // Create a picker from list of sensors
         let detailedAspectView = (
-            <View style={styles.aspectTextInputView}>
-                <TextInput
-                    style={styles.aspectTextInput}
-                    value={this.state.selectedMeasurementType} onChangeText={(text) => {
-                    this.setState({selectedMeasurementType: text});
-                }}>
-                </TextInput>
-            </View>
+            <DropDownPicker
+                items={sensorList}
+                defaultValue={this.state.selectedMeasurementType}
+                containerStyle={styles.dropdownAspectPickerContainer}
+                style={styles.dropdownAspectPicker}
+                itemStyle={styles.dropdownAspectPickerItem}
+                placeholder={this.props.messages.search}
+                placeholderStyle={styles.dropdownAspectPickerText}
+                searchable={true}
+                dropDownStyle={styles.dropdownPicker}
+                globalTextStyle={styles.dropdownAspectPickerText}
+                onChangeItem={item => {
+                    this.setState({selectedMeasurementType: item.label})
+                }}
+            />
         );
 
+        // create a view for threshold entry area
         let thresholdView = (
             <View style={styles.thresholdView}>
                 <TextInput
@@ -383,6 +439,7 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create a picker for area of interest entry
         let areaOfInterestView = (
             <View style={styles.areaOfInterestPicker}>
                 <Picker
@@ -396,14 +453,17 @@ class Describe extends React.Component {
             </View>
         );
 
+        // create and return final UI component
         return (
-            <CardView
-                cornerRadius={5}
+            <View
                 style={styles.sentenceContainer}>
                 <Text style={styles.sentence}>
                     {measurementTypeSentence[0]}
                 </Text>
                 {detailedAspectView}
+                <Text style={styles.sentence}>
+                    {measurementTypeSentence[1]}
+                </Text>
                 {areaOfInterestView}
                 <Text style={styles.sentence}>
                     {measurementTypeSentence[2]}
@@ -415,7 +475,7 @@ class Describe extends React.Component {
                 <Text style={styles.sentence}>
                     {measurementTypeSentence[3] + "."}
                 </Text>
-            </CardView>
+            </View>
         );
     }
 
@@ -432,7 +492,7 @@ class Describe extends React.Component {
                 <Text style={styles.describePageHeader}>
                     {this.props.messages.describePageDefinition}
                 </Text>
-                <ScrollView style={styles.container}>
+                <ScrollView style={styles.container} nestedScrollEnabled={true} keyboardShouldPersistTaps='always'>
                     {domainSelectionSentenceView}
                     {monitoringAspectSentenceView}
                     {measurementTypeSentenceView}
@@ -441,12 +501,13 @@ class Describe extends React.Component {
                             this.submit(this.state.selectedMeasurementType);
                         }}
                         style={styles.submitButton}>
-                        <Text>{this.props.messages.submit}</Text>
+                        <Text style={styles.submitText}>{this.props.messages.submit}</Text>
                     </TouchableOpacity>
                     <View style={styles.monitoredAspectsView}>
                         <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
                         <ScrollView
                             nestedScrollEnabled={true}
+                            keyboardShouldPersistTaps='always'
                             style={styles.monitoredAspectList}>
                             {this.state.monitoredAspectList.map((item, index) => {
                                 return (
@@ -456,7 +517,7 @@ class Describe extends React.Component {
                                         </Text>
                                         <TouchableOpacity style={styles.deleteIcon}
                                                           onPress={() => this.deleteAspect(item, index)}>
-                                            <Icon name="trash" size={20}/>
+                                            <Icon name="trash" color={Colors.blue} size={20}/>
                                         </TouchableOpacity>
                                     </View>
                                 );
@@ -471,57 +532,55 @@ class Describe extends React.Component {
     }
 }
 
+// CSS style
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     describe: {
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     describePageHeader: {
         textAlign: 'center',
         fontSize: '16rem',
-        marginHorizontal: '15rem'
+        marginHorizontal: '15rem',
+        color: Colors.blue,
+        marginBottom: "10rem"
     },
     aspectPicker: {
         width: "170rem",
         height: "30rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
     },
     thresholdView: {
-        width: "50rem",
+        width: "70rem",
         height: "35rem",
         borderWidth: "1rem",
-    },
-    aspectTextInput: {
-        textAlign: "center",
-        justifyContent: "center",
-        fontSize: "14rem"
-    },
-    aspectTextInputView: {
-        width: "150rem",
-        height: "40rem",
-        borderWidth: "1rem",
-        justifyContent: "center",
-        marginVertical: '5rem'
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
     },
     thresholdTextInput: {
         textAlign: "center",
         justifyContent: "center",
-        fontSize: "12rem"
+        fontSize: "12rem",
+        color: Colors.blue
     },
     updateSchedulePicker: {
         width: "150rem",
         height: "30rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        borderColor: Colors.blue
     },
     areaOfInterestPicker: {
         width: "150rem",
@@ -529,7 +588,33 @@ let styles = EStyleSheet.create({
         fontSize: "12rem",
         borderWidth: "1rem",
         justifyContent: "center",
-        marginVertical: '5rem'
+        marginVertical: '5rem',
+        marginHorizontal: "7rem",
+        borderColor: Colors.blue,
+        borderRadius: "5rem"
+    },
+    dropdownAspectPickerContainer: {
+        width: "150rem",
+        height: "35rem",
+        marginHorizontal: "5rem"
+    },
+    dropdownAspectPicker: {
+        backgroundColor: Colors.light_blue,
+        borderWidth: "1rem",
+        borderColor: Colors.blue
+    },
+    dropdownAspectPickerItem: {
+        backgroundColor: Colors.light_blue,
+        justifyContent: "flex-start",
+    },
+    dropdownPicker: {
+        backgroundColor: Colors.light_blue,
+        borderWidth: "1rem",
+        borderColor: Colors.blue
+    },
+    dropdownAspectPickerText: {
+        fontSize: "15rem",
+        color: Colors.blue
     },
     submitButton: {
         borderWidth: "1rem",
@@ -539,19 +624,26 @@ let styles = EStyleSheet.create({
         width: "100rem",
         height: "30rem",
         justifyContent: "center",
-        alignItems: "center"
+        alignItems: "center",
+        borderColor: Colors.blue
+    },
+    submitText: {
+        color: Colors.blue
     },
     sentence: {
-        "fontSize": "15rem"
+        "fontSize": "15rem",
+        color: Colors.blue
     },
     sentenceContainer: {
+        borderRadius: "5rem",
+        overflow: "visible",
         padding: "5rem",
         flexDirection: "row",
         flexWrap: "wrap",
         margin: "10rem",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#AEB6BF"
+        backgroundColor: Colors.light_blue
     },
     monitoredAspectsView: {
         flex: 3,
@@ -566,25 +658,28 @@ let styles = EStyleSheet.create({
         marginTop: "30rem",
         marginVertical: "15rem",
         textAlign: 'center',
-        fontSize: "15rem"
+        fontSize: "15rem",
+        color: Colors.blue
     },
     monitoredAspectList: {
         borderWidth: 1,
         flex: 2.5,
         height: "200rem",
-        borderRadius: "5rem"
+        borderRadius: "5rem",
+        borderColor: Colors.blue
     },
     monitoredAspectListItem: {
+        justifyContent: "center",
         margin: "10rem",
         flexDirection: "row",
-        borderWidth: "1rem",
-        padding: "3rem",
-        borderRadius: "5rem"
+        borderRadius: "5rem",
+        backgroundColor: Colors.light_blue
     },
     monitoredAspectText: {
         margin: "5rem",
         fontSize: "15rem",
-        width: "285rem"
+        width: "285rem",
+        color: Colors.blue
     },
     deleteIcon: {
         alignItems: "center",
@@ -592,6 +687,7 @@ let styles = EStyleSheet.create({
     }
 });
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     requestList: state.request.requestList,

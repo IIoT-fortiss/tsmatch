@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * Device/sensor related operations on react-redux storage
+ */
+
 const initialState = {
     deviceList: []
 }

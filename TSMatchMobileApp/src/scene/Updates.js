@@ -1,15 +1,25 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – "karabulut@fortiss.org"
+ * @version 1.1
+ * This file contains UI and business logic of "Updates" page, which includes graphs of observations
+ */
+
 import React from 'react';
-import {View, Text, ScrollView, SafeAreaView, FlatList} from 'react-native';
+import {View, Text, ScrollView, SafeAreaView} from 'react-native';
 import {connect} from 'react-redux';
 import BottomNavigation from "../component/BottomNavigation";
-import EStyleSheet, {value} from 'react-native-extended-stylesheet';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import {LineChart, Grid, YAxis} from 'react-native-svg-charts'
 import store from "../config/store";
 import _ from "underscore";
 import AspectService from "../service/AspectService";
 import ObservationService from "../service/ObservationService";
+import * as Colors from '../constant/string/Colors';
 
-// Updates screen
+/**
+ * Creates graphs for observation results
+ */
 class Updates extends React.Component {
     constructor(props) {
         super(props);
@@ -89,6 +99,7 @@ class Updates extends React.Component {
         const contentInset = {top: 20, bottom: 20}
         let graphIndex = 0;
 
+        // create a graph for each of the entry in observationList, which is grouped by location and responseId
         let renderList = this.state.observationList.map(observations => (
             <View key={graphIndex++}>
                 <Text style={styles.graphTitle}>
@@ -99,8 +110,8 @@ class Updates extends React.Component {
                         data={observations.values}
                         contentInset={contentInset}
                         svg={{
-                            fill: 'black',
-                            fontSize: 10,
+                            fill: Colors.blue,
+                            fontSize: 12,
                         }}
                         numberOfTicks={10}
                         formatLabel={(value) => value}
@@ -108,7 +119,7 @@ class Updates extends React.Component {
                     <LineChart
                         style={styles.lineChart}
                         data={observations.values}
-                        svg={{stroke: 'black'}}
+                        svg={{stroke: Colors.blue}}
                         contentInset={contentInset}
                     >
                         <Grid/>
@@ -135,33 +146,40 @@ class Updates extends React.Component {
     }
 }
 
+// CSS style
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
-        backgroundColor: "#D5D8DC"
+        backgroundColor: "#FFF"
     },
     updates: {
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     pageDescription: {
         textAlign: 'center',
         fontSize: '16rem',
-        marginHorizontal: '15rem'
+        marginHorizontal: '15rem',
+        color: Colors.blue
     },
     graphTitle: {
         textAlign: 'center',
         marginTop: '10rem',
         fontSize: '15rem',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: Colors.blue
     },
     graph: {
         flexDirection: "row",
         marginHorizontal: "15rem",
         height: "200rem",
-        width: "340rem"
+        width: "340rem",
+        padding: "10rem",
+        marginTop: "10rem",
+        backgroundColor: Colors.light_blue
     },
     lineChart: {
         flex: 1,
@@ -169,6 +187,7 @@ let styles = EStyleSheet.create({
     }
 });
 
+// connect to react redux
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     observationList: state.observation.observationList,
