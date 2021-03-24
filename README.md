@@ -66,6 +66,22 @@ cd TSMatch_Engine
 chmod +x start_tsmatch_engine.sh
 ./start_tsmatch_engine.sh
 ```
+
+### TSMatch Mobile App
+The APK file is located under [TSMatchMobileApp/android/app/build/outputs/apk/release](https://git.fortiss.org/iiot/demonstrator2/-/tree/master/TSMatchMobileApp/android/app/build/outputs/apk/release) folder. 
+Requirements: 
+- Minimum SDK version of the app is 16. This means it supports Android 4.1 and above.
+- In case there is no file manager in the smart phone, install one from Play Store. Some popular ones: EZ File Explorer, File Manager.  
+- Installing unknown apps must be allowed on the smart phone, since the app is not in Play Store.
+The way to allow unknown apps on a smart phone changes according to android version. How to do it is explained [here](https://www.verizon.com/support/knowledge-base-222186/).
+
+Installation:
+
+- Connect your phone to a computer with a USB cable and move the APK file into your smart phone.
+Or download the APK file directly to your smart phone.
+- With using a file manager, move into the folder where APK file is located.
+- Click on APK file and follow the instructions of the APK installer on your smart phone.  
+
 ## Runtime
 
 -   Upon start, the sensors are registred and advertised. The TSMatch component observe the registred sensors and store the sensor data(include sensor, thing, feature of interest description in the DB) 
