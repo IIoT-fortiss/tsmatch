@@ -156,12 +156,13 @@ class Discover extends React.Component {
                         placeholder={this.props.messages.searchBarPlaceHolder}
                         onChange={this.updateSearchText} style={styles.searchBar}/>
                 </View>
-                <FlatList
-                    style={styles.deviceList}
-                    data={this.state.deviceList}
-                    renderItem={(item) => this.renderItem(item)}
-                    keyExtractor={item => item.objectId}
-                />
+                <View style={styles.deviceList}>
+                    <FlatList
+                        data={this.state.deviceList}
+                        renderItem={(item) => this.renderItem(item)}
+                        keyExtractor={item => item.objectId}
+                    />
+                </View>
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
@@ -202,7 +203,7 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     deviceList: {
-        flex: 0.65,
+        flex: 0.9,
         marginBottom: "20rem",
         borderWidth: "1rem",
         borderColor: Colors.blue,
