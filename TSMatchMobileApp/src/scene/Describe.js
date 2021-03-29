@@ -30,7 +30,7 @@ class Describe extends React.Component {
             updateSchedule: this.props.messages.everyDay,
             areaOfInterest: this.props.messages.perRoom,
             threshold: "30",
-            selectedMeasurementType: "",
+            selectedMeasurementType: null,
             selectedMonitoringAspect: "places",
             selectedMonitoringAspectDetail: "environment",
             selectedDomain: "buildingManagement",
