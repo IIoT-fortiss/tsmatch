@@ -33,13 +33,6 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
         }
     });
     // tslint:disable-next-line: only-arrow-functions
-    tfidf.tfidfs("air CO2 purity pollutant", (i, measure) => {
-        console.log("CO2", measure);
-        if (measure >= 0.2) {
-            val = "CO2 concentration";
-        }
-    });
-    // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("people headcount person", (i, measure) => {
         console.log("Headcount", measure);
         if (measure >= 0.2) {
@@ -53,15 +46,22 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
             val = "Pressure";
         }
     });
-
-    tfidf.tfidfs("sound", (i, measure) => {
-        console.log("Sound", measure);
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("air CO2 purity pollutant gas", (i, measure) => {
+        console.log("CO2", measure);
         if (measure >= 0.2) {
-            val = "Sound";
+            val = "CO2 concentration";
         }
     });
-
-    tfidf.tfidfs("particulate", (i, measure) => {
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("sound volume", (i, measure) => {
+        console.log("Volume", measure);
+        if (measure >= 0.2) {
+            val = "Volume";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("particulate air quality pm particulate matter", (i, measure) => {
         console.log("Particulate", measure);
         if (measure >= 0.2) {
             val = "Particulate";
