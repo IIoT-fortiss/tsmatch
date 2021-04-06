@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * an API that receives service request and publishes observation based on the specified request
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { Controller } from "@coaty/core";
@@ -60,7 +60,6 @@ export class RawController extends Controller {
 
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
-            console.log("observation published !!");
             this.communicationManager
             .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
         });
