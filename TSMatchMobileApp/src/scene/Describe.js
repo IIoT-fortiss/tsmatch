@@ -196,6 +196,7 @@ class Describe extends React.Component {
             MQTTClientService.send(Constants.constants.DELETE_REQUEST_TOPIC, JSON.stringify(deleteRequest));
         } else {
             ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+            return;
         }
 
         // delete related observations
