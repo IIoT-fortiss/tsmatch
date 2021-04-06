@@ -81,7 +81,6 @@ export class SensorController extends ThingSensorObservationObserverController {
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {
                         if (notProcessedGroupings.length !== 0) {
-                            let i = 0;
                             this.sensorObservation$.subscribe(({ obs, sensor }) => {
                             for (const notProcessedGrouping of notProcessedGroupings) {
                                 for (const grouping of notProcessedGrouping.grouping) {
@@ -90,7 +89,6 @@ export class SensorController extends ThingSensorObservationObserverController {
                                 }
                             }
                         });
-                            i++;
                     }
                 });
             });
