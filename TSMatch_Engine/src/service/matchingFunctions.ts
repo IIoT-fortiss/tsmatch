@@ -53,6 +53,21 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
             val = "Pressure";
         }
     });
+
+    tfidf.tfidfs("sound", (i, measure) => {
+        console.log("Sound", measure);
+        if (measure >= 0.2) {
+            val = "Sound";
+        }
+    });
+
+    tfidf.tfidfs("particulate", (i, measure) => {
+        console.log("Particulate", measure);
+        if (measure >= 0.2) {
+            val = "Particulate";
+        }
+    });
+
     for (const deviceDescript of deviceDescription) {
         console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
         if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.8) {
@@ -173,7 +188,7 @@ export function groupPerFloor(serviceObjectId, featureOfInterest, deviceDescript
         return value;
     }
 }
-// Grouping available Things based on location: grouping per room 
+// Grouping available Things based on location: grouping per room
 export function groupPerRoom(serviceObjectId, featureOfInterest, deviceDescription, features) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
@@ -232,7 +247,7 @@ export function groupPerRoom(serviceObjectId, featureOfInterest, deviceDescripti
         return value;
     }
 }
-// Grouping available Things based on location: when grouping is not possible 
+// Grouping available Things based on location: when grouping is not possible
 export function groupingNotPossible(serviceObjectId, featureOfInterst) {
     const uuid = require("uuid");
     // tslint:disable-next-line: no-shadowed-variable
