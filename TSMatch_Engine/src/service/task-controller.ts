@@ -50,7 +50,6 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     .then(() => selectedSensors = matching.matchBasedOnTFidF(serviceDescription, retrivedSensors))
                     .then(() => {
                         if (selectedSensors.length !== 0) {
-                            // console.log("selected sensors are :", selectedSensors);
                             this._dbCtx.findObjects("feature")
                                 .then(iterator => iterator.forBatch(feature => {
                                     features = feature;
@@ -63,7 +62,6 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                         // tslint:disable-next-line: max-line-length
                                         grouping = matching.groupPerBuilding(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                                     } else if (serviceDescription.Location === "Per-floor") {
-                                        // console.log(features, selectedSensors);
                                         // tslint:disable-next-line: max-line-length
                                         grouping = matching.groupPerFloor(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
                                     } else {

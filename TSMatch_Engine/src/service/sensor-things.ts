@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * creates Sensor Thing controller for the TSMatch Engine
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { AdvertiseEvent} from "@coaty/core";
@@ -40,14 +40,12 @@ export class SensorController extends ThingSensorObservationObserverController {
             changeInfo.removed.forEach(sensor => console.log("Thing Deleted ", sensor["thing"].name as Thing));
         });
     }
-    // Observe new groupings and subscribing to related sensor observations 
+    // Observe new groupings and subscribing to related sensor observations
     private _observeAdvertiseLog() {
-        let j = 0;
-        console.log("_observeAdvertiseLog");
         const notProcessedGroupings = [];
         let groupings = [];
         this.communicationManager
-            // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs 
+            // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
                 console.log("A new grouping is observed: ", event.data.object);
@@ -61,7 +59,6 @@ export class SensorController extends ThingSensorObservationObserverController {
                         if (status.hasLogChanged === false) {
                             groupings.forEach((group, index) => {
                                 if (group.status === "processed") {
-                                   // console.log("calculating observation proceded");
                                    notProcessedGroupings.push(group);
                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
                                    for (const gr of group.grouping) {
@@ -72,7 +69,6 @@ export class SensorController extends ThingSensorObservationObserverController {
                         } else {
                             groupings.forEach((group, index) => {
                                 if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
-                                   // console.log("calculating observation proceded");
                                    notProcessedGroupings.push(group);
                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
                                    for (const gr of group.grouping) {
@@ -81,18 +77,16 @@ export class SensorController extends ThingSensorObservationObserverController {
                                }
                            });
                         }
-                        console.log("groupings: ", notProcessedGroupings);
                     })
                     // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
                     .then(() => {
                         if (notProcessedGroupings.length !== 0) {
                             let i = 0;
                             this.sensorObservation$.subscribe(({ obs, sensor }) => {
-                            console.log(i, " ------- observation", obs.result );
                             for (const notProcessedGrouping of notProcessedGroupings) {
                                 for (const grouping of notProcessedGrouping.grouping) {
                                     grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push( obs.result)
-                                    : console.log (" ");
+                                    : "";
                                 }
                             }
                         });
@@ -105,12 +99,10 @@ export class SensorController extends ThingSensorObservationObserverController {
                 for (const grouping of notProcessedGroupings) {
                     grouping.grouping.forEach( (group, i) => {
                         const average = arr => arr.reduce( ( p, c ) => p + c, 0 ) / arr.length;
-                        console.log("average value in groupping in", grouping.objectId );
                         this._dbCtx.findObjectById("grouping", grouping.objectId.toString())
                         .then(val => {
                             if (group.values.length !== 0  && val !== undefined) {
                                 this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject, Date.now());
-                                console.log(j++, "average value in groupping is : ", average(group.values));
                             }
                             group.values = [];
                         });
