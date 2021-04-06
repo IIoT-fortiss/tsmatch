@@ -95,7 +95,7 @@ class Describe extends React.Component {
             "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
             "threshold": this.state.threshold,
             "creatorId": Constants.constants.CREATOR_ID,
-            "location": this.state.areaOfInterest,
+            "location": this.state.areaOfInterest.replace(" ", "-"),
             "uuid": uuid.v4()
         }
 
