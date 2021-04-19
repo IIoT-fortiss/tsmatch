@@ -6,51 +6,75 @@
  * Uses natural and StringSimilarity libreries
  */
 
+import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
-import {modelTypes} from "../shared/models";
+import {modelTypes } from "../shared/models";
 
 // grouping based on the functionality required by the service request e.g. temperature, presure ...
-export function matchBasedOnTFidF(serviceDescription, deviceDescriptionList: any[]) {
+export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) {
+    const TfIdf = natural.TfIdf;
+    const tfidf = new TfIdf();
     const results = [];
     let val = "non";
-    const featureOfInterest = serviceDescription.FeatureOfInterest;
+    console.log(serviceDescription.FeatureOfInterest);
+    tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
 
-    // Find type of the sensor
-    if ("temperature heat climate".includes(featureOfInterest.toLowerCase())) {
-        val = "Temperature";
-    }
+    tfidf.tfidfs("temperature heat climate",  (i, measure) => {
+        console.log("temperature", measure);
+        if (measure >= 0.2) {
+            val = "Temperature";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("humidity water moisture wetness dampness moistness", (i, measure) => {
+        console.log("humidity", measure);
+        if (measure >= 0.2) {
+            val = "Humidity";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("people headcount person", (i, measure) => {
+        console.log("Headcount", measure);
+        if (measure >= 0.2) {
+            val = "Headcount";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("pressure  ", (i, measure) => {
+        console.log("Pressure", measure);
+        if (measure >= 0.2) {
+            val = "Pressure";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("air CO2 purity pollutant gas", (i, measure) => {
+        console.log("CO2", measure);
+        if (measure >= 0.2) {
+            val = "CO2 concentration";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("sound volume", (i, measure) => {
+        console.log("Volume", measure);
+        if (measure >= 0.2) {
+            val = "Volume";
+        }
+    });
+    // tslint:disable-next-line: only-arrow-functions
+    tfidf.tfidfs("particulate air quality pm particulate matter", (i, measure) => {
+        console.log("Particulate", measure);
+        if (measure >= 0.2) {
+            val = "Particulate";
+        }
+    });
 
-    if ("humidity water moisture wetness dampness moistness".includes(featureOfInterest.toLowerCase())) {
-        val = "Humidity";
-    }
-
-    if ("people headcount person".includes(featureOfInterest.toLowerCase())) {
-        val = "Headcount";
-    }
-
-    if ("pressure  ".includes(featureOfInterest.toLowerCase())) {
-        val = "Pressure";
-    }
-
-    if ("air CO2 purity pollutant gas".includes(featureOfInterest.toLowerCase())) {
-        val = "CO2";
-    }
-
-    if ("sound volume noise".includes(featureOfInterest.toLowerCase())) {
-        val = "Sound";
-    }
-
-    if ("particulate air quality pm particulate matter".includes(featureOfInterest.toLowerCase())) {
-        val = "Particulate";
-    }
-
-    // get sensors with the given type
-    for (const deviceDescription of deviceDescriptionList) {
-        if (deviceDescription.observedProperty.name.toLowerCase().includes(val.toLowerCase())) {
-            results.push(deviceDescription);
+    for (const deviceDescript of deviceDescription) {
+        console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
+        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.8) {
+            // if (deviceDescript.observedProperty.name === val) {
+            results.push(deviceDescript);
         }
     }
-
     return results;
 }
 
