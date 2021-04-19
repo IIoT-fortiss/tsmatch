@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * an API that receives service request and publishes observation based on the specified request
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { AdvertiseEvent, Controller, TaskStatus } from "@coaty/core";
@@ -230,8 +230,8 @@ export class TaskController extends Controller {
                 console.log(this.serviceRequest);
             } else { console.log ("service request is not valid"); }
     }
-    /** 
-     * Creates a new service request 
+    /**
+     * Creates a new service request
      */
     private _createRequest(
     // tslint:disable-next-line: max-line-length
@@ -258,6 +258,7 @@ export class TaskController extends Controller {
         if (message.hasOwnProperty("requestId") && message.requestId !== undefined) {
             console.log("deleteRequest", message);
             this._dbCtx.deleteObjectsById("request", message.requestId);
+            this._dbCtx.deleteObjectsById("service", message.requestId);
             this._dbCtx.findObjects("grouping")
                 .then(iterator => iterator.forBatch(grouping => {
                     groupingToBeDeleted = grouping;
