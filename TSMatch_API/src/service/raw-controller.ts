@@ -6,9 +6,10 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { Controller } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
-import { Subject } from "rxjs";
+import {Controller} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
+import {Subject} from "rxjs";
+import {message} from "gulp-typescript/release/utils";
 
 
 // Generate a service request based on user input then advertize it as object request
@@ -46,22 +47,23 @@ export class RawController extends Controller {
     get deleteRequestObservable() {
         return this._deleteRequest.asObservable();
     }
+
     get rawObservable() {
         return this._rawSubject.asObservable();
     }
 
     registerResponse(rawResponse) {
         rawResponse.subscribe((response) => {
-            console.log("Response to the service request published !!", response);
+            console.log("Response to the service request published !!", JSON.stringify(response));
             this.communicationManager
-            .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
+                .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
         });
     }
 
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
             this.communicationManager
-            .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
+                .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
         });
     }
 
@@ -69,7 +71,7 @@ export class RawController extends Controller {
         rawSensorDiscovery.subscribe((sensorDiscovery) => {
             console.log("Sensor discovered");
             this.communicationManager
-            .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(sensorDiscovery));
+                .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(sensorDiscovery));
         });
     }
 
@@ -77,7 +79,7 @@ export class RawController extends Controller {
         rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
             console.log("Sensor deadvertized");
             this.communicationManager
-            .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
+                .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });
     }
 
@@ -85,7 +87,7 @@ export class RawController extends Controller {
         rawAllSensorDiscovery.subscribe((allSensorDiscovery) => {
             console.log("All available sensor pusblished ");
             this.communicationManager
-            .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(allSensorDiscovery));
+                .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(allSensorDiscovery));
         });
     }
 }
