@@ -9,7 +9,6 @@
 import {Controller} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
 import {Subject} from "rxjs";
-import {message} from "gulp-typescript/release/utils";
 
 
 // Generate a service request based on user input then advertize it as object request
