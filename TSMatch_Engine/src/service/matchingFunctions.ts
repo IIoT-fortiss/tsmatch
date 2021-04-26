@@ -20,7 +20,6 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
 
     tfidf.tfidfs("temperature heat climate",  (i, measure) => {
-        console.log("temperature", measure);
         if (measure >= 0.2) {
             val = "Temperature";
         }
@@ -70,8 +69,7 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
 
     for (const deviceDescript of deviceDescription) {
         console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
-        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.8) {
-            // if (deviceDescript.observedProperty.name === val) {
+        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.5) {
             results.push(deviceDescript);
         }
     }
