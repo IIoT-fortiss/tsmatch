@@ -33,11 +33,17 @@ let sendServiceRequest = (scenario) => {
 
 // publish requests
 let delay = 0;
+let groupIndex = 0;
 for (let scenario of scenarioList) {
     setTimeout(() => {
         sendServiceRequest(scenario)
     }, delay);
-    delay += Math.random() * 25000 + 25000;
+    groupIndex++;
+    if (groupIndex == 5) {
+        delay += 15;
+        // delay += Math.random() * 25000 + 25000;
+        groupIndex = 0;
+    }
 }
 
 let findGrouping = (objectId, groupingList) => {
