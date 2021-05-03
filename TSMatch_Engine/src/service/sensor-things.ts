@@ -57,18 +57,22 @@ export class SensorController extends ThingSensorObservationObserverController {
                         groupings = grouping;
                     }))
                     .then(() => {
+                        let exists = false;
                         if (status.hasLogChanged === false) {
                             groupings.forEach((group, index) => {
                                 if (group.status === "processed") {
                                     for (let notProcessedGrouping of notProcessedGroupings) {
                                         if (notProcessedGrouping.objectId == group.objectId) {
-                                            return;
+                                            exists = true;
                                         }
                                     }
-                                    notProcessedGroupings.push(group);
-                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                    for (const gr of group.grouping) {
-                                        gr.values = [];
+
+                                    if (!exists) {
+                                        notProcessedGroupings.push(group);
+                                        this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
+                                        for (const gr of group.grouping) {
+                                            gr.values = [];
+                                        }
                                     }
                                 }
                             });
@@ -77,13 +81,16 @@ export class SensorController extends ThingSensorObservationObserverController {
                                 if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
                                     for (let notProcessedGrouping of notProcessedGroupings) {
                                         if (notProcessedGrouping.objectId == group.objectId) {
-                                            return;
+                                            exists = true;
                                         }
                                     }
-                                    notProcessedGroupings.push(group);
-                                    this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                    for (const gr of group.grouping) {
-                                        gr.values = [];
+
+                                    if (!exists) {
+                                        notProcessedGroupings.push(group);
+                                        this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
+                                        for (const gr of group.grouping) {
+                                            gr.values = [];
+                                        }
                                     }
                                 }
                             });
@@ -95,7 +102,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                             this.sensorObservation$.subscribe(({obs, sensor}) => {
                                 for (const notProcessedGrouping of notProcessedGroupings) {
                                     for (const grouping of notProcessedGrouping.grouping) {
-                                        grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push( obs.result)
+                                        grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push(obs.result)
                                             : "";
                                     }
                                 }

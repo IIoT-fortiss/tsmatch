@@ -16,7 +16,7 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     const tfidf = new TfIdf();
     const results = [];
     let val = "non";
-    console.log(serviceDescription.FeatureOfInterest);
+    // console.log(serviceDescription.FeatureOfInterest);
     tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
 
     tfidf.tfidfs("temperature heat climate",  (i, measure) => {
@@ -26,49 +26,49 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("humidity water moisture wetness dampness moistness", (i, measure) => {
-        console.log("humidity", measure);
+        // console.log("humidity", measure);
         if (measure >= 0.2) {
             val = "Humidity";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("people headcount person", (i, measure) => {
-        console.log("Headcount", measure);
+        // console.log("Headcount", measure);
         if (measure >= 0.2) {
             val = "Headcount";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("pressure  ", (i, measure) => {
-        console.log("Pressure", measure);
+        // console.log("Pressure", measure);
         if (measure >= 0.2) {
             val = "Pressure";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("air CO2 purity pollutant gas", (i, measure) => {
-        console.log("CO2", measure);
+        // console.log("CO2", measure);
         if (measure >= 0.2) {
             val = "CO2 concentration";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("sound volume", (i, measure) => {
-        console.log("Volume", measure);
+        // console.log("Volume", measure);
         if (measure >= 0.2) {
             val = "Volume";
         }
     });
     // tslint:disable-next-line: only-arrow-functions
     tfidf.tfidfs("particulate air quality pm particulate matter", (i, measure) => {
-        console.log("Particulate", measure);
+        // console.log("Particulate", measure);
         if (measure >= 0.2) {
             val = "Particulate";
         }
     });
 
     for (const deviceDescript of deviceDescription) {
-        console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
+        // console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
         if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.5) {
             results.push(deviceDescript);
         }
