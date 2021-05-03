@@ -53,7 +53,6 @@ export class RawController extends Controller {
 
     registerResponse(rawResponse) {
         rawResponse.subscribe((response) => {
-            console.log("Response to the service request published !!", JSON.stringify(response));
             this.communicationManager
                 .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
         });

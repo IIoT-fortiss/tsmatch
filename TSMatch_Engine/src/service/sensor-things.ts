@@ -60,6 +60,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         let exists = false;
                         if (status.hasLogChanged === false) {
                             groupings.forEach((group, index) => {
+                                exists = false;
                                 if (group.status === "processed") {
                                     for (let notProcessedGrouping of notProcessedGroupings) {
                                         if (notProcessedGrouping.objectId == group.objectId) {
@@ -78,6 +79,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                             });
                         } else {
                             groupings.forEach((group, index) => {
+                                exists = false;
                                 if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
                                     for (let notProcessedGrouping of notProcessedGroupings) {
                                         if (notProcessedGrouping.objectId == group.objectId) {
