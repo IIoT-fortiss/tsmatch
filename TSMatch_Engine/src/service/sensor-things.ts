@@ -62,8 +62,8 @@ export class SensorController extends ThingSensorObservationObserverController {
                             groupings.forEach((group, index) => {
                                 exists = false;
                                 if (group.status === "processed") {
-                                    for (let notProcessedGrouping of notProcessedGroupings) {
-                                        if (notProcessedGrouping.objectId == group.objectId) {
+                                    for (const notProcessedGrouping of notProcessedGroupings) {
+                                        if (notProcessedGrouping.objectId === group.objectId) {
                                             exists = true;
                                         }
                                     }
@@ -81,8 +81,8 @@ export class SensorController extends ThingSensorObservationObserverController {
                             groupings.forEach((group, index) => {
                                 exists = false;
                                 if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
-                                    for (let notProcessedGrouping of notProcessedGroupings) {
-                                        if (notProcessedGrouping.objectId == group.objectId) {
+                                    for (const notProcessedGrouping of notProcessedGroupings) {
+                                        if (notProcessedGrouping.objectId === group.objectId) {
                                             exists = true;
                                         }
                                     }
