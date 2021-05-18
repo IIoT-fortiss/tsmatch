@@ -108,6 +108,7 @@ export default class MeasurementUnitService {
         sensorMap.set("bloodVesselStiffness", messages.bloodVesselStiffness);
         sensorMap.set("microbialStructure", messages.microbialStructure);
         sensorMap.set("cellStructure", messages.cellStructure);
+        sensorMap.set("particulate", "Particulate");
 
         return sensorMap;
     }

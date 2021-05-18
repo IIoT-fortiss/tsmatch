@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * an API that receives service request and publishes observation based on the specified request
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 // import { filterOp } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
@@ -75,12 +75,9 @@ export class SensorController extends ThingSensorObservationObserverController {
         let  locations = [];
         this._dbCtx.findObjects("feature")
                 .then(iterator => iterator.forBatch(feature => {
-                    console.log(feature);
                     locations = feature;
                     this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
                         changeInfo.total.forEach( sensor  => {
-                            console.log(sensor.name);
-                            console.log(locations);
                             locations.forEach(location => {
                                 if (location.parentObjectId === sensor["thing"].objectId) {
                                     console.log("enter the loop");

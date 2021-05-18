@@ -1,0 +1,126 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – karabulut@fortiss.org
+ * @version 1.0
+ * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
+ * Uses coatyio Siemens AG. Licensed under the MIT License
+ */
+
+import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
+import {
+    EncodingTypes,
+    FeatureOfInterest,
+    MockSensorIo,
+    Observation,
+    Sensor,
+    SensorContainer,
+    SensorSourceController,
+    SensorThingsTypes,
+    Thing,
+} from "@coaty/core/sensor-things";
+import * as sensor_config from "../sensor";
+
+/**
+ * Handles registration of sensor objects.
+ */
+export class SensorThingsController extends SensorSourceController {
+
+    private _thing: Thing;
+    private _sensorsArray: Sensor[] = [];
+    private _featureOfInterest: FeatureOfInterest;
+
+    private _dataStore = new Map<Uuid, CoatyObject>();
+
+    onCommunicationManagerStarting() {
+        super.onCommunicationManagerStarting();
+
+        this._createObjects();
+        this._observeDiscover();
+
+        NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
+    }
+
+    protected createObservation(
+        container: SensorContainer,
+        value: any,
+        resultQuality?: string[],
+        validTime?: TimeInterval,
+        parameters?: { [key: string]: any; }): Observation {
+        return super.createObservation(
+            container,
+            this._observation(container.sensor.objectId),
+            resultQuality,
+            validTime,
+            parameters,
+            this._featureOfInterest.objectId);
+    }
+
+    private _createObjects() {
+        this._sensorsArray = [];
+        this._thing = {
+            name: "Environment monitoring Thing",
+            objectId: "d37695f9-8eda-40ce-a2b2-0298abf137c6",
+            objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+            parentObjectId: this.container.identity.objectId,
+            coreType: "CoatyObject",
+            description: "A device that can measure the air quality",
+            // locationId: this._featureOfInterest.objectId,
+        };
+
+        this._dataStore.set(this._thing.objectId, this._thing);
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
+
+        this._registerSensor(sensor_config.humiditySensorConfig(this._thing.objectId));
+        this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
+
+        this._featureOfInterest = {
+            name: "Location",
+            objectId: "0814c659-e3cf-4246-a300-7c44a3698be9",
+            objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
+            coreType: "CoatyObject",
+            description: "The location of the Thing",
+            encodingType: EncodingTypes.UNDEFINED,
+            parentObjectId: this._thing.objectId,
+            metadata: {
+                building: "HT",
+                floor: "15",
+                room: "1",
+            },
+        };
+
+        this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
+    }
+
+    private _registerSensor(sensor: Sensor) {
+        this._dataStore.set(sensor.objectId, sensor);
+        this._sensorsArray.push(sensor);
+        this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+    }
+
+    private _observeDiscover() {
+        this.communicationManager.observeDiscover()
+            .subscribe(event => {
+                if (event.data.isDiscoveringObjectId) {
+                    if (this._dataStore.has(event.data.objectId)) {
+                        event.resolve(ResolveEvent.withObject(this._dataStore.get(event.data.objectId)));
+                    }
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_THING)) {
+                    event.resolve(ResolveEvent.withObject(this._thing));
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)) {
+                    event.resolve(ResolveEvent.withObject(this._featureOfInterest));
+                }
+            });
+    }
+
+    private _observation(sensorId: string): number {
+        const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
+        switch (metricIndex) {
+            case 0:
+                return Math.random() * (1) + 62;
+            default:
+                throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
+        }
+    }
+}

@@ -67,6 +67,18 @@ class Describe extends React.Component {
     componentDidMount() {
         // update monitored aspect list
         this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+
+        // Get sensor map and sort them alphabetically
+        let sortedSensors = _.sortBy(Array.from(MeasurementUnitService.getSensorMap(this.props.messages).values()), function (sensor) {
+            return sensor;
+        });
+
+        let sensorList = [];
+        sortedSensors.forEach((sensorType) => {
+            sensorList.push({value: sensorType, label: sensorType});
+        });
+
+        this.setState({sensorList: sensorList});
     }
 
     // Create lists for update schedule and area of interests
@@ -95,7 +107,7 @@ class Describe extends React.Component {
             "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
             "threshold": this.state.threshold,
             "creatorId": Constants.constants.CREATOR_ID,
-            "location": this.state.areaOfInterest,
+            "location": this.state.areaOfInterest.replace(" ", "-"),
             "uuid": uuid.v4()
         }
 
@@ -196,6 +208,7 @@ class Describe extends React.Component {
             MQTTClientService.send(Constants.constants.DELETE_REQUEST_TOPIC, JSON.stringify(deleteRequest));
         } else {
             ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+            return;
         }
 
         // delete related observations
@@ -275,6 +288,7 @@ class Describe extends React.Component {
             <View style={styles.aspectPicker}>
                 <Picker
                     mode="dropdown"
+                    dropdownIconColor={Colors.blue}
                     selectedValue={this.state.selectedDomain}
                     onValueChange={(itemValue, itemPosition) => {
                         this.setState({selectedDomain: itemValue});
@@ -289,6 +303,7 @@ class Describe extends React.Component {
             <View style={styles.aspectPicker}>
                 <Picker
                     mode="dropdown"
+                    dropdownIconColor={Colors.blue}
                     selectedValue={this.state.selectedDomainDetail}
                     onValueChange={(itemValue, itemPosition) => {
                         this.setState({selectedDomainDetail: itemValue});
@@ -343,6 +358,7 @@ class Describe extends React.Component {
             <View style={styles.aspectPicker}>
                 <Picker
                     mode="dropdown"
+                    dropdownIconColor={Colors.blue}
                     selectedValue={this.state.selectedMonitoringAspect}
                     onValueChange={(itemValue, itemPosition) => {
                         this.setState({selectedMonitoringAspect: itemValue});
@@ -357,6 +373,7 @@ class Describe extends React.Component {
             <View style={styles.aspectPicker}>
                 <Picker
                     mode="dropdown"
+                    dropdownIconColor={Colors.blue}
                     selectedValue={this.state.selectedMonitoringAspectDetail}
                     onValueChange={(itemValue, itemPosition) => {
                         this.setState({selectedMonitoringAspectDetail: itemValue});
@@ -400,20 +417,11 @@ class Describe extends React.Component {
             return <Picker.Item color={Colors.blue} key={i} value={s} label={s}/>
         });
 
-        // Get sensor map and sort them alphabetically
-        let sortedSensors = _.sortBy(Array.from(MeasurementUnitService.getSensorMap(this.props.messages).values()), function (sensor) {
-            return sensor;
-        });
-
-        let sensorList = [];
-        sortedSensors.forEach((sensorType) => {
-            sensorList.push({value: sensorType, label: sensorType});
-        })
-
         // Create a picker from list of sensors
         let detailedAspectView = (
             <DropDownPicker
-                items={sensorList}
+                items={this.state.sensorList}
+                controller={instance => this.measurementTypePickerController = instance}
                 defaultValue={this.state.selectedMeasurementType}
                 containerStyle={styles.dropdownAspectPickerContainer}
                 style={styles.dropdownAspectPicker}
@@ -425,6 +433,22 @@ class Describe extends React.Component {
                 globalTextStyle={styles.dropdownAspectPickerText}
                 onChangeItem={item => {
                     this.setState({selectedMeasurementType: item.label})
+                }}
+                onSearch={text => {
+                    let sensorList = this.state.sensorList;
+
+                    sensorList.push({
+                        value: text,
+                        label: text
+                    });
+
+                    for (let i = 0; i < sensorList.length; i++) {
+                        if (sensorList[i].label === this.state.previousText) {
+                            sensorList.splice(i, 1);
+                        }
+                    }
+
+                    this.setState({sensorList: sensorList, previousText: text});
                 }}
             />
         );
@@ -445,6 +469,7 @@ class Describe extends React.Component {
                 <Picker
                     mode="dropdown"
                     selectedValue={this.state.areaOfInterest}
+                    dropdownIconColor={Colors.blue}
                     onValueChange={(itemValue) => {
                         this.setState({areaOfInterest: itemValue});
                     }}>
@@ -455,8 +480,7 @@ class Describe extends React.Component {
 
         // create and return final UI component
         return (
-            <View
-                style={styles.sentenceContainer}>
+            <View style={styles.sentenceContainer}>
                 <Text style={styles.sentence}>
                     {measurementTypeSentence[0]}
                 </Text>
