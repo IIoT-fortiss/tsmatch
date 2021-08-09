@@ -8,7 +8,7 @@
         "lint:fix": "gulp lint:fix",
         "broker": "coaty-scripts broker",
         "broker:verbose": "coaty-scripts broker --verbose",
-        "service": "node -r dotenv/config dist/service/agent.js"
+        "service": "node -r dotenv/config dist/service/Agent.js"
     },
     "readme": "README.md",
     "author": "Bnouhanna",
@@ -20,7 +20,9 @@
         "natural": "^2.1.5",
         "pg": "^7.18.2",
         "rxjs": "^6.5.4",
-        "string-similarity": "^4.0.2"
+        "string-similarity": "^4.0.2",
+        "run-parallel": "^1.2.0",
+        "neo4j-driver": "^4.3.1"
     },
     "devDependencies": {
         "@types/node": "^13.9.0",

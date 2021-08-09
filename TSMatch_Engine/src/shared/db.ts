@@ -6,9 +6,9 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { DatabaseOptions } from "@coaty/core";
-import { DbAdapterFactory, DbContext } from "@coaty/core/db";
-import { PostgresAdapter } from "@coaty/core/db/adapter-postgres";
+import {DatabaseOptions} from "@coaty/core";
+import {DbAdapterFactory, DbContext} from "@coaty/core/db";
+import {PostgresAdapter} from "@coaty/core/db/adapter-postgres";
 
 export class Db {
 

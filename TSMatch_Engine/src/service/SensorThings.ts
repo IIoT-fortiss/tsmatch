@@ -8,10 +8,9 @@
 
 import {AdvertiseEvent} from "@coaty/core";
 import {DbContext} from "@coaty/core/db";
-import {Thing, ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-import {Db} from "../shared/db";
+import {ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
 import {DatabaseChange, modelTypes, ObservationResults} from "../shared/models";
-
+import {SensorEventHandler} from "../shared/eventhandler/SensorEventHandler";
 
 export class SensorController extends ThingSensorObservationObserverController {
     public static observations;
@@ -19,7 +18,7 @@ export class SensorController extends ThingSensorObservationObserverController {
 
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
+        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
     }
 
     onCommunicationManagerStarting() {
@@ -32,12 +31,12 @@ export class SensorController extends ThingSensorObservationObserverController {
     // Monitor information about changes in the currently registered sensors.
     observeSensors() {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
-            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_SENSOR, sensor, true));
-            changeInfo.added.forEach(sensor => this._dbCtx.insertObjects(Db.COLLECTION_THING, sensor["thing"] as Thing, true));
-            changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_THING, sensor["thing"].objectId)),
-                changeInfo.removed.forEach(sensor => this._dbCtx.deleteObjectsById(Db.COLLECTION_SENSOR, sensor.objectId));
-            changeInfo.added.forEach(sensor => console.log("New Thing ", sensor["thing"].name as Thing));
-            changeInfo.removed.forEach(sensor => console.log("Thing Deleted ", sensor["thing"].name as Thing));
+            changeInfo.added.forEach(sensor => {
+                SensorEventHandler.sensorAddedEventHandler(this._dbCtx, sensor);
+            });
+            changeInfo.removed.forEach(sensor => {
+                SensorEventHandler.sensorDeletedEventHandler(this._dbCtx, sensor);
+            });
         });
     }
 
@@ -126,7 +125,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         });
                 });
             }
-        }, 1000);
+        }, 5000);
 
     }
 

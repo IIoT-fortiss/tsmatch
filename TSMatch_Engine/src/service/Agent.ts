@@ -3,19 +3,19 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * creates coaty container for the TSMatch Engine
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 
-import { serviceConfig } from "../shared/config";
-import { Db } from "../shared/db";
+import {serviceConfig} from "../shared/config";
 
-import { agentInfo } from "./agent.info";
-import { FeatureOfInterestController } from "./FeatureOfInterest-controller";
-import { SensorController } from "./sensor-things";
-import { TaskController } from "./task-controller";
+import {agentInfo} from "./agent.info";
+import {FeatureOfInterestController} from "./FeatureOfInterestController";
+import {SensorController} from "./SensorThings";
+import {TaskController} from "./TaskController";
+import {BaseRepository} from "../shared/repository/BaseRepository";
 
 
 const components: Components = {
@@ -45,7 +45,6 @@ const configuration: Configuration = mergeConfigurations(
             },
         },
         controllers: {
-
             FeatureOfInterestController: {
                 shouldAdvertiseSnapshots: false,
                 shouldPersistLocalSnapshots: true,
@@ -72,10 +71,11 @@ NodeUtils.handleProcessTermination();
 
 // Register database adapters before resolving a Coaty container so that
 // controllers can create database contexts on initialization.
-Db.initDatabaseAdapters();
+
+BaseRepository.registerDBAdapter()
 
 // First, initialize the database
-Db.initDatabase(configuration.databases)
+BaseRepository.initializeDatabase(configuration.databases)
     .then(() => {
         // Then, create the Coaty container with the specified components and
         // autostart the communication manager.
@@ -85,4 +85,3 @@ Db.initDatabase(configuration.databases)
         NodeUtils.logCommunicationState(container);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
-

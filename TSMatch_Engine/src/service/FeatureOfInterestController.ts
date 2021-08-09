@@ -6,24 +6,24 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { CoatyObject, DiscoverEvent, ObjectCacheController, Uuid } from "@coaty/core";
-import { DbContext } from "@coaty/core/db";
-import { FeatureOfInterest, SensorThingsTypes } from "@coaty/core/sensor-things";
-import { Observable } from "rxjs";
-import { timeout } from "rxjs/operators";
-import { Db } from "../shared/db";
-
-
+import {CoatyObject, DiscoverEvent, ObjectCacheController, Uuid} from "@coaty/core";
+import {DbContext} from "@coaty/core/db";
+import {FeatureOfInterest, SensorThingsTypes} from "@coaty/core/sensor-things";
+import {Observable} from "rxjs";
+import {timeout} from "rxjs/operators";
+import {FeatureOfInterestEventHandler} from "../shared/eventhandler/FeatureOfInterestEventHandler";
 
 /**
  * Discover feature of interest objects related to a specific sensor thing
  */
 export class FeatureOfInterestController extends ObjectCacheController<CoatyObject> {
     private _dbCtx: DbContext;
+
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
+        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
     }
+
     /**
      * Resolves the sensor thing object for the given object ID. Resolution
      * times out after 5 seconds.
@@ -38,7 +38,7 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._observeAdvertiseSensor();
-        this._discoverFeatureofInterest();
+        this._discoverFeatureOfInterest();
     }
 
     private _observeAdvertiseSensor() {
@@ -46,16 +46,16 @@ export class FeatureOfInterestController extends ObjectCacheController<CoatyObje
             .observeAdvertiseWithObjectType(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)
             .subscribe(event => {
                 const featureOfInterest = event.data.object;
-                this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
+                FeatureOfInterestEventHandler.featureOfInterestAddedHandler(this._dbCtx, featureOfInterest);
             });
     }
-    private _discoverFeatureofInterest() {
+
+    private _discoverFeatureOfInterest() {
         return this.communicationManager.publishDiscover(DiscoverEvent
             .withObjectTypes([SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST]))
             .subscribe(event => {
                 const featureOfInterest = event.data.object;
-                this._dbCtx.insertObjects(Db.COLLECTION_FEATURE, featureOfInterest , true);
+                FeatureOfInterestEventHandler.featureOfInterestAddedHandler(this._dbCtx, featureOfInterest);
             });
     }
-
 }

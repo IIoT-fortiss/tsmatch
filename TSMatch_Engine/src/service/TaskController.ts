@@ -8,29 +8,28 @@
 
 import {DbContext} from "@coaty/core/db";
 import {Db} from "../shared/db";
-import * as matching from "./matchingFunctions";
+import * as matching from "./MatchingFunctions";
 
 import {AdvertiseEvent, ObjectCacheController} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
 import {DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
-
 
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     private _dbCtx: DbContext;
 
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
+        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
         this._advertiseGroupingOnRestart();
     }
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        this._observeAdvertiseServiceDesription();
+        this._observeAdvertiseServiceDescription();
     }
 
     // observe service request and creating grouping based on the service requirements
-    private _observeAdvertiseServiceDesription() {
+    private _observeAdvertiseServiceDescription() {
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION)
             .subscribe(event => {
@@ -40,7 +39,6 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                 let selectedSensors = [];
                 let features = [];
                 const serviceDescription = event.data.object as ServiceTaskRequest;
-                this._dbCtx.insertObjects(Db.COLLECTION_SERIVICE, serviceDescription, true);
                 NodeUtils.logInfo("service event observed");
                 this._dbCtx.findObjects("sensor")
                     .then(iterator => iterator.forBatch(sensor => {
