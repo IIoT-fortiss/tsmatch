@@ -2,6 +2,8 @@ import {DbAdapterBase} from "@coaty/core/db";
 import {DbConnectionInfo} from "@coaty/core";
 import * as neo4j from "neo4j-driver";
 import {NodeUtils} from "@coaty/core/runtime-node";
+import * as jsyaml from "js-yaml";
+import * as fs from "fs";
 
 export class Neo4jAdapter extends DbAdapterBase {
     public static _driver;
@@ -61,7 +63,41 @@ export class Neo4jAdapter extends DbAdapterBase {
         await this.createConstraints();
         await this.createIndexes();
 
+        const taxonomy = jsyaml.load(fs.readFileSync(__dirname + '/../../taxonomy.yaml', 'utf8'));
+        await this.createTaxonomy(taxonomy);
+
         NodeUtils.logInfo("Database initialization is done!");
+    }
+
+    /**
+     * Create predefined taxonomy using taxonomy.yaml file in the root folder
+     */
+    async createTaxonomy(taxonomy: {}, parent: string = null) {
+        for (let element in taxonomy) {
+            if (parent == null) {
+                await this.runQuery(`merge (parent: Taxonomy {name: $name})`, {
+                    name: element
+                });
+                await this.createTaxonomy(taxonomy[element], element);
+            } else {
+                if (typeof taxonomy[element] == "object") {
+                    await this.runQuery(`merge (parent:Taxonomy {name: $parentName})
+                merge (child:Taxonomy {name: $childName})
+                merge (child)-[:ASSOCIATED_WITH]->(parent)`, {
+                        childName: element,
+                        parentName: parent
+                    });
+                    await this.createTaxonomy(taxonomy[element], element);
+                } else {
+                    await this.runQuery(`merge (parent:Taxonomy {name: $parentName})
+                merge (child:Taxonomy {name: $childName, synonyms: []})
+                merge (child)-[:ASSOCIATED_WITH]->(parent)`, {
+                        childName: taxonomy[element],
+                        parentName: parent
+                    });
+                }
+            }
+        }
     }
 
     /**

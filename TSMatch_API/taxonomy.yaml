@@ -1,0 +1,117 @@
+Taxonomy:
+    Domain:
+        Health:
+            - Hospital
+            - Nursing Home
+            - Private Home
+        Logistics:
+            - Warehouse
+            - Transport
+        Agriculture:
+            - Irrigation
+            - Livestock
+            - Crop
+        Smart City:
+            - Public Building
+            - Mobility
+            - Green Space
+            - Environment
+            - Energy
+        Building Management:
+            - Hospitality
+            - Private Home
+            - Office
+            - Retail
+        Manufacturing:
+            - Facility
+            - Equipment
+    Monitoring Aspect:
+        Objects/Things:
+            - Human
+            - Animal
+            - Plant
+            - Goods
+            - Electrical Devices
+            - Transport
+        Place:
+            - Infrastructure
+            - Space
+            - Energy
+            - Environment
+    Measurement Type:
+        Motion:
+            - Movement
+            - Velocity
+            - Inertia
+            - Vibration
+            - Acceleration
+            - Occupancy
+            - Rotation
+            - Destination
+        Position:
+            - Orientation
+            - Inclination
+            - Proximity
+            - Presence
+            - Location
+            - Layout
+            - Distance
+            - Level
+        Energy:
+            - Energy Consumption
+            - Energy Production
+            - Energy Storage
+        Environment:
+            - Temperature
+            - Humidity
+            - Luminance
+            - Acoustic
+            - Radiation
+            - Gas
+            - Magnetic Field
+            - Chemical
+            - Electrical
+            - Color
+            - Machine Vision
+            - Electromagnetic Field
+        Mass:
+            - Volume
+            - Pressure
+            - Density
+            - Deformation
+            - Viscosity
+            - Flow
+            - Load
+            - Shock
+            - Moisture
+            - Contact
+            - Strain
+            - Corrosion
+            - Electrical Conductivity
+            - Oxygen
+        Biosensor:
+            - Brain Electrical Activity
+            - Eye Movement
+            - Heart Electrical Activity
+            - Heart Rate
+            - Respiratory Flow
+            - Imaging
+            - Height
+            - Weight
+            - Fat
+            - Muscle Mass
+            - Bone Density
+            - Ground Reaction Force
+            - Gait
+            - Joint Torque
+            - Posture
+            - Skeletal Muscles Activity
+            - Temperature
+            - Glucose Level
+            - pH
+            - Blood Pressure
+            - SpO2
+            - Sodium and Conductivity
+            - Blood Vessel Stiffness
+            - Microbial Structure
+            - Cell Structure

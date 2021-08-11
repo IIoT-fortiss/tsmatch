@@ -11,16 +11,26 @@ import {JSONUtil} from "../util/JSONUtil";
 import {ThingRepository} from "../repository/ThingRepository";
 
 export class SensorEventHandler {
-    static working;
+    static working = false;
+    static queue = [];
 
     public static sensorAddedEventHandler(dbContext: DbContext, sensor) {
-        if (this.working == true) {
-            setTimeout(this.sensorAddedEventHandler, 100, dbContext, sensor);
+        this.queue.push(sensor);
+        if (!this.working) {
+            this.iterateSensorQueue(dbContext);
+            return;
+        }
+    }
+
+    public static iterateSensorQueue(dbContext: DbContext) {
+        this.working = true;
+        // get thing and sensor objects and linearize them
+        let sensor = this.queue.pop();
+        if (!sensor) {
+            this.working = false;
             return;
         }
 
-        this.working = true;
-        // get thing and sensor objects and linearize them
         let thingObject = JSONUtil.linearize(sensor.thing);
         let sensorObject = JSONUtil.linearize(sensor);
 
@@ -30,7 +40,7 @@ export class SensorEventHandler {
                     for (let index in sensorList) {
                         if (sensorObject["objectId"] == sensorList[index]._fields[0].properties.objectId) {
                             console.warn("IoT Thing and sensor already exists!");
-                            this.working = false;
+                            this.iterateSensorQueue(dbContext);
                             return;
                         }
                     }
@@ -38,19 +48,19 @@ export class SensorEventHandler {
                     dbContext.callExtension("runQuery",
                         `with apoc.convert.fromJsonMap($sensor) as sensorObject
                         match (t:Thing {objectId: $thingObjectId})
-                        create (s:Sensor)<-[:hadMember]-(t)
+                        create (s:Sensor)<-[:HAD_MEMBER]-(t)
                         set s=sensorObject
                         return s`, {
                             thingObjectId: thingObject["objectId"],
                             sensor: JSON.stringify(sensorObject)
                         })
                         .then(r => {
-                            this.working = false;
                             if (r == false) {
                                 console.error("Failed to insert new sensor: ", sensorObject["objectId"]);
                             } else {
                                 console.log("Added a new sensor: ", sensorObject["name"] + " - " + sensorObject["objectId"])
                             }
+                            this.iterateSensorQueue(dbContext);
                         })
                 });
             } else {
@@ -58,7 +68,7 @@ export class SensorEventHandler {
                 dbContext.callExtension("runQuery",
                     `with apoc.convert.fromJsonMap($thing) as thingObject,
                     apoc.convert.fromJsonMap($sensor) as sensorObject
-                    create (s:Sensor)<-[:hadMember]-(t:Thing)
+                    create (s:Sensor)<-[:HAD_MEMBER]-(t:Thing)
                     set s=sensorObject
                     set t=thingObject
                     return t`, {
@@ -66,13 +76,13 @@ export class SensorEventHandler {
                         sensor: JSON.stringify(sensorObject)
                     })
                     .then(r => {
-                        this.working = false;
                         if (r == false) {
                             console.error("Failed to insert IoT Thing: ", thingObject["objectId"]);
                         } else {
                             console.log("Added a new IoT Environment thing: ", thingObject["name"] + " - " + thingObject["objectId"])
                             console.log("Added a new sensor: ", sensorObject["name"] + " - " + sensorObject["objectId"]);
                         }
+                        this.iterateSensorQueue(dbContext);
                     })
             }
         });

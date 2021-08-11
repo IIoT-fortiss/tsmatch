@@ -22,7 +22,8 @@
         "rxjs": "^6.5.4",
         "string-similarity": "^4.0.2",
         "run-parallel": "^1.2.0",
-        "neo4j-driver": "^4.3.1"
+        "neo4j-driver": "^4.3.1",
+        "js-yaml": "^4.1.0"
     },
     "devDependencies": {
         "@types/node": "^13.9.0",

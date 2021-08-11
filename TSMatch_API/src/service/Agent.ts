@@ -2,20 +2,20 @@
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
- * creates coaty container for the TSMatch API 
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * creates coaty container for the TSMatch API
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User } from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
-import { serviceConfig } from "../shared/config";
-import { serviceConfigRaw } from "../shared/configRaw";
+import {Components, Configuration, Container, CoreTypes, mergeConfigurations, Runtime, User} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
+import {serviceConfig} from "../shared/config";
+import {serviceConfigRaw} from "../shared/configRaw";
 
-import { Db } from "../shared/db";
-import { agentInfo } from "./agent.info";
-import { RawController } from "./raw-controller";
-import { SensorController } from "./sensor-controller";
-import { TaskController } from "./task-controller";
+import {agentInfo} from "./agent.info";
+import {RawController} from "./RawController";
+import {SensorController} from "./SensorController";
+import {TaskController} from "./TaskController";
+import {BaseRepository} from "../shared/repository/BaseRepository";
 
 
 const components: Components = {
@@ -35,7 +35,7 @@ const configurationRaw: Configuration = mergeConfigurations(
     {
         controllers: {
             RawController: {
-                 requestGenerationInterval: 10000,
+                requestGenerationInterval: 10000,
             },
         },
     });
@@ -56,17 +56,17 @@ const configuration: Configuration = mergeConfigurations(
         },
         controllers: {
             TaskController: {
-                 requestGenerationInterval: 10000,
+                requestGenerationInterval: 10000,
             },
             SensorController: {
                 requestGenerationInterval: 10000,
-           },
+            },
         },
     });
-Db.initDatabaseAdapters();
+BaseRepository.registerDBAdapter();
 
 // First, initialize the database
-Db.initDatabase(configuration.databases)
+BaseRepository.initializeDatabase(configuration.databases)
     .then(() => {
         // Then, create the Coaty container with the specified components and
         // autostart the communication manager.
@@ -86,10 +86,10 @@ Db.initDatabase(configuration.databases)
         taskController.usubscribeRequestRaw(rawController.deleteRequestObservable);
         sensorController.GetAllSensorsRaw(rawController.AllDiscoveredSensors);
         rawController.registerResponse(taskController.responseObservable);
-        rawController.registerResults (taskController.resultsObservable);
-        rawController.registerSensorDiscovery (sensorController.sensorDiscoveryObservable);
-        rawController.registerSensorDeadvertize (sensorController.sensorDeadvertizedObservable);
-        rawController.registerAllSensorDiscovery (sensorController.allSensorDiscoveryObservable);
+        rawController.registerResults(taskController.resultsObservable);
+        rawController.registerSensorDiscovery(sensorController.sensorDiscoveryObservable);
+        rawController.registerSensorDeadvertize(sensorController.sensorDeadvertizedObservable);
+        rawController.registerAllSensorDiscovery(sensorController.allSensorDiscoveryObservable);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
 

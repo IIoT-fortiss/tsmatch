@@ -7,12 +7,14 @@
  */
 
 import {DbContext} from "@coaty/core/db";
-import {Db} from "../shared/db";
-import * as matching from "./MatchingFunctions";
 
 import {AdvertiseEvent, ObjectCacheController} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
 import {DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
+import {LocationRepository} from "../shared/repository/LocationRepository";
+
+import * as matching from "./MatchingFunctions";
+
 
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     private _dbCtx: DbContext;
@@ -34,64 +36,38 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION)
             .subscribe(event => {
                 // tslint:disable-next-line: prefer-const
-                let grouping;
-                let retrivedSensors = [];
-                let selectedSensors = [];
-                let features = [];
                 const serviceDescription = event.data.object as ServiceTaskRequest;
                 NodeUtils.logInfo("service event observed");
-                this._dbCtx.findObjects("sensor")
-                    .then(iterator => iterator.forBatch(sensor => {
-                        retrivedSensors = sensor;
-                    }))
-                    // .then(() => selectedSensors = matching.matchBasedOnStringSimilarity(serviceDescription, retrivedSensors))
-                    .then(() => selectedSensors = matching.matchBasedOnTFidF(serviceDescription, retrivedSensors))
-                    .then(() => {
-                        if (selectedSensors.length !== 0) {
-                            this._dbCtx.findObjects("feature")
-                                .then(iterator => iterator.forBatch(feature => {
-                                    features = feature;
-                                }))
-                                .then(() => {
-                                    if (serviceDescription.Location === "Per-device") {
-                                        // tslint:disable-next-line: max-line-length
-                                        grouping = matching.groupingPerDevice(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors);
-                                    } else if (serviceDescription.Location === "Per-building") {
-                                        // tslint:disable-next-line: max-line-length
-                                        grouping = matching.groupPerBuilding(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
-                                    } else if (serviceDescription.Location === "Per-floor") {
-                                        // tslint:disable-next-line: max-line-length
-                                        grouping = matching.groupPerFloor(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
-                                    } else {
-                                        // tslint:disable-next-line: max-line-length
-                                        grouping = matching.groupPerRoom(serviceDescription.objectId, serviceDescription.FeatureOfInterest, selectedSensors, features);
-                                    }
 
-                                    grouping.timestamp = Date.now();
-                                })
-                                .then(() => this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true))
-                                .then(() => this._advertiseDatabaseChange())
-                                .catch(error => {
-                                    // Handle any errors
-                                    NodeUtils.logError(error);
-                                });
-                        } else {
-                            grouping = matching.groupingNotPossible(serviceDescription, serviceDescription.FeatureOfInterest);
-                            grouping.timestamp = Date.now();
-                            this._dbCtx.insertObjects(Db.COLLECTION_GROUPING, grouping, true)
-                                .then(() => this._advertiseDatabaseChange())
-                                .catch(error => {
-                                    // Handle any errors
-                                    NodeUtils.logError(error);
-                                });
-                        }
-                    });
+                let sensorGroupingPromise;
+                console.log(serviceDescription.Location);
+                switch (serviceDescription.Location) {
+                    case "Per-building":
+                        sensorGroupingPromise = LocationRepository.getSensorsByBuilding(this._dbCtx);
+                        break;
+                    case "Per-floor":
+                        sensorGroupingPromise = LocationRepository.getSensorsByFloor(this._dbCtx);
+                        break;
+                    case "Per-room":
+                        sensorGroupingPromise = LocationRepository.getSensorsByRoom(this._dbCtx);
+                        break
+                    default:
+                        sensorGroupingPromise = LocationRepository.getSensorsByDevice(this._dbCtx);
+                }
 
+                sensorGroupingPromise.then(result => {
+                    let rawSensorList = [];
+                    for (let element of result) {
+                        rawSensorList.push(JSON.parse(JSON.stringify(element._fields[element._fields.length - 1])).properties);
+                    }
+                    let matchingResult = matching.matchBasedOnTFidF(serviceDescription, rawSensorList);
+                    console.log(matchingResult);
+                });
             });
     }
 
     // Publish an DB change of the newly created grouping
-    private _advertiseDatabaseChange() {
+    /*private _advertiseDatabaseChange() {
         const change: DatabaseChange = {
             name: "Db collectiongrouping change",
             objectId: this.runtime.newUuid(),
@@ -101,7 +77,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
             hasTaskChanged: true,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
-    }
+    }*/
 
     private _advertiseGroupingOnRestart() {
         const change: DatabaseChange = {

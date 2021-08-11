@@ -5,12 +5,9 @@
  * an API that receives service request and publishes observation based on the specified request
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
-// import { filterOp } from "@coaty/core";
 import { DbContext } from "@coaty/core/db";
 import { ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
 import { Subject } from "rxjs";
-// import { map } from "rxjs/operators";
-// import { Db } from "../shared/db";
 
 export class SensorController extends ThingSensorObservationObserverController {
     private _sensorsSubscription = new Subject();
@@ -22,7 +19,7 @@ export class SensorController extends ThingSensorObservationObserverController {
 
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["db"]);
+        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
     }
 
     onCommunicationManagerStarting() {

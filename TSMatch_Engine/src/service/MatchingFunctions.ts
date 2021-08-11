@@ -8,7 +8,7 @@
 
 import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
-import {modelTypes } from "../shared/models";
+import {modelTypes} from "../shared/models";
 
 // grouping based on the functionality required by the service request e.g. temperature, presure ...
 export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) {
@@ -16,10 +16,9 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     const tfidf = new TfIdf();
     const results = [];
     let val = "non";
-    // console.log(serviceDescription.FeatureOfInterest);
-    tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
 
-    tfidf.tfidfs("temperature heat climate",  (i, measure) => {
+    tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
+    tfidf.tfidfs("temperature heat climate", (i, measure) => {
         if (measure >= 0.2) {
             val = "Temperature";
         }
@@ -68,8 +67,8 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
     });
 
     for (const deviceDescript of deviceDescription) {
-        // console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name));
-        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty.name) > 0.5) {
+        // console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty_name));
+        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty_name) > 0.5) {
             results.push(deviceDescript);
         }
     }
@@ -79,7 +78,7 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
 export function matchBasedOnStringSimilarity(serviceDescription, deviceDescription: any[]) {
     const results = [];
     for (const deviceDescript of deviceDescription) {
-        if (stringSimilarity.compareTwoStrings(serviceDescription.FeatureOfInterest[0], deviceDescript.observedProperty.name) > 0.8) {
+        if (stringSimilarity.compareTwoStrings(serviceDescription.FeatureOfInterest[0], deviceDescript.observedProperty_name) > 0.8) {
             results.push(deviceDescript);
         }
     }
