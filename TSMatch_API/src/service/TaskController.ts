@@ -11,6 +11,7 @@ import {DbContext} from "@coaty/core/db";
 import {Subject} from "rxjs";
 import {modelTypes, ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
 import {RequestRepository} from "../shared/repository/RequestRepository";
+import {GroupingRepository} from "../shared/repository/GroupingRepository";
 
 
 // Generate a service request based on user input then advertize it as object request
@@ -53,19 +54,18 @@ export class TaskController extends Controller {
 
     // Observe grouping events
     private _observeMatchingResults() {
-        let groupings;
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                this._dbCtx.findObjects("grouping")
-                    .then(iterator => iterator.forBatch(grouping => {
-                        groupings = grouping;
-                    }))
-                    .then(() => {
-                        for (let grouping of groupings) {
-                            this._response.next(grouping);
-                        }
-                    });
+                GroupingRepository.getAllGroupings(this._dbCtx).then(result => {
+                    result.forEach(grouping => {
+                        this._response.next({
+                            request: grouping._fields[0].properties,
+                            sensor: grouping._fields[1].properties,
+                            aggregationId: grouping._fields[2].properties.aggregationId,
+                        });
+                    })
+                });
             });
         this.communicationManager
             //  Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs
@@ -153,16 +153,5 @@ export class TaskController extends Controller {
         } else {
             console.log("paylaod of DELETE_REQUEST is not valid");
         }
-        // .then(() => {
-        //     const change: DatabaseChange = {
-        //         name: "Db collectiongrouping change",
-        //         objectId: this.runtime.newUuid(),
-        //         objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
-        //         coreType: "CoatyObject",
-        //         hasLogChanged: false,
-        //         hasTaskChanged: true,
-        //     };
-        //     this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
-        // });
     }
 }

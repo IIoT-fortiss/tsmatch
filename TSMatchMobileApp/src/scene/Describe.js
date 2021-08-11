@@ -137,7 +137,7 @@ class Describe extends React.Component {
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
             let response = this.props.responseList[i];
-            if (response.parentObject === request.uuid || response.parentObject.objectId === request.uuid) {
+            if (response.request.objectId === request.uuid) {
                 if (response.name !== "groupingNotPossible") {
                     // extract list of sensors used to process describe request
                     let sensorList = [];

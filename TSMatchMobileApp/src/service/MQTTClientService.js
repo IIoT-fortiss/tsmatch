@@ -201,6 +201,7 @@ export default class MQTTClientService {
                 });
                 break;
             case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+                console.log("All discovery: ", payload);
                 DeviceService.storeDevice(payload);
                 break;
         }

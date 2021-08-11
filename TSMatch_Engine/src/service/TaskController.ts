@@ -80,34 +80,44 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         }
                     });
 
-                    let aggregationId = 1;
-                    for (let key in grouping) {
-                        for (let sensor of grouping[key]) {
-                            this.dbContext.callExtension("runQuery",
-                                `match (s:Sensor {objectId: $sensorObjectId})
+                    if (grouping.length < 0) {
+                        console.warn("Grouping is not possible!");
+                        this._advertiseDatabaseChange();
+                    } else {
+                        let aggregationId = 1;
+                        for (let key in grouping) {
+                            for (let sensor of grouping[key]) {
+                                this.dbContext.callExtension("runQuery",
+                                    `match (s:Sensor {objectId: $sensorObjectId})
                                 match (r:Request {objectId: $requestObjectId})
-                                merge (s)-[:USED_BY {aggregationId: $aggregationId}]->(r)`, {
-                                    sensorObjectId: sensor.sensorObject.properties.objectId,
-                                    requestObjectId: serviceDescription.objectId,
-                                    aggregationId: aggregationId
-                                });
+                                merge (s)-[:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)`, {
+                                        sensorObjectId: sensor.sensorObject.properties.objectId,
+                                        requestObjectId: serviceDescription.objectId,
+                                        aggregationId: aggregationId
+                                    }).then(result => {
+                                    this._advertiseDatabaseChange();
+                                })
+                            }
+                            aggregationId++;
                         }
-                        aggregationId++;
-                    }
 
-                    this.dbContext.callExtension("runQuery",
-                        `match (r:Request {objectId: $requestObjectId})
+                        console.info(`Grouping is successful! Relations between sensors and request ${serviceDescription.objectId} is created.`);
+                        this.dbContext.callExtension("runQuery",
+                            `match (r:Request {objectId: $requestObjectId})
                         match (t:Taxonomy {name: $taxonomyNode})
                         merge (r)-[:INFLUENCED_BY]->(t)`, {
-                            requestObjectId: serviceDescription.objectId,
-                            taxonomyNode: taxonomyNode
-                        })
+                                requestObjectId: serviceDescription.objectId,
+                                taxonomyNode: taxonomyNode
+                            }).then(result => {
+                            console.info(`Created relation between taxonomy node ${taxonomyNode} and request ${serviceDescription.objectId}.`);
+                        });
+                    }
                 });
             });
     }
 
     // Publish an DB change of the newly created grouping
-    /*private _advertiseDatabaseChange() {
+    private _advertiseDatabaseChange() {
         const change: DatabaseChange = {
             name: "Db collectiongrouping change",
             objectId: this.runtime.newUuid(),
@@ -117,7 +127,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
             hasTaskChanged: true,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
-    }*/
+    }
 
     private _advertiseGroupingOnRestart() {
         const change: DatabaseChange = {

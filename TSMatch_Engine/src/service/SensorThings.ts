@@ -9,16 +9,18 @@
 import {AdvertiseEvent} from "@coaty/core";
 import {DbContext} from "@coaty/core/db";
 import {ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-import {DatabaseChange, modelTypes, ObservationResults} from "../shared/models";
+import {modelTypes, ObservationResults} from "../shared/models";
 import {SensorEventHandler} from "../shared/eventhandler/SensorEventHandler";
+import {GroupingRepository} from "../shared/repository/GroupingRepository";
+import _ from "underscore";
 
 export class SensorController extends ThingSensorObservationObserverController {
     public static observations;
-    private _dbCtx: DbContext;
+    private dbContext: DbContext;
 
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
+        this.dbContext = new DbContext(this.runtime.databaseOptions["neo4j"]);
     }
 
     onCommunicationManagerStarting() {
@@ -32,114 +34,87 @@ export class SensorController extends ThingSensorObservationObserverController {
     observeSensors() {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
             changeInfo.added.forEach(sensor => {
-                SensorEventHandler.sensorAddedEventHandler(this._dbCtx, sensor);
+                SensorEventHandler.sensorAddedEventHandler(this.dbContext, sensor);
             });
             changeInfo.removed.forEach(sensor => {
-                SensorEventHandler.sensorDeletedEventHandler(this._dbCtx, sensor);
+                SensorEventHandler.sensorDeletedEventHandler(this.dbContext, sensor);
             });
         });
     }
 
     // Observe new groupings and subscribing to related sensor observations
     private _observeAdvertiseLog() {
-        const notProcessedGroupings = [];
-        let groupings = [];
+        let notProcessedGroupings = [];
+        let aggregationGroups = [];
+
         this.communicationManager
             // Observe advertized event of type Database Change sent when a change in the DB collection grouping occurs
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                // console.log("A new grouping is observed: ", event.data.object);
-                const status = event.data.object as DatabaseChange;
                 // query DB collection grouping & select groupings that haven't been processed yet
-                this._dbCtx.findObjects("grouping")
-                    .then(iterator => iterator.forBatch(grouping => {
-                        groupings = grouping;
-                    }))
-                    .then(() => {
-                        let exists = false;
-                        if (status.hasLogChanged === false) {
-                            groupings.forEach((group, index) => {
-                                exists = false;
-                                if (group.status === "processed") {
-                                    for (const notProcessedGrouping of notProcessedGroupings) {
-                                        if (notProcessedGrouping.objectId === group.objectId) {
-                                            exists = true;
-                                        }
-                                    }
-
-                                    if (!exists) {
-                                        notProcessedGroupings.push(group);
-                                        this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                        for (const gr of group.grouping) {
-                                            gr.values = [];
-                                        }
-                                    }
-                                }
-                            });
-                        } else {
-                            groupings.forEach((group, index) => {
-                                exists = false;
-                                if (group.status === "not_processed" && group.name !== "groupingNotPossible") {
-                                    for (const notProcessedGrouping of notProcessedGroupings) {
-                                        if (notProcessedGrouping.objectId === group.objectId) {
-                                            exists = true;
-                                        }
-                                    }
-
-                                    if (!exists) {
-                                        notProcessedGroupings.push(group);
-                                        this._dbCtx.updateObjectProperty("grouping", group.objectId, "status", "processed");
-                                        for (const gr of group.grouping) {
-                                            gr.values = [];
-                                        }
-                                    }
-                                }
-                            });
-                        }
-                    })
-                    // Subscribe to sensor observations with sensor ObjectID matching the one in the grouping
-                    .then(() => {
-                        if (notProcessedGroupings.length !== 0) {
-                            this.sensorObservation$.subscribe(({obs, sensor}) => {
-                                for (const notProcessedGrouping of notProcessedGroupings) {
-                                    for (const grouping of notProcessedGrouping.grouping) {
-                                        grouping.sensorObjectId.includes(sensor.objectId) === true ? grouping.values.push(obs.result)
-                                            : "";
-                                    }
-                                }
-                            });
-                        }
-                    });
-            });
-
-        setInterval(() => {
-            for (const grouping of notProcessedGroupings) {
-                grouping.grouping.forEach((group, i) => {
-                    const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
-                    this._dbCtx.findObjectById("grouping", grouping.objectId.toString())
-                        .then(val => {
-                            if (group.values.length !== 0 && val !== undefined) {
-                                this._advertiseAverageObsResults(group, average(group.values), grouping.parentObject, Date.now());
-                            }
-                            group.values = [];
+                GroupingRepository.getNonProcessedGroupings(this.dbContext).then(result => {
+                    JSON.parse(JSON.stringify(result)).forEach(grouping => {
+                        notProcessedGroupings.push({
+                            requestObjectId: grouping._fields[0].properties.objectId,
+                            sensorObjectId: grouping._fields[1].properties.objectId,
+                            aggregationId: grouping._fields[2].properties.aggregationId,
+                            values: []
                         });
-                });
-            }
-        }, 5000);
+                    });
 
+                    aggregationGroups = _.groupBy(notProcessedGroupings, function (group) {
+                        return group.requestObjectId + " - " + group.aggregationId;
+                    })
+
+                    if (aggregationGroups.length !== 0) {
+                        for (const identifier in aggregationGroups) {
+                            aggregationGroups[identifier].forEach(group => {
+                                this.dbContext.callExtension("runQuery",
+                                    `match (r:Request {objectId: $requestObjectId})<-[rel:USED_BY]-(s:Sensor {objectId: $sensorObjectId})
+                                set rel.isProcessed=true`, {
+                                        requestObjectId: group.requestObjectId,
+                                        sensorObjectId: group.sensorObjectId
+                                    });
+                            })
+                        }
+
+                        this.sensorObservation$.subscribe(({obs, sensor}) => {
+                            // parse into json
+                            aggregationGroups = JSON.parse(JSON.stringify(aggregationGroups));
+                            for (const identifier in aggregationGroups) {
+                                aggregationGroups[identifier].forEach(grouping => {
+                                    if (sensor.objectId == grouping.sensorObjectId) {
+                                        grouping.values.push(obs.result);
+                                    }
+                                });
+                            }
+                        });
+                    }
+
+                    setInterval(() => {
+                        for (const identifier in aggregationGroups) {
+                            aggregationGroups[identifier].forEach((group, i) => {
+                                const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
+                                this._advertiseAverageObsResults(aggregationGroups[identifier],
+                                    average(group.values), Date.now());
+                                group.values = [];
+                            });
+                        }
+                    }, 5000);
+                });
+            });
     }
 
     // advertize observation values
-    private _advertiseAverageObsResults(gr, res, id, time) {
+    private _advertiseAverageObsResults(grouping, observationResults, timestamp) {
         const obs: ObservationResults = {
             name: "observationResults",
             objectId: this.runtime.newUuid(),
             objectType: modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS,
             coreType: "CoatyObject",
-            grouping: gr,
-            parentObjectId: id,
-            results: res,
-            timestamp: time,
+            grouping: grouping,
+            results: observationResults,
+            timestamp: timestamp,
         };
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(obs));
     }
