@@ -14,14 +14,15 @@ import {DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
 import {LocationRepository} from "../shared/repository/LocationRepository";
 
 import * as matching from "./MatchingFunctions";
+import _ from "underscore";
 
 
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
-    private _dbCtx: DbContext;
+    private dbContext: DbContext;
 
     onInit() {
         super.onInit();
-        this._dbCtx = new DbContext(this.runtime.databaseOptions["neo4j"]);
+        this.dbContext = new DbContext(this.runtime.databaseOptions["neo4j"]);
         this._advertiseGroupingOnRestart();
     }
 
@@ -40,28 +41,67 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                 NodeUtils.logInfo("service event observed");
 
                 let sensorGroupingPromise;
-                console.log(serviceDescription.Location);
                 switch (serviceDescription.Location) {
                     case "Per-building":
-                        sensorGroupingPromise = LocationRepository.getSensorsByBuilding(this._dbCtx);
+                        sensorGroupingPromise = LocationRepository.getSensorsByBuilding(this.dbContext);
                         break;
                     case "Per-floor":
-                        sensorGroupingPromise = LocationRepository.getSensorsByFloor(this._dbCtx);
+                        sensorGroupingPromise = LocationRepository.getSensorsByFloor(this.dbContext);
                         break;
                     case "Per-room":
-                        sensorGroupingPromise = LocationRepository.getSensorsByRoom(this._dbCtx);
+                        sensorGroupingPromise = LocationRepository.getSensorsByRoom(this.dbContext);
                         break
                     default:
-                        sensorGroupingPromise = LocationRepository.getSensorsByDevice(this._dbCtx);
+                        sensorGroupingPromise = LocationRepository.getSensorsByDevice(this.dbContext);
                 }
 
                 sensorGroupingPromise.then(result => {
-                    let rawSensorList = [];
+                    let groupedSensorList = [];
                     for (let element of result) {
-                        rawSensorList.push(JSON.parse(JSON.stringify(element._fields[element._fields.length - 1])).properties);
+                        let sensorWithFeatureOfInterest = {};
+                        for (let index in element._fields) {
+                            sensorWithFeatureOfInterest[element.keys[index]] = element._fields[index];
+                        }
+                        groupedSensorList.push(sensorWithFeatureOfInterest);
                     }
-                    let matchingResult = matching.matchBasedOnTFidF(serviceDescription, rawSensorList);
-                    console.log(matchingResult);
+
+                    let taxonomyNode = matching.findTaxonomyNode(serviceDescription);
+                    let matchingResultList = matching.matchBasedOnTFidF(taxonomyNode, groupedSensorList);
+                    let grouping = _.groupBy(matchingResultList, function (group) {
+                        switch (serviceDescription.Location) {
+                            case "Per-building":
+                                return group.buildingAddress;
+                            case "Per-floor":
+                                return group.buildingAddress + "-" + group.floorName;
+                            case "Per-room":
+                                return group.buildingAddress + "-" + group.floorName + "-" + group.roomName;
+                            default:
+                                return group.buildingAddress + "-" + group.floorName + "-" + group.roomName + "-" + group.sensorObject.properties.parentObjectId;
+                        }
+                    });
+
+                    let aggregationId = 1;
+                    for (let key in grouping) {
+                        for (let sensor of grouping[key]) {
+                            this.dbContext.callExtension("runQuery",
+                                `match (s:Sensor {objectId: $sensorObjectId})
+                                match (r:Request {objectId: $requestObjectId})
+                                merge (s)-[:USED_BY {aggregationId: $aggregationId}]->(r)`, {
+                                    sensorObjectId: sensor.sensorObject.properties.objectId,
+                                    requestObjectId: serviceDescription.objectId,
+                                    aggregationId: aggregationId
+                                });
+                        }
+                        aggregationId++;
+                    }
+
+                    this.dbContext.callExtension("runQuery",
+                        `match (r:Request {objectId: $requestObjectId})
+                        match (t:Taxonomy {name: $taxonomyNode})
+                        merge (r)-[:INFLUENCED_BY]->(t)`, {
+                            requestObjectId: serviceDescription.objectId,
+                            taxonomyNode: taxonomyNode
+                        })
                 });
             });
     }

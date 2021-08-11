@@ -11,10 +11,20 @@ import * as stringSimilarity from "string-similarity";
 import {modelTypes} from "../shared/models";
 
 // grouping based on the functionality required by the service request e.g. temperature, presure ...
-export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) {
+export function matchBasedOnTFidF(taxonomyNode, deviceDescription: any[]) {
+    const results = [];
+
+    for (const deviceDescript of deviceDescription) {
+        if (stringSimilarity.compareTwoStrings(taxonomyNode, deviceDescript.sensorObject.properties.observedProperty_name) > 0.5) {
+            results.push(deviceDescript);
+        }
+    }
+    return results;
+}
+
+export function findTaxonomyNode(serviceDescription) {
     const TfIdf = natural.TfIdf;
     const tfidf = new TfIdf();
-    const results = [];
     let val = "non";
 
     tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
@@ -66,13 +76,7 @@ export function matchBasedOnTFidF(serviceDescription, deviceDescription: any[]) 
         }
     });
 
-    for (const deviceDescript of deviceDescription) {
-        // console.log("final matching result", stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty_name));
-        if (stringSimilarity.compareTwoStrings(val, deviceDescript.observedProperty_name) > 0.5) {
-            results.push(deviceDescript);
-        }
-    }
-    return results;
+    return val;
 }
 
 export function matchBasedOnStringSimilarity(serviceDescription, deviceDescription: any[]) {
