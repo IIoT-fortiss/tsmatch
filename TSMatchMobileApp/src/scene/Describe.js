@@ -68,7 +68,6 @@ class Describe extends React.Component {
         // update monitored aspect list
         this.setState({monitoredAspectList: this.getMonitoredAspectList()});
 
-        console.log("this.getMonitoredAspectList(): ", this.getMonitoredAspectList());
         // Get sensor map and sort them alphabetically
         let sortedSensors = _.sortBy(Array.from(MeasurementUnitService.getSensorMap(this.props.messages).values()), function (sensor) {
             return sensor;
@@ -152,24 +151,22 @@ class Describe extends React.Component {
             let exists = false;
             if (response) {
                 // groupingNotPossible case
-                console.log(response.requestId, " - ", request.uuid, response);
-                if (response.requestId === request.uuid) {
-                    console.log(this.getMonitoredAspectList());
-                    store.dispatch({type: "REMOVE_RESPONSE", response: response});
-                    store.dispatch({
-                        type: "REMOVE_REQUEST",
-                        request: AspectService.findRequestById(response.requestId, this.props.requestList)
-                    });
-                    this.setState({monitoredAspectList: this.getMonitoredAspectList()});
-                    console.log(this.getMonitoredAspectList());
-                    console.log(this.state.monitoredAspectList);
-                    this.props.navigation.navigate("AspectInsertResult", {
-                        aspectInsertResult: false,
-                        type: this.state.selectedMeasurementType,
-                        label: aspectTypes.get(this.state.selectedMeasurementType),
-                        error: "Grouping is not possible"
-                    });
-                    return;
+                if (response.name && response.name === "groupingNotPossible") {
+                    if (response.requestId === request.uuid) {
+                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                        store.dispatch({
+                            type: "REMOVE_REQUEST",
+                            request: AspectService.findRequestById(response.requestId, this.props.requestList)
+                        });
+                        this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+                        this.props.navigation.navigate("AspectInsertResult", {
+                            aspectInsertResult: false,
+                            type: this.state.selectedMeasurementType,
+                            label: aspectTypes.get(this.state.selectedMeasurementType),
+                            error: "Grouping is not possible"
+                        });
+                        return;
+                    }
                 } else {
                     // successful case
                     Object.keys(response).forEach(key => {

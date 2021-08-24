@@ -90,14 +90,11 @@ export class TaskController extends Controller {
                         GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
                     });
 
-                    console.log("Groupings: ", result, "\n", groupingList);
                     this._response.next(groupingList);
 
                     // get unsuccessful groupings that are not yet sent as response (requests)
                     RequestRepository.getAllRequests(this._dbCtx).then(requestList => {
-                        console.log("Requests: ", JSON.stringify(requestList));
                         GroupingRepository.getNotSentUnsuccessfulGroupings(this._dbCtx).then(result => {
-                            console.log("Results: ", result);
                             if (result.length === 0) {
                             }
                             result.forEach(grouping => {
@@ -108,7 +105,6 @@ export class TaskController extends Controller {
                                     response["requestId"] = requestId;
 
                                     GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
-                                    console.log("Sending response: ", response);
                                     this._response.next(response);
                                 }
                             });

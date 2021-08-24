@@ -24,7 +24,7 @@ const response = (state = initialState, action) => {
             break;
         case 'REMOVE_RESPONSE':
             state.responseList.forEach(function (response) {
-                if (response.objectId === action.response.objectId) {
+                if (response === action.response) {
                     state.responseList.splice(state.responseList.indexOf(response), 1);
                 }
             });

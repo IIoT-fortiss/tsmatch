@@ -97,10 +97,6 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                         requestObjectId: serviceDescription.objectId,
                                         aggregationId: aggregationId
                                     }).then(result => {
-                                    console.log("Relation result: ", result);
-                                    if (result.length === 0) {
-                                        console.log("couldn't create a relatio")
-                                    }
                                     groupingCounter++;
                                     if (groupingCounter === Object.keys(grouping).length) {
                                         this._advertiseDatabaseChange();
