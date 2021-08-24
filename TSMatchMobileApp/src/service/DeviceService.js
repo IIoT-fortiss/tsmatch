@@ -43,9 +43,10 @@ export default class DeviceService {
      */
     static getLocationTextFromDeviceDefinition(device) {
         let locationString = "";
-        Object.keys(device.location).map((key) => {
-            locationString += key + ": " + device.location[key] + " ";
-        })
+
+        locationString += "Building: " + device.location.building.name + ": " + device.location.building.address;
+        locationString += "\nFloor: " + device.location.floor;
+        locationString += "\nRoom: " + device.location.room;
 
         return locationString;
     }
@@ -57,21 +58,21 @@ export default class DeviceService {
     static storeDevice(payload) {
         // check if the advertised device exists in react redux
         for (let i = 0; i < store.getState().device.deviceList.length; i++) {
-            if (store.getState().device.deviceList[i].objectId === payload.sensorObject.objectId) {
+            if (store.getState().device.deviceList[i].objectId === payload.sensor.objectId) {
                 return;
             }
         }
 
-        console.log("New sensor discovered: ", payload.sensorObject.name, " - ", payload.sensorObject.objectId);
+        console.log("New sensor discovered: ", payload.sensor.name, " - ", payload.sensor.objectId);
         // store device in react redux
         const device = {
-            name: payload.sensorObject.name,
-            thing: payload.sensorObject.thing_name,
+            name: payload.sensor.name,
+            thing: payload.sensor.thing_name,
             location: payload.location,
-            unit: payload.sensorObject.unitOfMeasurement_name,
-            description: payload.sensorObject.description,
-            objectId: payload.sensorObject.objectId,
-            parentObjectId: payload.sensorObject.thing_objectId
+            unit: payload.sensor.unitOfMeasurement_name,
+            description: payload.sensor.description,
+            objectId: payload.sensor.objectId,
+            parentObjectId: payload.sensor.thing_objectId
         };
 
         store.dispatch({type: "ADD_DEVICE", device: device});

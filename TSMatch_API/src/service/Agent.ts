@@ -83,12 +83,12 @@ BaseRepository.initializeDatabase(configuration.databases)
         const sensorController = container.getController<SensorController>("SensorController");
 
         taskController.registerRaw(rawController.rawObservable);
-        taskController.usubscribeRequestRaw(rawController.deleteRequestObservable);
+        taskController.unsubscribeRequestRaw(rawController.deleteRequestObservable);
         sensorController.GetAllSensorsRaw(rawController.AllDiscoveredSensors);
         rawController.registerResponse(taskController.responseObservable);
         rawController.registerResults(taskController.resultsObservable);
         rawController.registerSensorDiscovery(sensorController.sensorDiscoveryObservable);
-        rawController.registerSensorDeadvertize(sensorController.sensorDeadvertizedObservable);
+        rawController.registerSensorDeadvertize(sensorController.sensorDeadvertisedObservable);
         rawController.registerAllSensorDiscovery(sensorController.allSensorDiscoveryObservable);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));

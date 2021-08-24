@@ -20,7 +20,7 @@ export class RawController extends Controller {
 
     onInit() {
         super.onInit();
-        if (!process.env.TOPIC_DISCOVERY && !process.env.TOPIC_OBERVATION && !process.env.TOPIC_REQUEST && !process.env.TOPIC_RESPONSE) {
+        if (!process.env.TOPIC_DISCOVERY && !process.env.TOPIC_OBSERVATION && !process.env.TOPIC_REQUEST && !process.env.TOPIC_RESPONSE) {
             NodeUtils.logError(new Error("Missing MQTT topics"), "MQTT topics not specified.");
             process.exit(1);
         }
@@ -61,7 +61,7 @@ export class RawController extends Controller {
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
             this.communicationManager
-                .publishRaw(process.env.TOPIC_OBERVATION, JSON.stringify(results));
+                .publishRaw(process.env.TOPIC_OBSERVATION, JSON.stringify(results));
         });
     }
 
@@ -75,7 +75,7 @@ export class RawController extends Controller {
 
     registerSensorDeadvertize(rawSensorDeadvertize) {
         rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
-            console.log("Sensor deadvertized");
+            console.log("Sensor deadvertised");
             this.communicationManager
                 .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });
@@ -83,7 +83,7 @@ export class RawController extends Controller {
 
     registerAllSensorDiscovery(rawAllSensorDiscovery) {
         rawAllSensorDiscovery.subscribe((allSensorDiscovery) => {
-            console.log("All available sensor pusblished ");
+            console.log("All available sensor published ");
             this.communicationManager
                 .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(allSensorDiscovery));
         });

@@ -162,7 +162,7 @@ export default class MQTTClientService {
                     let device = store.getState().device.deviceList[i];
                     if (device.parentObjectId === payload.objectId ||
                         device.objectId === payload.objectId) {
-                        console.log("Device de-advertised: ", device);
+                        console.log("Device de-advertised: ", device.name, " - ", device.objectId);
                         // remove device and all it's observation from react-redux
                         store.dispatch({type: "REMOVE_DEVICE", device: device});
                         store.dispatch({type: "REMOVE_OBSERVATION", objectId: device.objectId});
@@ -201,7 +201,6 @@ export default class MQTTClientService {
                 });
                 break;
             case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
-                console.log("All discovery: ", payload);
                 DeviceService.storeDevice(payload);
                 break;
         }

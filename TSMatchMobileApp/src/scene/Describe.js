@@ -68,6 +68,7 @@ class Describe extends React.Component {
         // update monitored aspect list
         this.setState({monitoredAspectList: this.getMonitoredAspectList()});
 
+        console.log("this.getMonitoredAspectList(): ", this.getMonitoredAspectList());
         // Get sensor map and sort them alphabetically
         let sortedSensors = _.sortBy(Array.from(MeasurementUnitService.getSensorMap(this.props.messages).values()), function (sensor) {
             return sensor;
@@ -134,53 +135,8 @@ class Describe extends React.Component {
     waitForResponse(request, seconds) {
         let aspectTypes = MeasurementUnitService.getSensorMap(this.props.messages);
 
-        // Loop through responses and look for a match for the new request
-        for (let i = 0; i < this.props.responseList.length; i++) {
-            let response = this.props.responseList[i];
-            if (response.request.objectId === request.uuid) {
-                if (response.name !== "groupingNotPossible") {
-                    // extract list of sensors used to process describe request
-                    let sensorList = [];
-                    response.grouping.forEach(grouping => {
-                        grouping.sensorObjectId.forEach(sensorId => {
-                            this.props.deviceList.forEach(device => {
-                                if (device.objectId === sensorId) {
-                                    sensorList.push(device.name);
-                                }
-                            })
-                        })
-                    })
-
-                    this.setState({isMounted: true, monitoredAspectList: this.getMonitoredAspectList()});
-
-                    // navigate to describe result page with success message
-                    this.props.navigation.navigate("AspectInsertResult", {
-                        aspectInsertResult: true,
-                        type: this.state.selectedMeasurementType,
-                        function: this.props.messages.meanFunction,
-                        sensors: sensorList
-                    });
-
-                    return;
-                } else {
-                    // navigate to describe result page with unsuccessful message
-                    this.props.navigation.navigate("AspectInsertResult", {
-                        aspectInsertResult: false,
-                        type: this.state.selectedMeasurementType,
-                        label: aspectTypes.get(this.state.selectedMeasurementType),
-                        error: "Grouping is not possible"
-                    });
-                    return;
-                }
-            }
-        }
-
         // wait up to 10 seconds for a response
-        if (seconds < 10) {
-            setTimeout(() => {
-                this.waitForResponse(request, seconds + 1);
-            }, 1000)
-        } else {
+        if (seconds >= 5) {
             // if no response arrived, then return unsuccessful message
             this.props.navigation.navigate("AspectInsertResult", {
                 aspectInsertResult: false,
@@ -190,6 +146,70 @@ class Describe extends React.Component {
             });
         }
 
+        // Loop through responses and look for a match for the new request
+        for (let i = 0; i < this.props.responseList.length; i++) {
+            let response = this.props.responseList[i];
+            let exists = false;
+            if (response) {
+                // groupingNotPossible case
+                console.log(response.requestId, " - ", request.uuid, response);
+                if (response.requestId === request.uuid) {
+                    console.log(this.getMonitoredAspectList());
+                    store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                    store.dispatch({
+                        type: "REMOVE_REQUEST",
+                        request: AspectService.findRequestById(response.requestId, this.props.requestList)
+                    });
+                    this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+                    console.log(this.getMonitoredAspectList());
+                    console.log(this.state.monitoredAspectList);
+                    this.props.navigation.navigate("AspectInsertResult", {
+                        aspectInsertResult: false,
+                        type: this.state.selectedMeasurementType,
+                        label: aspectTypes.get(this.state.selectedMeasurementType),
+                        error: "Grouping is not possible"
+                    });
+                    return;
+                } else {
+                    // successful case
+                    Object.keys(response).forEach(key => {
+                        if (key === request.uuid) {
+                            exists = true;
+                        }
+                    })
+                }
+            }
+
+            if (exists) {
+                // extract list of sensors used to process describe request
+                let sensorList = [];
+                Object.keys(response).forEach(requestId => {
+                    if (requestId === request.uuid) {
+                        Object.keys(response[requestId]).forEach(aggregationId => {
+                            response[requestId][aggregationId].forEach(sensorObjectId => {
+                                this.props.deviceList.forEach(device => {
+                                    if (device.objectId === sensorObjectId) {
+                                        sensorList.push(device.name);
+                                    }
+                                });
+                            })
+                        });
+                    }
+                });
+
+                this.setState({isMounted: true, monitoredAspectList: this.getMonitoredAspectList()});
+
+                // navigate to describe result page with success message
+                this.props.navigation.navigate("AspectInsertResult", {
+                    aspectInsertResult: true,
+                    type: this.state.selectedMeasurementType,
+                    function: this.props.messages.meanFunction,
+                    sensors: sensorList
+                });
+
+                return;
+            }
+        }
     }
 
     /**
@@ -199,8 +219,9 @@ class Describe extends React.Component {
      */
     deleteAspect = (itemValue, itemPosition) => {
         // create a delete request for mqtt broker
+        let requestId = Object.keys(itemValue)[0];
         let deleteRequest = {
-            "requestId": itemValue.parentObject
+            "requestId": requestId
         }
 
         // send delete request
@@ -213,7 +234,7 @@ class Describe extends React.Component {
 
         // delete related observations
         this.props.observationList.forEach((observation) => {
-            if (observation.responseId === itemValue.parentObject) {
+            if (observation.responseId === requestId) {
                 store.dispatch({type: "REMOVE_OBSERVATION", observation: observation});
             }
         });
@@ -222,7 +243,7 @@ class Describe extends React.Component {
         store.dispatch({type: "REMOVE_RESPONSE", response: itemValue});
         store.dispatch({
             type: "REMOVE_REQUEST",
-            request: AspectService.findRequestById(itemValue.parentObject, this.props.requestList)
+            request: AspectService.findRequestById(requestId, this.props.requestList)
         });
         this.setState({monitoredAspectList: this.getMonitoredAspectList()});
         ToastAndroid.showWithGravityAndOffset(this.props.messages.deleteAspectRequest, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
@@ -234,7 +255,7 @@ class Describe extends React.Component {
     getMonitoredAspectList() {
         let monitoredAspects = [];
         for (let response of this.props.responseList) {
-            if (response.name !== "groupingNotPossible" && !monitoredAspects.includes(response)) {
+            if (!monitoredAspects.includes(response)) {
                 monitoredAspects.push(response);
             }
         }
@@ -249,14 +270,17 @@ class Describe extends React.Component {
     getMonitoredAspectListText(response) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
         this.props.requestList.forEach((request) => {
-            if (request.uuid === response.parentObject) {
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", response.featureOfInterest);
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
-                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
+            Object.keys(response).forEach(requestId => {
+                if (request.uuid === requestId) {
+                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
+                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
+                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
+                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
 
-                return monitoredAspectListItem;
-            }
+                    return monitoredAspectListItem;
+                }
+                ;
+            })
         })
 
         return monitoredAspectListItem;

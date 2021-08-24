@@ -20,9 +20,11 @@ export default class AspectService {
     static findResponseById(responseId, responseList) {
         let searchedResponse = null;
         responseList.forEach((response) => {
-            if (response.parentObject === responseId) {
-                searchedResponse = response;
-            }
+            Object.keys(response).forEach(key => {
+                if (key === responseId) {
+                    searchedResponse = response;
+                }
+            })
         })
 
         return searchedResponse;
@@ -50,9 +52,15 @@ export default class AspectService {
      * @param payload
      */
     static storeResponse(payload) {
+        if (Object.keys(payload).length === 0) {
+            console.log("Empty response arrived: ", payload);
+            return;
+        }
+
         let responseList = store.getState().response.responseList;
         for (let i = 0; i < responseList.length; i++) {
-            if (responseList[i].parentObject === payload.parentObject) {
+            if (responseList[i] === payload) {
+                console.log("response already exists");
                 return;
             }
         }

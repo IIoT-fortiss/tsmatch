@@ -27,6 +27,8 @@ const request = (state = initialState, action) => {
                 }
             });
             break;
+        case 'REMOVE_ALL_REQUESTS':
+            state.requestList = [];
     }
 
     return {requestList: state.requestList};

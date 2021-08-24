@@ -82,8 +82,9 @@ class Updates extends React.Component {
 
                 // create an object for the observation list that can be visualized
                 let response = AspectService.findResponseById(observationList[0].responseId, this.props.responseList);
-                if (response != null) {
-                    let graphTitle = response.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
+                let request = AspectService.findRequestById(Object.keys(response)[0], this.props.requestList);
+                if (response != null && request != null) {
+                    let graphTitle = request.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
                     newObservationList.push({
                         "title": graphTitle,
                         "values": observationValues
@@ -192,7 +193,8 @@ const mapStateToProps = (state) => ({
     messages: state.language.messages,
     observationList: state.observation.observationList,
     deviceList: state.device.deviceList,
-    responseList: state.response.responseList
+    responseList: state.response.responseList,
+    requestList: state.request.requestList
 });
 
 const mapDispatchToProps = {};

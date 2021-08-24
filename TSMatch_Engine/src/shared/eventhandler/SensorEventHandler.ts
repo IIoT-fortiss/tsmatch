@@ -34,10 +34,13 @@ export class SensorEventHandler {
         let thingObject = JSONUtil.linearize(sensor.thing);
         let sensorObject = JSONUtil.linearize(sensor);
 
+        // check if the IoT thing exists
         ThingRepository.getIoTThingByObjectId(dbContext, thingObject["objectId"]).then(thing => {
             if (thing && thing.length > 0) {
+                // get sensors of the IoT thing
                 ThingRepository.getSensorByParentObjectId(dbContext, thingObject["objectId"]).then(sensorList => {
                     for (let index in sensorList) {
+                        // check if the new sensor exists
                         if (sensorObject["objectId"] == sensorList[index]._fields[0].properties.objectId) {
                             console.warn("IoT Thing and sensor already exists!");
                             this.iterateSensorQueue(dbContext);
@@ -45,6 +48,7 @@ export class SensorEventHandler {
                         }
                     }
 
+                    // add the new sensor
                     dbContext.callExtension("runQuery",
                         `with apoc.convert.fromJsonMap($sensor) as sensorObject
                         match (t:Thing {objectId: $thingObjectId})

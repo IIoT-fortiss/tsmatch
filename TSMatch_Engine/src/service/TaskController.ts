@@ -76,26 +76,37 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                             case "Per-room":
                                 return group.buildingAddress + "-" + group.floorName + "-" + group.roomName;
                             default:
-                                return group.buildingAddress + "-" + group.floorName + "-" + group.roomName + "-" + group.sensorObject.properties.parentObjectId;
+                                return group.buildingAddress + "-" + group.floorName + "-" + group.roomName + "-" + group.sensor.properties.parentObjectId;
                         }
                     });
 
-                    if (grouping.length < 0) {
+                    if (Object.keys(grouping).length === 0) {
                         console.warn("Grouping is not possible!");
                         this._advertiseDatabaseChange();
                     } else {
                         let aggregationId = 1;
+                        let groupingCounter = 0;
                         for (let key in grouping) {
-                            for (let sensor of grouping[key]) {
+                            for (let sensorObject of grouping[key]) {
                                 this.dbContext.callExtension("runQuery",
-                                    `match (s:Sensor {objectId: $sensorObjectId})
+                                    `match (s:Sensor {objectId: $sensorId})
                                 match (r:Request {objectId: $requestObjectId})
-                                merge (s)-[:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)`, {
-                                        sensorObjectId: sensor.sensorObject.properties.objectId,
+                                merge (s)-[rel:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)
+                                return rel`, {
+                                        sensorId: sensorObject.sensor.properties.objectId,
                                         requestObjectId: serviceDescription.objectId,
                                         aggregationId: aggregationId
                                     }).then(result => {
-                                    this._advertiseDatabaseChange();
+                                    console.log("Relation result: ", result);
+                                    if (result.length === 0) {
+                                        console.log("couldn't create a relatio")
+                                    }
+                                    groupingCounter++;
+                                    if (groupingCounter === Object.keys(grouping).length) {
+                                        this._advertiseDatabaseChange();
+                                    }
+                                }).catch(error => {
+                                    console.log("Error during creation of relations between request node and sensor node: ", error);
                                 })
                             }
                             aggregationId++;
@@ -119,7 +130,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     // Publish an DB change of the newly created grouping
     private _advertiseDatabaseChange() {
         const change: DatabaseChange = {
-            name: "Db collectiongrouping change",
+            name: "GROUPING_CHANGED",
             objectId: this.runtime.newUuid(),
             objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
             coreType: "CoatyObject",
@@ -131,7 +142,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
 
     private _advertiseGroupingOnRestart() {
         const change: DatabaseChange = {
-            name: "Db collectiongrouping change",
+            name: "GROUPING_CHANGED",
             objectId: this.runtime.newUuid(),
             objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
             coreType: "CoatyObject",

@@ -14,10 +14,10 @@ export default class ObservationService {
      * @param observation
      */
     static getLocationTextFromObservation(observation) {
-        let locationString = "";
-        Object.keys(observation.location).map((key) => {
-            locationString += " " + key + ": " + observation.location[key]
-        })
+        let locationString = "Building Name: " + observation.location.building.name + " ";
+        locationString += "Building address: " + observation.location.building.address + " ";
+        locationString += "Floor: " + observation.location.floor + " ";
+        locationString += "Room: " + observation.location.room;
 
         return locationString;
     }

@@ -9,7 +9,13 @@
 import {AdvertiseEvent, Controller, TaskStatus} from "@coaty/core";
 import {DbContext} from "@coaty/core/db";
 import {Subject} from "rxjs";
-import {modelTypes, ObservationResults, ServiceTaskRequest, ServieTaskRequestPriority} from "../shared/models";
+import {
+    DatabaseChange,
+    modelTypes,
+    ObservationResults,
+    ServiceTaskRequest,
+    ServieTaskRequestPriority
+} from "../shared/models";
 import {RequestRepository} from "../shared/repository/RequestRepository";
 import {GroupingRepository} from "../shared/repository/GroupingRepository";
 
@@ -28,7 +34,6 @@ export class TaskController extends Controller {
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-        // this._observeAdvertiseLog();
         this._observeMatchingResults();
     }
 
@@ -38,7 +43,7 @@ export class TaskController extends Controller {
         });
     }
 
-    usubscribeRequestRaw(rawUnsubscribeRaw) {
+    unsubscribeRequestRaw(rawUnsubscribeRaw) {
         rawUnsubscribeRaw.subscribe(([topic, payload]) => {
             this._deleteRequest(payload.toString());
         });
@@ -57,14 +62,58 @@ export class TaskController extends Controller {
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                GroupingRepository.getAllGroupings(this._dbCtx).then(result => {
+                if (event.data.object.name !== "GROUPING_CHANGED") {
+                    return;
+                }
+
+                GroupingRepository.getNotSentSuccessfulGroupings(this._dbCtx).then(result => {
+                    let groupingList = {};
+                    let requestIdList = [];
                     result.forEach(grouping => {
-                        this._response.next({
-                            request: grouping._fields[0].properties,
-                            sensor: grouping._fields[1].properties,
-                            aggregationId: grouping._fields[2].properties.aggregationId,
-                        });
-                    })
+                        const requestId = grouping._fields[0].properties.objectId;
+                        const sensorId = grouping._fields[1].properties.objectId;
+                        const aggregationId = grouping._fields[2].properties.aggregationId;
+                        if (!groupingList[requestId]) {
+                            groupingList[requestId] = {};
+                            groupingList[requestId][aggregationId] = [];
+                            groupingList[requestId][aggregationId].push(sensorId)
+                        } else {
+                            if (!groupingList[requestId][aggregationId]) {
+                                groupingList[requestId][aggregationId] = [];
+                            }
+                            if (!groupingList[requestId][aggregationId].includes(sensorId)) {
+                                groupingList[requestId][aggregationId].push(sensorId);
+                            }
+                        }
+
+                        requestIdList.push(requestId);
+                        GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
+                    });
+
+                    console.log("Groupings: ", result, "\n", groupingList);
+                    this._response.next(groupingList);
+
+                    // get unsuccessful groupings that are not yet sent as response (requests)
+                    RequestRepository.getAllRequests(this._dbCtx).then(requestList => {
+                        console.log("Requests: ", JSON.stringify(requestList));
+                        GroupingRepository.getNotSentUnsuccessfulGroupings(this._dbCtx).then(result => {
+                            console.log("Results: ", result);
+                            if (result.length === 0) {
+                            }
+                            result.forEach(grouping => {
+                                let response = {};
+                                const requestId = grouping._fields[0].properties.objectId;
+                                if (!requestIdList.includes(requestId)) {
+                                    response["name"] = "groupingNotPossible";
+                                    response["requestId"] = requestId;
+
+                                    GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
+                                    console.log("Sending response: ", response);
+                                    this._response.next(response);
+                                }
+                            });
+                        })
+                    });
                 });
             });
         this.communicationManager
@@ -76,15 +125,11 @@ export class TaskController extends Controller {
                     name: j.name,
                     objectId: j.objectId,
                     objectType: j.objectType,
-                    responseId: j.parentObjectId,
+                    responseId: j.grouping.requestObjectId,
                     results: j.results,
                     timestamp: j.timestamp,
-                    sensorIds: j.grouping.sensorObjectId,
-                    location: {
-                        room: j.grouping.roomName,
-                        floor: j.grouping.floorName,
-                        building: j.grouping.buildingName,
-                    },
+                    sensorIds: j.grouping.sensorId,
+                    location: j.grouping.location
                 };
                 this._results.next(obs);
             });
@@ -130,28 +175,30 @@ export class TaskController extends Controller {
     }
 
     private _deleteRequest(message) {
-        let groupingToBeDeleted;
         message = JSON.parse(message);
+        console.log("Delete request: ", message);
         if (message.hasOwnProperty("requestId") && message.requestId !== undefined) {
-            console.log("deleteRequest", message);
-            this._dbCtx.deleteObjectsById("request", message.requestId);
-            this._dbCtx.deleteObjectsById("service", message.requestId);
-            this._dbCtx.findObjects("grouping")
-                .then(iterator => iterator.forBatch(grouping => {
-                    groupingToBeDeleted = grouping;
-                }))
-                .then(() => {
-                    groupingToBeDeleted.forEach((group, index) => {
-                        console.log(group.parentObject);
-                        if (group.parentObject === message.requestId) {
-                            console.log("delete grouping");
-                            this._dbCtx.deleteObjectsById("grouping", group.objectId);
-                            // this._dbCtx.updateObjectProperty("grouping", group.objectId, "name", "deleted");
-                        }
-                    });
-                });
+            RequestRepository.deleteRequest(this._dbCtx, message.requestId).then(result => {
+                console.log("Request deleted!");
+                this._advertiseDatabaseChange();
+            }).catch(error => {
+                console.log("Error while deleting a request: ", message.requestId, " - ", error);
+            });
         } else {
             console.log("paylaod of DELETE_REQUEST is not valid");
         }
+    }
+
+    // Publish an DB change of the newly created grouping
+    private _advertiseDatabaseChange() {
+        const change: DatabaseChange = {
+            name: "GROUPING_CHANGED",
+            objectId: this.runtime.newUuid(),
+            objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
+            coreType: "CoatyObject",
+            hasLogChanged: true,
+            hasTaskChanged: true,
+        };
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
     }
 }
