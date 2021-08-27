@@ -266,6 +266,7 @@ class Describe extends React.Component {
      */
     getMonitoredAspectListText(response) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
+        let exists = false;
         this.props.requestList.forEach((request) => {
             Object.keys(response).forEach(requestId => {
                 if (request.uuid === requestId) {
@@ -274,11 +275,15 @@ class Describe extends React.Component {
                     monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
                     monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
 
-                    return monitoredAspectListItem;
+                    exists = true;
                 }
-                ;
             })
         })
+
+        if (!exists) {
+            store.dispatch({type: "REMOVE_RESPONSE", response: response});
+            return null;
+        }
 
         return monitoredAspectListItem;
     }
@@ -555,17 +560,21 @@ class Describe extends React.Component {
                             keyboardShouldPersistTaps='always'
                             style={styles.monitoredAspectList}>
                             {this.state.monitoredAspectList.map((item, index) => {
-                                return (
-                                    <View key={index} style={styles.monitoredAspectListItem}>
-                                        <Text style={styles.monitoredAspectText}>
-                                            {this.getMonitoredAspectListText(item)}
-                                        </Text>
-                                        <TouchableOpacity style={styles.deleteIcon}
-                                                          onPress={() => this.deleteAspect(item, index)}>
-                                            <Icon name="trash" color={Colors.blue} size={20}/>
-                                        </TouchableOpacity>
-                                    </View>
-                                );
+                                let monitoredAspectRow = this.getMonitoredAspectListText(item);
+                                console.log("monitoredAspectRow: ", monitoredAspectRow);
+                                if (monitoredAspectRow !== null) {
+                                    return (
+                                        <View key={index} style={styles.monitoredAspectListItem}>
+                                            <Text style={styles.monitoredAspectText}>
+                                                {monitoredAspectRow}
+                                            </Text>
+                                            <TouchableOpacity style={styles.deleteIcon}
+                                                              onPress={() => this.deleteAspect(item, index)}>
+                                                <Icon name="trash" color={Colors.blue} size={20}/>
+                                            </TouchableOpacity>
+                                        </View>
+                                    );
+                                }
                             })}
                         </ScrollView>
                     </View>
