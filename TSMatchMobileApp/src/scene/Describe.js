@@ -6,10 +6,18 @@
  */
 
 import React from 'react';
-import {View, Text, SafeAreaView, TextInput, ToastAndroid, TouchableOpacity, FlatList, ScrollView} from 'react-native';
+import {
+    View,
+    Text,
+    SafeAreaView,
+    TextInput,
+    ToastAndroid,
+    TouchableOpacity,
+    ScrollView,
+} from 'react-native';
 import {Picker} from '@react-native-picker/picker'
 import {connect} from 'react-redux';
-import EStyleSheet, {value} from 'react-native-extended-stylesheet';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
 import Constants from "../constant/constants";
 import * as Colors from "../constant/string/Colors";
@@ -21,6 +29,8 @@ import AspectService from "../service/AspectService";
 import MeasurementUnitService from "../service/MeasurementUnitService";
 import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
+import CheckBox from '@react-native-community/checkbox';
+
 
 // This class includes UI and business logic of creating, listing and deleting service requests
 class Describe extends React.Component {
@@ -37,7 +47,8 @@ class Describe extends React.Component {
             selectedDomainDetail: "offices",
             label: this.props.messages.temperature,
             monitoredAspectList: [],
-            isMounted: false
+            isMounted: false,
+            serviceRequestViaLink: false
         };
 
         // type of the aspects that can be monitored
@@ -545,13 +556,29 @@ class Describe extends React.Component {
                 <Text style={styles.describe}>
                     {this.props.messages.describe}
                 </Text>
-                <Text style={styles.describePageHeader}>
+                <Text style={styles.centeredText}>
                     {this.props.messages.describePageDefinition}
                 </Text>
                 <ScrollView style={styles.container} nestedScrollEnabled={true} keyboardShouldPersistTaps='always'>
-                    {domainSelectionSentenceView}
-                    {monitoringAspectSentenceView}
-                    {measurementTypeSentenceView}
+                    <View>
+                        {domainSelectionSentenceView}
+                        {monitoringAspectSentenceView}
+                        {measurementTypeSentenceView}
+                    </View>
+                    <Text style={styles.centeredText}>{this.props.messages.or}</Text>
+                    <View>
+                        <View style={styles.sentenceContainer}>
+                            <CheckBox value={this.state.serviceRequestViaLink}
+                                      tintColors={{true: Colors.blue, false: Colors.blue}}
+                                      onValueChange={(value) => {
+                                          this.setState({serviceRequestViaLink: value});
+                                      }}/>
+                            <Text style={styles.sentence}>{this.props.messages.serviceRequestLink + ": "}</Text>
+                            <TextInput style={styles.serviceRequestTextInput}
+                                       value={this.state.serviceRequestLink}
+                                       onChange={(event) => this.setState({serviceRequestLink: event.nativeEvent.text})}/>
+                        </View>
+                    </View>
                     <TouchableOpacity
                         onPress={() => {
                             this.submit(this.state.selectedMeasurementType);
@@ -604,12 +631,11 @@ let styles = EStyleSheet.create({
         fontWeight: 'bold',
         color: Colors.blue
     },
-    describePageHeader: {
+    centeredText: {
         textAlign: 'center',
         fontSize: '16rem',
         marginHorizontal: '15rem',
         color: Colors.blue,
-        marginBottom: "10rem"
     },
     aspectPicker: {
         width: "170rem",
@@ -690,7 +716,7 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     sentence: {
-        "fontSize": "15rem",
+        fontSize: "15rem",
         color: Colors.blue
     },
     sentenceContainer: {
@@ -721,7 +747,7 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     monitoredAspectList: {
-        borderWidth: 1,
+        borderWidth: "1rem",
         flex: 2.5,
         height: "200rem",
         borderRadius: "5rem",
@@ -738,6 +764,16 @@ let styles = EStyleSheet.create({
         margin: "5rem",
         fontSize: "15rem",
         width: "285rem",
+        color: Colors.blue
+    },
+    serviceRequestTextInput: {
+        width: "150rem",
+        height: "40rem",
+        borderWidth: "1rem",
+        borderColor: Colors.blue,
+        borderRadius: "5rem",
+    },
+    checkbox: {
         color: Colors.blue
     },
     deleteIcon: {

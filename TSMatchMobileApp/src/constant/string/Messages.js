@@ -151,6 +151,7 @@ const Messages = {
         search: "Search",
         searchBarPlaceHolder: "Search device...",
         selectAspect: "Select an aspect",
+        serviceRequestLink: "Service Request Link",
         settings: "Settings",
         settingsSavedSuccessfully: "Settings are successfully saved!",
         setup: "Set-up",
