@@ -135,7 +135,8 @@ export class TaskController extends Controller {
         message = JSON.parse(message);
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
             // tslint:disable-next-line: max-line-length
-            this.serviceRequest = this._createRequest(message.featureOfInterest, message.unitOfMeasurement, message.creatorId, message.threshold, message.location, message.uuid);
+            console.log("Request: ", message);
+            this.serviceRequest = this._createRequest(message);
             this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
             RequestRepository.insertRequest(this._dbCtx, this.serviceRequest).then(result => {
             });
@@ -150,23 +151,25 @@ export class TaskController extends Controller {
     /**
      * Creates a new service request
      */
-    private _createRequest(
-        // tslint:disable-next-line: max-line-length
-        featureOfInterest: string, unitOfMeasurement: string, creatorId: string, threshold: number, location: string, uuid): ServiceTaskRequest {
+    private _createRequest(rawRequest): ServiceTaskRequest {
         return {
-            objectId: uuid,
+            objectId: rawRequest.uuid,
             objectType: modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION,
             coreType: "Task",
             name: `Service Description`,
-            creatorId: creatorId,
+            creatorId: rawRequest.creatorId,
             creationTimestamp: Date.now(),
             status: TaskStatus.Request,
-            FeatureOfInterest: featureOfInterest,
-            unitOfMeasurement: unitOfMeasurement,
-            threshold: threshold,
-            Location: location,
+            FeatureOfInterest: rawRequest.featureOfInterest,
+            unitOfMeasurement: rawRequest.unitOfMeasurement,
+            threshold: rawRequest.threshold,
+            Location: rawRequest.location,
             MQTTtopic: "updates",
             urgency: ServieTaskRequestPriority.Critical,
+            domain: rawRequest.domain,
+            domainDetail: rawRequest.domainDetail,
+            monitoringAspect: rawRequest.monitoringAspect,
+            monitoringAspectDetail: rawRequest.monitoringAspectDetail
         };
     }
 

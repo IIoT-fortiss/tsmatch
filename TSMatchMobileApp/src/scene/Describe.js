@@ -108,7 +108,13 @@ class Describe extends React.Component {
             "threshold": this.state.threshold,
             "creatorId": Constants.constants.CREATOR_ID,
             "location": this.state.areaOfInterest.replace(" ", "-"),
-            "uuid": uuid.v4()
+            "uuid": uuid.v4(),
+            "domain": this.domainTypes.get(this.state.selectedDomain),
+            "domainDetail": MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages)
+                .get(this.state.selectedDomainDetail),
+            "monitoringAspect": this.monitoringAspectSentenceTypes.get(this.state.selectedMonitoringAspect),
+            "monitoringAspectDetail": MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect,
+                this.props.messages).get(this.state.selectedMonitoringAspectDetail),
         }
 
         // publish request on mqtt broker
