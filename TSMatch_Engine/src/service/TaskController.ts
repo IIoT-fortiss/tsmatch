@@ -65,8 +65,8 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         groupedSensorList.push(sensorWithFeatureOfInterest);
                     }
 
-                    let taxonomyNode = matching.findTaxonomyNode(serviceDescription);
-                    let matchingResultList = matching.matchBasedOnTFidF(taxonomyNode, groupedSensorList);
+                    let measurementType = matching.findMeasurementType(serviceDescription);
+                    let matchingResultList = matching.matchBasedOnTFidF(measurementType, groupedSensorList);
                     let grouping = _.groupBy(matchingResultList, function (group) {
                         switch (serviceDescription.Location) {
                             case "Per-building":
@@ -82,6 +82,19 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
 
                     if (Object.keys(grouping).length === 0) {
                         console.warn("Grouping is not possible!");
+                        // create relations to taxonomy nodes
+                        this.dbContext.callExtension("runQuery",
+                            `match (r:Request {objectId: $requestObjectId})
+                        match (t1:Taxonomy {name: $measurementAspect})
+                        match (t2:Taxonomy {name: $domain})
+                        merge (r)-[:INFLUENCED_BY]->(t1)
+                        merge (r)-[:INFLUENCED_BY]->(t2)`, {
+                                requestObjectId: serviceDescription.objectId,
+                                measurementAspect: serviceDescription.monitoringAspectDetail,
+                                domain: serviceDescription.domainDetail,
+                            }).then(result => {
+                            console.info(`Created relation between taxonomy nodes and request ${serviceDescription.objectId}.`);
+                        })
                         this._advertiseDatabaseChange();
                     } else {
                         let aggregationId = 1;
@@ -92,7 +105,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                     `match (s:Sensor {objectId: $sensorId})
                                 match (r:Request {objectId: $requestObjectId})
                                 merge (s)-[rel:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)
-                                return rel`, {
+                                return s,r,rel`, {
                                         sensorId: sensorObject.sensor.properties.objectId,
                                         requestObjectId: serviceDescription.objectId,
                                         aggregationId: aggregationId
@@ -111,12 +124,18 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         console.info(`Grouping is successful! Relations between sensors and request ${serviceDescription.objectId} is created.`);
                         this.dbContext.callExtension("runQuery",
                             `match (r:Request {objectId: $requestObjectId})
-                        match (t:Taxonomy {name: $taxonomyNode})
-                        merge (r)-[:INFLUENCED_BY]->(t)`, {
+                        match (t1:Taxonomy {name: $measurementType})
+                        match (t2:Taxonomy {name: $measurementAspect})
+                        match (t3:Taxonomy {name: $domain})
+                        merge (r)-[:INFLUENCED_BY]->(t1)
+                        merge (r)-[:INFLUENCED_BY]->(t2)
+                        merge (r)-[:INFLUENCED_BY]->(t3)`, {
                                 requestObjectId: serviceDescription.objectId,
-                                taxonomyNode: taxonomyNode
+                                measurementType: measurementType,
+                                measurementAspect: serviceDescription.monitoringAspectDetail,
+                                domain: serviceDescription.domainDetail,
                             }).then(result => {
-                            console.info(`Created relation between taxonomy node ${taxonomyNode} and request ${serviceDescription.objectId}.`);
+                            console.info(`Created relation between taxonomy nodes and request ${serviceDescription.objectId}.`);
                         });
                     }
                 });

@@ -21,7 +21,7 @@ export function matchBasedOnTFidF(taxonomyNode, deviceDescription: any[]) {
     return results;
 }
 
-export function findTaxonomyNode(serviceDescription) {
+export function findMeasurementType(serviceDescription) {
     const TfIdf = natural.TfIdf;
     const tfidf = new TfIdf();
     let val = "non";

@@ -3,7 +3,7 @@
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
  * @version 1.0
  * specifies the shared models used by the coaty container: the service request and the observation results
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { CoatyObject, Task } from "@coaty/core";
@@ -26,6 +26,10 @@ export interface ServiceTaskRequest extends Task {
     threshold: any;
     Location: any;
     MQTTtopic: any;
+    domain: string;
+    domainDetail: string;
+    monitoringAspect: string;
+    monitoringAspectDetail: string;
 }
 
 export enum ServieTaskRequestPriority {

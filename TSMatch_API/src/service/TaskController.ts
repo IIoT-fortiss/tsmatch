@@ -135,10 +135,9 @@ export class TaskController extends Controller {
         message = JSON.parse(message);
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
             // tslint:disable-next-line: max-line-length
-            console.log("Request: ", message);
             this.serviceRequest = this._createRequest(message);
-            this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
             RequestRepository.insertRequest(this._dbCtx, this.serviceRequest).then(result => {
+                this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this.serviceRequest));
             });
             console.log("|-------------------------------------------------------------------------------------|");
             console.log("|-----> Your service request has been advertised: ------------------------------------|");

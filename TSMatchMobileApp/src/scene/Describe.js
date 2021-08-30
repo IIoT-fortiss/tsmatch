@@ -567,7 +567,6 @@ class Describe extends React.Component {
                             style={styles.monitoredAspectList}>
                             {this.state.monitoredAspectList.map((item, index) => {
                                 let monitoredAspectRow = this.getMonitoredAspectListText(item);
-                                console.log("monitoredAspectRow: ", monitoredAspectRow);
                                 if (monitoredAspectRow !== null) {
                                     return (
                                         <View key={index} style={styles.monitoredAspectListItem}>

@@ -24,10 +24,10 @@ export interface ServiceTaskRequest extends Task {
     threshold: any;
     Location: any;
     MQTTtopic: any;
-    domain: string,
-    domainDetail: string,
-    monitoringAspect: string,
-    monitoringAspectDetail: string
+    domain: string;
+    domainDetail: string;
+    monitoringAspect: string;
+    monitoringAspectDetail: string;
 }
 
 export enum ServieTaskRequestPriority {
