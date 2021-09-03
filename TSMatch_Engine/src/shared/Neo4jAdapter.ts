@@ -81,20 +81,31 @@ export class Neo4jAdapter extends DbAdapterBase {
                 await this.createTaxonomy(taxonomy[element], element);
             } else {
                 if (typeof taxonomy[element] == "object") {
-                    await this.runQuery(`merge (parent:Taxonomy {name: $parentName})
+                    await this.runQuery(
+                        `merge (parent:Taxonomy {name: $parentName})
                 merge (child:Taxonomy {name: $childName})
                 merge (child)-[:ASSOCIATED_WITH]->(parent)`, {
-                        childName: element,
-                        parentName: parent
-                    });
+                            childName: element,
+                            parentName: parent
+                        });
                     await this.createTaxonomy(taxonomy[element], element);
                 } else {
-                    await this.runQuery(`merge (parent:Taxonomy {name: $parentName})
-                merge (child:Taxonomy {name: $childName, synonyms: []})
-                merge (child)-[:ASSOCIATED_WITH]->(parent)`, {
-                        childName: taxonomy[element],
-                        parentName: parent
-                    });
+                    await this.runQuery(
+                        `match (parent:Taxonomy {name: $parentName})
+                    where parent.synonyms is not null
+                    and all(item in parent.synonyms where toLower(item) <> toLower($synonym))
+                    set parent.synonyms = parent.synonyms + $synonym`, {
+                            synonym: taxonomy[element],
+                            parentName: parent
+                        });
+                    await this.runQuery(
+                        `match (parent:Taxonomy {name: $parentName})
+                    where parent.synonyms is null
+                    set parent += {synonyms: [$synonym]}`, {
+                            synonym: taxonomy[element],
+                            parentName: parent
+                        });
+
                 }
             }
         }

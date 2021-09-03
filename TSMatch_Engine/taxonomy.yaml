@@ -1,117 +1,234 @@
 Taxonomy:
     Domain:
         Health:
-            - Hospital
-            - Nursing Home
-            - Private Home
+            Hospital:
+                - Hospital
+            Nursing Home:
+                - Nursing Home
+            Private Home:
+                - Private Home
         Logistics:
-            - Warehouse
-            - Transport
+            Warehouse:
+                - Warehouse
+            Transport:
+                - Transport
         Agriculture:
-            - Irrigation
-            - Livestock
-            - Crop
+            Irrigation:
+                - Irrigation
+            Livestock:
+                - Livestock
+            Crop:
+                - Crop
         Smart City:
-            - Public Building
-            - Mobility
-            - Green Space
-            - Environment
-            - Energy
+            Public Building:
+                - Public Building
+            Mobility:
+                - Mobility
+            Green Space:
+                - Green Space
+            Environment:
+                - Environment
+            Energy:
+                - Energy
         Building Management:
-            - Hospitality
-            - Private Home
-            - Offices
-            - Retail
+            Hospitality:
+                - Hospitality
+            Private Home:
+                - Private Home
+            Offices:
+                - Offices
+            Retail:
+                - Retail
         Manufacturing:
-            - Facility
-            - Equipment
+            Facility:
+                - Facility
+            Equipment:
+                - Equipment
     Monitoring Aspect:
         Objects/Things:
-            - Human
-            - Animal
-            - Plant
-            - Goods
-            - Electrical Devices
-            - Transport
+            Human:
+                - Human
+            Animal:
+                - Animal
+            Plant:
+                - Plant
+            Goods:
+                - Goods
+            Electrical Devices:
+                - Electrical Devices
+            Transport:
+                - Transport
         Place:
-            - Infrastructure
-            - Space
-            - Energy
-            - Environment
+            Infrastructure:
+                - Infrastructure
+            Space:
+                - Space
+            Energy:
+                - Energy
+            Environment:
+                - Environment
     Measurement Type:
         Motion:
-            - Movement
-            - Velocity
-            - Inertia
-            - Vibration
-            - Acceleration
-            - Occupancy
-            - Rotation
-            - Destination
+            Movement:
+                - Movement
+            Velocity:
+                - Velocity
+            Inertia:
+                - Inertia
+            Vibration:
+                - Vibration
+            Acceleration:
+                - Acceleration
+            Occupancy:
+                - occupancy
+                - people
+                - headcount
+                - person
+            Rotation:
+                - Rotation
+            Destination:
+                - Destination
         Position:
-            - Orientation
-            - Inclination
-            - Proximity
-            - Presence
-            - Location
-            - Layout
-            - Distance
-            - Level
+            Orientation:
+                - Orientation
+            Inclination:
+                - Inclination
+            Proximity:
+                - Proximity
+            Presence:
+                - Presence
+            Location:
+                - Location
+            Layout:
+                - Layout
+            Distance:
+                - Distance
+            Level:
+                - Level
         Energy:
-            - Energy Consumption
-            - Energy Production
-            - Energy Storage
+            Energy Consumption:
+                - Energy Consumption
+            Energy Production:
+                - Energy Production
+            Energy Storage:
+                - Energy Storage
         Environment:
-            - Temperature
-            - Humidity
-            - Luminance
-            - Acoustic
-            - Radiation
-            - Gas
-            - Magnetic Field
-            - Chemical
-            - Electrical
-            - Color
-            - Machine Vision
-            - Electromagnetic Field
+            Temperature:
+                - temperature
+                - heat
+                - climate
+            Humidity:
+                - humidity
+                - water
+                - moisture
+                - wetness
+                - dampness
+                - moistness
+            Luminance:
+                - Luminance
+            Acoustic:
+                - Acoustic
+            Radiation:
+                - Radiation
+            Gas:
+                - gas
+                - air
+                - CO2
+                - purity
+                - pollutant
+            Magnetic Field:
+                - Magnetic Field
+            Chemical:
+                - particulate
+                - air quality
+                - pm
+                - particulate matter
+            Electrical:
+                - Electrical
+            Color:
+                - Color
+            Machine Vision:
+                - Machine Vision
+            Electromagnetic Field:
+                - Electromagnetic Field
         Mass:
-            - Volume
-            - Pressure
-            - Density
-            - Deformation
-            - Viscosity
-            - Flow
-            - Load
-            - Shock
-            - Moisture
-            - Contact
-            - Strain
-            - Corrosion
-            - Electrical Conductivity
-            - Oxygen
+            Volume:
+                - volume
+                - sound
+            Pressure:
+                - pressure
+            Density:
+                - Density
+            Deformation:
+                - Deformation
+            Viscosity:
+                - Viscosity
+            Flow:
+                - Flow
+            Load:
+                - Load
+            Shock:
+                - Shock
+            Moisture:
+                - Moisture
+            Contact:
+                - Contact
+            Strain:
+                - Strain
+            Corrosion:
+                - Corrosion
+            Electrical Conductivity:
+                - Electrical Conductivity
+            Oxygen:
+                - Oxygen
         Biosensor:
-            - Brain Electrical Activity
-            - Eye Movement
-            - Heart Electrical Activity
-            - Heart Rate
-            - Respiratory Flow
-            - Imaging
-            - Height
-            - Weight
-            - Fat
-            - Muscle Mass
-            - Bone Density
-            - Ground Reaction Force
-            - Gait
-            - Joint Torque
-            - Posture
-            - Skeletal Muscles Activity
-            - Temperature
-            - Glucose Level
-            - pH
-            - Blood Pressure
-            - SpO2
-            - Sodium and Conductivity
-            - Blood Vessel Stiffness
-            - Microbial Structure
-            - Cell Structure
+            Brain Electrical Activity:
+                - Brain Electrical Activity
+            Eye Movement:
+                - Eye Movement
+            Heart Electrical Activity:
+                - Heart Electrical Activity
+            Heart Rate:
+                - Heart Rate
+            Respiratory Flow:
+                - Respiratory Flow
+            Imaging:
+                - Imaging
+            Height:
+                - Height
+            Weight:
+                - Weight
+            Fat:
+                - Fat
+            Muscle Mass:
+                - Muscle Mass
+            Bone Density:
+                - Bone Density
+            Ground Reaction Force:
+                - Ground Reaction Force
+            Gait:
+                - Gait
+            Joint Torque:
+                - Joint Torque
+            Posture:
+                - Posture
+            Skeletal Muscles Activity:
+                - Skeletal Muscles Activity
+            Temperature:
+                - Temperature
+            Glucose Level:
+                - Glucose Level
+            pH:
+                - pH
+            Blood Pressure:
+                - Blood Pressure
+            SpO2:
+                - SpO2
+            Sodium and Conductivity:
+                - Sodium and Conductivity
+            Blood Vessel Stiffness:
+                - Blood Vessel Stiffness
+            Microbial Structure:
+                - Microbial Structure
+            Cell Structure:
+                - Cell Structure

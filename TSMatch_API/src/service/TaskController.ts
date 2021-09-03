@@ -132,6 +132,7 @@ export class TaskController extends Controller {
     }
 
     private _generateRequests(message) {
+        console.log("Message: ", message);
         message = JSON.parse(message);
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
             // tslint:disable-next-line: max-line-length
