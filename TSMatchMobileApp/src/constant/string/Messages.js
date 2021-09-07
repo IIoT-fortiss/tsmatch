@@ -117,6 +117,7 @@ const Messages = {
         motion: "Motion",
         movement: "Movement",
         muscleMass: "Muscle Mass",
+        nonMatchedLocations: "Grouping is not possible for following locations: ",
         notConnectedToBroker: "Client is not connected to broker! Try again later or restart the app.",
         numberOfPeople: "Number of People",
         nursingHomes: "Nursing Homes",

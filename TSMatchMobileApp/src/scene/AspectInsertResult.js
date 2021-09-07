@@ -36,17 +36,27 @@ class AspectInsertResult extends React.Component {
         const params = this.props.route.params;
 
         // Create a list containing describe request results
-        const list = [];
+        let monitoredAspectList = [];
+        let nonMatchedLocationList = [];
         if (params.aspectInsertResult) {
             // create indentation
-            list.push(params.type + " " + this.props.messages.isMonitored);
-            list.push("\t" + params.function);
+            monitoredAspectList.push(params.type + " " + this.props.messages.isMonitored);
+            monitoredAspectList.push("\t" + params.function);
             for (let sensor in params.sensors) {
-                list.push("\t\t" + params.sensors[sensor]);
+                monitoredAspectList.push("\t\t" + params.sensors[sensor]);
             }
         } else {
-            list.push(params.type + " " + this.props.messages.isNotMonitored);
-            list.push("\t" + params.error);
+            monitoredAspectList.push(params.type + " " + this.props.messages.isNotMonitored);
+            monitoredAspectList.push("\t" + params.error);
+        }
+
+        if (params.nonMatchedLocations && params.nonMatchedLocations.length > 0) {
+            nonMatchedLocationList.push(this.props.messages.nonMatchedLocations);
+            params.nonMatchedLocations.forEach(location => {
+                let locationText = "\t" + location.building.name + ": " + location.building.address + ", Floor: " +
+                    location.floor + ", Room: " + location.room;
+                nonMatchedLocationList.push(locationText);
+            });
         }
 
         return (
@@ -58,7 +68,16 @@ class AspectInsertResult extends React.Component {
                     {params.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
                         this.props.messages.unSuccessfulAspectMonitoring}
                 </Text>
-                <FlatList data={list}
+                <FlatList data={monitoredAspectList}
+                          keyExtractor={(item, index) => index.toString()}
+                          renderItem={({item, index}) => (
+                              <View style={styles.listView}>
+                                  <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                      {item}
+                                  </Text>
+                              </View>)}/>
+
+                <FlatList data={nonMatchedLocationList}
                           keyExtractor={(item, index) => index.toString()}
                           renderItem={({item, index}) => (
                               <View style={styles.listView}>

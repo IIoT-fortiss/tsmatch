@@ -186,7 +186,7 @@ class Describe extends React.Component {
                     }
                 } else {
                     // successful case
-                    Object.keys(response).forEach(key => {
+                    Object.keys(response.grouping).forEach(key => {
                         if (key === request.uuid) {
                             exists = true;
                         }
@@ -197,10 +197,11 @@ class Describe extends React.Component {
             if (exists) {
                 // extract list of sensors used to process describe request
                 let sensorList = [];
-                Object.keys(response).forEach(requestId => {
+                let nonMatchedLocations = [];
+                Object.keys(response.grouping).forEach(requestId => {
                     if (requestId === request.uuid) {
-                        Object.keys(response[requestId]).forEach(aggregationId => {
-                            response[requestId][aggregationId].forEach(sensorObjectId => {
+                        Object.keys(response.grouping[requestId]).forEach(aggregationId => {
+                            response.grouping[requestId][aggregationId].forEach(sensorObjectId => {
                                 this.props.deviceList.forEach(device => {
                                     if (device.objectId === sensorObjectId) {
                                         sensorList.push(device.name);
@@ -208,6 +209,12 @@ class Describe extends React.Component {
                                 });
                             })
                         });
+
+                        Object.keys(response.nonMatchedLocations).forEach(requestId => {
+                            if (requestId === request.uuid) {
+                                nonMatchedLocations = response.nonMatchedLocations[requestId];
+                            }
+                        })
                     }
                 });
 
@@ -218,7 +225,8 @@ class Describe extends React.Component {
                     aspectInsertResult: true,
                     type: this.state.selectedMeasurementType,
                     function: this.props.messages.meanFunction,
-                    sensors: sensorList
+                    sensors: sensorList,
+                    nonMatchedLocations: nonMatchedLocations
                 });
 
                 return;
@@ -233,7 +241,7 @@ class Describe extends React.Component {
      */
     deleteAspect = (itemValue, itemPosition) => {
         // create a delete request for mqtt broker
-        let requestId = Object.keys(itemValue)[0];
+        let requestId = Object.keys(itemValue.grouping)[0];
         let deleteRequest = {
             "requestId": requestId
         }
@@ -269,7 +277,13 @@ class Describe extends React.Component {
     getMonitoredAspectList() {
         let monitoredAspects = [];
         for (let response of this.props.responseList) {
-            if (!monitoredAspects.includes(response)) {
+            let exists = false;
+            monitoredAspects.forEach(aspect => {
+                if (JSON.stringify(aspect) === JSON.stringify(response)) {
+                    exists = true;
+                }
+            })
+            if (!exists) {
                 monitoredAspects.push(response);
             }
         }
@@ -285,16 +299,18 @@ class Describe extends React.Component {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
         let exists = false;
         this.props.requestList.forEach((request) => {
-            Object.keys(response).forEach(requestId => {
-                if (request.uuid === requestId) {
-                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
-                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
-                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
-                    monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
+            if (response && response.grouping) {
+                Object.keys(response.grouping).forEach(requestId => {
+                    if (request.uuid === requestId) {
+                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
+                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
+                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
+                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
 
-                    exists = true;
-                }
-            })
+                        exists = true;
+                    }
+                });
+            }
         })
 
         if (!exists) {
@@ -691,11 +707,15 @@ let styles = EStyleSheet.create({
     dropdownAspectPickerItem: {
         backgroundColor: Colors.light_blue,
         justifyContent: "flex-start",
+        width: "150rem",
+        height: "35rem"
     },
     dropdownPicker: {
         backgroundColor: Colors.light_blue,
         borderWidth: "1rem",
-        borderColor: Colors.blue
+        borderColor: Colors.blue,
+        width: "150rem",
+        height: "120rem"
     },
     dropdownAspectPickerText: {
         fontSize: "15rem",

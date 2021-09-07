@@ -17,7 +17,7 @@ export class ThingRepository {
 
     public static deleteSensorByObjectId(dbContext: DbContext, objectId: string) {
         return dbContext.callExtension("runQuery",
-            `match (s:Sensor {objectId: $objectId})<-[r]-(t:Thing) delete r,s`, {
+            `match (s:Sensor {objectId: $objectId}) detach delete s`, {
                 objectId: objectId
             })
     }

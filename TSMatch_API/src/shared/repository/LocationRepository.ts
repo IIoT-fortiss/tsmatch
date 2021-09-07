@@ -37,4 +37,9 @@ export class LocationRepository {
                 thingObjectId: thingObjectId
             });
     }
+
+    static getAllLocationNodes(dbContext: DbContext) {
+        return dbContext.callExtension("runQuery",
+            `match (r:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,f,b`);
+    }
 }

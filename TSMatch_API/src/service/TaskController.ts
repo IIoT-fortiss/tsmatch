@@ -18,6 +18,7 @@ import {
 } from "../shared/models";
 import {RequestRepository} from "../shared/repository/RequestRepository";
 import {GroupingRepository} from "../shared/repository/GroupingRepository";
+import {LocationRepository} from "../shared/repository/LocationRepository";
 
 
 // Generate a service request based on user input then advertize it as object request
@@ -66,9 +67,11 @@ export class TaskController extends Controller {
                     return;
                 }
 
+                // send successful grouping results
                 GroupingRepository.getNotSentSuccessfulGroupings(this._dbCtx).then(result => {
                     let groupingList = {};
                     let requestIdList = [];
+                    let matchedLocations = {};
                     result.forEach(grouping => {
                         const requestId = grouping._fields[0].properties.objectId;
                         const sensorId = grouping._fields[1].properties.objectId;
@@ -76,7 +79,8 @@ export class TaskController extends Controller {
                         if (!groupingList[requestId]) {
                             groupingList[requestId] = {};
                             groupingList[requestId][aggregationId] = [];
-                            groupingList[requestId][aggregationId].push(sensorId)
+                            groupingList[requestId][aggregationId].push(sensorId);
+                            matchedLocations[requestId] = [];
                         } else {
                             if (!groupingList[requestId][aggregationId]) {
                                 groupingList[requestId][aggregationId] = [];
@@ -86,11 +90,40 @@ export class TaskController extends Controller {
                             }
                         }
 
+                        let location = {
+                            building: {
+                                name: grouping._fields[5].properties.name,
+                                address: grouping._fields[5].properties.address
+                            },
+                            floor: grouping._fields[4].properties.name,
+                            room: grouping._fields[3].properties.name
+                        }
+
+                        let exists = false;
+                        matchedLocations[requestId].forEach(locationElement => {
+                            if (JSON.stringify(locationElement) === JSON.stringify(location)) {
+                                exists = true;
+                            }
+                        })
+                        if (!exists) {
+                            matchedLocations[requestId].push(location);
+                        }
+
                         requestIdList.push(requestId);
-                        GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
+                        GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId).then();
                     });
 
-                    this._response.next(groupingList);
+                    console.log("Matched locations: ", matchedLocations);
+                    this._findNonMatchedLocations(matchedLocations).then(nonMatchedLocationList => {
+                        console.log("groupingList: ", JSON.stringify({
+                            grouping: groupingList,
+                            nonMatchedLocationList: nonMatchedLocationList
+                        }));
+                        this._response.next({
+                            grouping: groupingList,
+                            nonMatchedLocations: nonMatchedLocationList
+                        });
+                    });
 
                     // get unsuccessful groupings that are not yet sent as response (requests)
                     RequestRepository.getAllRequests(this._dbCtx).then(requestList => {
@@ -131,8 +164,39 @@ export class TaskController extends Controller {
             });
     }
 
+    private async _findNonMatchedLocations(matchedLocations) {
+        let nonMatchedLocations = {};
+        await LocationRepository.getAllLocationNodes(this._dbCtx).then(locationList => {
+            locationList.forEach(locationNode => {
+                let locationObject = {
+                    building: {
+                        name: locationNode._fields[2].properties.name,
+                        address: locationNode._fields[2].properties.address
+                    },
+                    floor: locationNode._fields[1].properties.name,
+                    room: locationNode._fields[0].properties.name,
+                }
+
+                for (let requestId in matchedLocations) {
+                    let exists = false;
+                    nonMatchedLocations[requestId] = [];
+                    matchedLocations[requestId].forEach(matchedLocation => {
+                        if (JSON.stringify(matchedLocation) === JSON.stringify(locationObject)) {
+                            exists = true;
+                        }
+                    });
+
+                    if (!exists) {
+                        nonMatchedLocations[requestId].push(locationObject);
+                    }
+                }
+            });
+        });
+
+        return nonMatchedLocations;
+    }
+
     private _generateRequests(message) {
-        console.log("Message: ", message);
         message = JSON.parse(message);
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
             // tslint:disable-next-line: max-line-length

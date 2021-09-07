@@ -20,7 +20,7 @@ export default class AspectService {
     static findResponseById(responseId, responseList) {
         let searchedResponse = null;
         responseList.forEach((response) => {
-            Object.keys(response).forEach(key => {
+            Object.keys(response.grouping).forEach(key => {
                 if (key === responseId) {
                     searchedResponse = response;
                 }
