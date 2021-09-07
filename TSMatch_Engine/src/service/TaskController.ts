@@ -8,13 +8,14 @@
 
 import {DbContext} from "@coaty/core/db";
 
-import {AdvertiseEvent, ObjectCacheController} from "@coaty/core";
+import {ObjectCacheController} from "@coaty/core";
 import {NodeUtils} from "@coaty/core/runtime-node";
-import {DatabaseChange, modelTypes, ServiceTaskRequest} from "../shared/models";
+import {modelTypes, ServiceTaskRequest} from "../shared/models";
 import {LocationRepository} from "../shared/repository/LocationRepository";
 
 import * as matching from "./MatchingFunctions";
 import _ from "underscore";
+import {Events} from "./Events";
 
 
 export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
@@ -23,7 +24,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
     onInit() {
         super.onInit();
         this.dbContext = new DbContext(this.runtime.databaseOptions["neo4j"]);
-        this._advertiseGroupingOnRestart();
+        Events._advertiseGroupingOnRestart(this.communicationManager, this.runtime.newUuid());
     }
 
     onCommunicationManagerStarting() {
@@ -94,7 +95,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 }).then(result => {
                                 console.info(`Created relation between taxonomy nodes and request ${serviceDescription.objectId}.`);
                             })
-                            this._advertiseDatabaseChange();
+                            Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
                         } else {
                             let aggregationId = 1;
                             let groupingCounter = 0;
@@ -111,7 +112,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                         }).then(result => {
                                         groupingCounter++;
                                         if (groupingCounter === Object.keys(grouping).length) {
-                                            this._advertiseDatabaseChange();
+                                            Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
                                         }
                                     }).catch(error => {
                                         console.log("Error during creation of relations between request node and sensor node: ", error);
@@ -140,30 +141,5 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     });
                 })
             });
-    }
-
-    // Publish an DB change of the newly created grouping
-    private _advertiseDatabaseChange() {
-        const change: DatabaseChange = {
-            name: "GROUPING_CHANGED",
-            objectId: this.runtime.newUuid(),
-            objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
-            coreType: "CoatyObject",
-            hasLogChanged: true,
-            hasTaskChanged: true,
-        };
-        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
-    }
-
-    private _advertiseGroupingOnRestart() {
-        const change: DatabaseChange = {
-            name: "GROUPING_CHANGED",
-            objectId: this.runtime.newUuid(),
-            objectType: modelTypes.OBJECT_TYPE_DATABASE_CHANGE,
-            coreType: "CoatyObject",
-            hasLogChanged: false,
-            hasTaskChanged: false,
-        };
-        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(change));
     }
 }

@@ -48,7 +48,6 @@ const response = (state = initialState, action) => {
                     });
 
                     state.responseList.push(response);
-                    console.log("Response List: ", JSON.stringify(state.responseList));
                 }
             });
 

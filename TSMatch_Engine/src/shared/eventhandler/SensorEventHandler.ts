@@ -9,20 +9,21 @@
 import {DbContext} from "@coaty/core/db";
 import {JSONUtil} from "../util/JSONUtil";
 import {ThingRepository} from "../repository/ThingRepository";
+import {Events} from "../../service/Events";
 
 export class SensorEventHandler {
     static working = false;
     static queue = [];
 
-    public static sensorAddedEventHandler(dbContext: DbContext, sensor) {
+    public static sensorAddedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
         this.queue.push(sensor);
         if (!this.working) {
-            this.iterateSensorQueue(dbContext);
+            this.iterateSensorQueue(communicationManager, eventId, dbContext);
             return;
         }
     }
 
-    public static iterateSensorQueue(dbContext: DbContext) {
+    public static iterateSensorQueue(communicationManager, eventId, dbContext: DbContext) {
         this.working = true;
         // get thing and sensor objects and linearize them
         let sensor = this.queue.pop();
@@ -43,7 +44,7 @@ export class SensorEventHandler {
                         // check if the new sensor exists
                         if (sensorObject["objectId"] == sensorList[index]._fields[0].properties.objectId) {
                             console.warn("IoT Thing and sensor already exists!");
-                            this.iterateSensorQueue(dbContext);
+                            this.iterateSensorQueue(communicationManager, eventId, dbContext);
                             return;
                         }
                     }
@@ -64,7 +65,7 @@ export class SensorEventHandler {
                             } else {
                                 console.log("Added a new sensor: ", sensorObject["name"] + " - " + sensorObject["objectId"])
                             }
-                            this.iterateSensorQueue(dbContext);
+                            this.iterateSensorQueue(communicationManager, eventId, dbContext);
                         })
                 });
             } else {
@@ -86,13 +87,13 @@ export class SensorEventHandler {
                             console.log("Added a new IoT Environment thing: ", thingObject["name"] + " - " + thingObject["objectId"])
                             console.log("Added a new sensor: ", sensorObject["name"] + " - " + sensorObject["objectId"]);
                         }
-                        this.iterateSensorQueue(dbContext);
+                        this.iterateSensorQueue(communicationManager, eventId, dbContext);
                     })
             }
         });
     }
 
-    public static sensorDeletedEventHandler(dbContext: DbContext, sensor) {
+    public static sensorDeletedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
         if (this.working == true) {
             setTimeout(this.sensorDeletedEventHandler, 100, dbContext, sensor);
             return;
@@ -109,6 +110,7 @@ export class SensorEventHandler {
                     ThingRepository.deleteThingByObjectId(dbContext, thingObject["objectId"]).then(result => {
                         console.log("IoT Thing is deleted: ", thingObject["name"], " - ", thingObject["objectId"]);
                         this.working = false;
+                        Events._advertiseDatabaseChange(communicationManager, eventId);
                     });
                 } else {
                     this.working = false;

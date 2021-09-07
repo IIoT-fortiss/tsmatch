@@ -6,13 +6,13 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import {AdvertiseEvent} from "@coaty/core";
 import {DbContext} from "@coaty/core/db";
 import {ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-import {modelTypes, ObservationResults} from "../shared/models";
+import {modelTypes} from "../shared/models";
 import {SensorEventHandler} from "../shared/eventhandler/SensorEventHandler";
 import {GroupingRepository} from "../shared/repository/GroupingRepository";
 import _ from "underscore";
+import {Events} from "./Events";
 
 export class SensorController extends ThingSensorObservationObserverController {
     public static observations;
@@ -35,10 +35,10 @@ export class SensorController extends ThingSensorObservationObserverController {
     observeSensors() {
         return this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
             changeInfo.added.forEach(sensor => {
-                SensorEventHandler.sensorAddedEventHandler(this.dbContext, sensor);
+                SensorEventHandler.sensorAddedEventHandler(this.communicationManager, this.runtime.newUuid(), this.dbContext, sensor);
             });
             changeInfo.removed.forEach(sensor => {
-                SensorEventHandler.sensorDeletedEventHandler(this.dbContext, sensor);
+                SensorEventHandler.sensorDeletedEventHandler(this.communicationManager, this.runtime.newUuid(), this.dbContext, sensor);
             });
         });
     }
@@ -114,27 +114,13 @@ export class SensorController extends ThingSensorObservationObserverController {
                         for (const identifier in aggregationGroups) {
                             aggregationGroups[identifier].forEach((group, i) => {
                                 const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
-                                this._advertiseAverageObsResults(group, average(group.values), Date.now());
+                                Events._advertiseAverageObsResults(this.communicationManager, this.runtime.newUuid(), group, average(group.values), Date.now());
                                 group.values = [];
                             });
                         }
                     }, 5000);
                 });
             });
-    }
-
-    // advertize observation values
-    private _advertiseAverageObsResults(grouping, observationResults, timestamp) {
-        const obs: ObservationResults = {
-            name: "observationResults",
-            objectId: this.runtime.newUuid(),
-            objectType: modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS,
-            coreType: "CoatyObject",
-            grouping: grouping,
-            results: observationResults,
-            timestamp: timestamp,
-        };
-        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(obs));
     }
 }
 
