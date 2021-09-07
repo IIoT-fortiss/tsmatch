@@ -4,6 +4,8 @@
  * @version 1.1
  * Service request's response related operations on react-redux storage
  */
+import store from "../config/store";
+import reducers from "./index";
 
 const initialState = {
     responseList: []
@@ -28,6 +30,28 @@ const response = (state = initialState, action) => {
                     state.responseList.splice(state.responseList.indexOf(response), 1);
                 }
             });
+            break;
+        case 'REMOVE_SENSOR_FROM_RESPONSE':
+            state.responseList.forEach(function (response) {
+                if (JSON.stringify(response) === JSON.stringify(action.response)) {
+                    state.responseList.splice(state.responseList.indexOf(response), 1);
+                    Object.keys(response.grouping).forEach(requestId => {
+                        Object.keys(response.grouping[requestId]).forEach(aggregationId => {
+                            response.grouping[requestId][aggregationId].forEach(sensorId => {
+                                if (sensorId === action.sensorId) {
+                                    response.grouping[requestId][aggregationId].splice(
+                                        response.grouping[requestId][aggregationId].indexOf(sensorId), 1
+                                    );
+                                }
+                            });
+                        });
+                    });
+
+                    state.responseList.push(response);
+                    console.log("Response List: ", JSON.stringify(state.responseList));
+                }
+            });
+
             break;
     }
 

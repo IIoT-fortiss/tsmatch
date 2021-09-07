@@ -18,3 +18,11 @@ export const removeResponse = response => (
         response: response
     }
 );
+
+export const removeSensorFromResponse = (response, sensorId) => (
+    {
+        type: 'REMOVE_SENSOR_FROM_RESPONSE',
+        response: response,
+        sensorId: sensorId
+    }
+);

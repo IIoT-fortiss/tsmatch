@@ -22,7 +22,7 @@ const observation = (state = initialState, action) => {
             break;
         case 'REMOVE_OBSERVATION':
             state.observationList.forEach(function (observation) {
-                if (observation.objectId === action.observation.objectId) {
+                if (observation.objectId === action.objectId) {
                     state.observationList.splice(state.observationList.indexOf(observation), 1);
                 }
             });

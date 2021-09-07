@@ -14,6 +14,7 @@ import PushNotification from "react-native-push-notification";
 import DeviceService from "./DeviceService";
 import ObservationService from "./ObservationService";
 import AspectService from "./AspectService";
+import response from "../reducer/response";
 
 init({
     size: 10000,
@@ -59,10 +60,10 @@ export default class MQTTClientService {
 
         this.mqtt = new Paho.MQTT.Client(host, port, clientID);
         this.mqtt.onConnectionLost = (res) => {
-            MQTTClientService.onMQTTLost();
+            MQTTClientService.onMQTTLost(res);
         };
         this.mqtt.onFailure = (res) => {
-            MQTTClientService.onMQTTLost();
+            MQTTClientService.onMQTTLost(res);
         }
         this.mqtt.onMessageArrived = (message) => {
             MQTTClientService.onMQTTMessageArrived(message);
@@ -166,6 +167,32 @@ export default class MQTTClientService {
                         // remove device and all it's observation from react-redux
                         store.dispatch({type: "REMOVE_DEVICE", device: device});
                         store.dispatch({type: "REMOVE_OBSERVATION", objectId: device.objectId});
+
+                        store.getState().response.responseList.forEach(response => {
+                            Object.keys(response.grouping).forEach(requestId => {
+                                Object.keys(response.grouping[requestId]).forEach(aggregationId => {
+                                    response.grouping[requestId][aggregationId].forEach(sensorId => {
+                                        if (device.objectId === sensorId) {
+                                            store.dispatch({
+                                                type: 'REMOVE_SENSOR_FROM_RESPONSE',
+                                                response: response,
+                                                sensorId: sensorId
+                                            });
+
+                                            if (response.grouping[requestId][aggregationId].length === 0) {
+                                                delete response.grouping[requestId][aggregationId];
+                                                if (Object.keys(response.grouping[requestId]).length === 0) {
+                                                    delete response.grouping[requestId];
+                                                    if (Object.keys(response.grouping).length === 0) {
+                                                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    });
+                                });
+                            });
+                        });
                     }
                 }
                 break;
@@ -209,12 +236,12 @@ export default class MQTTClientService {
     /**
      * Runs when a broker connection is lost with a failure
      */
-    static onMQTTLost() {
+    static onMQTTLost(res) {
         if (this.mqtt !== null && this.mqtt.isConnected()) {
             return;
         }
 
-        console.log('Connection to a broker is lost!');
+        console.log('Connection to a broker is lost: ', JSON.stringify(res));
         console.log('Trying to reconnect in 10 seconds ...');
         this.connectionTimer = setTimeout(() => {
             MQTTClientService.connect();
