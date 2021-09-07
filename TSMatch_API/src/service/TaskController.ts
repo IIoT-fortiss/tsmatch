@@ -113,12 +113,7 @@ export class TaskController extends Controller {
                         GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId).then();
                     });
 
-                    console.log("Matched locations: ", matchedLocations);
                     this._findNonMatchedLocations(matchedLocations).then(nonMatchedLocationList => {
-                        console.log("groupingList: ", JSON.stringify({
-                            grouping: groupingList,
-                            nonMatchedLocationList: nonMatchedLocationList
-                        }));
                         this._response.next({
                             grouping: groupingList,
                             nonMatchedLocations: nonMatchedLocationList
