@@ -300,7 +300,11 @@ class Describe extends React.Component {
         let exists = false;
         this.props.requestList.forEach((request) => {
             if (response && response.grouping) {
-                Object.keys(response.grouping).forEach(requestId => {
+                Object.keys(response.grouping).every(requestId => {
+                    if (exists) {
+                        return;
+                    }
+
                     if (request.uuid === requestId) {
                         monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
                         monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);

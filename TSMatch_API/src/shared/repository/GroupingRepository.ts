@@ -13,7 +13,7 @@ export class GroupingRepository {
 
     public static getNotSentSuccessfulGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request)<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]
+            `match (r:Request {responseSent: false})<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]
             ->(room:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,s,rel,room,f,b`);
     }
 

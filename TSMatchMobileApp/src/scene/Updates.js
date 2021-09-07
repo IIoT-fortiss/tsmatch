@@ -83,6 +83,7 @@ class Updates extends React.Component {
                 // create an object for the observation list that can be visualized
                 let response = AspectService.findResponseById(observationList[0].responseId, this.props.responseList);
                 if (response != null) {
+                    console.log("Response: ", JSON.stringify(this.props.responseList));
                     let request = AspectService.findRequestById(Object.keys(response.grouping)[0], this.props.requestList);
                     let graphTitle = request.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
                     newObservationList.push({
