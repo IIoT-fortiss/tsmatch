@@ -166,6 +166,7 @@ export class TaskController extends Controller {
 
     private async _findNonMatchedLocations(matchedLocations) {
         let nonMatchedLocations = {};
+
         await LocationRepository.getAllLocationNodes(this._dbCtx).then(locationList => {
             locationList.forEach(locationNode => {
                 let locationObject = {
@@ -179,7 +180,9 @@ export class TaskController extends Controller {
 
                 for (let requestId in matchedLocations) {
                     let exists = false;
-                    nonMatchedLocations[requestId] = [];
+                    if (!nonMatchedLocations[requestId]) {
+                        nonMatchedLocations[requestId] = [];
+                    }
                     matchedLocations[requestId].forEach(matchedLocation => {
                         if (JSON.stringify(matchedLocation) === JSON.stringify(locationObject)) {
                             exists = true;
@@ -190,6 +193,7 @@ export class TaskController extends Controller {
                         nonMatchedLocations[requestId].push(locationObject);
                     }
                 }
+
             });
         });
 
