@@ -20,6 +20,7 @@ import {
     Thing,
 } from "@coaty/core/sensor-things";
 import * as sensor_config from "../sensor";
+import * as dhtSensorDriver from "node-dht-sensor";
 
 /**
  * Handles registration of sensor objects.
@@ -30,10 +31,18 @@ export class SensorThingsController extends SensorSourceController {
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
 
+    private _airQualitySensor: sensor_config.AirQualitySensor;
+    private _soundSensor: sensor_config.SoundSensor;
+    private _particulateSensor: sensor_config.NovaParticulateSensor;
+
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
+
+        this._airQualitySensor = new sensor_config.AirQualitySensor();
+        this._soundSensor = new sensor_config.SoundSensor();
+        this._particulateSensor = new sensor_config.NovaParticulateSensor();
 
         this._createObjects();
         this._observeDiscover();
@@ -71,8 +80,12 @@ export class SensorThingsController extends SensorSourceController {
         this._dataStore.set(this._thing.objectId, this._thing);
         this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
 
+
         this._registerSensor(sensor_config.humiditySensorConfig(this._thing.objectId));
         this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
+        this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
+        this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
+        this._registerSensor(this._particulateSensor._getSensorConfig(this._thing.objectId));
 
         this._featureOfInterest = {
             name: "Location",
@@ -121,17 +134,23 @@ export class SensorThingsController extends SensorSourceController {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
         switch (metricIndex) {
             case 0:
-                return Math.random() * (1) + 62;
+                console.log("Humidity: ", dhtSensorDriver.read(22, 4).humidity);
+                return dhtSensorDriver.read(22, 4).humidity;
             case 1:
-                return Math.random() * (1) + 30;
+                console.log("Temperature: ", dhtSensorDriver.read(22, 4).temperature);
+                return dhtSensorDriver.read(22, 4).temperature;
             case 2:
-                return Math.random() * (1) + 30;
+                console.log("Air Quality: ", this._airQualitySensor._getValue());
+                return this._airQualitySensor._getValue();
             case 3:
-                return Math.random() * (1) + 30;
+                console.log("Sound: ", this._soundSensor._getValue());
+                return this._soundSensor._getValue();
             case 4:
-                return Math.random() * (1) + 30;
+                console.log("Particulate: ", this._particulateSensor._getValue());
+                return this._particulateSensor._getValue();
             default:
                 throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
         }
+
     }
 }
