@@ -19,7 +19,6 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as dhtSensorDriver from "node-dht-sensor";
 import * as sensor_config from "../sensor";
 
 /**
@@ -30,18 +29,11 @@ export class SensorThingsController extends SensorSourceController {
     private _thing: Thing;
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
-    private _airQualitySensor: sensor_config.AirQualitySensor;
-    private _soundSensor: sensor_config.SoundSensor;
-    private _particulateSensor: sensor_config.NovaParticulateSensor;
 
     private _dataStore = new Map<Uuid, CoatyObject>();
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
-
-        this._airQualitySensor = new sensor_config.AirQualitySensor();
-        this._soundSensor = new sensor_config.SoundSensor();
-        this._particulateSensor = new sensor_config.NovaParticulateSensor();
 
         this._createObjects();
         this._observeDiscover();
@@ -72,7 +64,7 @@ export class SensorThingsController extends SensorSourceController {
             objectType: SensorThingsTypes.OBJECT_TYPE_THING,
             parentObjectId: this.container.identity.objectId,
             coreType: "CoatyObject",
-            description: "A device that can measure the air quality",
+            description: "An IoT device with multiple sensors",
             // locationId: this._featureOfInterest.objectId,
         };
 
@@ -81,9 +73,6 @@ export class SensorThingsController extends SensorSourceController {
 
         this._registerSensor(sensor_config.humiditySensorConfig(this._thing.objectId));
         this._registerSensor(sensor_config.temperatureSensorConfig(this._thing.objectId));
-        this._registerSensor(this._airQualitySensor._getSensorConfig(this._thing.objectId));
-        this._registerSensor(this._soundSensor._getSensorConfig(this._thing.objectId));
-        this._registerSensor(this._particulateSensor._getSensorConfig(this._thing.objectId));
 
         this._featureOfInterest = {
             name: "Location",
@@ -94,7 +83,10 @@ export class SensorThingsController extends SensorSourceController {
             encodingType: EncodingTypes.UNDEFINED,
             parentObjectId: this._thing.objectId,
             metadata: {
-                building: "HT",
+                building: {
+                    name: "HT",
+                    address: "Test address 1"
+                },
                 floor: "15",
                 room: "1",
             },
@@ -129,20 +121,15 @@ export class SensorThingsController extends SensorSourceController {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
         switch (metricIndex) {
             case 0:
-                console.log("Humidity: ", dhtSensorDriver.read(22, 4).humidity);
-                return dhtSensorDriver.read(22, 4).humidity;
+                return Math.random() * (1) + 62;
             case 1:
-                console.log("Temperature: ", dhtSensorDriver.read(22, 4).temperature);
-                return dhtSensorDriver.read(22, 4).temperature;
+                return Math.random() * (1) + 30;
             case 2:
-                console.log("Air Quality: ", this._airQualitySensor._getValue());
-                return this._airQualitySensor._getValue();
+                return Math.random() * (1) + 30;
             case 3:
-                console.log("Sound: ", this._soundSensor._getValue());
-                return this._soundSensor._getValue();
+                return Math.random() * (1) + 30;
             case 4:
-                console.log("Particulate: ", this._particulateSensor._getValue());
-                return this._particulateSensor._getValue();
+                return Math.random() * (1) + 30;
             default:
                 throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
         }
