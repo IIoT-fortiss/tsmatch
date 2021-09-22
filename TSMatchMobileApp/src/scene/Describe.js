@@ -261,13 +261,22 @@ class Describe extends React.Component {
             }
         });
 
+        console.log("monitoredAspectList: ", this.getMonitoredAspectList())
         // delete response and request
         store.dispatch({type: "REMOVE_RESPONSE", response: itemValue});
         store.dispatch({
             type: "REMOVE_REQUEST",
             request: AspectService.findRequestById(requestId, this.props.requestList)
         });
-        this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+
+        // remove the response from monitored aspect list
+        // in case the dispatch event not yet triggered and response removed already
+        let monitoredAspectList = this.getMonitoredAspectList();
+        if (monitoredAspectList.indexOf(itemValue) !== -1) {
+            monitoredAspectList.splice(monitoredAspectList.indexOf(itemValue), 1);
+        }
+
+        this.setState({monitoredAspectList: monitoredAspectList});
         ToastAndroid.showWithGravityAndOffset(this.props.messages.deleteAspectRequest, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
     }
 

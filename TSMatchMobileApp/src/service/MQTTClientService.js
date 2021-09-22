@@ -12,9 +12,7 @@ import Constants from "../constant/constants";
 import store from '../config/store'
 import PushNotification from "react-native-push-notification";
 import DeviceService from "./DeviceService";
-import ObservationService from "./ObservationService";
 import AspectService from "./AspectService";
-import response from "../reducer/response";
 
 init({
     size: 10000,
