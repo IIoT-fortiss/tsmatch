@@ -1,8 +1,12 @@
 #!/bin/bash
 
 docker run \
+  --name neo4j_graphdb \
   -d --restart always \
   --publish=7474:7474 --publish=7687:7687 \
   --volume=$HOME/neo4j/data:/data \
   --env NEO4J_AUTH=neo4j/iiotlabadmin \
   neo4j:latest
+
+docker exec -it neo4j_graphdb bash -c 'mv labs/apoc* plugins/ && neo4j restart'
+
