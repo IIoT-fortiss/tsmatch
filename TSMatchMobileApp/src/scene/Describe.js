@@ -105,42 +105,55 @@ class Describe extends React.Component {
 
     // Triggered when user submits a request
     submit = () => {
-        // check if all necessary fields are filled
-        if (this.state.updateSchedule == null || this.state.areaOfInterest == null ||
-            this.state.threshold == null || this.state.selectedMeasurementType == null) {
-            ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
-            return;
-        }
+        let topic, content = null;
+        if (this.state.serviceRequestViaLink) {
+            content = {
+                url: this.state.serviceRequestLink
+            }
+            topic = Constants.constants.OBSERVATION_REQUEST_BY_URL_TOPIC;
+        } else {
+            // check if all necessary fields are filled
+            if (this.state.updateSchedule == null || this.state.areaOfInterest == null ||
+                this.state.threshold == null || this.state.selectedMeasurementType == null) {
+                ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+                return;
+            }
 
-        // create a request object
-        let request = {
-            "featureOfInterest": this.state.selectedMeasurementType,
-            "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
-            "threshold": this.state.threshold,
-            "creatorId": Constants.constants.CREATOR_ID,
-            "location": this.state.areaOfInterest.replace(" ", "-"),
-            "uuid": uuid.v4(),
-            "domain": this.domainTypes.get(this.state.selectedDomain),
-            "domainDetail": MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages)
-                .get(this.state.selectedDomainDetail),
-            "monitoringAspect": this.monitoringAspectSentenceTypes.get(this.state.selectedMonitoringAspect),
-            "monitoringAspectDetail": MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect,
-                this.props.messages).get(this.state.selectedMonitoringAspectDetail),
+            // create a request object
+            content = {
+                "featureOfInterest": this.state.selectedMeasurementType,
+                "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
+                "threshold": this.state.threshold,
+                "creatorId": Constants.constants.CREATOR_ID,
+                "location": this.state.areaOfInterest.replace(" ", "-"),
+                "uuid": uuid.v4(),
+                "domain": this.domainTypes.get(this.state.selectedDomain),
+                "domainDetail": MeasurementUnitService.getDomainMapByType(this.state.selectedDomain, this.props.messages)
+                    .get(this.state.selectedDomainDetail),
+                "monitoringAspect": this.monitoringAspectSentenceTypes.get(this.state.selectedMonitoringAspect),
+                "monitoringAspectDetail": MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect,
+                    this.props.messages).get(this.state.selectedMonitoringAspectDetail),
+            }
+            topic = Constants.constants.OBSERVATION_REQUEST_TOPIC;
         }
 
         // publish request on mqtt broker
         if (MQTTClientService.mqtt.isConnected()) {
-            MQTTClientService.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(request));
-            store.dispatch({type: "ADD_REQUEST", request: request});
+            if (!this.state.serviceRequestViaLink) {
+                store.dispatch({type: "ADD_REQUEST", request: content});
+            }
+            MQTTClientService.send(topic, JSON.stringify(content));
         } else {
             ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
             return;
         }
 
-        // wait for a response
-        setTimeout(() => {
-            this.waitForResponse(request, 0);
-        }, 1000)
+        if (!this.state.serviceRequestViaLink) {
+            // wait for a response
+            setTimeout(() => {
+                this.waitForResponse(content, 0);
+            }, 1000);
+        }
     }
 
     /**
@@ -594,8 +607,11 @@ class Describe extends React.Component {
                         {monitoringAspectSentenceView}
                         {measurementTypeSentenceView}
                     </View>
-                    <Text style={styles.centeredText}>{this.props.messages.or}</Text>
-                    <View>
+                    <TouchableOpacity
+                        onPress={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}>
+                        <Text style={styles.underlinedRightAlignedText}>{this.props.messages.requestByUrl}</Text>
+                    </TouchableOpacity>
+                    {this.state.serviceRequestViaLink ? <View>
                         <View style={styles.sentenceContainer}>
                             <CheckBox value={this.state.serviceRequestViaLink}
                                       tintColors={{true: Colors.blue, false: Colors.blue}}
@@ -607,13 +623,14 @@ class Describe extends React.Component {
                                        value={this.state.serviceRequestLink}
                                        onChange={(event) => this.setState({serviceRequestLink: event.nativeEvent.text})}/>
                         </View>
-                    </View>
+                    </View> : <View/>}
                     <TouchableOpacity
                         onPress={() => {
                             this.submit(this.state.selectedMeasurementType);
-                        }}
-                        style={styles.submitButton}>
-                        <Text style={styles.submitText}>{this.props.messages.submit}</Text>
+                        }}>
+                        <View style={styles.submitButton}>
+                            <Text style={styles.submitText}>{this.props.messages.submit}</Text>
+                        </View>
                     </TouchableOpacity>
                     <View style={styles.monitoredAspectsView}>
                         <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
@@ -743,6 +760,7 @@ let styles = EStyleSheet.create({
         height: "30rem",
         justifyContent: "center",
         alignItems: "center",
+        alignSelf: "center",
         borderColor: Colors.blue
     },
     submitText: {
@@ -812,6 +830,13 @@ let styles = EStyleSheet.create({
     deleteIcon: {
         alignItems: "center",
         justifyContent: "center"
+    },
+    underlinedRightAlignedText: {
+        textDecorationLine: "underline",
+        textAlign: "right",
+        marginRight: "10rem",
+        fontSize: "15rem",
+        color: Colors.blue
     }
 });
 
