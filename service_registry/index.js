@@ -19,7 +19,10 @@ app.get('/', function (req, res) {
                 });
                 return
             }
-            res.send(data);
+            res.json({
+                fileName: file,
+                content: data
+            });
         });
     });
 })
@@ -27,5 +30,5 @@ app.get('/', function (req, res) {
 let server = app.listen(8000, function () {
     let port = server.address().port
 
-    console.log("Example app listening at port %s.", port)
+    console.log("Service registry listening at port %s.", port)
 })
