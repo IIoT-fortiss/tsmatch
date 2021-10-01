@@ -1,23 +1,30 @@
 <?xml version="1.0"?>
-<rdf:RDF xmlns="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#"
-     xml:base="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring"
-     xmlns:dc="http://purl.org/dc/elements/1.1/"
+<rdf:RDF xmlns="http://www.daml.org/services/owl-s/1.1/Profile.owl#"
+     xml:base="http://www.daml.org/services/owl-s/1.1/Profile.owl"
      xmlns:owl="http://www.w3.org/2002/07/owl#"
      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
      xmlns:xml="http://www.w3.org/XML/1998/namespace"
      xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:expr="http://www.daml.org/services/owl-s/1.1/generic/Expression.owl"
      xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
-     xmlns:Process="http://www.daml.org/services/owl-s/1.1/Process.owl#"
-     xmlns:Profile="http://www.daml.org/services/owl-s/1.1/Profile.owl#"
-     xmlns:Service="http://www.daml.org/services/owl-s/1.1/Service.owl#"
-     xmlns:Grounding="http://www.daml.org/services/owl-s/1.1/Grounding.owl#"
-     xmlns:EnvironmentMonitoring="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#">
-    <owl:Ontology rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring">
-        <owl:imports rdf:resource="http://www.daml.org/services/owl-s/1.1/Grounding.owl"/>
+     xmlns:DEFAULT="http://www.daml.org/services/owl-s/1.1/Profile.owl"
+     xmlns:process="http://www.daml.org/services/owl-s/1.1/Process.owl#"
+     xmlns:service="http://www.daml.org/services/owl-s/1.1/Service.owl#">
+    <owl:Ontology rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl">
         <owl:imports rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl"/>
-        <owl:imports rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl"/>
-        <owl:imports rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/>
-        <owl:imports rdf:resource="http://www.w3.org/2000/01/rdf-schema#"/>
+        <owl:imports rdf:resource="http://www.daml.org/services/owl-s/1.1/Service.owl"/>
+        <rdfs:comment xml:lang="cs.cmu.edu)
+      modified by david martin and other members of the owl-s coalition.">
+      OWL ontology for Advertisements (i.e. Profiles).
+      This file belongs to the OWL-S Release.
+      Initial version created by Terry Payne (trp@ecs.soton.ac.uk).
+      Modified by Massimo Paolucci (paolucci</rdfs:comment>
+        <rdfs:seeAlso rdf:resource="http://www.daml.org/services/owl-s/1.1/ActorDefault.owl"/>
+        <rdfs:seeAlso rdf:resource="http://www.daml.org/services/owl-s/1.1/ProfileAdditionalParameters.owl"/>
+        <rdfs:seeAlso rdf:resource="http://www.daml.org/services/owl-s/1.1/ProfileDeprecatedElements.owl"/>
+        <owl:versionInfo>
+      $Id: Profile.owl,v 1.51 2004/11/03 03:27:20 martin Exp $
+    </owl:versionInfo>
     </owl:Ontology>
     
 
@@ -33,39 +40,178 @@
     
 
 
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasDomain -->
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#contactInformation -->
 
-    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasDomain">
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:range rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#contactInformation">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
     </owl:ObjectProperty>
     
 
 
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasMeasurementType -->
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#hasInput -->
 
-    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasMeasurementType">
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:range rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasInput">
+        <rdfs:subPropertyOf rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasParameter"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Input"/>
     </owl:ObjectProperty>
     
 
 
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasMonitoringAspect -->
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#hasOutput -->
 
-    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasMonitoringAspect">
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:range rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasOutput">
+        <rdfs:subPropertyOf rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasParameter"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Output"/>
     </owl:ObjectProperty>
     
 
 
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasQoS -->
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#hasParameter -->
 
-    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#hasQoS">
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:range rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS"/>
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasParameter">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Parameter"/>
     </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#hasPrecondition -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasPrecondition">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/generic/Expression.owl#Condition"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#hasResult -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#hasResult">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Result"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#has_process -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#has_process">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Process"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#sParameter -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#sParameter">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceParameter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceCategory -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceCategory">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceParameter -->
+
+    <owl:ObjectProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceParameter">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceParameter"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Data properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#categoryName -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#categoryName">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#code -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#code">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceClassification -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceClassification">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceName -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceName">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceParameterName -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceParameterName">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceParameter"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceProduct -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceProduct">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#taxonomy -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#taxonomy">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#textDescription -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#textDescription">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#value -->
+
+    <owl:DatatypeProperty rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#value">
+        <rdfs:domain rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory"/>
+    </owl:DatatypeProperty>
     
 
 
@@ -80,1820 +226,97 @@
     
 
 
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Agriculture -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Agriculture">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Biosensor -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Biosensor">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain">
-        <owl:disjointWith rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-        <owl:disjointWith rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Energy -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Energy">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Health -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Health">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#High -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#High">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Logistics -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Logistics">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Low -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Low">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType">
-        <owl:disjointWith rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Medium -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Medium">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Objects -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Objects">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MonitoringAspects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MeasurementType"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#QoS">
-        <owl:equivalentClass>
-            <owl:Class>
-                <owl:unionOf rdf:parseType="Collection">
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#High"/>
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Low"/>
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Medium"/>
-                </owl:unionOf>
-            </owl:Class>
-        </owl:equivalentClass>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SmartCity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SmartCity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Domain"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Crop -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Crop">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Agriculture"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Irrigation -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Irrigation">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Agriculture"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Livestock -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Livestock">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Agriculture"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Hospitality -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Hospitality">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:PrivateHomes -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:PrivateHomes">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Retail -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Retail">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BuildingManagement"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodPressure -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodPressure">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodVesselStiffness -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodVesselStiffness">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Biosensor"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BoneDensity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BoneDensity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BrainElectricalActivity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BrainElectricalActivity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:CellStructure -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:CellStructure">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:EyeMovement -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:EyeMovement">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Fat -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Fat">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Gait -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Gait">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GlucoseLevel -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GlucoseLevel">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GroundReactionForce -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GroundReactionForce">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartElectricalActivity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartElectricalActivity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartRate -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartRate">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Height -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Height">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Imaging -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Imaging">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:JointTorque -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:JointTorque">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MicrobialStructure -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MicrobialStructure">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MuscleMass -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MuscleMass">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Biosensor"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Posture -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Posture">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:RespiratoryFlow -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:RespiratoryFlow">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Organ"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SkeletalMusclesActivity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SkeletalMusclesActivity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile -->
+
+    <owl:Class rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile">
+        <rdfs:subClassOf rdf:resource="http://www.daml.org/services/owl-s/1.1/Service.owl#ServiceProfile"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceName"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#textDescription"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment>
+      Definition of Profile
+    </rdfs:comment>
+        <rdfs:comment>
+    A profile can have only one name
+    </rdfs:comment>
+        <rdfs:comment>
+    A profile can have only one text description
+    </rdfs:comment>
+        <rdfs:label>Profile</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory -->
+
+    <owl:Class rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceCategory">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#categoryName"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#code"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#taxonomy"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#value"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment>
+    a ServiceCategory is restricted to refer to only one taxonomy
+    </rdfs:comment>
+        <rdfs:comment>
+    a ServiceCategory is restricted to refer to only onename
+    </rdfs:comment>
+    </owl:Class>
+    
+
+
+    <!-- http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceParameter -->
+
+    <owl:Class rdf:about="http://www.daml.org/services/owl-s/1.1/Profile.owl#ServiceParameter">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#sParameter"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#serviceParameterName"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment>
+    A ServiceParameter should have at most 1 name (more precisely only
+      one serviceParameterName)
+    </rdfs:comment>
+        <rdfs:comment>
+    a Parameter is restricted to refer to only one concept in some
+    ontology
+    </rdfs:comment>
     </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SodiumAndConductivity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SodiumAndConductivity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SpO2 -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SpO2">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Temperature -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Temperature">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Biosensor"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Weight -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Weight">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Body"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:pH -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:pH">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:TissueFluid"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Consumption -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Consumption">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Energy"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Production -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Production">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Energy"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Storage -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Storage">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Energy"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Acoustic -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Acoustic">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Chemical -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Chemical">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Color -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Color">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Electrical -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Electrical">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:EletromagneticField -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:EletromagneticField">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Gas -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Gas">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Luminance -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Luminance">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MachineVision -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MachineVision">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MagneticField -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MagneticField">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Radiation -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Radiation">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Environment"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:Hospital -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:Hospital">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Health"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:NursingHomes -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:NursingHomes">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Health"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:PrivateHomes -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:PrivateHomes">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Health"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Transport -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Transport">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Logistics"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Warehouse -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Warehouse">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Logistics"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Corrosion -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Corrosion">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Deformation -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Deformation">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Density -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Density">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:ElectricalConductivity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:ElectricalConductivity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Flow -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Flow">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Moisture -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Moisture">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Pressure -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Pressure">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Strain -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Strain">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Volume -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Volume">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Mass"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Acceleration -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Acceleration">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Inertia -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Inertia">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Movement -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Movement">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Velocity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Velocity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Vibration -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Vibration">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Motion"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Animal -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Animal">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:ElectricalDevices -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:ElectricalDevices">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Goods -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Goods">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Human -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Human">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Objects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Plant -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Plant">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Private -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Private">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Transport"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Public -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Public">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Transport"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:SharedMobility -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:SharedMobility">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Transport"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Transport -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Transport">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Objects"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Hospitality -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Hospitality">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:PrivateHomes -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:PrivateHomes">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Retail -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Retail">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Places"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Inclination -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Inclination">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Location -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Location">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Orientation -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Orientation">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Presence -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Presence">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Proximity -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Proximity">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Position"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Energy -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Energy">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Environment -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Environment">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:GreenSpaces -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:GreenSpaces">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Mobility -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Mobility">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SmartCity"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SmartCity"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Parking -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Parking">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Mobility"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:PublicBuildings -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:PublicBuildings">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Others"/>
-    </owl:Class>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Traffic -->
-
-    <owl:Class rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Traffic">
-        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Mobility"/>
-    </owl:Class>
-    
-
-
-    <!-- 
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // Individuals
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
-
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceGrounding -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceGrounding">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Grounding.owl#WsdlGrounding"/>
-        <Grounding:hasAtomicProcessGrounding rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringGrounding"/>
-        <Service:supportedBy rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringService"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProcess -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProcess">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#AtomicProcess"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputHumidity"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputOccupancy"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputTemperature"/>
-        <Service:describes rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringService"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProfile -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProfile">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Profile.owl#Profile"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputHumidity"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputOccupancy"/>
-        <Process:hasInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputTemperature"/>
-        <Profile:has_process rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProcess"/>
-        <Service:presentedBy rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringService"/>
-        <Profile:serviceName>Environment Monitoring Service</Profile:serviceName>
-        <Profile:textDescription>Measure the temperature, humidity and number of people in the room to rate the quality of the working environment</Profile:textDescription>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringGrounding -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringGrounding">
-        <Grounding:owlsProcess rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProcess"/>
-        <Grounding:wsdlInput rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLInput"/>
-        <Grounding:wsdlOperation rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLOperation"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringService -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvironmentMonitoringService">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Service.owl#Service"/>
-        <Service:describedBy rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProcess"/>
-        <Service:presents rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceProfile"/>
-        <Service:supports rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EnvMonServiceGrounding"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#HighQuality -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#HighQuality">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#High"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputHumidity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputHumidity">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Input"/>
-        <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality"/>
-        <EnvironmentMonitoring:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices"/>
-        <EnvironmentMonitoring:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity"/>
-        <EnvironmentMonitoring:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputOccupancy -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputOccupancy">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Input"/>
-        <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#HighQuality"/>
-        <EnvironmentMonitoring:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices"/>
-        <EnvironmentMonitoring:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy"/>
-        <EnvironmentMonitoring:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputTemperature -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#InputTemperature">
-        <rdf:type rdf:resource="http://www.daml.org/services/owl-s/1.1/Process.owl#Input"/>
-        <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality"/>
-        <EnvironmentMonitoring:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices"/>
-        <EnvironmentMonitoring:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature"/>
-        <EnvironmentMonitoring:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#LowQuality -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#LowQuality">
-        <rdf:type>
-            <owl:Class>
-                <owl:unionOf rdf:parseType="Collection">
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#High"/>
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Low"/>
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Medium"/>
-                </owl:unionOf>
-            </owl:Class>
-        </rdf:type>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality">
-        <rdf:type>
-            <owl:Class>
-                <owl:unionOf rdf:parseType="Collection">
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Low"/>
-                    <rdf:Description rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#Medium"/>
-                </owl:unionOf>
-            </owl:Class>
-        </rdf:type>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLInput -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLInput"/>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLOperation -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#WSDLOperation"/>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Crop -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Crop"/>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Irrigation -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Irrigation">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Irrigation"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Livestock -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Livestock">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#AG:Livestock"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Hospitality -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Hospitality">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Hospitality"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Offices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:PrivateHomes -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:PrivateHomes">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:PrivateHomes"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Retail -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Retail">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BM:Retail"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodPressure -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodPressure">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodPressure"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodVesselStiffness -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodVesselStiffness">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BloodVesselStiffness"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BoneDensity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BoneDensity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BoneDensity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BrainElectricalActivity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BrainElectricalActivity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:BrainElectricalActivity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:CellStructure -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:CellStructure">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:CellStructure"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:EyeMovement -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:EyeMovement">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:EyeMovement"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Fat -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Fat">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Fat"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Gait -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Gait">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Gait"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GlucoseLevel -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GlucoseLevel">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GlucoseLevel"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GroundReactionForce -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GroundReactionForce">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:GroundReactionForce"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartElectricalActivity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartElectricalActivity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartElectricalActivity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartRate -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartRate">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:HeartRate"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Height -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Height">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Height"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Imaging -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Imaging">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Imaging"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:JointTorque -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:JointTorque">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:JointTorque"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MicrobialStructure -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MicrobialStructure">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MicrobialStructure"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MuscleMass -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MuscleMass">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:MuscleMass"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Posture -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Posture">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Posture"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:RespiratoryFlow -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:RespiratoryFlow">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:RespiratoryFlow"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SkeletalMusclesActivity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SkeletalMusclesActivity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SkeletalMusclesActivity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SodiumAndConductivity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SodiumAndConductivity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SodiumAndConductivity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SpO2 -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SpO2">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:SpO2"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Temperature -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Temperature">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Temperature"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Weight -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Weight">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:Weight"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:pH -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:pH">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#BS:pH"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Consumption -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Consumption">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Consumption"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Production -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Production">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Production"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Storage -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Storage">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#E:Storage"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Acoustic -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Acoustic">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Acoustic"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Chemical -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Chemical">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Chemical"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Color -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Color">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Color"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Electrical -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Electrical">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Electrical"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:EletromagneticField -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:EletromagneticField">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:EletromagneticField"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Gas -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Gas">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Gas"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Humidity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Luminance -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Luminance">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Luminance"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MachineVision -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MachineVision">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MachineVision"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MagneticField -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MagneticField">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:MagneticField"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Radiation -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Radiation">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Radiation"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#EV:Temperature"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:Hospital -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:Hospital">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:Hospital"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:NursingHomes -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:NursingHomes">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:NursingHomes"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:PrivateHomes -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:PrivateHomes">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#H:PrivateHomes"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Transport -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Transport">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Transport"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Warehouse -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Warehouse">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#L:Warehouse"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Corrosion -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Corrosion">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Corrosion"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Deformation -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Deformation">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Deformation"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Density -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Density">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Density"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:ElectricalConductivity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:ElectricalConductivity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:ElectricalConductivity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Flow -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Flow">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Flow"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Moisture -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Moisture">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Moisture"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Pressure -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Pressure">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Pressure"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Strain -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Strain">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Strain"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Volume -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Volume">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#M:Volume"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Acceleration -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Acceleration">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Acceleration"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Inertia -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Inertia">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Inertia"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Movement -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Movement">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Movement"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Occupancy"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Velocity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Velocity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Velocity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Vibration -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Vibration">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MO:Vibration"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Animal -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Animal">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Animal"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:ElectricalDevices -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:ElectricalDevices">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:ElectricalDevices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Goods -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Goods">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Goods"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Human -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Human">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Human"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Plant -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Plant">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Plant"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Private -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Private">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Private"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Public -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Public">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:Public"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:SharedMobility -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:SharedMobility">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#O:SharedMobility"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Hospitality -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Hospitality">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Hospitality"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Offices"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:PrivateHomes -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:PrivateHomes">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:PrivateHomes"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Retail -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Retail">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#P:Retail"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Inclination -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Inclination">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Inclination"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Location -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Location">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Location"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Orientation -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Orientation">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Orientation"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Presence -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Presence">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Presence"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Proximity -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Proximity">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#PO:Proximity"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Energy -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Energy">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Energy"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Environment -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Environment">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Environment"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:GreenSpaces -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:GreenSpaces">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:GreenSpaces"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Parking -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Parking">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Parking"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:PublicBuildings -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:PublicBuildings">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:PublicBuildings"/>
-    </owl:NamedIndividual>
-    
-
-
-    <!-- http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Traffic -->
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Traffic">
-        <rdf:type rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#SC:Traffic"/>
-    </owl:NamedIndividual>
 </rdf:RDF>
 
 
