@@ -2,7 +2,9 @@ const express = require('express');
 const app = express();
 const fs = require('fs')
 
-app.get('/', function (req, res) {
+app.get('/:fileName', function (req, res) {
+    let fileName = req.params.fileName;
+    console.log("Received a GET request for file: ", fileName);
     fs.readdir('./files', (err, files) => {
         if (err) {
             res.send({
@@ -11,16 +13,16 @@ app.get('/', function (req, res) {
             return;
         }
 
-        let file = files[Math.floor(Math.random() * files.length)];
-        fs.readFile('./files/' + file, 'utf8', (err, data) => {
+        fs.readFile('./files/' + fileName, 'utf8', (err, data) => {
             if (err) {
                 res.send({
+                    error: "No file with the given name is found!",
                     result: false
                 });
                 return
             }
             res.json({
-                fileName: file,
+                fileName: fileName,
                 content: data
             });
         });
