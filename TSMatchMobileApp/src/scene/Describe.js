@@ -30,6 +30,7 @@ import MeasurementUnitService from "../service/MeasurementUnitService";
 import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
 import CheckBox from '@react-native-community/checkbox';
+import ServiceRequestParser from "../service/ServiceRequestParser";
 
 
 // This class includes UI and business logic of creating, listing and deleting service requests
@@ -48,7 +49,10 @@ class Describe extends React.Component {
             label: this.props.messages.temperature,
             monitoredAspectList: [],
             isMounted: false,
-            serviceRequestViaLink: false
+            serviceRequestViaLink: false,
+            responseList: [],
+            requestQueue: [],
+            fileName: "EnvironmentMonitoringService.owl"
         };
 
         // type of the aspects that can be monitored
@@ -104,13 +108,19 @@ class Describe extends React.Component {
     }
 
     // Triggered when user submits a request
-    submit = () => {
-        let topic, content = null;
+    submit = async () => {
+        let requestList = [];
         if (this.state.serviceRequestViaLink) {
-            content = {
-                url: this.state.serviceRequestLink
+            if (!this.state.serviceRequestLink) {
+                ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
+                return;
             }
-            topic = Constants.constants.OBSERVATION_REQUEST_BY_URL_TOPIC;
+            requestList = await ServiceRequestParser.getRequestsFromURL(this.state.serviceRequestLink + "/" + this.state.fileName);
+            if (!requestList) {
+                ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+                return;
+            }
+            this.setState({requestQueue: requestList});
         } else {
             // check if all necessary fields are filled
             if (this.state.updateSchedule == null || this.state.areaOfInterest == null ||
@@ -120,7 +130,7 @@ class Describe extends React.Component {
             }
 
             // create a request object
-            content = {
+            let manuallyCreatedRequest = {
                 "featureOfInterest": this.state.selectedMeasurementType,
                 "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
                 "threshold": this.state.threshold,
@@ -134,31 +144,41 @@ class Describe extends React.Component {
                 "monitoringAspectDetail": MeasurementUnitService.getMonitoringAspectMapByType(this.state.selectedMonitoringAspect,
                     this.props.messages).get(this.state.selectedMonitoringAspectDetail),
             }
-            topic = Constants.constants.OBSERVATION_REQUEST_TOPIC;
+
+            requestList.push(manuallyCreatedRequest);
+            this.state.requestQueue.push(manuallyCreatedRequest);
         }
 
-        // publish request on mqtt broker
         if (MQTTClientService.mqtt.isConnected()) {
-            if (!this.state.serviceRequestViaLink) {
-                store.dispatch({type: "ADD_REQUEST", request: content});
+            console.log("requestList: ", requestList);
+            for (let request of requestList) {
+                store.dispatch({type: "ADD_REQUEST", request: request});
+                MQTTClientService.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(request));
             }
-            MQTTClientService.send(topic, JSON.stringify(content));
+
+            let request = this.state.requestQueue.pop();
+            setTimeout(() => {
+                this.waitForResponse(request, 0);
+            }, 1000);
         } else {
             ToastAndroid.showWithGravityAndOffset(this.props.messages.notConnectedToBroker, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
-            return;
         }
+    }
 
-        if (!this.state.serviceRequestViaLink) {
-            // wait for a response
-            setTimeout(() => {
-                this.waitForResponse(content, 0);
-            }, 1000);
+    scheduleNextRequest() {
+        if (this.state.requestQueue.length === 0) {
+            // this.props.navigation.navigate("AspectInsertResult", this.state.responseList);
+            console.log("Redirecting to the AspectInsertResult page: ", this.state.responseList);
+            this.setState({responseList: []});
+        } else {
+            let request = this.state.requestQueue.pop();
+            this.waitForResponse(request, 0);
         }
     }
 
     /**
      * Check if a response is published through MQTT broker
-     * @param request: request object
+     * @param request: list of request objects
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
@@ -167,19 +187,22 @@ class Describe extends React.Component {
         // wait up to 10 seconds for a response
         if (seconds >= 5) {
             // if no response arrived, then return unsuccessful message
-            this.props.navigation.navigate("AspectInsertResult", {
+            let response = {
                 aspectInsertResult: false,
-                type: this.state.selectedMeasurementType,
-                label: aspectTypes.get(this.state.selectedMeasurementType) ?? this.state.selectedMeasurementType,
+                type: request.featureOfInterest,
+                label: aspectTypes.get(request.featureOfInterest) ?? request.featureOfInterest,
                 error: "Couldn't receive any response from the broker!"
-            });
+            };
+            this.setState({responseList: [...this.state.responseList, ...[response]]});
+            this.scheduleNextRequest();
+            return;
         }
 
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
             let response = this.props.responseList[i];
             let exists = false;
-            if (response) {
+            if (response && !exists) {
                 // groupingNotPossible case
                 if (response.name && response.name === "groupingNotPossible") {
                     if (response.requestId === request.uuid) {
@@ -189,12 +212,14 @@ class Describe extends React.Component {
                             request: AspectService.findRequestById(response.requestId, this.props.requestList)
                         });
                         this.setState({monitoredAspectList: this.getMonitoredAspectList()});
-                        this.props.navigation.navigate("AspectInsertResult", {
+                        let response = {
                             aspectInsertResult: false,
-                            type: this.state.selectedMeasurementType,
-                            label: aspectTypes.get(this.state.selectedMeasurementType),
+                            type: request.featureOfInterest,
+                            label: aspectTypes.get(request.featureOfInterest),
                             error: "Grouping is not possible"
-                        });
+                        };
+                        this.setState({responseList: [...this.state.responseList, ...[response]]})
+                        this.scheduleNextRequest();
                         return;
                     }
                 } else {
@@ -203,11 +228,11 @@ class Describe extends React.Component {
                         if (key === request.uuid) {
                             exists = true;
                         }
-                    })
+                    });
                 }
             }
 
-            if (exists) {
+            if (exists && response) {
                 // extract list of sensors used to process describe request
                 let sensorList = [];
                 let nonMatchedLocations = [];
@@ -234,14 +259,15 @@ class Describe extends React.Component {
                 this.setState({isMounted: true, monitoredAspectList: this.getMonitoredAspectList()});
 
                 // navigate to describe result page with success message
-                this.props.navigation.navigate("AspectInsertResult", {
+                let response = {
                     aspectInsertResult: true,
-                    type: this.state.selectedMeasurementType,
+                    type: request.featureOfInterest,
                     function: this.props.messages.meanFunction,
                     sensors: sensorList,
                     nonMatchedLocations: nonMatchedLocations
-                });
-
+                };
+                this.setState({responseList: [...this.state.responseList, ...[response]]})
+                this.scheduleNextRequest();
                 return;
             }
         }
@@ -274,7 +300,6 @@ class Describe extends React.Component {
             }
         });
 
-        console.log("monitoredAspectList: ", this.getMonitoredAspectList())
         // delete response and request
         store.dispatch({type: "REMOVE_RESPONSE", response: itemValue});
         store.dispatch({
@@ -358,7 +383,8 @@ class Describe extends React.Component {
         // create picker entries for each of the domain type
         let domainSelectionSentenceItems = [];
         this.domainTypes.forEach((value, key) => {
-            domainSelectionSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
+            domainSelectionSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key}
+                                                           value={key}/>);
         });
 
         // create picker entries for each of the sub-domain
@@ -428,7 +454,8 @@ class Describe extends React.Component {
         // create picker entries for monitoring aspect type, places or objects
         let monitoringAspectSentenceItems = [];
         this.monitoringAspectSentenceTypes.forEach((value, key) => {
-            monitoringAspectSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key} value={key}/>);
+            monitoringAspectSentenceItems.push(<Picker.Item color={Colors.blue} label={value} key={key}
+                                                            value={key}/>);
         });
 
         // create picker for each sub-type, e.g. space for places
@@ -609,19 +636,36 @@ class Describe extends React.Component {
                     </View>
                     <TouchableOpacity
                         onPress={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}>
-                        <Text style={styles.underlinedRightAlignedText}>{this.props.messages.requestByUrl}</Text>
+                        <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
                     </TouchableOpacity>
                     {this.state.serviceRequestViaLink ? <View>
-                        <View style={styles.sentenceContainer}>
-                            <CheckBox value={this.state.serviceRequestViaLink}
-                                      tintColors={{true: Colors.blue, false: Colors.blue}}
-                                      onValueChange={(value) => {
-                                          this.setState({serviceRequestViaLink: value});
-                                      }}/>
-                            <Text style={styles.sentence}>{this.props.messages.serviceRequestLink + ": "}</Text>
-                            <TextInput style={styles.serviceRequestTextInput}
-                                       value={this.state.serviceRequestLink}
-                                       onChange={(event) => this.setState({serviceRequestLink: event.nativeEvent.text})}/>
+                        <View style={styles.requestByURLFileNameContainer}>
+                            <View style={styles.horizontalLayout}>
+                                <Text
+                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestLink + ": "}</Text>
+                                <TextInput style={styles.serviceRequestTextInput}
+                                           value={this.state.serviceRequestLink}
+                                           onChange={(event) => this.setState({serviceRequestLink: event.nativeEvent.text})}/>
+                            </View>
+                            <View style={styles.horizontalLayout}>
+                                <Text style={styles.serviceRequestLinkText}>{this.props.messages.fileName}: </Text>
+                                <View style={styles.fileNamePicker}>
+                                    <Picker
+                                        mode="dropdown"
+                                        dropdownIconColor={Colors.blue}
+                                        selectedValue={"EnvironmentMonitoringService.owl"}
+                                        onValueChange={(itemValue, itemPosition) => {
+                                            this.setState({fileName: itemValue});
+                                        }}>
+                                        <Picker.Item color={Colors.blue} label={"EnvironmentMonitoringService.owl"}
+                                                     key={1}
+                                                     value={"EnvironmentMonitoringService.owl"}/>
+                                        <Picker.Item color={Colors.blue}
+                                                     label={"MonitoringEnvironmentService_wsdl2.xml"} key={2}
+                                                     value={"MonitoringEnvironmentService_wsdl2.xml"}/>
+                                    </Picker>
+                                </View>
+                            </View>
                         </View>
                     </View> : <View/>}
                     <TouchableOpacity
@@ -633,7 +677,8 @@ class Describe extends React.Component {
                         </View>
                     </TouchableOpacity>
                     <View style={styles.monitoredAspectsView}>
-                        <Text style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
+                        <Text
+                            style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
                         <ScrollView
                             nestedScrollEnabled={true}
                             keyboardShouldPersistTaps='always'
@@ -665,190 +710,229 @@ class Describe extends React.Component {
 }
 
 // CSS style
-let styles = EStyleSheet.create({
-    container: {
-        flex: 10,
-        backgroundColor: "#FFF"
-    },
-    describe: {
-        textAlign: 'center',
-        margin: '10rem',
-        fontSize: '40rem',
-        fontWeight: 'bold',
-        color: Colors.blue
-    },
-    centeredText: {
-        textAlign: 'center',
-        fontSize: '16rem',
-        marginHorizontal: '15rem',
-        color: Colors.blue,
-    },
-    aspectPicker: {
-        width: "170rem",
-        height: "30rem",
-        borderWidth: "1rem",
-        justifyContent: "center",
-        marginVertical: '5rem',
-        borderColor: Colors.blue,
-        borderRadius: "5rem"
-    },
-    thresholdView: {
-        width: "70rem",
-        height: "35rem",
-        borderWidth: "1rem",
-        borderColor: Colors.blue,
-        borderRadius: "5rem"
-    },
-    thresholdTextInput: {
-        textAlign: "center",
-        justifyContent: "center",
-        fontSize: "12rem",
-        color: Colors.blue
-    },
-    updateSchedulePicker: {
-        width: "150rem",
-        height: "30rem",
-        borderWidth: "1rem",
-        justifyContent: "center",
-        marginVertical: '5rem',
-        borderColor: Colors.blue
-    },
-    areaOfInterestPicker: {
-        width: "150rem",
-        height: "30rem",
-        fontSize: "12rem",
-        borderWidth: "1rem",
-        justifyContent: "center",
-        marginVertical: '5rem',
-        marginHorizontal: "7rem",
-        borderColor: Colors.blue,
-        borderRadius: "5rem"
-    },
-    dropdownAspectPickerContainer: {
-        width: "150rem",
-        height: "35rem",
-        marginHorizontal: "5rem"
-    },
-    dropdownAspectPicker: {
-        backgroundColor: Colors.light_blue,
-        borderWidth: "1rem",
-        borderColor: Colors.blue
-    },
-    dropdownAspectPickerItem: {
-        backgroundColor: Colors.light_blue,
-        justifyContent: "flex-start",
-        width: "150rem",
-        height: "35rem"
-    },
-    dropdownPicker: {
-        backgroundColor: Colors.light_blue,
-        borderWidth: "1rem",
-        borderColor: Colors.blue,
-        width: "150rem",
-        height: "120rem"
-    },
-    dropdownAspectPickerText: {
-        fontSize: "15rem",
-        color: Colors.blue
-    },
-    submitButton: {
-        borderWidth: "1rem",
-        borderRadius: "5rem",
-        marginTop: "15rem",
-        marginLeft: "10rem",
-        width: "100rem",
-        height: "30rem",
-        justifyContent: "center",
-        alignItems: "center",
-        alignSelf: "center",
-        borderColor: Colors.blue
-    },
-    submitText: {
-        color: Colors.blue
-    },
-    sentence: {
-        fontSize: "15rem",
-        color: Colors.blue
-    },
-    sentenceContainer: {
-        borderRadius: "5rem",
-        overflow: "visible",
-        padding: "5rem",
-        flexDirection: "row",
-        flexWrap: "wrap",
-        margin: "10rem",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: Colors.light_blue
-    },
-    monitoredAspectsView: {
-        flex: 3,
-        marginHorizontal: "10rem",
-        marginBottom: "15rem",
-        fontSize: "12rem",
-        height: "200rem",
-        width: "350rem",
-        alignSelf: "center"
-    },
-    monitoredAspectDescription: {
-        marginTop: "30rem",
-        marginVertical: "15rem",
-        textAlign: 'center',
-        fontSize: "15rem",
-        color: Colors.blue
-    },
-    monitoredAspectList: {
-        borderWidth: "1rem",
-        flex: 2.5,
-        height: "200rem",
-        borderRadius: "5rem",
-        borderColor: Colors.blue
-    },
-    monitoredAspectListItem: {
-        justifyContent: "center",
-        margin: "10rem",
-        flexDirection: "row",
-        borderRadius: "5rem",
-        backgroundColor: Colors.light_blue
-    },
-    monitoredAspectText: {
-        margin: "5rem",
-        fontSize: "15rem",
-        width: "285rem",
-        color: Colors.blue
-    },
-    serviceRequestTextInput: {
-        width: "150rem",
-        height: "40rem",
-        borderWidth: "1rem",
-        borderColor: Colors.blue,
-        borderRadius: "5rem",
-    },
-    checkbox: {
-        color: Colors.blue
-    },
-    deleteIcon: {
-        alignItems: "center",
-        justifyContent: "center"
-    },
-    underlinedRightAlignedText: {
-        textDecorationLine: "underline",
-        textAlign: "right",
-        marginRight: "10rem",
-        fontSize: "15rem",
-        color: Colors.blue
-    }
-});
+let
+    styles = EStyleSheet.create({
+        container: {
+            flex: 10,
+            backgroundColor: "#FFF"
+        },
+        describe: {
+            textAlign: 'center',
+            margin: '10rem',
+            fontSize: '40rem',
+            fontWeight: 'bold',
+            color: Colors.blue
+        },
+        centeredText: {
+            textAlign: 'center',
+            fontSize: '16rem',
+            marginHorizontal: '15rem',
+            color: Colors.blue,
+        },
+        aspectPicker: {
+            width: "170rem",
+            height: "30rem",
+            borderWidth: "1rem",
+            justifyContent: "center",
+            marginVertical: '5rem',
+            borderColor: Colors.blue,
+            borderRadius: "5rem"
+        },
+        thresholdView: {
+            width: "70rem",
+            height: "35rem",
+            borderWidth: "1rem",
+            borderColor: Colors.blue,
+            borderRadius: "5rem"
+        },
+        thresholdTextInput: {
+            textAlign: "center",
+            justifyContent: "center",
+            fontSize: "12rem",
+            color: Colors.blue
+        },
+        updateSchedulePicker: {
+            width: "150rem",
+            height: "30rem",
+            borderWidth: "1rem",
+            justifyContent: "center",
+            marginVertical: '5rem',
+            borderColor: Colors.blue
+        },
+        areaOfInterestPicker: {
+            width: "150rem",
+            height: "30rem",
+            fontSize: "12rem",
+            borderWidth: "1rem",
+            justifyContent: "center",
+            marginVertical: '5rem',
+            marginHorizontal: "7rem",
+            borderColor: Colors.blue,
+            borderRadius: "5rem"
+        },
+        dropdownAspectPickerContainer: {
+            width: "150rem",
+            height: "35rem",
+            marginHorizontal: "5rem"
+        },
+        dropdownAspectPicker: {
+            backgroundColor: Colors.light_blue,
+            borderWidth: "1rem",
+            borderColor: Colors.blue
+        },
+        dropdownAspectPickerItem: {
+            backgroundColor: Colors.light_blue,
+            justifyContent: "flex-start",
+            width: "150rem",
+            height: "35rem"
+        },
+        dropdownPicker: {
+            backgroundColor: Colors.light_blue,
+            borderWidth: "1rem",
+            borderColor: Colors.blue,
+            width: "150rem",
+            height: "120rem"
+        },
+        dropdownAspectPickerText: {
+            fontSize: "15rem",
+            color: Colors.blue
+        },
+        submitButton: {
+            borderWidth: "1rem",
+            borderRadius: "5rem",
+            marginTop: "15rem",
+            marginLeft: "10rem",
+            width: "100rem",
+            height: "30rem",
+            justifyContent: "center",
+            alignItems: "center",
+            alignSelf: "center",
+            borderColor: Colors.blue
+        },
+        submitText: {
+            color: Colors.blue
+        },
+        sentence: {
+            fontSize: "15rem",
+            color: Colors.blue
+        },
+        sentenceContainer: {
+            borderRadius: "5rem",
+            overflow: "visible",
+            padding: "5rem",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            margin: "10rem",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: Colors.light_blue
+        },
+        monitoredAspectsView: {
+            flex: 3,
+            marginHorizontal: "10rem",
+            marginBottom: "15rem",
+            fontSize: "12rem",
+            height: "200rem",
+            width: "350rem",
+            alignSelf: "center"
+        },
+        monitoredAspectDescription: {
+            marginTop: "30rem",
+            marginVertical: "15rem",
+            textAlign: 'center',
+            fontSize: "15rem",
+            color: Colors.blue
+        },
+        monitoredAspectList: {
+            borderWidth: "1rem",
+            flex: 2.5,
+            height: "200rem",
+            borderRadius: "5rem",
+            borderColor: Colors.blue
+        },
+        monitoredAspectListItem: {
+            justifyContent: "center",
+            margin: "10rem",
+            flexDirection: "row",
+            borderRadius: "5rem",
+            backgroundColor: Colors.light_blue
+        },
+        monitoredAspectText: {
+            margin: "5rem",
+            fontSize: "15rem",
+            width: "285rem",
+            color: Colors.blue
+        },
+        serviceRequestTextInput: {
+            width: "180rem",
+            height: "40rem",
+            borderWidth: "1rem",
+            borderColor: Colors.blue,
+            borderRadius: "5rem",
+        },
+        checkbox: {
+            color: Colors.blue
+        },
+        deleteIcon: {
+            alignItems: "center",
+            justifyContent: "center"
+        },
+        underlinedLeftAlignedText: {
+            textDecorationLine: "underline",
+            textAlign: "left",
+            marginLeft: "10rem",
+            fontSize: "15rem",
+            color: Colors.blue
+        },
+        requestByURLFileNameContainer: {
+            flexDirection: "column",
+            backgroundColor: Colors.light_blue,
+            margin: "10rem",
+            padding: "5rem",
+            borderRadius: "5rem",
+            alignItems: "flex-start",
+            justifyContent: "center"
+        },
+        horizontalLayout: {
+            marginVertical: "5rem",
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "flex-start",
+        },
+        serviceRequestLinkText: {
+            width: "150rem",
+            textAlignVertical: "center",
+            color: Colors.blue,
+            height: "40rem",
+            fontSize: "14rem",
+            marginLeft: "5rem"
+        },
+        fileNamePicker: {
+            borderWidth: "1rem",
+            borderRadius: "5rem",
+            borderColor: Colors.blue,
+            justifyContent: "center",
+            width: "180rem",
+            height: "40rem"
+        }
+    });
 
 // connect to react redux
-const mapStateToProps = (state) => ({
-    messages: state.language.messages,
-    requestList: state.request.requestList,
-    responseList: state.response.responseList,
-    deviceList: state.device.deviceList,
-    observationList: state.observation.observationList
-});
+const
+    mapStateToProps = (state) => ({
+        messages: state.language.messages,
+        requestList: state.request.requestList,
+        responseList: state.response.responseList,
+        deviceList: state.device.deviceList,
+        observationList: state.observation.observationList
+    });
 
-const mapDispatchToProps = {};
+const
+    mapDispatchToProps = {};
 
-export default connect(mapStateToProps, mapDispatchToProps)(Describe);
+export default connect(mapStateToProps, mapDispatchToProps)
+
+(
+    Describe
+)
+;

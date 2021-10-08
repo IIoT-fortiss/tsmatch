@@ -21,6 +21,7 @@ export default class ServiceRequestParser {
         let input;
         let inputs;
 
+        console.log("URL: ", url);
         let file = await this.getFileFromURL(url);
         if (!file.content) {
             return false;
