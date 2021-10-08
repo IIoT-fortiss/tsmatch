@@ -116,6 +116,8 @@ class Describe extends React.Component {
                 return;
             }
             requestList = await ServiceRequestParser.getRequestsFromURL(this.state.serviceRequestLink + "/" + this.state.fileName);
+            console.log("Request List: ", requestList);
+            return;
             if (!requestList) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
                 return;
@@ -653,7 +655,7 @@ class Describe extends React.Component {
                                     <Picker
                                         mode="dropdown"
                                         dropdownIconColor={Colors.blue}
-                                        selectedValue={"EnvironmentMonitoringService.owl"}
+                                        selectedValue={this.state.fileName}
                                         onValueChange={(itemValue, itemPosition) => {
                                             this.setState({fileName: itemValue});
                                         }}>
@@ -864,6 +866,7 @@ let
             color: Colors.blue
         },
         serviceRequestTextInput: {
+            color: Colors.blue,
             width: "180rem",
             height: "40rem",
             borderWidth: "1rem",
