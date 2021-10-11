@@ -83,7 +83,7 @@ export default class ServiceRequestParser {
                         let request = {
                             "featureOfInterest": "",
                             "unitOfMeasurement": "unit",
-                            "threshold": "30",
+                            "threshold": "90",
                             "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
                             "location": "Per-room",
                             "uuid": uuid.v4(),
@@ -217,7 +217,7 @@ export default class ServiceRequestParser {
                         let request = {
                             "featureOfInterest": "",
                             "unitOfMeasurement": "unit",
-                            "threshold": "30",
+                            "threshold": "90",
                             "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
                             "location": "Per-room",
                             "uuid": uuid.v4(),
@@ -342,7 +342,7 @@ export default class ServiceRequestParser {
                         let request = {
                             "featureOfInterest": "",
                             "unitOfMeasurement": "unit",
-                            "threshold": "30",
+                            "threshold": "90",
                             "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
                             "location": "Per-room",
                             "uuid": uuid.v4(),
@@ -467,7 +467,7 @@ export default class ServiceRequestParser {
                         let request = {
                             "featureOfInterest": "",
                             "unitOfMeasurement": "unit",
-                            "threshold": "30",
+                            "threshold": "90",
                             "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
                             "location": "Per-room",
                             "uuid": uuid.v4(),
@@ -594,7 +594,7 @@ export default class ServiceRequestParser {
                     let input = {
                         "featureOfInterest": "",
                         "unitOfMeasurement": "unit",
-                        "threshold": "30",
+                        "threshold": "90",
                         "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
                         "location": "Per-room",
                         "uuid": uuid.v4(),

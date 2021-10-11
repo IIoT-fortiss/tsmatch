@@ -81,7 +81,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         });
 
                         if (Object.keys(grouping).length === 0) {
-                            console.warn("Grouping is not possible!");
+                            console.warn("Grouping is not possible: ", serviceDescription.objectId);
                             // create relations to taxonomy nodes
                             this.dbContext.callExtension("runQuery",
                                 `match (r:Request {objectId: $requestObjectId})

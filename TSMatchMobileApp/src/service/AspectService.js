@@ -52,17 +52,11 @@ export default class AspectService {
      * @param payload
      */
     static storeResponse(payload) {
-        if (Object.keys(payload).length === 0) {
+        if (Object.keys(payload).length === 0 ||
+            (payload.grouping && payload.nonMatchedLocations &&
+                Object.keys(payload.grouping).length === 0 && Object.keys(payload.nonMatchedLocations).length === 0)) {
             console.log("Empty response arrived: ", payload);
             return;
-        }
-
-        let responseList = store.getState().response.responseList;
-        for (let i = 0; i < responseList.length; i++) {
-            if (responseList[i] === payload) {
-                console.log("response already exists");
-                return;
-            }
         }
 
         store.dispatch({type: "ADD_RESPONSE", response: payload})

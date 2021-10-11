@@ -20,13 +20,19 @@ const initialState = {
 const response = (state = initialState, action) => {
     switch (action.type) {
         case 'ADD_RESPONSE':
-            if (!state.responseList.includes(action.response)) {
+            let exists = false;
+            state.responseList.forEach(function (response) {
+                if (JSON.stringify(response) === JSON.stringify(action.response)) {
+                    exists = true;
+                }
+            });
+            if (!exists) {
                 state.responseList.push(action.response);
             }
             break;
         case 'REMOVE_RESPONSE':
             state.responseList.forEach(function (response) {
-                if (response === action.response) {
+                if (JSON.stringify(response) === JSON.stringify(action.response)) {
                     state.responseList.splice(state.responseList.indexOf(response), 1);
                 }
             });

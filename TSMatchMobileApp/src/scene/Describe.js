@@ -167,8 +167,18 @@ class Describe extends React.Component {
     scheduleNextRequest() {
         if (this.state.requestQueue.length === 0) {
             let resultList = this.state.responseList;
-            console.log("Result List: ", resultList);
             this.setState({responseList: []});
+
+            for (let response of this.props.responseList) {
+                if (response && response.name === "groupingNotPossible") {
+                    store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                    store.dispatch({
+                        type: "REMOVE_REQUEST",
+                        request: AspectService.findRequestById(response.requestId, this.props.requestList)
+                    });
+                }
+            }
+
             this.props.navigation.navigate("AspectInsertResult", {resultList: resultList});
         } else {
             let request = this.state.requestQueue.pop();
@@ -182,7 +192,6 @@ class Describe extends React.Component {
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
-        console.log("Waiting for a response: ", request);
         let aspectTypes = MeasurementUnitService.getSensorMap(this.props.messages);
 
         // wait up to 10 seconds for a response
@@ -213,11 +222,6 @@ class Describe extends React.Component {
                             label: aspectTypes.get(request.featureOfInterest),
                             error: "Grouping is not possible"
                         };
-                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
-                        store.dispatch({
-                            type: "REMOVE_REQUEST",
-                            request: AspectService.findRequestById(response.requestId, this.props.requestList)
-                        });
                         this.setState({
                             monitoredAspectList: this.getMonitoredAspectList(),
                             responseList: [...this.state.responseList, ...[response]]
@@ -376,7 +380,7 @@ class Describe extends React.Component {
         })
 
         if (!exists) {
-            store.dispatch({type: "REMOVE_RESPONSE", response: response});
+            // store.dispatch({type: "REMOVE_RESPONSE", response: response});
             return null;
         }
 
