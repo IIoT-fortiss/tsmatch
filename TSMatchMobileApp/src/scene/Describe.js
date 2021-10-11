@@ -29,7 +29,6 @@ import AspectService from "../service/AspectService";
 import MeasurementUnitService from "../service/MeasurementUnitService";
 import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
-import CheckBox from '@react-native-community/checkbox';
 import ServiceRequestParser from "../service/ServiceRequestParser";
 
 
@@ -111,13 +110,12 @@ class Describe extends React.Component {
     submit = async () => {
         let requestList = [];
         if (this.state.serviceRequestViaLink) {
-            if (!this.state.serviceRequestLink) {
+            /*if (!this.state.serviceRequestLink) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
-            }
-            requestList = await ServiceRequestParser.getRequestsFromURL(this.state.serviceRequestLink + "/" + this.state.fileName);
-            console.log("Request List: ", requestList);
-            return;
+            }*/
+
+            requestList = await ServiceRequestParser.getRequestsFromURL("http://10.0.33.39:8000/" + this.state.fileName);
             if (!requestList) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
                 return;
@@ -152,7 +150,6 @@ class Describe extends React.Component {
         }
 
         if (MQTTClientService.mqtt.isConnected()) {
-            console.log("requestList: ", requestList);
             for (let request of requestList) {
                 store.dispatch({type: "ADD_REQUEST", request: request});
                 MQTTClientService.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(request));
@@ -169,9 +166,10 @@ class Describe extends React.Component {
 
     scheduleNextRequest() {
         if (this.state.requestQueue.length === 0) {
-            // this.props.navigation.navigate("AspectInsertResult", this.state.responseList);
-            console.log("Redirecting to the AspectInsertResult page: ", this.state.responseList);
+            let resultList = this.state.responseList;
+            console.log("Result List: ", resultList);
             this.setState({responseList: []});
+            this.props.navigation.navigate("AspectInsertResult", {resultList: resultList});
         } else {
             let request = this.state.requestQueue.pop();
             this.waitForResponse(request, 0);
@@ -184,43 +182,46 @@ class Describe extends React.Component {
      * @param seconds: how many seconds to wait for a response
      */
     waitForResponse(request, seconds) {
+        console.log("Waiting for a response: ", request);
         let aspectTypes = MeasurementUnitService.getSensorMap(this.props.messages);
 
         // wait up to 10 seconds for a response
         if (seconds >= 5) {
             // if no response arrived, then return unsuccessful message
-            let response = {
+            let responseNotReceived = {
                 aspectInsertResult: false,
                 type: request.featureOfInterest,
                 label: aspectTypes.get(request.featureOfInterest) ?? request.featureOfInterest,
                 error: "Couldn't receive any response from the broker!"
             };
-            this.setState({responseList: [...this.state.responseList, ...[response]]});
+            this.setState({responseList: [...this.state.responseList, ...[responseNotReceived]]});
             this.scheduleNextRequest();
             return;
         }
 
         // Loop through responses and look for a match for the new request
         for (let i = 0; i < this.props.responseList.length; i++) {
-            let response = this.props.responseList[i];
+            const response = this.props.responseList[i];
             let exists = false;
-            if (response && !exists) {
+            if (response) {
                 // groupingNotPossible case
                 if (response.name && response.name === "groupingNotPossible") {
-                    if (response.requestId === request.uuid) {
-                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
-                        store.dispatch({
-                            type: "REMOVE_REQUEST",
-                            request: AspectService.findRequestById(response.requestId, this.props.requestList)
-                        });
-                        this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+                    if (response.requestId && response.requestId === request.uuid) {
                         let response = {
                             aspectInsertResult: false,
                             type: request.featureOfInterest,
                             label: aspectTypes.get(request.featureOfInterest),
                             error: "Grouping is not possible"
                         };
-                        this.setState({responseList: [...this.state.responseList, ...[response]]})
+                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                        store.dispatch({
+                            type: "REMOVE_REQUEST",
+                            request: AspectService.findRequestById(response.requestId, this.props.requestList)
+                        });
+                        this.setState({
+                            monitoredAspectList: this.getMonitoredAspectList(),
+                            responseList: [...this.state.responseList, ...[response]]
+                        })
                         this.scheduleNextRequest();
                         return;
                     }
@@ -238,6 +239,7 @@ class Describe extends React.Component {
                 // extract list of sensors used to process describe request
                 let sensorList = [];
                 let nonMatchedLocations = [];
+
                 Object.keys(response.grouping).forEach(requestId => {
                     if (requestId === request.uuid) {
                         Object.keys(response.grouping[requestId]).forEach(aggregationId => {
@@ -261,18 +263,22 @@ class Describe extends React.Component {
                 this.setState({isMounted: true, monitoredAspectList: this.getMonitoredAspectList()});
 
                 // navigate to describe result page with success message
-                let response = {
+                let coatyResponse = {
                     aspectInsertResult: true,
                     type: request.featureOfInterest,
                     function: this.props.messages.meanFunction,
                     sensors: sensorList,
                     nonMatchedLocations: nonMatchedLocations
                 };
-                this.setState({responseList: [...this.state.responseList, ...[response]]})
+                this.setState({responseList: [...this.state.responseList, ...[coatyResponse]]})
                 this.scheduleNextRequest();
                 return;
             }
         }
+
+        setTimeout(() => {
+            this.waitForResponse(request, ++seconds);
+        }, 1000);
     }
 
     /**
@@ -312,8 +318,11 @@ class Describe extends React.Component {
         // remove the response from monitored aspect list
         // in case the dispatch event not yet triggered and response removed already
         let monitoredAspectList = this.getMonitoredAspectList();
-        if (monitoredAspectList.indexOf(itemValue) !== -1) {
-            monitoredAspectList.splice(monitoredAspectList.indexOf(itemValue), 1);
+        for (let monitoredAspect of monitoredAspectList) {
+            if (JSON.stringify(monitoredAspect) === JSON.stringify(itemValue)) {
+                monitoredAspectList.splice(monitoredAspectList.indexOf(monitoredAspect), 1);
+                break;
+            }
         }
 
         this.setState({monitoredAspectList: monitoredAspectList});

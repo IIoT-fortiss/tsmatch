@@ -123,6 +123,7 @@ const Messages = {
         notConnectedToBroker: "Client is not connected to broker! Try again later or restart the app.",
         numberOfPeople: "Number of People",
         nursingHomes: "Nursing Homes",
+        ok: "Ok",
         objects: "Objects",
         occupancy: "Occupancy",
         offices: "Offices",

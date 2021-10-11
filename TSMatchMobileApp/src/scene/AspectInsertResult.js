@@ -36,27 +36,61 @@ class AspectInsertResult extends React.Component {
         const params = this.props.route.params;
 
         // Create a list containing describe request results
-        let monitoredAspectList = [];
-        let nonMatchedLocationList = [];
-        if (params.aspectInsertResult) {
-            // create indentation
-            monitoredAspectList.push(params.type + " " + this.props.messages.isMonitored);
-            monitoredAspectList.push("\t" + params.function);
-            for (let sensor in params.sensors) {
-                monitoredAspectList.push("\t\t" + params.sensors[sensor]);
-            }
-        } else {
-            monitoredAspectList.push(params.type + " " + this.props.messages.isNotMonitored);
-            monitoredAspectList.push("\t" + params.error);
-        }
+        let responseView = [];
+        let incrementalResultKey = 1;
+        if (params.resultList) {
+            for (let result of params.resultList) {
+                let monitoredAspect = [];
+                let nonMatchedLocation = [];
+                if (result.aspectInsertResult) {
+                    // create indentation
+                    monitoredAspect.push(result.type + " " + this.props.messages.isMonitored);
+                    monitoredAspect.push("\t" + result.function);
+                    for (let sensor in result.sensors) {
+                        monitoredAspect.push("\t\t" + result.sensors[sensor]);
+                    }
+                } else {
+                    monitoredAspect.push(result.type + " " + this.props.messages.isNotMonitored);
+                    monitoredAspect.push("\t" + result.error);
+                }
 
-        if (params.nonMatchedLocations && params.nonMatchedLocations.length > 0) {
-            nonMatchedLocationList.push(this.props.messages.nonMatchedLocations);
-            params.nonMatchedLocations.forEach(location => {
-                let locationText = "\t" + location.building.name + ": " + location.building.address + ", Floor: " +
-                    location.floor + ", Room: " + location.room;
-                nonMatchedLocationList.push(locationText);
-            });
+                if (result.nonMatchedLocations && result.nonMatchedLocations.length > 0) {
+                    nonMatchedLocation.push(this.props.messages.nonMatchedLocations);
+                    result.nonMatchedLocations.forEach(location => {
+                        let locationText = "\t" + location.building.name + ": " + location.building.address + ", Floor: " +
+                            location.floor + ", Room: " + location.room;
+                        nonMatchedLocation.push(locationText);
+                    });
+                }
+
+                responseView.push(
+                    <View key={incrementalResultKey}>
+                        <Text style={styles.successfulAspectMonitoring}>
+                            {result.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
+                                this.props.messages.unSuccessfulAspectMonitoring}
+                        </Text>
+                        <FlatList data={monitoredAspect}
+                                  keyExtractor={(item, index) => index.toString()}
+                                  renderItem={({item, index}) => (
+                                      <View style={styles.listView}>
+                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                              {item}
+                                          </Text>
+                                      </View>)}/>
+
+                        <FlatList data={nonMatchedLocation}
+                                  keyExtractor={(item, index) => index.toString()}
+                                  renderItem={({item, index}) => (
+                                      <View style={styles.listView}>
+                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                              {item}
+                                          </Text>
+                                      </View>)}/>
+                    </View>
+                )
+
+                incrementalResultKey++;
+            }
         }
 
         return (
@@ -64,34 +98,12 @@ class AspectInsertResult extends React.Component {
                 <Text style={styles.describe}>
                     {this.props.messages.describe}
                 </Text>
-                <Text style={styles.successfulAspectMonitoring}>
-                    {params.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
-                        this.props.messages.unSuccessfulAspectMonitoring}
-                </Text>
-                <FlatList data={monitoredAspectList}
-                          keyExtractor={(item, index) => index.toString()}
-                          renderItem={({item, index}) => (
-                              <View style={styles.listView}>
-                                  <Text style={index === 0 ? styles.listHeader : styles.listContent}>
-                                      {item}
-                                  </Text>
-                              </View>)}/>
-
-                <FlatList data={nonMatchedLocationList}
-                          keyExtractor={(item, index) => index.toString()}
-                          renderItem={({item, index}) => (
-                              <View style={styles.listView}>
-                                  <Text style={index === 0 ? styles.listHeader : styles.listContent}>
-                                      {item}
-                                  </Text>
-                              </View>)}/>
-                {/* if the service request's response negative, then put a "try again" button
-                which redirects users to describe page again */}
-                {!params.aspectInsertResult ?
+                {responseView}
+                {
                     <TouchableOpacity style={styles.tryAgainButton}
                                       onPress={() => this.props.navigation.navigate('Describe')}>
-                        <Text style={styles.tryAgainButtonText}>{this.props.messages.tryAgain}</Text>
-                    </TouchableOpacity> : <TouchableOpacity/>
+                        <Text style={styles.tryAgainButtonText}>{this.props.messages.ok}</Text>
+                    </TouchableOpacity>
                 }
                 <View style={{flex: 7}}/>
                 <BottomNavigation navigation={this.props.navigation}/>
@@ -150,7 +162,8 @@ let styles = EStyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         alignSelf: "flex-end",
-        marginRight: "15rem"
+        marginRight: "15rem",
+        marginTop: "30rem"
     },
     tryAgainButtonText: {
         color: Colors.blue,
