@@ -13,18 +13,20 @@ import store from "../config/store";
 export default class AspectService {
     /**
      * Find a response object from the given list by it's id
-     * @param responseId
+     * @param requestId
      * @param responseList
      * @returns {null}
      */
-    static findResponseById(responseId, responseList) {
+    static findResponseByRequestId(requestId, responseList) {
         let searchedResponse = null;
         responseList.forEach((response) => {
-            Object.keys(response.grouping).forEach(key => {
-                if (key === responseId) {
-                    searchedResponse = response;
-                }
-            })
+            if (response && response.grouping) {
+                Object.keys(response.grouping).forEach(key => {
+                    if (key === requestId) {
+                        searchedResponse = response;
+                    }
+                });
+            }
         })
 
         return searchedResponse;

@@ -26,3 +26,10 @@ export const removeSensorFromResponse = (response, sensorId) => (
         sensorId: sensorId
     }
 );
+
+export const removeRequestFromResponse = (requestId) => (
+    {
+        type: 'REMOVE_REQUEST_FROM_RESPONSE',
+        requestId: requestId
+    }
+);

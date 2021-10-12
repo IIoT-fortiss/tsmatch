@@ -200,7 +200,7 @@ export default class MQTTClientService {
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
                 // save observation into react redux
-                // console.log("Observation arrived: ", payload);
+                console.log("Observation arrived: ", payload);
                 payload.results = Math.round(payload.results * 100) / 100;
                 store.dispatch({type: "ADD_OBSERVATION", observation: payload})
 

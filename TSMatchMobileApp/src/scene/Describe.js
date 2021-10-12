@@ -30,6 +30,7 @@ import MeasurementUnitService from "../service/MeasurementUnitService";
 import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
 import ServiceRequestParser from "../service/ServiceRequestParser";
+import CheckBox from '@react-native-community/checkbox';
 
 
 // This class includes UI and business logic of creating, listing and deleting service requests
@@ -287,12 +288,10 @@ class Describe extends React.Component {
 
     /**
      * Delete a describe request from the list
-     * @param itemValue: describe request
-     * @param itemPosition: describe request position in the list
+     * @param requestId
      */
-    deleteAspect = (itemValue, itemPosition) => {
+    deleteAspect = (requestId) => {
         // create a delete request for mqtt broker
-        let requestId = Object.keys(itemValue.grouping)[0];
         let deleteRequest = {
             "requestId": requestId
         }
@@ -312,24 +311,16 @@ class Describe extends React.Component {
             }
         });
 
-        // delete response and request
-        store.dispatch({type: "REMOVE_RESPONSE", response: itemValue});
+        store.dispatch({type: "REMOVE_REQUEST_FROM_RESPONSE", requestId: requestId});
         store.dispatch({
             type: "REMOVE_REQUEST",
             request: AspectService.findRequestById(requestId, this.props.requestList)
         });
 
-        // remove the response from monitored aspect list
-        // in case the dispatch event not yet triggered and response removed already
-        let monitoredAspectList = this.getMonitoredAspectList();
-        for (let monitoredAspect of monitoredAspectList) {
-            if (JSON.stringify(monitoredAspect) === JSON.stringify(itemValue)) {
-                monitoredAspectList.splice(monitoredAspectList.indexOf(monitoredAspect), 1);
-                break;
-            }
-        }
+        setTimeout(() => {
+            this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+        }, 750);
 
-        this.setState({monitoredAspectList: monitoredAspectList});
         ToastAndroid.showWithGravityAndOffset(this.props.messages.deleteAspectRequest, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
     }
 
@@ -355,32 +346,22 @@ class Describe extends React.Component {
 
     /**
      * Create a monitored aspect list item, e.g. $(temperature) aspect $(perRoom) with $(30) $(celcius) threshold.
-     * @param response
+     * @param requestId
      */
-    getMonitoredAspectListText(response) {
+    getMonitoredAspectListText(requestId) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
         let exists = false;
         this.props.requestList.forEach((request) => {
-            if (response && response.grouping) {
-                Object.keys(response.grouping).every(requestId => {
-                    if (exists) {
-                        return;
-                    }
-
-                    if (request.uuid === requestId) {
-                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
-                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
-                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
-                        monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
-
-                        exists = true;
-                    }
-                });
+            if (request.uuid === requestId) {
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.location);
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
+                monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
+                exists = true;
             }
-        })
+        });
 
         if (!exists) {
-            // store.dispatch({type: "REMOVE_RESPONSE", response: response});
             return null;
         }
 
@@ -649,10 +630,13 @@ class Describe extends React.Component {
                         {monitoringAspectSentenceView}
                         {measurementTypeSentenceView}
                     </View>
-                    <TouchableOpacity
-                        onPress={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}>
+                    <View style={styles.serviceRequestViaLinkContainer}>
+                        <CheckBox
+                            tintColors={{true: Colors.blue, false: Colors.blue}}
+                            value={this.state.serviceRequestViaLink}
+                            onValueChange={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}/>
                         <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
-                    </TouchableOpacity>
+                    </View>
                     {this.state.serviceRequestViaLink ? <View>
                         <View style={styles.requestByURLFileNameContainer}>
                             <View style={styles.horizontalLayout}>
@@ -698,21 +682,27 @@ class Describe extends React.Component {
                             nestedScrollEnabled={true}
                             keyboardShouldPersistTaps='always'
                             style={styles.monitoredAspectList}>
-                            {this.state.monitoredAspectList.map((item, index) => {
-                                let monitoredAspectRow = this.getMonitoredAspectListText(item);
-                                if (monitoredAspectRow !== null) {
-                                    return (
-                                        <View key={index} style={styles.monitoredAspectListItem}>
+                            {this.state.monitoredAspectList.map((response, index) => {
+                                let items = [];
+                                let incrementalKey = 1;
+
+                                if (response && response.grouping) {
+                                    Object.keys(response.grouping).forEach(requestId => {
+                                        let monitoredAspect = this.getMonitoredAspectListText(requestId);
+
+                                        items.push(<View key={incrementalKey++} style={styles.monitoredAspectListItem}>
                                             <Text style={styles.monitoredAspectText}>
-                                                {monitoredAspectRow}
+                                                {monitoredAspect}
                                             </Text>
                                             <TouchableOpacity style={styles.deleteIcon}
-                                                              onPress={() => this.deleteAspect(item, index)}>
+                                                              onPress={() => this.deleteAspect(requestId)}>
                                                 <Icon name="trash" color={Colors.blue} size={20}/>
                                             </TouchableOpacity>
-                                        </View>
-                                    );
+                                        </View>);
+                                    })
                                 }
+
+                                return items;
                             })}
                         </ScrollView>
                     </View>
@@ -930,6 +920,15 @@ let
             justifyContent: "center",
             width: "180rem",
             height: "40rem"
+        },
+        serviceRequestViaLinkCheckbox: {
+            borderColor: Colors.blue,
+            borderWidth: "1rem"
+        },
+        serviceRequestViaLinkContainer: {
+            flexDirection: "row",
+            alignItems: "center",
+            marginLeft: "5rem"
         }
     });
 

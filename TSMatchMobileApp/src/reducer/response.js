@@ -58,6 +58,22 @@ const response = (state = initialState, action) => {
             });
 
             break;
+
+        case 'REMOVE_REQUEST_FROM_RESPONSE':
+            state.responseList.forEach(response => {
+                if (response && response.grouping) {
+                    Object.keys(response.grouping).forEach(requestId => {
+                        if (requestId === action.requestId) {
+                            state.responseList.splice(state.responseList.indexOf(response), 1);
+                            delete response.grouping[requestId];
+                            if (Object.keys(response.grouping).length !== 0) {
+                                state.responseList.push(response);
+                            }
+                        }
+                    })
+                }
+            })
+            break;
     }
 
     return {responseList: state.responseList};

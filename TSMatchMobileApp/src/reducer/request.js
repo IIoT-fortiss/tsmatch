@@ -22,7 +22,7 @@ const request = (state = initialState, action) => {
             break;
         case 'REMOVE_REQUEST':
             state.requestList.forEach(function (request) {
-                if (request["uuid"][0] === action.requestId) {
+                if (JSON.stringify(request) === JSON.stringify(action.request)) {
                     state.requestList.splice(state.requestList.indexOf(request), 1);
                 }
             });
