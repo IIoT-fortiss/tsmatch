@@ -87,6 +87,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 `match (r:Request {objectId: $requestObjectId})
                         match (t1:Taxonomy {name: $measurementAspect})
                         match (t2:Taxonomy {name: $domain})
+                        set r.isProcessed=true
                         merge (r)-[:INFLUENCED_BY]->(t1)
                         merge (r)-[:INFLUENCED_BY]->(t2)`, {
                                     requestObjectId: serviceDescription.objectId,
@@ -105,6 +106,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                         `match (s:Sensor {objectId: $sensorId})
                                 match (r:Request {objectId: $requestObjectId})
                                 merge (s)-[rel:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)
+                                set r.isProcessed=true
                                 return s,r,rel`, {
                                             sensorId: sensorObject.sensor.properties.objectId,
                                             requestObjectId: serviceDescription.objectId,

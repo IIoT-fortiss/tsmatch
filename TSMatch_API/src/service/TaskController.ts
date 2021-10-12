@@ -121,23 +121,19 @@ export class TaskController extends Controller {
                     });
 
                     // get unsuccessful groupings that are not yet sent as response (requests)
-                    RequestRepository.getAllRequests(this._dbCtx).then(requestList => {
-                        GroupingRepository.getNotSentUnsuccessfulGroupings(this._dbCtx).then(result => {
-                            if (result.length === 0) {
-                            }
-                            result.forEach(grouping => {
-                                let response = {};
-                                const requestId = grouping._fields[0].properties.objectId;
-                                if (!requestIdList.includes(requestId)) {
-                                    response["name"] = "groupingNotPossible";
-                                    response["requestId"] = requestId;
+                    GroupingRepository.getNotSentUnsuccessfulGroupings(this._dbCtx).then(result => {
+                        result.forEach(grouping => {
+                            let response = {};
+                            const requestId = grouping._fields[0].properties.objectId;
+                            if (!requestIdList.includes(requestId)) {
+                                response["name"] = "groupingNotPossible";
+                                response["requestId"] = requestId;
 
-                                    GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
-                                    this._response.next(response);
-                                }
-                            });
-                        })
-                    });
+                                GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
+                                this._response.next(response);
+                            }
+                        });
+                    })
                 });
             });
         this.communicationManager

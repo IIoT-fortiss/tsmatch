@@ -13,13 +13,13 @@ export class GroupingRepository {
 
     public static getNotSentSuccessfulGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {responseSent: false})<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]
+            `match (r:Request {responseSent: false, isProcessed: true})<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]
             ->(room:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,s,rel,room,f,b`);
     }
 
     public static getNotSentUnsuccessfulGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {responseSent: false}) return r`);
+            `match (r:Request {responseSent: false, isProcessed: true}) return r`);
     }
 
     public static markGroupingAsResponseSent(dbContext: DbContext, requestObjectId: string) {

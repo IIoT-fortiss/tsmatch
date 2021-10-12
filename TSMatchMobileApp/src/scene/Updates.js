@@ -136,7 +136,7 @@ class Updates extends React.Component {
                 <Text style={styles.pageDescription}>
                     {this.props.messages.getUpdatesDefinition}
                 </Text>
-                <ScrollView>
+                <ScrollView style={styles.graphViewContainer}>
                     {renderList}
                 </ScrollView>
                 <View style={{flex: 1}}/>
@@ -184,6 +184,9 @@ let styles = EStyleSheet.create({
     lineChart: {
         flex: 1,
         marginLeft: "15rem"
+    },
+    graphViewContainer: {
+        marginVertical: "20rem"
     }
 });
 

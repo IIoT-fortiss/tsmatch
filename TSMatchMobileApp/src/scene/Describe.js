@@ -635,7 +635,10 @@ class Describe extends React.Component {
                             tintColors={{true: Colors.blue, false: Colors.blue}}
                             value={this.state.serviceRequestViaLink}
                             onValueChange={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}/>
-                        <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
+                        <TouchableOpacity
+                            onPress={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}>
+                            <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
+                        </TouchableOpacity>
                     </View>
                     {this.state.serviceRequestViaLink ? <View>
                         <View style={styles.requestByURLFileNameContainer}>
