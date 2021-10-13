@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<wsdl:description name = "EnvironmentMonitoring"
-   targetNamespace = "URL_for_WSDL"
-   xmlns = "URL_for_WSDL"
-   xmlns:wsdl = "http://www.w3.org/ns/wsdl"
-   xmlns:whttp="http://www.w3.org/ns/wsdl/http"
-   xmlns:tns = "URL_for_WSDL"
-   xmlns:ghns = "URL_for_Schema"
-   xmlns:xsd = "http://www.w3.org/2001/XMLSchema"
-   xmlns:xsi= "http://www.w3.org/2001/XMLSchema-instance">
-    
+<wsdl:description name="EnvironmentMonitoring"
+                  targetNamespace="URL_for_WSDL"
+                  xmlns="URL_for_WSDL"
+                  xmlns:wsdl="http://www.w3.org/ns/wsdl"
+                  xmlns:whttp="http://www.w3.org/ns/wsdl/http"
+                  xmlns:tns="URL_for_WSDL"
+                  xmlns:ghns="URL_for_Schema"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
     <wsdl:types>
         <xsd:import namespace="URL_for_Schema" schemaLocation="taxonomy_2.xsd"/>
 
         <xsd:import namespace="URL_for_Schema" schemaLocation="QoS_2.xsd"/>
 
-        <xsd:schema elementFormDefault="qualified" attributeFormDefault="qualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="URL_for_Schema">
-        <!-- Start of WSDL Elements -->
+        <xsd:schema elementFormDefault="qualified" attributeFormDefault="qualified"
+                    xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="URL_for_Schema">
+            <!-- Start of WSDL Elements -->
 
             <!-- Southbound Interface -->
             <xsd:element name="TemperatureInput">
@@ -25,12 +26,12 @@
                         <xsd:element ref="Taxonomy">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Offices" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Monitoring-Aspects">
                                 <xsd:element ref="Places">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Environment" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Measurement-Types">
@@ -53,12 +54,12 @@
                         <xsd:element ref="Taxonomy">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Offices" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Monitoring-Aspects">
                                 <xsd:element ref="Places">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Environment" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Measurement-Types">
@@ -81,12 +82,12 @@
                         <xsd:element ref="Taxonomy">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Offices" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Monitoring-Aspects">
                                 <xsd:element ref="Places">
-                                   <xsd:element name="Offices" type="xsd:string"/>
+                                    <xsd:element name="Environment" type="xsd:string"/>
                                 </xsd:element>
                             </xsd:element>
                             <xsd:element ref="Measurement-Types">
@@ -102,12 +103,13 @@
                     </xsd:sequence>
                 </xsd:complexType>
             </xsd:element>
-            
+
         </xsd:schema>
     </wsdl:types>
 
     <wsdl:interface name="SouthboundInterface">
-        <wsdl:operation name="Updates" pattern="http://www.w3.org/ns/wsdl/in-only" style="http://www.w3.org/ns/wsdl/style/iri">
+        <wsdl:operation name="Updates" pattern="http://www.w3.org/ns/wsdl/in-only"
+                        style="http://www.w3.org/ns/wsdl/style/iri">
             <wsdl:input element="ghns:TemperatureInput"/>
             <wsdl:input element="ghns:HumidityInput"/>
             <wsdl:input element="ghns:OccupancyInput"/>
@@ -119,10 +121,10 @@
     </wsdl:binding>
 
     <wsdl:service name="Southbound_Service" interface="tns:SouthboundInterface">
-      <!-- port = Endpoint -->
+        <!-- port = Endpoint -->
         <wsdl:endpoint name="SouthboundEndpoint" binding="tns:Southbound_Binding" address="URL_Southbound">
         </wsdl:endpoint>
-      <!-- May have multiple endpoints: one for each operation, think of it as multiple ports for a same IP -->
+        <!-- May have multiple endpoints: one for each operation, think of it as multiple ports for a same IP -->
     </wsdl:service>
 
 </wsdl:description>

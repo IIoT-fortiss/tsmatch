@@ -179,7 +179,7 @@
         <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality"/>
         <Taxonomy:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Building_Management:Offices"/>
         <Taxonomy:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Environment:Humidity"/>
-        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Offices"/>
+        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Environment"/>
     </owl:NamedIndividual>
     
 
@@ -191,7 +191,7 @@
         <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#HighQuality"/>
         <Taxonomy:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Building_Management:Offices"/>
         <Taxonomy:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Motion:Occupancy"/>
-        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Offices"/>
+        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Environment"/>
     </owl:NamedIndividual>
     
 
@@ -203,7 +203,7 @@
         <Process:hasPrecondition rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/1/EnvironmentMonitoring#MediumQuality"/>
         <Taxonomy:hasDomain rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Building_Management:Offices"/>
         <Taxonomy:hasMeasurementType rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Environment:Temperature"/>
-        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Offices"/>
+        <Taxonomy:hasMonitoringAspect rdf:resource="http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#Places:Environment"/>
     </owl:NamedIndividual>
     
 
