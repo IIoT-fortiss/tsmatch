@@ -112,7 +112,6 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                             requestObjectId: serviceDescription.objectId,
                                             aggregationId: aggregationId
                                         }).then(result => {
-                                        console.log(groupingCounter, " -- ", Object.keys(grouping).length);
                                         groupingCounter++;
                                         if (groupingCounter === Object.keys(grouping).length) {
                                             Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
