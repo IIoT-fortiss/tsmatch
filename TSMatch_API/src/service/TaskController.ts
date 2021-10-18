@@ -63,7 +63,6 @@ export class TaskController extends Controller {
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
-                console.log("Event: ", JSON.stringify(event.data.object));
                 if (event.data.object.name !== "GROUPING_CHANGED") {
                     return;
                 }

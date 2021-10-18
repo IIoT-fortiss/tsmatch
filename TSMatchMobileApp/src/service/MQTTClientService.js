@@ -35,8 +35,8 @@ const defaultConnectOptions = {
  */
 export default class MQTTClientService {
     static mqtt = null;
-    static QOS = 2; // exactly once
-    static RETAIN = true;
+    static QOS = 2;
+    static RETAIN = false;
 
     /**
      * Connect to the mqtt broker
@@ -200,11 +200,22 @@ export default class MQTTClientService {
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
                 // save observation into react redux
-                // console.log("Observation arrived: ", payload);
+                let requestList = store.getState().request.requestList;
+                let requestExists = false;
+
+                for (let request of requestList) {
+                    if (request.uuid === payload.responseId) {
+                        requestExists = true;
+                        break;
+                    }
+                }
+
+                if (!requestExists) {
+                    return;
+                }
+
                 payload.results = Math.round(payload.results * 100) / 100;
                 store.dispatch({type: "ADD_OBSERVATION", observation: payload})
-
-                let requestList = store.getState().request.requestList;
 
                 requestList.forEach(request => {
                     // check if the observation value exceeds the previously set threshold

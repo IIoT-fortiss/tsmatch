@@ -16,8 +16,12 @@ export default class ObservationService {
     static getLocationTextFromObservation(observation) {
         let locationString = "Building Name: " + observation.location.building.name + " ";
         locationString += "Building address: " + observation.location.building.address + " ";
-        locationString += "Floor: " + observation.location.floor + " ";
-        locationString += "Room: " + observation.location.room;
+        if (observation.location.floor) {
+            locationString += "Floor: " + observation.location.floor + " ";
+        }
+        if (observation.location.room) {
+            locationString += "Room: " + observation.location.room;
+        }
 
         return locationString;
     }

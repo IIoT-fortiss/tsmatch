@@ -95,6 +95,7 @@ const Messages = {
         irrigation: "Irrigation",
         isMonitored: "is monitored using",
         isNotMonitored: "is not possible to monitor due to",
+        invalidURL: "URL address is invalid!",
         jointTorque: "Joint Torque",
         layout: "Layout",
         level: "Level",

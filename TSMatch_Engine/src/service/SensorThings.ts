@@ -60,16 +60,37 @@ export class SensorController extends ThingSensorObservationObserverController {
                             requestObjectId: rawGrouping._fields[0].properties.objectId,
                             sensorId: rawGrouping._fields[1].properties.objectId,
                             aggregationId: rawGrouping._fields[2].properties.aggregationId,
-                            location: {
-                                room: rawGrouping._fields[3],
-                                floor: rawGrouping._fields[4],
-                                building: {
-                                    name: rawGrouping._fields[5],
-                                    address: rawGrouping._fields[6],
-                                },
-                            },
                             values: []
                         };
+
+                        switch (rawGrouping._fields[0].properties.Location) {
+                            case "Per-building":
+                                grouping["location"] = {
+                                    building: {
+                                        name: rawGrouping._fields[5],
+                                        address: rawGrouping._fields[6],
+                                    },
+                                };
+                                break;
+                            case "Per-floor":
+                                grouping["location"] = {
+                                    floor: rawGrouping._fields[4],
+                                    building: {
+                                        name: rawGrouping._fields[5],
+                                        address: rawGrouping._fields[6],
+                                    },
+                                }
+                                break;
+                            default:
+                                grouping["location"] = {
+                                    room: rawGrouping._fields[3],
+                                    floor: rawGrouping._fields[4],
+                                    building: {
+                                        name: rawGrouping._fields[5],
+                                        address: rawGrouping._fields[6],
+                                    },
+                                }
+                        }
 
                         if (rawGrouping._fields[0].properties.isProcessed === true) {
                             if (!notProcessedGroupings.includes(grouping)) {

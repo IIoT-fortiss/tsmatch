@@ -122,7 +122,6 @@ class Describe extends React.Component {
                 return;
             }
 
-            console.log("requestList: ", requestList);
             this.setState({requestQueue: requestList});
         } else {
             // check if all necessary fields are filled
