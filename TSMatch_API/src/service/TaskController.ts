@@ -63,6 +63,7 @@ export class TaskController extends Controller {
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
+                console.log("Event: ", JSON.stringify(event.data.object));
                 if (event.data.object.name !== "GROUPING_CHANGED") {
                     return;
                 }
@@ -215,7 +216,7 @@ export class TaskController extends Controller {
             objectId: rawRequest.uuid,
             objectType: modelTypes.OBJECT_TYPE_SERVICE_DESCRIPTION,
             coreType: "Task",
-            name: `Service Description`,
+            name: `Service Request`,
             creatorId: rawRequest.creatorId,
             creationTimestamp: Date.now(),
             status: TaskStatus.Request,

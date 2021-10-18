@@ -111,16 +111,18 @@ class Describe extends React.Component {
     submit = async () => {
         let requestList = [];
         if (this.state.serviceRequestViaLink) {
-            /*if (!this.state.serviceRequestLink) {
+            if (!this.state.serviceRequestLink) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
-            }*/
+            }
 
-            requestList = await ServiceRequestParser.getRequestsFromURL("http://10.0.33.39:8000/" + this.state.fileName);
+            requestList = await ServiceRequestParser.getRequestsFromURL(this.state.serviceRequestLink + "/" + this.state.fileName);
             if (!requestList) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
                 return;
             }
+
+            console.log("requestList: ", requestList);
             this.setState({requestQueue: requestList});
         } else {
             // check if all necessary fields are filled

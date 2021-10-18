@@ -39,7 +39,8 @@ export default taxonomy = {
                 'Offices',
                 'Retail',
                 'Private Home',
-                'Hospitality'
+                'Hospitality',
+                'Environment'
             ],
             'Objects': {
                 'Transport': [

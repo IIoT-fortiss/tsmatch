@@ -71,7 +71,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                             values: []
                         };
 
-                        if (rawGrouping._fields[2].properties.isProcessed === true) {
+                        if (rawGrouping._fields[0].properties.isProcessed === true) {
                             if (!notProcessedGroupings.includes(grouping)) {
                                 notProcessedGroupings.push(grouping);
                             }
@@ -89,7 +89,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                             aggregationGroups[identifier].forEach(group => {
                                 this.dbContext.callExtension("runQuery",
                                     `match (r:Request {objectId: $requestObjectId})<-[rel:USED_BY]-(s:Sensor {objectId: $sensorId})
-                                set rel.isProcessed=true`, {
+                                set r.isProcessed=true`, {
                                         requestObjectId: group.requestObjectId,
                                         sensorId: group.sensorId
                                     });

@@ -105,13 +105,14 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                     this.dbContext.callExtension("runQuery",
                                         `match (s:Sensor {objectId: $sensorId})
                                 match (r:Request {objectId: $requestObjectId})
-                                merge (s)-[rel:USED_BY {aggregationId: $aggregationId, isProcessed: false}]->(r)
+                                merge (s)-[rel:USED_BY {aggregationId: $aggregationId}]->(r)
                                 set r.isProcessed=true
                                 return s,r,rel`, {
                                             sensorId: sensorObject.sensor.properties.objectId,
                                             requestObjectId: serviceDescription.objectId,
                                             aggregationId: aggregationId
                                         }).then(result => {
+                                        console.log(groupingCounter, " -- ", Object.keys(grouping).length);
                                         groupingCounter++;
                                         if (groupingCounter === Object.keys(grouping).length) {
                                             Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
