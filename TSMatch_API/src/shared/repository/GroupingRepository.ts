@@ -19,7 +19,9 @@ export class GroupingRepository {
 
     public static getNotSentUnsuccessfulGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {responseSent: false, isProcessed: true}) return r`);
+            `match (r:Request {responseSent: false, isProcessed: true})
+            where not (r)<-[:USED_BY]-(:Sensor)
+            return r`);
     }
 
     public static markGroupingAsResponseSent(dbContext: DbContext, requestObjectId: string) {
