@@ -132,12 +132,14 @@ export class SensorController extends ThingSensorObservationObserverController {
 
                     clearInterval(this.interval);
                     this.interval = setInterval(() => {
+                        const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
                         for (const identifier in aggregationGroups) {
+                            let values = [];
                             aggregationGroups[identifier].forEach((group, i) => {
-                                const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
-                                Events._advertiseAverageObsResults(this.communicationManager, this.runtime.newUuid(), group, average(group.values), Date.now());
+                                values.push(average(group.values));
                                 group.values = [];
                             });
+                            Events._advertiseAverageObsResults(this.communicationManager, this.runtime.newUuid(), aggregationGroups[identifier], average(values), Date.now());
                         }
                     }, 5000);
                 });

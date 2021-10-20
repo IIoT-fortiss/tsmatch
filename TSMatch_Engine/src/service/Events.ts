@@ -38,6 +38,7 @@ export class Events {
             results: observationResults,
             timestamp: timestamp,
         };
+
         communicationManager.publishAdvertise(AdvertiseEvent.withObject(obs));
     }
 }

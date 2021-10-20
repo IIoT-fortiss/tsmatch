@@ -141,15 +141,19 @@ export class TaskController extends Controller {
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
             .subscribe(event => {
                 const j = event.data.object as ObservationResults;
+                let sensorIdList = [];
+                j.grouping.forEach(group => {
+                    sensorIdList.push(group.sensorId);
+                })
                 const obs = {
                     name: j.name,
                     objectId: j.objectId,
                     objectType: j.objectType,
-                    responseId: j.grouping.requestObjectId,
+                    responseId: j.grouping[0].requestObjectId,
                     results: j.results,
                     timestamp: j.timestamp,
-                    sensorIds: j.grouping.sensorId,
-                    location: j.grouping.location
+                    sensorIds: sensorIdList,
+                    location: j.grouping[0].location
                 };
                 this._results.next(obs);
             });

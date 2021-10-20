@@ -91,7 +91,6 @@ class Updates extends React.Component {
                 }
             });
         });
-
         this.setState({observationList: newObservationList});
     }
 
