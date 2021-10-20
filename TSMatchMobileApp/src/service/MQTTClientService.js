@@ -196,7 +196,7 @@ export default class MQTTClientService {
                 break;
             case Constants.constants.RESPONSE_TOPIC:
                 // save response into react redux
-                AspectService.storeResponse(payload);
+                AspectService.storeResponse(payload, store.getState().request.requestList);
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
                 // save observation into react redux

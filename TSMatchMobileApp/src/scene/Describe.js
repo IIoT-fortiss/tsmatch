@@ -52,7 +52,13 @@ class Describe extends React.Component {
             serviceRequestViaLink: false,
             responseList: [],
             requestQueue: [],
-            fileName: "EnvironmentMonitoringService.owl"
+            fileName: "EnvironmentMonitoringService.owl",
+            fileList: [
+                {value: "EnvironmentMonitoringService.owl", label: "EnvironmentMonitoringService.owl"},
+                {value: "MonitoringEnvironmentService_wsdl2.xml", label: "MonitoringEnvironmentService_wsdl2.xml"},
+            ],
+            serviceRequestHost: "10.0.33.39",
+            serviceRequestPort: "8000",
         };
 
         // type of the aspects that can be monitored
@@ -111,12 +117,13 @@ class Describe extends React.Component {
     submit = async () => {
         let requestList = [];
         if (this.state.serviceRequestViaLink) {
-            if (!this.state.serviceRequestLink) {
+            if (!this.state.serviceRequestHost || !this.state.serviceRequestPort) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
             }
 
-            requestList = await ServiceRequestParser.getRequestsFromURL(this.state.serviceRequestLink + "/" + this.state.fileName);
+            requestList = await ServiceRequestParser.getRequestsFromURL(
+                "http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName);
             if (!requestList) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
                 return;
@@ -532,14 +539,14 @@ class Describe extends React.Component {
                 items={this.state.sensorList}
                 controller={instance => this.measurementTypePickerController = instance}
                 defaultValue={this.state.selectedMeasurementType}
-                containerStyle={styles.dropdownAspectPickerContainer}
-                style={styles.dropdownAspectPicker}
-                itemStyle={styles.dropdownAspectPickerItem}
+                containerStyle={styles.dropdownPickerContainer}
+                style={styles.dropdownPicker}
+                itemStyle={styles.dropdownPickerItem}
                 placeholder={this.props.messages.search}
-                placeholderStyle={styles.dropdownAspectPickerText}
+                placeholderStyle={styles.dropdownPickerText}
                 searchable={true}
-                dropDownStyle={styles.dropdownPicker}
-                globalTextStyle={styles.dropdownAspectPickerText}
+                dropDownStyle={styles.dropdownPickerDropdown}
+                globalTextStyle={styles.dropdownPickerText}
                 onChangeItem={item => {
                     this.setState({selectedMeasurementType: item.label})
                 }}
@@ -612,6 +619,46 @@ class Describe extends React.Component {
         );
     }
 
+    filePickerModal() {
+        return (
+            <View style={styles.horizontalLayout}>
+                <Text style={styles.serviceRequestLinkText}>{this.props.messages.fileName}: </Text>
+                <DropDownPicker
+                    items={this.state.fileList}
+                    controller={instance => this.fileNamePickerController = instance}
+                    defaultValue={this.state.fileName}
+                    containerStyle={styles.fileNameDropdownPickerContainer}
+                    style={styles.dropdownPicker}
+                    itemStyle={styles.fileNameDropdownPickerItem}
+                    placeholder={this.props.messages.search}
+                    placeholderStyle={styles.dropdownPickerText}
+                    searchable={true}
+                    dropDownStyle={styles.dropdownPicker}
+                    globalTextStyle={styles.dropdownPickerText}
+                    onChangeItem={item => {
+                        this.setState({fileName: item.label})
+                    }}
+                    onSearch={text => {
+                        let fileList = this.state.fileList;
+
+                        fileList.push({
+                            value: text,
+                            label: text
+                        });
+
+                        for (let i = 0; i < fileList.length; i++) {
+                            if (fileList[i].label === this.state.previousFileName) {
+                                fileList.splice(i, 1);
+                            }
+                        }
+
+                        this.setState({fileList: fileList, previousFileName: text});
+                    }}
+                />
+            </View>
+        );
+    }
+
     render() {
         let domainSelectionSentenceView = this.getDomainSelectionCardView();
         let measurementTypeSentenceView = this.getDescribeSentenceCardView();
@@ -643,31 +690,20 @@ class Describe extends React.Component {
                     </View>
                     {this.state.serviceRequestViaLink ? <View>
                         <View style={styles.requestByURLFileNameContainer}>
+                            {this.filePickerModal()}
                             <View style={styles.horizontalLayout}>
                                 <Text
-                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestLink + ": "}</Text>
+                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestHost + ": "}</Text>
                                 <TextInput style={styles.serviceRequestTextInput}
-                                           value={this.state.serviceRequestLink}
-                                           onChange={(event) => this.setState({serviceRequestLink: event.nativeEvent.text})}/>
+                                           value={this.state.serviceRequestHost}
+                                           onChange={(event) => this.setState({serviceRequestHost: event.nativeEvent.text})}/>
                             </View>
                             <View style={styles.horizontalLayout}>
-                                <Text style={styles.serviceRequestLinkText}>{this.props.messages.fileName}: </Text>
-                                <View style={styles.fileNamePicker}>
-                                    <Picker
-                                        mode="dropdown"
-                                        dropdownIconColor={Colors.blue}
-                                        selectedValue={this.state.fileName}
-                                        onValueChange={(itemValue, itemPosition) => {
-                                            this.setState({fileName: itemValue});
-                                        }}>
-                                        <Picker.Item color={Colors.blue} label={"EnvironmentMonitoringService.owl"}
-                                                     key={1}
-                                                     value={"EnvironmentMonitoringService.owl"}/>
-                                        <Picker.Item color={Colors.blue}
-                                                     label={"MonitoringEnvironmentService_wsdl2.xml"} key={2}
-                                                     value={"MonitoringEnvironmentService_wsdl2.xml"}/>
-                                    </Picker>
-                                </View>
+                                <Text
+                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestPort + ": "}</Text>
+                                <TextInput style={styles.serviceRequestTextInput}
+                                           value={this.state.serviceRequestPort}
+                                           onChange={(event) => this.setState({serviceRequestPort: event.nativeEvent.text})}/>
                             </View>
                         </View>
                     </View> : <View/>}
@@ -694,15 +730,18 @@ class Describe extends React.Component {
                                     Object.keys(response.grouping).forEach(requestId => {
                                         let monitoredAspect = this.getMonitoredAspectListText(requestId);
 
-                                        items.push(<View key={incrementalKey++} style={styles.monitoredAspectListItem}>
-                                            <Text style={styles.monitoredAspectText}>
-                                                {monitoredAspect}
-                                            </Text>
-                                            <TouchableOpacity style={styles.deleteIcon}
-                                                              onPress={() => this.deleteAspect(requestId)}>
-                                                <Icon name="trash" color={Colors.blue} size={20}/>
-                                            </TouchableOpacity>
-                                        </View>);
+                                        if (monitoredAspect) {
+                                            items.push(<View key={incrementalKey++}
+                                                             style={styles.monitoredAspectListItem}>
+                                                <Text style={styles.monitoredAspectText}>
+                                                    {monitoredAspect}
+                                                </Text>
+                                                <TouchableOpacity style={styles.deleteIcon}
+                                                                  onPress={() => this.deleteAspect(requestId)}>
+                                                    <Icon name="trash" color={Colors.blue} size={20}/>
+                                                </TouchableOpacity>
+                                            </View>);
+                                        }
                                     })
                                 }
 
@@ -779,30 +818,40 @@ let
             borderColor: Colors.blue,
             borderRadius: "5rem"
         },
-        dropdownAspectPickerContainer: {
+        dropdownPickerContainer: {
             width: "150rem",
             height: "35rem",
             marginHorizontal: "5rem"
         },
-        dropdownAspectPicker: {
+        fileNameDropdownPickerContainer: {
+            width: "200rem",
+            height: "40rem",
+        },
+        dropdownPicker: {
             backgroundColor: Colors.light_blue,
             borderWidth: "1rem",
             borderColor: Colors.blue
         },
-        dropdownAspectPickerItem: {
+        dropdownPickerItem: {
             backgroundColor: Colors.light_blue,
             justifyContent: "flex-start",
             width: "150rem",
             height: "35rem"
         },
-        dropdownPicker: {
+        fileNameDropdownPickerItem: {
+            backgroundColor: Colors.light_blue,
+            justifyContent: "flex-start",
+            width: "150rem",
+            height: "45rem"
+        },
+        dropdownPickerDropdown: {
             backgroundColor: Colors.light_blue,
             borderWidth: "1rem",
             borderColor: Colors.blue,
             width: "150rem",
-            height: "120rem"
+            height: "120rem",
         },
-        dropdownAspectPickerText: {
+        dropdownPickerText: {
             fontSize: "15rem",
             color: Colors.blue
         },
@@ -874,7 +923,7 @@ let
         },
         serviceRequestTextInput: {
             color: Colors.blue,
-            width: "180rem",
+            width: "200rem",
             height: "40rem",
             borderWidth: "1rem",
             borderColor: Colors.blue,
@@ -897,11 +946,11 @@ let
         requestByURLFileNameContainer: {
             flexDirection: "column",
             backgroundColor: Colors.light_blue,
+            height: "170rem",
             margin: "10rem",
             padding: "5rem",
             borderRadius: "5rem",
             alignItems: "flex-start",
-            justifyContent: "center"
         },
         horizontalLayout: {
             marginVertical: "5rem",
@@ -916,14 +965,6 @@ let
             height: "40rem",
             fontSize: "14rem",
             marginLeft: "5rem"
-        },
-        fileNamePicker: {
-            borderWidth: "1rem",
-            borderRadius: "5rem",
-            borderColor: Colors.blue,
-            justifyContent: "center",
-            width: "180rem",
-            height: "40rem"
         },
         serviceRequestViaLinkCheckbox: {
             borderColor: Colors.blue,
