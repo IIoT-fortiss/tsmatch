@@ -1,142 +1,144 @@
-export default taxonomy = {
-    'Taxonomy': {
-        'Domain': {
-            'Health': [
-                'Nursing Home',
-                'Hospital',
-                'Private Home'
+taxonomy = {
+    'taxonomy': {
+        'domain': {
+            'health': [
+                'nursing home',
+                'hospital',
+                'private home'
             ],
-            'Logistics': [
-                'Warehouses',
-                'Transport'
+            'logistics': [
+                'warehouses',
+                'transport'
             ],
-            'Agriculture': [
-                'Irrigation',
-                'Livestock',
-                'Crop'
+            'agriculture': [
+                'irrigation',
+                'livestock',
+                'crop'
             ],
-            'Smart City': {
-                'Mobility': [
-                    'Traffic',
-                    'Parking'
+            'cmart city': {
+                'mobility': [
+                    'traffic',
+                    'parking'
                 ],
-                'Others': [
-                    'Public Buildings',
-                    'Green Space',
-                    'Environment',
-                    'Energy'
+                'others': [
+                    'public buildings',
+                    'green space',
+                    'environment',
+                    'energy'
                 ]
             },
-            'Building Management': [
-                'Hospitality',
-                'Private Home',
-                'Offices',
-                'Retail'
+            'building management': [
+                'hospitality',
+                'private home',
+                'offices',
+                'retail'
             ]
         },
-        'Monitoring Aspect': {
-            'Places': [
-                'Offices',
-                'Retail',
-                'Private Home',
-                'Hospitality',
-                'Environment'
+        'monitoring aspect': {
+            'places': [
+                'offices',
+                'retail',
+                'private home',
+                'hospitality',
+                "environment"
             ],
-            'Objects': {
-                'Transport': [
-                    'Public',
-                    'Private',
-                    'Shared Mobility'
+            'objects': {
+                'transport': [
+                    'public',
+                    'private',
+                    'shared mobility'
                 ],
-                'Others': [
-                    'Goods',
-                    'Electrical Devices',
-                    'Plant',
-                    'Human',
-                    'Animal'
+                'others': [
+                    'goods',
+                    'electrical devices',
+                    'plant',
+                    'human',
+                    'animal'
                 ]
             }
         },
-        'Measurement Type': {
-            'Motion': [
-                'Movement',
-                'Inertia',
-                'Vibration',
-                'Acceleration',
-                'Occupancy',
-                'Velocity'
+        'measurement type': {
+            'motion': [
+                'movement',
+                'inertia',
+                'vibration',
+                'acceleration',
+                'occupancy',
+                'velocity'
             ],
-            'Position': [
-                'Orientation',
-                'Inclination',
-                'Proximity',
-                'Location',
-                'Presence'
+            'position': [
+                'orientation',
+                'inclination',
+                'proximity',
+                'location',
+                'presence'
             ],
-            'Environment': [
-                'Temperature',
-                'Humidity',
-                'Luminance',
-                'Acoustic',
-                'Radiation',
-                'Gas',
-                'Electrical',
-                'Chemical',
-                'Magnetic Field',
-                'EMF',
-                'Color',
-                'Machine Vision'
+            'environment': [
+                'temperature',
+                'humidity',
+                'luminance',
+                'acoustic',
+                'radiation',
+                'gas',
+                'electrical',
+                'chemical',
+                'magnetic field',
+                'emf',
+                'color',
+                'machine vision'
             ],
-            'Energy': [
-                'Consumption',
-                'Production',
-                'Storage Capacity'
+            'energy': [
+                'consumption',
+                'production',
+                'storage capacity'
             ],
-            'Mass': [
-                'Volume',
-                'Pressure',
-                'Density',
-                'Deformation',
-                'Viscosity',
-                'Flow',
-                'Moisture',
-                'Strain',
-                'Corrosion',
-                'Electrical Conductivity'
+            'mass': [
+                'volume',
+                'pressure',
+                'density',
+                'deformation',
+                'viscosity',
+                'flow',
+                'moisture',
+                'strain',
+                'corrosion',
+                'electrical conductivity'
             ],
-            'Biosensor': {
-                'Body': [
-                    'Height',
-                    'Weight',
-                    'Fat',
-                    'Muscle Mass',
-                    'Bone Density',
-                    'Ground Reaction Force',
-                    'Gait',
-                    'Joint Torque',
-                    'Posture',
-                    'Skeletal Muscles Activity',
-                    'Temperature'
+            'biosensor': {
+                'body': [
+                    'height',
+                    'weight',
+                    'fat',
+                    'muscle mass',
+                    'bone density',
+                    'ground reaction force',
+                    'gait',
+                    'joint torque',
+                    'posture',
+                    'skeletal muscles activity',
+                    'temperature'
                 ],
-                'Organ': [
-                    'Brain Electrical Activity',
-                    'Eye Movement',
-                    'Heart Electrical Activity',
-                    'Heart Rate',
-                    'Respiratory Flow',
-                    'Imaging'
+                'organ': [
+                    'brain electrical activity',
+                    'eye movement',
+                    'heart electrical activity',
+                    'heart rate',
+                    'respiratory flow',
+                    'imaging'
                 ],
-                'Tissue-Fluid': [
-                    'Glucose Level',
-                    'pH',
-                    'Blood Pressure',
-                    'SpO2',
-                    'Sodium and Conductivity',
-                    'Blood Vessel Stiffness',
-                    'Microbial Structure',
-                    'Cell Structure'
+                'tissue fluid': [
+                    'glucose level',
+                    'ph',
+                    'blood pressure',
+                    'spo2',
+                    'sodium and conductivity',
+                    'blood vessel stiffness',
+                    'microbial structure',
+                    'cell structure'
                 ]
             }
         }
     }
 };
+
+module.exports = taxonomy;
