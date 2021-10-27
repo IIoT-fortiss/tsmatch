@@ -98,7 +98,9 @@ class AspectInsertResult extends React.Component {
                 <Text style={styles.describe}>
                     {this.props.messages.describe}
                 </Text>
-                {responseView}
+                <View style={styles.resultsView}>
+                    {responseView}
+                </View>
                 {
                     <TouchableOpacity style={styles.tryAgainButton}
                                       onPress={() => this.props.navigation.navigate('Describe')}>
@@ -119,12 +121,14 @@ let styles = EStyleSheet.create({
         backgroundColor: "#FFF"
     },
     describe: {
-        flex: 1,
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
         fontWeight: 'bold',
         color: Colors.blue
+    },
+    resultsView: {
+        marginTop: "10rem"
     },
     successfulAspectMonitoring: {
         flex: 0.5,
@@ -144,7 +148,6 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     listView: {
-        flex: 1,
         marginHorizontal: "15rem",
         borderWidth: "1rem",
         borderColor: Colors.blue,
@@ -152,7 +155,6 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     tryAgainButton: {
-        flex: 0.5,
         borderWidth: "1rem",
         borderRadius: "5rem",
         borderColor: Colors.blue,

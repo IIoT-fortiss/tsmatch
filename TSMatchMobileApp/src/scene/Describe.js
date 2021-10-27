@@ -841,6 +841,7 @@ let
         fileNameDropdownPickerItem: {
             backgroundColor: Colors.light_blue,
             justifyContent: "flex-start",
+            marginBottom: "10rem",
             width: "150rem",
             height: "45rem"
         },
@@ -910,7 +911,7 @@ let
         },
         monitoredAspectListItem: {
             justifyContent: "center",
-            margin: "10rem",
+            margin: "5rem",
             flexDirection: "row",
             borderRadius: "5rem",
             backgroundColor: Colors.light_blue
@@ -922,6 +923,7 @@ let
             color: Colors.blue
         },
         serviceRequestTextInput: {
+            paddingLeft: "10rem",
             color: Colors.blue,
             width: "200rem",
             height: "40rem",
