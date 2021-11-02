@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Service request's response related operations on react-redux storage
  */
 import store from "../config/store";

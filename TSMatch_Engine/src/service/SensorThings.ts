@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * creates Sensor Thing controller for the TSMatch Engine
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -53,7 +53,7 @@ export class SensorController extends ThingSensorObservationObserverController {
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
             .subscribe(event => {
                 notProcessedGroupings = [];
-                // get all groupings
+                // get all groupings in the db
                 GroupingRepository.getAllGroupings(this.dbContext).then(result => {
                     JSON.parse(JSON.stringify(result)).forEach(rawGrouping => {
                         let grouping = {
@@ -63,6 +63,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                             values: []
                         };
 
+                        // create locations nodes based on the service request
                         switch (rawGrouping._fields[0].properties.Location) {
                             case "Per-building":
                                 grouping["location"] = {
@@ -92,6 +93,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                                 }
                         }
 
+                        // detect groupings that are newly created
                         if (rawGrouping._fields[0].properties.isProcessed === true) {
                             if (!notProcessedGroupings.includes(grouping)) {
                                 notProcessedGroupings.push(grouping);
@@ -101,12 +103,15 @@ export class SensorController extends ThingSensorObservationObserverController {
                         }
                     })
 
+                    // aggregate the groupings that are not yet processed based on the
+                    // service request id and aggregation id
                     aggregationGroups = _.groupBy(notProcessedGroupings, function (group) {
                         return group.requestObjectId + " - " + group.aggregationId;
                     })
 
                     if (aggregationGroups.length !== 0) {
                         for (const identifier in aggregationGroups) {
+                            // mark the groupings as processed in the db
                             aggregationGroups[identifier].forEach(group => {
                                 this.dbContext.callExtension("runQuery",
                                     `match (r:Request {objectId: $requestObjectId})<-[rel:USED_BY]-(s:Sensor {objectId: $sensorId})
@@ -117,10 +122,12 @@ export class SensorController extends ThingSensorObservationObserverController {
                             });
                         }
 
+                        // listen for the sensor observations for each of the grouping
                         this.sensorObservation$.subscribe(({obs, sensor}) => {
                             // parse into json
                             aggregationGroups = JSON.parse(JSON.stringify(aggregationGroups));
                             for (const identifier in aggregationGroups) {
+                                // group sensor observation data based on the aggregation groups
                                 aggregationGroups[identifier].forEach(grouping => {
                                     if (sensor.objectId == grouping.sensorId) {
                                         grouping.values.push(obs.result);
@@ -133,6 +140,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                     clearInterval(this.interval);
                     this.interval = setInterval(() => {
                         const average = arr => arr.reduce((p, c) => p + c, 0) / arr.length;
+                        // for each of the aggregation group, calculate the average observation values and publish them
                         for (const identifier in aggregationGroups) {
                             let values = [];
                             aggregationGroups[identifier].forEach((group, i) => {

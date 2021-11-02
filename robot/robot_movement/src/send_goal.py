@@ -1,3 +1,10 @@
+"""
+Copyright (C) 2021 fortiss GmbH
+@author Erkan Karabulut – karabulut@fortiss.org
+@version 1.0
+Moving the TurtleBot3 Burger robot on the table using coordinates
+"""
+
 # resources used:
 # - https://hotblackrobotics.github.io/en/blog/2018/01/29/seq-goals-py/
 # - https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/#navigation
@@ -13,6 +20,11 @@ from tf.transformations import quaternion_from_euler
 
 
 def movebase_client(goal):
+    """
+    Capture published target positions and execute them
+
+    :param goal: target position
+    """
     client = actionlib.SimpleActionClient('move_base', MoveBaseAction)
     client.wait_for_server()
 
@@ -32,6 +44,7 @@ if __name__ == '__main__':
     try:
         rospy.init_node('movebase_client_py')
 
+        # set 2 target positions on the sides of the table and move the robot in between constantly
         right_side = MoveBaseGoal()
         right_side.target_pose.header.frame_id = "map"
         right_side.target_pose.header.stamp = rospy.Time.now()

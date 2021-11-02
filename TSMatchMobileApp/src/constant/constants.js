@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Constant parameters of the app
  */
 
@@ -13,7 +13,7 @@ import store from "../config/store";
 export default class Constants {
     // default constants
     static constants = {
-        BROKER_URL: "10.0.33.39",
+        BROKER_URL: "192.168.0.103",
         BROKER_PORT: 9001,
         BROKER_USERNAME: "iiotlabadmin",
         BROKER_PASSWORD: "iiotlabadmin",

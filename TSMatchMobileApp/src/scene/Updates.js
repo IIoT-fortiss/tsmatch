@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file contains UI and business logic of "Updates" page, which includes graphs of observations
  */
 

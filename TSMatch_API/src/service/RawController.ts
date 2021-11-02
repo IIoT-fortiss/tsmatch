@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * an API that receives service request and publishes observation based on the specified request
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -11,7 +11,9 @@ import {NodeUtils} from "@coaty/core/runtime-node";
 import {Subject} from "rxjs";
 
 
-// Generate a service request based on user input then advertize it as object request
+/**
+ * Generate a service request based on user input then advertize it as object request
+ */
 export class RawController extends Controller {
 
     private _rawSubject = new Subject();
@@ -26,6 +28,9 @@ export class RawController extends Controller {
         }
     }
 
+    /**
+     * Subscribe to service request, service request deletion and discovering all sensors topics
+     */
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this.communicationManager
@@ -51,6 +56,10 @@ export class RawController extends Controller {
         return this._rawSubject.asObservable();
     }
 
+    /**
+     * Subscribe to the raw response topic and advertise the messages
+     * @param rawResponse
+     */
     registerResponse(rawResponse) {
         rawResponse.subscribe((response) => {
             this.communicationManager
@@ -58,6 +67,10 @@ export class RawController extends Controller {
         });
     }
 
+    /**
+     * Subscribe to the sensor observation topic and advertise the messages
+     * @param rawResults
+     */
     registerResults(rawResults) {
         rawResults.subscribe((results) => {
             this.communicationManager
@@ -65,6 +78,10 @@ export class RawController extends Controller {
         });
     }
 
+    /**
+     * Subscribe to the sensor discovery topic and advertise the messages
+     * @param rawSensorDiscovery
+     */
     registerSensorDiscovery(rawSensorDiscovery) {
         rawSensorDiscovery.subscribe((sensorDiscovery) => {
             console.log("Sensor discovered");
@@ -73,14 +90,22 @@ export class RawController extends Controller {
         });
     }
 
-    registerSensorDeadvertize(rawSensorDeadvertize) {
-        rawSensorDeadvertize.subscribe((sensorDeadvertize) => {
+    /**
+     * Subscribe to the sensor deadvertisement topic and advertise the messages
+     * @param rawSensorDeadvertise
+     */
+    registerSensorDeadvertize(rawSensorDeadvertise) {
+        rawSensorDeadvertise.subscribe((sensorDeadvertize) => {
             console.log("Sensor deadvertised");
             this.communicationManager
                 .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
         });
     }
 
+    /**
+     * Subscribe to the topic which all the sensors are published at once and advertise the messages
+     * @param rawAllSensorDiscovery
+     */
     registerAllSensorDiscovery(rawAllSensorDiscovery) {
         rawAllSensorDiscovery.subscribe((allSensorDiscovery) => {
             console.log("All available sensor published ");

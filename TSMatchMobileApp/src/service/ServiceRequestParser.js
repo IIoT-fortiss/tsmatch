@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Jorge de Lima Tostes – "tostes@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Get an xml file by url, parse it and extract service requests
  */
 const xml2js = require('xml2js');

@@ -1,7 +1,24 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * DB operations related service requests
+ */
+
 import {DbContext} from "@coaty/core/db";
 
+/**
+ * Service request related service requests
+ */
 export class RequestRepository {
+
+    /**
+     * Insert a given request to the db
+     * @param dbContext
+     * @param request
+     */
     static insertRequest(dbContext: DbContext, request: {}) {
+        // mark the request as not processed yet
         request["responseSent"] = false;
         request["isProcessed"] = false;
         return dbContext.callExtension("runQuery",
@@ -13,6 +30,11 @@ export class RequestRepository {
         );
     }
 
+    /**
+     * Delete a request by ID and also the relations(edges) of it
+     * @param dbContext
+     * @param requestId
+     */
     static deleteRequest(dbContext: DbContext, requestId) {
         return dbContext.callExtension("runQuery",
             `match (t:Taxonomy)<-[rel1]-(r:Request {objectId: $objectId})<-[rel2]-(s:Sensor)
@@ -22,6 +44,10 @@ export class RequestRepository {
             });
     }
 
+    /**
+     * get a list of requests
+     * @param dbContext
+     */
     static getAllRequests(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
             `match (r:Request) return (r)`);

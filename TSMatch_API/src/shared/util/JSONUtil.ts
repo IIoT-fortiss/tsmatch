@@ -1,4 +1,22 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * Includes common json operations
+ */
+
+
+/**
+ * Common JSON operations
+ */
 export class JSONUtil {
+
+    /**
+     * Linearize a given json object
+     * linearize: convert it in a way that it will only include simple key-value pairs
+     * excluding other objects or arrays as value
+     * @param jsonObject
+     */
     public static linearize(jsonObject: JSON) {
         let linearizedJson = {};
         for (let attribute in jsonObject) {

@@ -1,6 +1,16 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * Includes common coaty events
+ */
+
 import {DatabaseChange, modelTypes, ObservationResults} from "../shared/models";
 import {AdvertiseEvent} from "@coaty/core";
 
+/**
+ * Common coaty events
+ */
 export class Events {
     // Publish an DB change of the newly created grouping
     public static _advertiseDatabaseChange(communicationManager, eventId) {

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * an API that receives service request and publishes observation based on the specified request
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -62,6 +62,10 @@ export class SensorController extends ThingSensorObservationObserverController {
         return this._allSensorsSubscription.asObservable();
     }
 
+    /**
+     * Observe newly discovered sensors, get the location/placement of the sensors and
+     * merge it with the sensor description and finally advertise the result
+     */
     observeSensors() {
         let sensor = this.sensorQueue.pop();
         if (!sensor) {
@@ -70,6 +74,7 @@ export class SensorController extends ThingSensorObservationObserverController {
         }
 
         sensor = JSONUtil.linearize(sensor);
+        // find location of this sensor
         LocationRepository.getFeatureOfInterest(this._dbCtx, sensor["thing_objectId"]).then(result => {
             if (result.length > 0) {
                 const location = {
@@ -80,6 +85,8 @@ export class SensorController extends ThingSensorObservationObserverController {
                         address: result[0]._fields[3],
                     },
                 }
+
+                // advertise the sensor and it's location
                 const payload = {sensor, location};
                 this._sensorsSubscription.next(payload);
                 this.observeSensors();
@@ -90,10 +97,16 @@ export class SensorController extends ThingSensorObservationObserverController {
         });
     }
 
+    /**
+     * Get all the registered sensors
+     * @param message
+     */
     _GetAllSensors(message) {
         ThingRepository.getAllSensors(this._dbCtx).then(result => {
             result.forEach(sensorData => {
                 let sensor = sensorData._fields[0].properties;
+
+                // find the location info for each of the sensor
                 LocationRepository.getFeatureOfInterest(this._dbCtx, sensor.parentObjectId).then(result => {
                     const location = {
                         room: result[0]._fields[0],
@@ -103,6 +116,8 @@ export class SensorController extends ThingSensorObservationObserverController {
                             address: result[0]._fields[3],
                         },
                     }
+
+                    // publish the sensors along with their location
                     const payload = {sensor, location};
                     this._allSensorsSubscription.next(payload);
                 });

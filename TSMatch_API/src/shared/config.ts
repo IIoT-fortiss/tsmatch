@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * the config file for the coaty conatiner specifies the broker URL and initializes the DB
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */

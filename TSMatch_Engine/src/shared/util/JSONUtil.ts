@@ -1,3 +1,13 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * Includes common json operations
+ */
+
+/**
+ * Common JSON operations
+ */
 export class JSONUtil {
     public static linearize(jsonObject: JSON) {
         let linearizedJson = {};

@@ -22,6 +22,7 @@ if (!process.env.BROKER_URL) {
 
 NodeUtils.handleProcessTermination();
 
+// coaty agent configuration
 const configuration: Configuration = {
     common: {
         agentInfo,

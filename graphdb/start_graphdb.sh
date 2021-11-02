@@ -8,5 +8,6 @@ docker run \
   --env NEO4J_AUTH=neo4j/iiotlabadmin \
   neo4j:latest
 
+# activate apoc* libraries
 docker exec -it neo4j_graphdb bash -c 'mv labs/apoc* plugins/ && neo4j restart'
 

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * an API that receives service request and publishes observation based on the specified request
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -21,7 +21,9 @@ import {GroupingRepository} from "../shared/repository/GroupingRepository";
 import {LocationRepository} from "../shared/repository/LocationRepository";
 
 
-// Generate a service request based on user input then advertize it as object request
+/**
+ * Generate a service request based on user input then advertize it as object request
+ */
 export class TaskController extends Controller {
     serviceRequest;
     private _dbCtx: DbContext;
@@ -58,7 +60,10 @@ export class TaskController extends Controller {
         return this._results.asObservable();
     }
 
-    // Observe grouping events
+    /**
+     * Observe grouping events and return response to the users
+     * @private
+     */
     private _observeMatchingResults() {
         this.communicationManager
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_DATABASE_CHANGE)
@@ -73,6 +78,7 @@ export class TaskController extends Controller {
                     let requestIdList = [];
                     let matchedLocations = {};
                     result.forEach(grouping => {
+                        // create a response object for each of the grouping
                         const requestId = grouping._fields[0].properties.objectId;
                         const sensorId = grouping._fields[1].properties.objectId;
                         const aggregationId = grouping._fields[2].properties.aggregationId;
@@ -99,6 +105,7 @@ export class TaskController extends Controller {
                             room: grouping._fields[3].properties.name
                         }
 
+                        // find the registered locations with a related sensor for the given service request
                         let exists = false;
                         matchedLocations[requestId].forEach(locationElement => {
                             if (JSON.stringify(locationElement) === JSON.stringify(location)) {
@@ -113,6 +120,7 @@ export class TaskController extends Controller {
                         GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId).then();
                     });
 
+                    // find the locations that has no sensor related with the given service request
                     this._findNonMatchedLocations(matchedLocations).then(nonMatchedLocationList => {
                         this._response.next({
                             grouping: groupingList,
@@ -136,8 +144,9 @@ export class TaskController extends Controller {
                     })
                 });
             });
+
         this.communicationManager
-            //  Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs
+            // Observe advertised event of type Database Change sent when a change in the DB collection grouping occurs
             .observeAdvertiseWithObjectType(modelTypes.OBJECT_TYPE_OBSERVATION_RESULTS)
             .subscribe(event => {
                 const j = event.data.object as ObservationResults;
@@ -159,11 +168,19 @@ export class TaskController extends Controller {
             });
     }
 
+    /**
+     * find nonMatched location for each of the service request given in the "matchedLocations" parameter
+     * matched location refers to a location node in the db with a sensor that matches the requirements
+     * of that request and therefore provide data
+     * @param matchedLocations
+     * @private
+     */
     private async _findNonMatchedLocations(matchedLocations) {
         let nonMatchedLocations = {};
 
         await LocationRepository.getAllLocationNodes(this._dbCtx).then(locationList => {
             locationList.forEach(locationNode => {
+                // get each of the location nodes in the db
                 let locationObject = {
                     building: {
                         name: locationNode._fields[2].properties.name,
@@ -173,6 +190,7 @@ export class TaskController extends Controller {
                     room: locationNode._fields[0].properties.name,
                 }
 
+                // for each of the service request in matchedLocations, find the non-matched locations
                 for (let requestId in matchedLocations) {
                     let exists = false;
                     if (!nonMatchedLocations[requestId]) {
@@ -195,6 +213,11 @@ export class TaskController extends Controller {
         return nonMatchedLocations;
     }
 
+    /**
+     * Generate a service request and advertise it over coaty
+     * @param message
+     * @private
+     */
     private _generateRequests(message) {
         message = JSON.parse(message);
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
@@ -236,6 +259,11 @@ export class TaskController extends Controller {
         };
     }
 
+    /**
+     * Delete a given service request and advertise the deletion
+     * @param message
+     * @private
+     */
     private _deleteRequest(message) {
         message = JSON.parse(message);
         console.log("Delete request: ", message);

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * creates coaty container for the TSMatch API
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -82,6 +82,7 @@ BaseRepository.initializeDatabase(configuration.databases)
         const taskController = container.getController<TaskController>("TaskController");
         const sensorController = container.getController<SensorController>("SensorController");
 
+        // register tsmatch api tasks
         taskController.registerRaw(rawController.rawObservable);
         taskController.unsubscribeRequestRaw(rawController.deleteRequestObservable);
         sensorController.GetAllSensorsRaw(rawController.AllDiscoveredSensors);

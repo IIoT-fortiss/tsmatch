@@ -1,5 +1,15 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * DB operations related with IoT things
+ */
+
 import {DbContext} from "@coaty/core/db";
 
+/**
+ * DB operations related with IoT things
+ */
 export class ThingRepository {
     public static getIoTThingByObjectId(dbContext: DbContext, objectId: string) {
         return dbContext.callExtension("runQuery",

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * Includes Coaty sensor event handlers which interacts with the Neo4j DB
  * in order to query/insert/delete/update sensors, IoT things or groupings
  */
@@ -15,7 +15,15 @@ export class SensorEventHandler {
     static working = false;
     static queue = [];
 
+    /**
+     * Runs when a new sensor is discovered
+     * @param communicationManager
+     * @param eventId
+     * @param dbContext
+     * @param sensor
+     */
     public static sensorAddedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
+        // process sensor discoveries one by one, by adding them in a queue
         this.queue.push(sensor);
         if (!this.working) {
             this.iterateSensorQueue(communicationManager, eventId, dbContext);
@@ -23,6 +31,12 @@ export class SensorEventHandler {
         }
     }
 
+    /**
+     * Iterate over the sensor queue and process each discovery separately
+     * @param communicationManager
+     * @param eventId
+     * @param dbContext
+     */
     public static iterateSensorQueue(communicationManager, eventId, dbContext: DbContext) {
         this.working = true;
         // get thing and sensor objects and linearize them
@@ -93,6 +107,13 @@ export class SensorEventHandler {
         });
     }
 
+    /**
+     * Runs when a sensor is deadvertised and deletes the sensor from db
+     * @param communicationManager
+     * @param eventId
+     * @param dbContext
+     * @param sensor
+     */
     public static sensorDeletedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
         if (this.working == true) {
             setTimeout(this.sensorDeletedEventHandler, 100, dbContext, sensor);
@@ -103,10 +124,12 @@ export class SensorEventHandler {
         let sensorObject = JSONUtil.linearize(sensor);
         let thingObject = JSONUtil.linearize(sensor.thing);
 
+        // delete the sensor from db
         ThingRepository.deleteSensorByObjectId(dbContext, sensorObject["objectId"]).then(result => {
             console.log("Sensor is deleted: ", sensorObject["name"], " - ", sensorObject["objectId"]);
             ThingRepository.getSensorByParentObjectId(dbContext, sensorObject["parentObjectId"]).then(sensorList => {
                 if (sensorList.length == 0) {
+                    // check if are there any other sensor attached to the thing, if not delete the thing as well
                     ThingRepository.deleteThingByObjectId(dbContext, thingObject["objectId"]).then(result => {
                         console.log("IoT Thing is deleted: ", thingObject["name"], " - ", thingObject["objectId"]);
                         this.working = false;

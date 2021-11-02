@@ -1,7 +1,7 @@
 ﻿/**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * specifies the shared models used by the coaty container: the service request and the observation results
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */

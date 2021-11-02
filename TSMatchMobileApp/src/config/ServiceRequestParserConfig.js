@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Jorge de Lime Tostes – "tostes@fortiss.org"
+ * @version 1.2
+ * Sensor taxonomy as json object
+ */
+
 taxonomy = {
     'taxonomy': {
         'domain': {

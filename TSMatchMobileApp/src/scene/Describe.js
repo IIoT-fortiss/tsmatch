@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Create/describe list, and delete service requests
  */
 
@@ -57,7 +57,7 @@ class Describe extends React.Component {
                 {value: "EnvironmentMonitoringService.owl", label: "EnvironmentMonitoringService.owl"},
                 {value: "MonitoringEnvironmentService_wsdl2.xml", label: "MonitoringEnvironmentService_wsdl2.xml"},
             ],
-            serviceRequestHost: "10.0.33.39",
+            serviceRequestHost: "192.168.0.103",
             serviceRequestPort: "8000",
         };
 
@@ -173,6 +173,9 @@ class Describe extends React.Component {
         }
     }
 
+    /**
+     * wait for a response for the next request
+     */
     scheduleNextRequest() {
         if (this.state.requestQueue.length === 0) {
             let resultList = this.state.responseList;
@@ -619,6 +622,10 @@ class Describe extends React.Component {
         );
     }
 
+    /**
+     * Return the UI element of wsdl/owl file picker
+     * @returns {JSX.Element}
+     */
     filePickerModal() {
         return (
             <View style={styles.horizontalLayout}>

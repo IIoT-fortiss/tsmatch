@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file includes service request result page's UI and logic parts
  */
 
@@ -25,10 +25,6 @@ class AspectInsertResult extends React.Component {
     constructor(props) {
         super(props);
         this.state = {};
-    }
-
-    componentDidMount() {
-
     }
 
     render() {

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file includes MQTT broker interactions
  */
 
@@ -199,6 +199,7 @@ export default class MQTTClientService {
                 AspectService.storeResponse(payload, store.getState().request.requestList);
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
+                console.log("Payload: ", payload);
                 // save observation into react redux
                 let requestList = store.getState().request.requestList;
                 let requestExists = false;

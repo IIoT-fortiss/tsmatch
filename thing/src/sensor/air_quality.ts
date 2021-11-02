@@ -1,6 +1,16 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.0
+ * Describing an air quality sensor and reading data from it
+ */
+
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
 
+/**
+ * Describes the Grove air quality sensor and runs the sensor driver to read observations
+ */
 export class AirQualitySensor {
     _value: number = 0;
 
@@ -8,6 +18,10 @@ export class AirQualitySensor {
         this._listenSensorData();
     }
 
+    /**
+     * describe the air quality sensor
+     * @param parentObjectId: IoT thing object ID
+     */
     public _getSensorConfig(parentObjectId: string) {
         const airQualitySensor: Sensor = {
             name: "CO2 Sensor",
@@ -38,6 +52,11 @@ export class AirQualitySensor {
         return this._value;
     }
 
+    /**
+     * Run sensor driver to read observation data
+     * @returns sensor observation data
+     * @private
+     */
     private _listenSensorData() {
         const airQualitySensor = spawn("python3", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * creates task controller for the TSMatch Engine
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
@@ -40,6 +40,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                 const serviceDescription = event.data.object as ServiceTaskRequest;
                 NodeUtils.logInfo("service event observed");
 
+                // group sensors by location
                 let sensorGroupingPromise;
                 switch (serviceDescription.Location) {
                     case "Per-building":
@@ -56,6 +57,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                 }
 
                 sensorGroupingPromise.then(result => {
+                    // merge sensors with their location info into the same object
                     let groupedSensorList = [];
                     for (let element of result) {
                         let sensorWithFeatureOfInterest = {};
@@ -65,9 +67,12 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         groupedSensorList.push(sensorWithFeatureOfInterest);
                     }
 
+                    // find the respective measurement type of a given service request
                     matching.findMeasurementType(serviceDescription, this.dbContext).then(measurementType => {
+                        // match service requests with sensors based on tf-idf scores
                         let matchingResultList = matching.matchBasedOnTFidF(measurementType, groupedSensorList);
                         let grouping = _.groupBy(matchingResultList, function (group) {
+                            // group sensors by location
                             switch (serviceDescription.Location) {
                                 case "Per-building":
                                     return group.buildingAddress;
@@ -80,6 +85,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                             }
                         });
 
+                        // grouping is not possible case
                         if (Object.keys(grouping).length === 0) {
                             console.warn("Grouping is not possible: ", serviceDescription.objectId);
                             // create relations to taxonomy nodes
@@ -98,10 +104,12 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                             })
                             Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
                         } else {
+                            // grouping is possible case
                             let aggregationId = 1;
                             let groupingCounter = 0;
                             for (let key in grouping) {
                                 for (let sensorObject of grouping[key]) {
+                                    // create relations between sensors and service request based on the grouping
                                     this.dbContext.callExtension("runQuery",
                                         `match (s:Sensor {objectId: $sensorId})
                                 match (r:Request {objectId: $requestObjectId})
@@ -123,6 +131,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 aggregationId++;
                             }
 
+                            // create relations between service request and taxonomy nodes
                             console.info(`Grouping is successful! Relations between sensors and request ${serviceDescription.objectId} is created.`);
                             this.dbContext.callExtension("runQuery",
                                 `match (r:Request {objectId: $requestObjectId})

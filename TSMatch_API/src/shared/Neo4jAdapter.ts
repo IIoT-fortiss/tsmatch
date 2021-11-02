@@ -1,3 +1,10 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.1
+ * A Neo4j db adapter for Coaty
+ */
+
 import {DbAdapterBase} from "@coaty/core/db";
 import {DbConnectionInfo} from "@coaty/core";
 import * as neo4j from "neo4j-driver";
@@ -5,6 +12,9 @@ import {NodeUtils} from "@coaty/core/runtime-node";
 import * as jsyaml from "js-yaml";
 import * as fs from "fs";
 
+/**
+ * Neo4j db adapter for Coaty
+ */
 export class Neo4jAdapter extends DbAdapterBase {
     public static _driver;
     public connectionInfo: DbConnectionInfo;
@@ -13,6 +23,7 @@ export class Neo4jAdapter extends DbAdapterBase {
         super(connectionInfo);
         this.connectionInfo = connectionInfo;
 
+        // connect to the db
         Neo4jAdapter._driver = neo4j.driver(
             connectionInfo.connectionString,
             neo4j.auth.basic(
