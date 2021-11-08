@@ -60,6 +60,7 @@ const Messages = {
         everyDay: "Every day",
         everyWeek: "Every week",
         externalEndPoint: "External End-point",
+        externalServiceRequest: "External service request",
         eyeMovement: "Eye Movement",
         fat: "Fat",
         facility: "Facility",

@@ -7,7 +7,7 @@
 
 import init from 'react_native_mqtt';
 import uuid from 'react-native-uuid';
-import AsyncStorage from "@react-native-community/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "../constant/constants";
 import store from '../config/store'
 import PushNotification from "react-native-push-notification";
@@ -199,7 +199,6 @@ export default class MQTTClientService {
                 AspectService.storeResponse(payload, store.getState().request.requestList);
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
-                console.log("Payload: ", payload);
                 // save observation into react redux
                 let requestList = store.getState().request.requestList;
                 let requestExists = false;
@@ -240,6 +239,12 @@ export default class MQTTClientService {
             case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
                 DeviceService.storeDevice(payload);
                 break;
+            case Constants.constants.OBSERVATION_REQUEST_TOPIC:
+                if (!payload.hasOwnProperty("isExternal")) {
+                    payload.isExternal = true;
+                }
+
+                store.dispatch({type: "ADD_REQUEST", request: payload});
         }
     }
 
@@ -269,6 +274,7 @@ export default class MQTTClientService {
         this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
         this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
         this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
+        this.subscribeChannel(Constants.constants.OBSERVATION_REQUEST_TOPIC);
         this.send(Constants.constants.DISCOVERY_ALL_TOPIC, "{}");
     }
 }

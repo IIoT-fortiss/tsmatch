@@ -13,7 +13,7 @@ import {
     TextInput,
     ToastAndroid,
     TouchableOpacity,
-    ScrollView,
+    ScrollView, Image,
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker'
 import {connect} from 'react-redux';
@@ -31,6 +31,8 @@ import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
 import ServiceRequestParser from "../service/ServiceRequestParser";
 import CheckBox from '@react-native-community/checkbox';
+import LocalStorageService from "../service/LocalStorageService";
+import {Tooltip} from "react-native-elements";
 
 
 // This class includes UI and business logic of creating, listing and deleting service requests
@@ -100,6 +102,10 @@ class Describe extends React.Component {
         });
 
         this.setState({sensorList: sensorList});
+
+        store.subscribe((event) => {
+            this.setState({monitoredAspectList: this.getMonitoredAspectList()});
+        });
     }
 
     // Create lists for update schedule and area of interests
@@ -160,6 +166,7 @@ class Describe extends React.Component {
 
         if (MQTTClientService.mqtt.isConnected()) {
             for (let request of requestList) {
+                request.isExternal = false;
                 store.dispatch({type: "ADD_REQUEST", request: request});
                 MQTTClientService.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(request));
             }
@@ -362,6 +369,7 @@ class Describe extends React.Component {
     getMonitoredAspectListText(requestId) {
         let monitoredAspectListItem = this.props.messages.monitoredAspectListItem;
         let exists = false;
+        let isExternal = false;
         this.props.requestList.forEach((request) => {
             if (request.uuid === requestId) {
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.featureOfInterest);
@@ -369,6 +377,7 @@ class Describe extends React.Component {
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.threshold);
                 monitoredAspectListItem = monitoredAspectListItem.replace("$", request.unitOfMeasurement);
                 exists = true;
+                isExternal = request.isExternal;
             }
         });
 
@@ -376,7 +385,10 @@ class Describe extends React.Component {
             return null;
         }
 
-        return monitoredAspectListItem;
+        return {
+            item: monitoredAspectListItem,
+            isExternal: isExternal
+        };
     }
 
     /**
@@ -741,8 +753,22 @@ class Describe extends React.Component {
                                             items.push(<View key={incrementalKey++}
                                                              style={styles.monitoredAspectListItem}>
                                                 <Text style={styles.monitoredAspectText}>
-                                                    {monitoredAspect}
+                                                    {monitoredAspect.item}
                                                 </Text>
+                                                {monitoredAspect.isExternal ? (
+                                                    <View style={styles.externalServiceIcon}>
+                                                        <Tooltip
+                                                            skipAndroidStatusBar={true}
+                                                            withOverlay={false}
+                                                            backgroundColor={Colors.light_blue}
+                                                            popover={
+                                                                <Text style={styles.toolTipText}>
+                                                                    {this.props.messages.externalServiceRequest}
+                                                                </Text>}>
+                                                            <Icon color={Colors.blue} name={"info"} size={20}/>
+                                                        </Tooltip>
+                                                    </View>
+                                                ) : <View style={styles.externalServiceIcon}/>}
                                                 <TouchableOpacity style={styles.deleteIcon}
                                                                   onPress={() => this.deleteAspect(requestId)}>
                                                     <Icon name="trash" color={Colors.blue} size={20}/>
@@ -926,7 +952,7 @@ let
         monitoredAspectText: {
             margin: "5rem",
             fontSize: "15rem",
-            width: "285rem",
+            width: "250rem",
             color: Colors.blue
         },
         serviceRequestTextInput: {
@@ -942,6 +968,7 @@ let
             color: Colors.blue
         },
         deleteIcon: {
+            width: "30rem",
             alignItems: "center",
             justifyContent: "center"
         },
@@ -983,6 +1010,14 @@ let
             flexDirection: "row",
             alignItems: "center",
             marginLeft: "5rem"
+        },
+        externalServiceIcon: {
+            width: "30rem",
+            justifyContent: "center"
+        },
+        toolTipText: {
+            fontSize: "12rem",
+            color: Colors.blue
         }
     });
 
