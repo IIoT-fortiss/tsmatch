@@ -116,7 +116,9 @@ export class SensorEventHandler {
      */
     public static sensorDeletedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
         if (this.working == true) {
-            setTimeout(this.sensorDeletedEventHandler, 100, dbContext, sensor);
+            setTimeout(() => {
+                this.sensorDeletedEventHandler(communicationManager, eventId, dbContext, sensor);
+            }, 100);
             return;
         }
 
