@@ -329,7 +329,6 @@ class Describe extends React.Component {
             }
         });
 
-        console.log("requestId: ", requestId);
         store.dispatch({type: "REMOVE_REQUEST_FROM_RESPONSE", requestId: requestId});
         store.dispatch({
             type: "REMOVE_REQUEST",
@@ -759,6 +758,9 @@ class Describe extends React.Component {
                                                 {monitoredAspect.isExternal ? (
                                                     <View style={styles.externalServiceIcon}>
                                                         <Tooltip
+                                                            withPointer={true}
+                                                            pointerColor={Colors.blue}
+                                                            containerStyle={styles.tooltipContainer}
                                                             skipAndroidStatusBar={true}
                                                             withOverlay={false}
                                                             backgroundColor={Colors.light_blue}
@@ -1019,6 +1021,12 @@ let
         toolTipText: {
             fontSize: "12rem",
             color: Colors.blue
+        },
+        tooltipContainer: {
+            borderWidth: "1rem",
+            borderColor: Colors.blue,
+            width: "150rem",
+            height: "40rem"
         }
     });
 
