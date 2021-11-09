@@ -26,6 +26,7 @@ const request = (state = initialState, action) => {
                     state.requestList.splice(state.requestList.indexOf(request), 1);
                 }
             });
+
             break;
         case 'REMOVE_ALL_REQUESTS':
             state.requestList = [];

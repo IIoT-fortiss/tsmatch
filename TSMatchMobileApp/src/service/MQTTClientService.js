@@ -242,9 +242,8 @@ export default class MQTTClientService {
             case Constants.constants.OBSERVATION_REQUEST_TOPIC:
                 if (!payload.hasOwnProperty("isExternal")) {
                     payload.isExternal = true;
+                    store.dispatch({type: "ADD_REQUEST", request: payload});
                 }
-
-                store.dispatch({type: "ADD_REQUEST", request: payload});
         }
     }
 

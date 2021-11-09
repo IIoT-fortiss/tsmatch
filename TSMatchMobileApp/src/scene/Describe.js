@@ -59,7 +59,7 @@ class Describe extends React.Component {
                 {value: "EnvironmentMonitoringService.owl", label: "EnvironmentMonitoringService.owl"},
                 {value: "MonitoringEnvironmentService_wsdl2.xml", label: "MonitoringEnvironmentService_wsdl2.xml"},
             ],
-            serviceRequestHost: "192.168.0.103",
+            serviceRequestHost: "10.0.33.39",
             serviceRequestPort: "8000",
         };
 
@@ -329,6 +329,7 @@ class Describe extends React.Component {
             }
         });
 
+        console.log("requestId: ", requestId);
         store.dispatch({type: "REMOVE_REQUEST_FROM_RESPONSE", requestId: requestId});
         store.dispatch({
             type: "REMOVE_REQUEST",
