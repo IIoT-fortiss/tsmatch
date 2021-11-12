@@ -4,8 +4,6 @@
  * @version 1.2
  * Service request's response related operations on react-redux storage
  */
-import store from "../config/store";
-import reducers from "./index";
 
 const initialState = {
     responseList: []

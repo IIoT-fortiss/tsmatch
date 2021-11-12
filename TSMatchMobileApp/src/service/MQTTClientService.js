@@ -61,7 +61,7 @@ export default class MQTTClientService {
             MQTTClientService.onMQTTLost(res);
         };
         this.mqtt.onFailure = (res) => {
-            MQTTClientService.onMQTTLost(res);
+            MQTTClientService.onMQTTFailure(res);
         }
         this.mqtt.onMessageArrived = (message) => {
             MQTTClientService.onMQTTMessageArrived(message);
@@ -86,8 +86,8 @@ export default class MQTTClientService {
     /**
      * Failed while connecting to a broker or disconnected with a failure
      */
-    static onMQTTFailure = () => {
-        MQTTClientService.onMQTTLost()
+    static onMQTTFailure = (res) => {
+        MQTTClientService.onMQTTLost(res);
     }
 
     /**

@@ -61,6 +61,8 @@ class Describe extends React.Component {
             ],
             serviceRequestHost: "10.0.33.39",
             serviceRequestPort: "8000",
+            username: "iiotlabadmin",
+            password: "iiotlabadmin"
         };
 
         // type of the aspects that can be monitored
@@ -724,6 +726,21 @@ class Describe extends React.Component {
                                            value={this.state.serviceRequestPort}
                                            onChange={(event) => this.setState({serviceRequestPort: event.nativeEvent.text})}/>
                             </View>
+                            <View style={styles.horizontalLayout}>
+                                <Text
+                                    style={styles.serviceRequestLinkText}>{this.props.messages.username + ": "}</Text>
+                                <TextInput style={styles.serviceRequestTextInput}
+                                           value={this.state.username}
+                                           onChange={(event) => this.setState({username: event.nativeEvent.text})}/>
+                            </View>
+                            <View style={styles.horizontalLayout}>
+                                <Text
+                                    style={styles.serviceRequestLinkText}>{this.props.messages.password + ": "}</Text>
+                                <TextInput style={styles.serviceRequestTextInput}
+                                           secureTextEntry={true}
+                                           value={this.state.password}
+                                           onChange={(event) => this.setState({password: event.nativeEvent.text})}/>
+                            </View>
                         </View>
                     </View> : <View/>}
                     <TouchableOpacity
@@ -985,7 +1002,7 @@ let
         requestByURLFileNameContainer: {
             flexDirection: "column",
             backgroundColor: Colors.light_blue,
-            height: "170rem",
+            height: "260rem",
             margin: "10rem",
             padding: "5rem",
             borderRadius: "5rem",
