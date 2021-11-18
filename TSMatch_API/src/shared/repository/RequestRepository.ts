@@ -38,7 +38,7 @@ export class RequestRepository {
     static deleteRequest(dbContext: DbContext, requestId) {
         return dbContext.callExtension("runQuery",
             `match (t)-[rel]-(r:Request {objectId: $objectId})
-            delete rel`, {
+            delete rel,r`, {
                 objectId: requestId
             });
     }
