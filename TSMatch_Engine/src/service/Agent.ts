@@ -13,7 +13,7 @@ import {serviceConfig} from "../shared/config";
 
 import {agentInfo} from "./agent.info";
 import {FeatureOfInterestController} from "./FeatureOfInterestController";
-import {SensorController} from "./SensorThings";
+import {SensorController} from "./SensorController";
 import {TaskController} from "./TaskController";
 import {BaseRepository} from "../shared/repository/BaseRepository";
 

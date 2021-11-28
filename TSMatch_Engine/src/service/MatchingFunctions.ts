@@ -12,7 +12,7 @@ import {TaxonomyRepository} from "../shared/repository/TaxonomyRepository";
 import {DbContext} from "@coaty/core/db";
 
 // grouping based on the functionality required by the service request e.g. temperature, pressure ...
-export function matchBasedOnTFidF(taxonomyNode, deviceDescriptionList: any[]) {
+export function matchBasedOnStringSimilarity(taxonomyNode, deviceDescriptionList: any[]) {
     const results = [];
 
     for (const deviceDescription of deviceDescriptionList) {
@@ -25,6 +25,7 @@ export function matchBasedOnTFidF(taxonomyNode, deviceDescriptionList: any[]) {
 
 /**
  * find the respective measurement type of a service request in our taxonomy
+ * using tf-idf method
  * @param serviceDescription
  * @param dbContext
  */
@@ -60,17 +61,3 @@ export function findMeasurementType(serviceDescription, dbContext: DbContext) {
     });
 }
 
-/**
- * Match service requests with devices based on string similarity (not used currently)
- * @param serviceDescription
- * @param deviceDescription
- */
-export function matchBasedOnStringSimilarity(serviceDescription, deviceDescription: any[]) {
-    const results = [];
-    for (const deviceDescript of deviceDescription) {
-        if (stringSimilarity.compareTwoStrings(serviceDescription.FeatureOfInterest[0], deviceDescript.observedProperty_name) > 0.8) {
-            results.push(deviceDescript);
-        }
-    }
-    return results;
-}

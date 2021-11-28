@@ -70,7 +70,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                     // find the respective measurement type of a given service request
                     matching.findMeasurementType(serviceDescription, this.dbContext).then(measurementType => {
                         // match service requests with sensors based on tf-idf scores
-                        let matchingResultList = matching.matchBasedOnTFidF(measurementType, groupedSensorList);
+                        let matchingResultList = matching.matchBasedOnStringSimilarity(measurementType, groupedSensorList);
                         let grouping = _.groupBy(matchingResultList, function (group) {
                             // group sensors by location
                             switch (serviceDescription.Location) {
