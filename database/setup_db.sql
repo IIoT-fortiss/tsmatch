@@ -1,2 +1,0 @@
-CREATE USER test_user WITH ENCRYPTED PASSWORD 'test_user_pwd';
-GRANT ALL PRIVILEGES ON DATABASE test_db TO test_user;
