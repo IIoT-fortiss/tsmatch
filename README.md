@@ -1,4 +1,4 @@
-# Demonstrator2 implementation for EFPF pilots
+# Demonstrator2 implementation
 
 In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses on data exchange between IIoT devices and IoT services using data mapping based on service requirements. This achieved via TSMatch component and TSMatch Application.
 
@@ -7,11 +7,11 @@ In demonstrator 2, entitled "Decentralized Data Exchange", the scenario focuses 
 Use the package manager [npm](https://www.npmjs.com/) for the installation of modules and packages
 
 ### database
-Database uses latest [Postgres image](https://hub.docker.com/_/postgres). Run the container automatically with the provided script:
+Database uses latest [Neo4j image](https://hub.docker.com/_/neo4j). Run the container automatically with the provided script:
 ```bash
-cd database
-chmod +x start_database.sh
-./start_database.sh
+cd graphdb
+chmod +x start_graphdb.sh
+./start_graphdb.sh
 ```
 
 ### broker
@@ -25,16 +25,36 @@ chmod +x start_broker.sh
 ### sensor
 Run with NPM:
 ```bash
-cd Thing_Temp
+cd thing
 npm install
 npm run build
 npm start 
 ```
 Run with provided docker container runner script:
 ```bash
-cd Thing_Temp
+cd thing
 chmod +x start_sensor.sh
 ./start_sensor.sh
+```
+
+### robot
+The current robot (mobile IoT thing) implementation has 2 use cases; i) rotation around the demonstrator stand; ii) 
+going back and forth on the demonstrator stand based on a map of the stand. Both implementations are rule-based and overall
+the robot implementation is still work-in-progress.
+
+In order to run the robot;
+- First, connect to the NUC device where [roscore](http://wiki.ros.org/roscore) is installed and run the roscore by simply running `roscore`
+command on the terminal.
+- Second, connect to the RPI device that is placed on the robot and run the following command to launch the robot `roslaunch turtlebot3_bringup turtlebot3_robot.launch`.
+- After that, place the robot in the middle of the demonstrator stand, go into the source directory of the robot code and run one of the following python scripts:
+
+```
+cd ./robot/src/
+# run only one of the following python scripts
+# moves robot around the demonstrator stand
+python3 move_to_sides.py
+# moves robot back and forth based on a map of the demonstrator stand
+python3 send_goal.py
 ```
 
 ### TSMatch API
