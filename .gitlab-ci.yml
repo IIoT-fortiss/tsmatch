@@ -40,12 +40,12 @@ build_docker:
   script:
     - docker build -t $CI_REGISTRY_IMAGE/tsmatch-api:latest -f ./TSMatch_API/Dockerfile ./TSMatch_API
     - docker build -t $CI_REGISTRY_IMAGE/tsmatch-engine:latest -f ./TSMatch_Engine/Dockerfile ./TSMatch_Engine
-    - docker build -t $CI_REGISTRY_IMAGE/database:latest -f ./database/Dockerfile ./database
+    - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
     - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
     - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/Dockerfile ./thing
     - docker push $CI_REGISTRY_IMAGE/tsmatch-api:latest
     - docker push $CI_REGISTRY_IMAGE/tsmatch-engine:latest
-    - docker push $CI_REGISTRY_IMAGE/database:latest
+    - docker push $CI_REGISTRY_IMAGE/graphdb:latest
     - docker push $CI_REGISTRY_IMAGE/broker:latest
     - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
 
