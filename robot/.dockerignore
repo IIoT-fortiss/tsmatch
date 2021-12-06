@@ -1,6 +1,0 @@
-node_modules
-npm-debug.log
-Dockerfile
-package-lock.json
-start_sensor.sh
-.editorconfig

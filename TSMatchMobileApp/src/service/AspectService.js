@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file contains some common utilities of measurement aspects
  */
 
@@ -13,15 +13,19 @@ import store from "../config/store";
 export default class AspectService {
     /**
      * Find a response object from the given list by it's id
-     * @param responseId
+     * @param requestId
      * @param responseList
      * @returns {null}
      */
-    static findResponseById(responseId, responseList) {
+    static findResponseByRequestId(requestId, responseList) {
         let searchedResponse = null;
         responseList.forEach((response) => {
-            if (response.parentObject === responseId) {
-                searchedResponse = response;
+            if (response && response.grouping) {
+                Object.keys(response.grouping).forEach(key => {
+                    if (key === requestId) {
+                        searchedResponse = response;
+                    }
+                });
             }
         })
 
@@ -48,16 +52,28 @@ export default class AspectService {
     /**
      * Extract response from the given payload and store it in react redux
      * @param payload
+     * @param requestList
      */
-    static storeResponse(payload) {
-        let responseList = store.getState().response.responseList;
-        for (let i = 0; i < responseList.length; i++) {
-            if (responseList[i].parentObject === payload.parentObject) {
-                return;
-            }
+    static storeResponse(payload, requestList) {
+        if (Object.keys(payload).length === 0) {
+            console.log("Empty response arrived: ", payload);
+            return;
         }
 
-        store.dispatch({type: "ADD_RESPONSE", response: payload})
-        console.log("Response arrived:", JSON.stringify(payload));
+        if (payload.grouping) {
+            for (let request of requestList) {
+                if (Object.keys(payload.grouping).includes(request.uuid)) {
+                    store.dispatch({type: "ADD_RESPONSE", response: payload})
+                    console.log("Response arrived:", JSON.stringify(payload));
+                }
+            }
+        } else if (payload.requestId) {
+            for (let request of requestList) {
+                if (payload.requestId === request.uuid) {
+                    store.dispatch({type: "ADD_RESPONSE", response: payload})
+                    console.log("Response arrived:", JSON.stringify(payload));
+                }
+            }
+        }
     }
 }

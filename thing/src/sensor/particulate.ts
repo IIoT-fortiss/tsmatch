@@ -1,6 +1,16 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.0
+ * Particle sensor description
+ */
+
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
 
+/**
+ * Describes the particulate sensor and runs the sensor driver to read observations
+ */
 export class NovaParticulateSensor {
     _value: number = 0;
 
@@ -8,6 +18,11 @@ export class NovaParticulateSensor {
         this._listenSensorData();
     }
 
+
+    /**
+     * describe the particulate sensor
+     * @param parentObjectId: IoT thing object ID
+     */
     public _getSensorConfig(parentObjectId: string) {
         const airQualitySensor: Sensor = {
             name: "Nova particulate sensor",
@@ -38,6 +53,11 @@ export class NovaParticulateSensor {
         return this._value;
     }
 
+    /**
+     * Run sensor driver to read observation data
+     * @returns sensor observation data
+     * @private
+     */
     private _listenSensorData() {
         const airQualitySensor = spawn("python3", [__dirname + "/../../driver/nova_particulate_sensor.py"]);
         airQualitySensor.stdout.on("data", (data) => {

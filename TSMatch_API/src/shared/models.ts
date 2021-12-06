@@ -1,11 +1,11 @@
 ﻿/**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * specifies the shared models used by the coaty container: the service request and the observation results
- * Uses coatyio Siemens AG. Licensed under the MIT License 
+ * Uses coatyio Siemens AG. Licensed under the MIT License
  */
-import { CoatyObject, Task } from "@coaty/core";
+import {CoatyObject, Task} from "@coaty/core";
 
 export const modelTypes = {
     OBJECT_TYPE_SERVICE_DESCRIPTION: "coaty.sensorthings.ServiceDescription",
@@ -24,6 +24,10 @@ export interface ServiceTaskRequest extends Task {
     threshold: any;
     Location: any;
     MQTTtopic: any;
+    domain: string;
+    domainDetail: string;
+    monitoringAspect: string;
+    monitoringAspectDetail: string;
 }
 
 export enum ServieTaskRequestPriority {

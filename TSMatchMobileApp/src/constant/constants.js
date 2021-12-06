@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Constant parameters of the app
  */
 
@@ -26,7 +26,7 @@ export default class Constants {
         DISCOVERY_ALL_TOPIC: "INNOVINT/HAMBURG_FACTORY1/REQUEST_DISCOVERY_ALL",
         DISCOVERY_ALL_RESPONSE_TOPIC: "INNOVINT/DISCOVERY_ALL/NDATA/TSMATCH_INNOVINT_1",
         CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
-        version: "1.1.0"
+        version: "1.2.0"
     };
 
     /**

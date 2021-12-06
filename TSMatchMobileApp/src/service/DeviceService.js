@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Includes device/sensor related common operations
  */
 
@@ -43,9 +43,10 @@ export default class DeviceService {
      */
     static getLocationTextFromDeviceDefinition(device) {
         let locationString = "";
-        Object.keys(device.location).map((key) => {
-            locationString += key + ": " + device.location[key] + " ";
-        })
+
+        locationString += "Building: " + device.location.building.name + ": " + device.location.building.address;
+        locationString += "\nFloor: " + device.location.floor;
+        locationString += "\nRoom: " + device.location.room;
 
         return locationString;
     }
@@ -66,12 +67,12 @@ export default class DeviceService {
         // store device in react redux
         const device = {
             name: payload.sensor.name,
-            thing: payload.sensor.thing.name,
-            location: payload.location.metadata,
-            unit: payload.sensor.unitOfMeasurement.name,
+            thing: payload.sensor.thing_name,
+            location: payload.location,
+            unit: payload.sensor.unitOfMeasurement_name,
             description: payload.sensor.description,
             objectId: payload.sensor.objectId,
-            parentObjectId: payload.sensor.thing.objectId
+            parentObjectId: payload.sensor.thing_objectId
         };
 
         store.dispatch({type: "ADD_DEVICE", device: device});

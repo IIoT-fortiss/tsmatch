@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Includes observation object related operations
  */
 
@@ -14,10 +14,14 @@ export default class ObservationService {
      * @param observation
      */
     static getLocationTextFromObservation(observation) {
-        let locationString = "";
-        Object.keys(observation.location).map((key) => {
-            locationString += " " + key + ": " + observation.location[key]
-        })
+        let locationString = "Building Name: " + observation.location.building.name + " ";
+        locationString += "Building address: " + observation.location.building.address + " ";
+        if (observation.location.floor) {
+            locationString += "Floor: " + observation.location.floor + " ";
+        }
+        if (observation.location.room) {
+            locationString += "Room: " + observation.location.room;
+        }
 
         return locationString;
     }

@@ -6,7 +6,7 @@
         "build": "gulp build",
         "lint": "gulp lint",
         "lint:fix": "gulp lint:fix",
-        "service": "node -r dotenv/config dist/service/agent.js"
+        "service": "node -r dotenv/config dist/service/Agent.js"
     },
     "readme": "README.md",
     "author": "bnouhanna",
@@ -21,7 +21,9 @@
         "mqtt": "^4.2.1",
         "pg": "^7.18.2",
         "prompts": "^2.3.2",
-        "rxjs": "^6.5.4"
+        "rxjs": "^6.5.4",
+        "neo4j-driver": "^4.3.1",
+        "js-yaml": "^4.1.0"
     },
     "devDependencies": {
         "@types/node": "^13.9.0",

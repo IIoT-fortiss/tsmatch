@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Sensor observations related operations on react-redux storage
  */
 
@@ -22,7 +22,7 @@ const observation = (state = initialState, action) => {
             break;
         case 'REMOVE_OBSERVATION':
             state.observationList.forEach(function (observation) {
-                if (observation.objectId === action.observation.objectId) {
+                if (observation.objectId === action.objectId) {
                     state.observationList.splice(state.observationList.indexOf(observation), 1);
                 }
             });

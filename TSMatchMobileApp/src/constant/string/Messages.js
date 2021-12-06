@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file includes all the UI text in different languages
  */
 
@@ -60,9 +60,11 @@ const Messages = {
         everyDay: "Every day",
         everyWeek: "Every week",
         externalEndPoint: "External End-point",
+        externalServiceRequest: "External service request",
         eyeMovement: "Eye Movement",
         fat: "Fat",
         facility: "Facility",
+        fileName: "File Name",
         fillAllPlacesError: "Please fill all the input fields!",
         flow: "Flow",
         fullAppTitle: "Things To Service Matching",
@@ -94,6 +96,7 @@ const Messages = {
         irrigation: "Irrigation",
         isMonitored: "is monitored using",
         isNotMonitored: "is not possible to monitor due to",
+        invalidURL: "URL address is invalid!",
         jointTorque: "Joint Torque",
         layout: "Layout",
         level: "Level",
@@ -114,12 +117,15 @@ const Messages = {
         moisture: "Moisture",
         monitoredAspects: "List of monitored aspects",
         monitoredAspectListItem: "$ aspect $ with $ $ threshold.",
+        monitoringAspectSentence: "I am interested in monitoring $, and more specifically $.",
         motion: "Motion",
         movement: "Movement",
         muscleMass: "Muscle Mass",
+        nonMatchedLocations: "Grouping is not possible for following locations: ",
         notConnectedToBroker: "Client is not connected to broker! Try again later or restart the app.",
         numberOfPeople: "Number of People",
         nursingHomes: "Nursing Homes",
+        ok: "Ok",
         objects: "Objects",
         occupancy: "Occupancy",
         offices: "Offices",
@@ -127,12 +133,12 @@ const Messages = {
         or: "Or",
         orientation: "Orientation",
         oxygen: "Oxygen",
+        password: "Password",
         perBuilding: "Per building",
         perDevice: "Per device",
         perFloor: "Per floor",
         perRoom: "Per room",
         person: "Person",
-        monitoringAspectSentence: "I am interested in monitoring $, and more specifically $.",
         ph: "pH",
         places: "Places",
         plant: "Plant",
@@ -144,6 +150,7 @@ const Messages = {
         proximity: "Proximity",
         publicBuilding: "Public Building",
         radiation: "Radiation",
+        requestByUrl: "Request by URL",
         respiratoryFlow: "Respiratory Flow",
         retail: "Retail",
         rotation: "Rotation",
@@ -151,6 +158,8 @@ const Messages = {
         search: "Search",
         searchBarPlaceHolder: "Search device...",
         selectAspect: "Select an aspect",
+        serviceRequestHost: "Service Request Host",
+        serviceRequestPort: "Service Request Port",
         settings: "Settings",
         settingsSavedSuccessfully: "Settings are successfully saved!",
         setup: "Set-up",
@@ -176,6 +185,7 @@ const Messages = {
         updateSchedule: "Update Schedule",
         upload: "Upload",
         uploadNewAspect: "Upload your description",
+        username: "Username",
         velocity: "Velocity",
         vibration: "Vibration",
         viscosity: "Viscosity",

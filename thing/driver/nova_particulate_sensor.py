@@ -1,3 +1,12 @@
+"""
+Copyright (C) 2021 fortiss GmbH
+@author Erkan Karabulut – karabulut@fortiss.org
+@version 1.0
+A sensor driver that reads data from nova particulate sensor
+"""
+
+# source: https://www.raspberrypi.org/app/uploads/2019/07/carbon.png
+
 import serial
 import time
 import sys

@@ -1,3 +1,12 @@
+"""
+Copyright (C) 2021 fortiss GmbH
+@author Erkan Karabulut – karabulut@fortiss.org
+@version 1.0
+A sensor driver that reads data from Grove air quality sensor
+"""
+
+# source: https://wiki.seeedstudio.com/Grove-Air_Quality_Sensor_v1.3/
+
 import time, sys, math
 from grove.adc import ADC
 

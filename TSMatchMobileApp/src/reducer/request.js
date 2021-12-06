@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * Service request related operations on react-redux storage
  */
 
@@ -22,11 +22,14 @@ const request = (state = initialState, action) => {
             break;
         case 'REMOVE_REQUEST':
             state.requestList.forEach(function (request) {
-                if (request["uuid"][0] === action.requestId) {
+                if (JSON.stringify(request) === JSON.stringify(action.request)) {
                     state.requestList.splice(state.requestList.indexOf(request), 1);
                 }
             });
+
             break;
+        case 'REMOVE_ALL_REQUESTS':
+            state.requestList = [];
     }
 
     return {requestList: state.requestList};

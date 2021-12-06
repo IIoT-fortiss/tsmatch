@@ -1,5 +1,16 @@
+/**
+ * Copyright (C) 2021 fortiss GmbH
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+ * @version 1.0
+ * Describes the temperature sensor
+ */
+
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 
+/**
+ * Describes the temperature sensor
+ * @param parentObjectId: IoT thing object ID
+ */
 export default function getTemperatureSensorConfig(parentObjectId: string) {
     const temperatureSensor: Sensor = {
         name: "Temperature Sensor",

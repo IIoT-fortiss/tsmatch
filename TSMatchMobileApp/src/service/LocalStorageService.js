@@ -1,12 +1,12 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file contains the functions that interacts with local storage of the device
  */
 
 import store from "../config/store";
-import AsyncStorage from "@react-native-community/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import MQTTClientService from "./MQTTClientService";
 import Constants from "../constant/constants";
 

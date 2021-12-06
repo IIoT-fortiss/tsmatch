@@ -1,14 +1,13 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
  * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
- * @version 1.0
+ * @version 1.1
  * the config file for the coaty conatiner specifies the broker URL and initializes the DB
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
 import { AgentInfo, Configuration} from "@coaty/core";
 import { NodeUtils } from "@coaty/core/runtime-node";
-import { Db } from "./db";
 
 
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL}`);
@@ -39,14 +38,15 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
             shouldAutoStart: true,
         },
         databases: {
-            db: {
-                adapter: "PostgresAdapter",
-                connectionString: Db.getConnectionString(),
-            },
-            admindb: {
-                adapter: "PostgresAdapter",
-                connectionString: Db.getAdminConnectionString(),
-            },
+            neo4j: {
+                adapter: "Neo4jAdapter",
+                connectionString: `bolt://${process.env.NEO4J_HOST}:${process.env.NEO4J_PORT}`,
+                connectionOptions: {
+                    NEO4J_USERNAME: process.env.NEO4J_USERNAME,
+                    NEO4J_PASSWORD: process.env.NEO4J_PASSWORD,
+                    NEO4J_DATABASE: process.env.NEO4J_DATABASE,
+                }
+            }
         },
     };
 }

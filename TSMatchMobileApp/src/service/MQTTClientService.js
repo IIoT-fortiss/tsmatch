@@ -1,18 +1,17 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file includes MQTT broker interactions
  */
 
 import init from 'react_native_mqtt';
 import uuid from 'react-native-uuid';
-import AsyncStorage from "@react-native-community/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "../constant/constants";
 import store from '../config/store'
 import PushNotification from "react-native-push-notification";
 import DeviceService from "./DeviceService";
-import ObservationService from "./ObservationService";
 import AspectService from "./AspectService";
 
 init({
@@ -36,8 +35,8 @@ const defaultConnectOptions = {
  */
 export default class MQTTClientService {
     static mqtt = null;
-    static QOS = 2; // exactly once
-    static RETAIN = true;
+    static QOS = 2;
+    static RETAIN = false;
 
     /**
      * Connect to the mqtt broker
@@ -59,10 +58,10 @@ export default class MQTTClientService {
 
         this.mqtt = new Paho.MQTT.Client(host, port, clientID);
         this.mqtt.onConnectionLost = (res) => {
-            MQTTClientService.onMQTTLost();
+            MQTTClientService.onMQTTLost(res);
         };
         this.mqtt.onFailure = (res) => {
-            MQTTClientService.onMQTTLost();
+            MQTTClientService.onMQTTFailure(res);
         }
         this.mqtt.onMessageArrived = (message) => {
             MQTTClientService.onMQTTMessageArrived(message);
@@ -87,8 +86,8 @@ export default class MQTTClientService {
     /**
      * Failed while connecting to a broker or disconnected with a failure
      */
-    static onMQTTFailure = () => {
-        MQTTClientService.onMQTTLost()
+    static onMQTTFailure = (res) => {
+        MQTTClientService.onMQTTLost(res);
     }
 
     /**
@@ -162,24 +161,61 @@ export default class MQTTClientService {
                     let device = store.getState().device.deviceList[i];
                     if (device.parentObjectId === payload.objectId ||
                         device.objectId === payload.objectId) {
-                        console.log("Device de-advertised: ", device);
+                        console.log("Device de-advertised: ", device.name, " - ", device.objectId);
                         // remove device and all it's observation from react-redux
                         store.dispatch({type: "REMOVE_DEVICE", device: device});
                         store.dispatch({type: "REMOVE_OBSERVATION", objectId: device.objectId});
+
+                        store.getState().response.responseList.forEach(response => {
+                            Object.keys(response.grouping).forEach(requestId => {
+                                Object.keys(response.grouping[requestId]).forEach(aggregationId => {
+                                    response.grouping[requestId][aggregationId].forEach(sensorId => {
+                                        if (device.objectId === sensorId) {
+                                            store.dispatch({
+                                                type: 'REMOVE_SENSOR_FROM_RESPONSE',
+                                                response: response,
+                                                sensorId: sensorId
+                                            });
+
+                                            if (response.grouping[requestId][aggregationId].length === 0) {
+                                                delete response.grouping[requestId][aggregationId];
+                                                if (Object.keys(response.grouping[requestId]).length === 0) {
+                                                    delete response.grouping[requestId];
+                                                    if (Object.keys(response.grouping).length === 0) {
+                                                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    });
+                                });
+                            });
+                        });
                     }
                 }
                 break;
             case Constants.constants.RESPONSE_TOPIC:
                 // save response into react redux
-                AspectService.storeResponse(payload);
+                AspectService.storeResponse(payload, store.getState().request.requestList);
                 break;
             case Constants.constants.OBSERVATION_TOPIC:
                 // save observation into react redux
-                console.log("Observation arrived: ", payload);
+                let requestList = store.getState().request.requestList;
+                let requestExists = false;
+
+                for (let request of requestList) {
+                    if (request.uuid === payload.responseId) {
+                        requestExists = true;
+                        break;
+                    }
+                }
+
+                if (!requestExists) {
+                    return;
+                }
+
                 payload.results = Math.round(payload.results * 100) / 100;
                 store.dispatch({type: "ADD_OBSERVATION", observation: payload})
-
-                let requestList = store.getState().request.requestList;
 
                 requestList.forEach(request => {
                     // check if the observation value exceeds the previously set threshold
@@ -203,18 +239,23 @@ export default class MQTTClientService {
             case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
                 DeviceService.storeDevice(payload);
                 break;
+            case Constants.constants.OBSERVATION_REQUEST_TOPIC:
+                if (!payload.hasOwnProperty("isExternal")) {
+                    payload.isExternal = true;
+                    store.dispatch({type: "ADD_REQUEST", request: payload});
+                }
         }
     }
 
     /**
      * Runs when a broker connection is lost with a failure
      */
-    static onMQTTLost() {
+    static onMQTTLost(res) {
         if (this.mqtt !== null && this.mqtt.isConnected()) {
             return;
         }
 
-        console.log('Connection to a broker is lost!');
+        console.log('Connection to a broker is lost: ', JSON.stringify(res));
         console.log('Trying to reconnect in 10 seconds ...');
         this.connectionTimer = setTimeout(() => {
             MQTTClientService.connect();
@@ -232,6 +273,7 @@ export default class MQTTClientService {
         this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
         this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
         this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
+        this.subscribeChannel(Constants.constants.OBSERVATION_REQUEST_TOPIC);
         this.send(Constants.constants.DISCOVERY_ALL_TOPIC, "{}");
     }
 }

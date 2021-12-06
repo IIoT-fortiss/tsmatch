@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file includes service request result page's UI and logic parts
  */
 
@@ -27,26 +27,66 @@ class AspectInsertResult extends React.Component {
         this.state = {};
     }
 
-    componentDidMount() {
-
-    }
-
     render() {
         // Result of the describe request is sent from the previous describe page
         const params = this.props.route.params;
 
         // Create a list containing describe request results
-        const list = [];
-        if (params.aspectInsertResult) {
-            // create indentation
-            list.push(params.type + " " + this.props.messages.isMonitored);
-            list.push("\t" + params.function);
-            for (let sensor in params.sensors) {
-                list.push("\t\t" + params.sensors[sensor]);
+        let responseView = [];
+        let incrementalResultKey = 1;
+        if (params.resultList) {
+            for (let result of params.resultList) {
+                let monitoredAspect = [];
+                let nonMatchedLocation = [];
+                if (result.aspectInsertResult) {
+                    // create indentation
+                    monitoredAspect.push(result.type + " " + this.props.messages.isMonitored);
+                    monitoredAspect.push("\t" + result.function);
+                    for (let sensor in result.sensors) {
+                        monitoredAspect.push("\t\t" + result.sensors[sensor]);
+                    }
+                } else {
+                    monitoredAspect.push(result.type + " " + this.props.messages.isNotMonitored);
+                    monitoredAspect.push("\t" + result.error);
+                }
+
+                if (result.nonMatchedLocations && result.nonMatchedLocations.length > 0) {
+                    nonMatchedLocation.push(this.props.messages.nonMatchedLocations);
+                    result.nonMatchedLocations.forEach(location => {
+                        let locationText = "\t" + location.building.name + ": " + location.building.address + ", Floor: " +
+                            location.floor + ", Room: " + location.room;
+                        nonMatchedLocation.push(locationText);
+                    });
+                }
+
+                responseView.push(
+                    <View key={incrementalResultKey}>
+                        <Text style={styles.successfulAspectMonitoring}>
+                            {result.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
+                                this.props.messages.unSuccessfulAspectMonitoring}
+                        </Text>
+                        <FlatList data={monitoredAspect}
+                                  keyExtractor={(item, index) => index.toString()}
+                                  renderItem={({item, index}) => (
+                                      <View style={styles.listView}>
+                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                              {item}
+                                          </Text>
+                                      </View>)}/>
+
+                        <FlatList data={nonMatchedLocation}
+                                  keyExtractor={(item, index) => index.toString()}
+                                  renderItem={({item, index}) => (
+                                      <View style={styles.listView}>
+                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                              {item}
+                                          </Text>
+                                      </View>)}/>
+                    </View>
+                )
+
+                incrementalResultKey++;
             }
-        } else {
-            list.push(params.type + " " + this.props.messages.isNotMonitored);
-            list.push("\t" + params.error);
         }
 
         return (
@@ -54,25 +94,14 @@ class AspectInsertResult extends React.Component {
                 <Text style={styles.describe}>
                     {this.props.messages.describe}
                 </Text>
-                <Text style={styles.successfulAspectMonitoring}>
-                    {params.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
-                        this.props.messages.unSuccessfulAspectMonitoring}
-                </Text>
-                <FlatList data={list}
-                          keyExtractor={(item, index) => index.toString()}
-                          renderItem={({item, index}) => (
-                              <View style={styles.listView}>
-                                  <Text style={index === 0 ? styles.listHeader : styles.listContent}>
-                                      {item}
-                                  </Text>
-                              </View>)}/>
-                {/* if the service request's response negative, then put a "try again" button
-                which redirects users to describe page again */}
-                {!params.aspectInsertResult ?
+                <View style={styles.resultsView}>
+                    {responseView}
+                </View>
+                {
                     <TouchableOpacity style={styles.tryAgainButton}
                                       onPress={() => this.props.navigation.navigate('Describe')}>
-                        <Text style={styles.tryAgainButtonText}>{this.props.messages.tryAgain}</Text>
-                    </TouchableOpacity> : <TouchableOpacity/>
+                        <Text style={styles.tryAgainButtonText}>{this.props.messages.ok}</Text>
+                    </TouchableOpacity>
                 }
                 <View style={{flex: 7}}/>
                 <BottomNavigation navigation={this.props.navigation}/>
@@ -88,12 +117,14 @@ let styles = EStyleSheet.create({
         backgroundColor: "#FFF"
     },
     describe: {
-        flex: 1,
         textAlign: 'center',
         margin: '10rem',
         fontSize: '40rem',
         fontWeight: 'bold',
         color: Colors.blue
+    },
+    resultsView: {
+        marginTop: "10rem"
     },
     successfulAspectMonitoring: {
         flex: 0.5,
@@ -113,7 +144,6 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     listView: {
-        flex: 1,
         marginHorizontal: "15rem",
         borderWidth: "1rem",
         borderColor: Colors.blue,
@@ -121,7 +151,6 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     tryAgainButton: {
-        flex: 0.5,
         borderWidth: "1rem",
         borderRadius: "5rem",
         borderColor: Colors.blue,
@@ -131,7 +160,8 @@ let styles = EStyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         alignSelf: "flex-end",
-        marginRight: "15rem"
+        marginRight: "15rem",
+        marginTop: "30rem"
     },
     tryAgainButtonText: {
         color: Colors.blue,

@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.1
+ * @version 1.2
  * This file contains UI and business logic of "Updates" page, which includes graphs of observations
  */
 
@@ -81,9 +81,9 @@ class Updates extends React.Component {
                 ));
 
                 // create an object for the observation list that can be visualized
-                let response = AspectService.findResponseById(observationList[0].responseId, this.props.responseList);
-                if (response != null) {
-                    let graphTitle = response.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
+                let request = AspectService.findRequestById(observationList[0].responseId, this.props.requestList);
+                if (request) {
+                    let graphTitle = request.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
                     newObservationList.push({
                         "title": graphTitle,
                         "values": observationValues
@@ -91,7 +91,6 @@ class Updates extends React.Component {
                 }
             });
         });
-
         this.setState({observationList: newObservationList});
     }
 
@@ -136,7 +135,7 @@ class Updates extends React.Component {
                 <Text style={styles.pageDescription}>
                     {this.props.messages.getUpdatesDefinition}
                 </Text>
-                <ScrollView>
+                <ScrollView style={styles.graphViewContainer}>
                     {renderList}
                 </ScrollView>
                 <View style={{flex: 1}}/>
@@ -184,6 +183,9 @@ let styles = EStyleSheet.create({
     lineChart: {
         flex: 1,
         marginLeft: "15rem"
+    },
+    graphViewContainer: {
+        marginVertical: "20rem"
     }
 });
 
@@ -192,7 +194,8 @@ const mapStateToProps = (state) => ({
     messages: state.language.messages,
     observationList: state.observation.observationList,
     deviceList: state.device.deviceList,
-    responseList: state.response.responseList
+    responseList: state.response.responseList,
+    requestList: state.request.requestList
 });
 
 const mapDispatchToProps = {};
