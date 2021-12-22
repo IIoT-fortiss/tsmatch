@@ -17,8 +17,7 @@ export class GroupingRepository {
      */
     public static getNonProcessedGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {isProcessed: false})<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]->
-            (r2:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,s,rel,r2.name,f.name,b.name,b.address`);
+            `match (r:Request {isProcessed: false})<-[rel:USED_BY]-(s:Sensor) return r,s,rel`);
     }
 
     /**
@@ -32,17 +31,24 @@ export class GroupingRepository {
     }
 
     /**
-     * Mark a given request as processed by the tsmatch engine
+     * Get all the groupings that are processed by the tsmatch engine but a response isn't sent to the user for that grouping
      * @param dbContext
-     * @param requestObjectId
-     * @param sensorObjectId
      */
-    public static markRequestAsProcessed(dbContext: DbContext, requestObjectId: string, sensorObjectId: string) {
+    public static getNotSentSuccessfulGroupings(dbContext: DbContext) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {objectId: $requestObjectId, isProcessed: true})<-[rel:USED_BY]-(s:Sensor {objectId: $sensorObjectId}) return r,s,rel`, {
-                requestObjectId: requestObjectId,
-                sensorObjectId: sensorObjectId
-            });
+            `match (r:Request {responseSent: false, isProcessed: true})<-[rel:USED_BY]-(s:Sensor)<-[:HAD_MEMBER]-(t:Thing)-[:AT_LOCATION]
+            ->(room:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,s,rel,room,f,b`);
+    }
+
+    /**
+     * Get all the unsuccessful groupings that are not yet sent to the user
+     * @param dbContext
+     */
+    public static getNotSentUnsuccessfulGroupings(dbContext: DbContext) {
+        return dbContext.callExtension("runQuery",
+            `match (r:Request {responseSent: false, isProcessed: true})
+            where not (r)<-[:USED_BY]-(:Sensor)
+            return r`);
     }
 
     /**
@@ -50,12 +56,11 @@ export class GroupingRepository {
      * @param dbContext
      * @param requestObjectId
      */
-    public static markGroupingAsResponseSent(dbContext: DbContext, requestObjectId: string, sensorObjectId: string) {
+    public static markGroupingAsResponseSent(dbContext: DbContext, requestObjectId: string) {
         return dbContext.callExtension("runQuery",
-            `match (r:Request {objectId: $requestObjectId, responseSent: false})<-[rel:USED_BY]-(s:Sensor {objectId: $sensorObjectId})
+            `match (r:Request {objectId: $requestObjectId})
             set r.responseSent=true`, {
-                requestObjectId: requestObjectId,
-                sensorObjectId: sensorObjectId
+                requestObjectId: requestObjectId
             });
     }
 }

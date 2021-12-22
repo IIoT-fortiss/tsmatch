@@ -55,17 +55,28 @@ export class LocationRepository {
             return buildingAddress, floorName, roomName, thing, sensor `);
     }
 
+
+
     /**
      * Get featureOfInterest(location) of a given iot thing
      * @param dbContext
-     * @param thingId
+     * @param thingObjectId
      */
-    static getFeatureOfInterest(dbContext: DbContext, thingId: string) {
+    static getFeatureOfInterest(dbContext: DbContext, thingObjectId: string) {
         return dbContext.callExtension("runQuery",
-            `match (t:Thing {objectId: $thingId})
+            `match (t:Thing {objectId: $thingObjectId})
             -[:AT_LOCATION]->(r:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building)
-            return t.objectId, r.name, f.name, b.name`, {
-                thingId: thingId
+            return r.name, f.name, b.name, b.address`, {
+                thingObjectId: thingObjectId
             });
+    }
+
+    /**
+     * get a list of all location nodes
+     * @param dbContext
+     */
+    static getAllLocationNodes(dbContext: DbContext) {
+        return dbContext.callExtension("runQuery",
+            `match (r:Room)-[:AT_LOCATION]->(f:Floor)-[:AT_LOCATION]->(b:Building) return r,f,b`);
     }
 }

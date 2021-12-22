@@ -15,7 +15,11 @@ import {agentInfo} from "./agent.info";
 import {FeatureOfInterestController} from "./FeatureOfInterestController";
 import {SensorController} from "./SensorController";
 import {TaskController} from "./TaskController";
+import {APITaskController} from "./APITaskController";
+import {APISensorController} from "./APISensorController";
 import {BaseRepository} from "../shared/repository/BaseRepository";
+import {RawController} from "./RawController";
+import {serviceConfigRaw} from "../shared/configRaw";
 
 
 const components: Components = {
@@ -23,8 +27,25 @@ const components: Components = {
         TaskController,
         SensorController,
         FeatureOfInterestController,
+        APITaskController,
+        APISensorController
     },
 };
+
+const componentsRaw: Components = {
+    controllers: {
+        RawController,
+    },
+};
+const configurationRaw: Configuration = mergeConfigurations(
+    serviceConfigRaw(),
+    {
+        controllers: {
+            RawController: {
+                requestGenerationInterval: 10000,
+            },
+        },
+    });
 
 const configuration: Configuration = mergeConfigurations(
     serviceConfig(agentInfo, "Service"),
@@ -63,6 +84,12 @@ const configuration: Configuration = mergeConfigurations(
                 shouldPersistObservedSnapshots: false,
                 shouldReplyToQueries: true,
             },
+            APITaskController: {
+                requestGenerationInterval: 10000,
+            },
+            APISensorController: {
+                requestGenerationInterval: 10000,
+            },
         },
     });
 
@@ -83,5 +110,21 @@ BaseRepository.initializeDatabase(configuration.databases)
 
         // Log broker connection state changes (online/offline) to the console.
         NodeUtils.logCommunicationState(container);
+        const containerRaw = Container.resolve(componentsRaw, configurationRaw);
+        NodeUtils.logCommunicationState(containerRaw);
+
+        const rawController = containerRaw.getController<RawController>("RawController");
+        const taskController = container.getController<APITaskController>("APITaskController");
+        const sensorController = container.getController<APISensorController>("APISensorController");
+
+        // register tsmatch api tasks
+        taskController.registerRaw(rawController.rawObservable);
+        taskController.unsubscribeRequestRaw(rawController.deleteRequestObservable);
+        sensorController.GetAllSensorsRaw(rawController.AllDiscoveredSensors);
+        rawController.registerResponse(taskController.responseObservable);
+        rawController.registerResults(taskController.resultsObservable);
+        rawController.registerSensorDiscovery(sensorController.sensorDiscoveryObservable);
+        rawController.registerSensorDeadvertize(sensorController.sensorDeadvertisedObservable);
+        rawController.registerAllSensorDiscovery(sensorController.allSensorDiscoveryObservable);
     })
     .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
