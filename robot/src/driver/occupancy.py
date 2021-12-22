@@ -62,19 +62,24 @@ def detect(image: Image) -> None:
 
     # Run object detection estimation using the model.
     detections = detector.detect(image)
+    person_count = 0
+    for detection in detections:
+        for category in detection.categories:
+            if category.label == "person":
+                person_count = person_count + 1
 
-    print(detections)
+    print(person_count)
     # Calculate the FPS
-    if counter % fps_avg_frame_count == 0:
-        end_time = time.time()
-        fps = fps_avg_frame_count / (end_time - start_time)
-        start_time = time.time()
+    # if counter % fps_avg_frame_count == 0:
+    #     end_time = time.time()
+    #     fps = fps_avg_frame_count / (end_time - start_time)
+    #     start_time = time.time()
 
     # Show the FPS
-    fps_text = 'FPS = {:.1f}'.format(fps)
-    text_location = (left_margin, row_size)
-    print(fps_text, text_location, cv2.FONT_HERSHEY_PLAIN,
-          font_size, text_color, font_thickness)
+    # fps_text = 'FPS = {:.1f}'.format(fps)
+    # text_location = (left_margin, row_size)
+    # cv2.putText(fps_text, text_location, cv2.FONT_HERSHEY_PLAIN,
+    #       font_size, text_color, font_thickness)
 
 
 def image_received(raw_compressed_image):
