@@ -58,7 +58,7 @@ export class Occupancy {
      * @private
      */
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/occupancy.py", "0"]);
+        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/occupancy/occupancy.py", "0"]);
         airQualitySensor.stdout.on("data", (data) => {
             this._value = parseFloat(Buffer.from(data).toString());
         });

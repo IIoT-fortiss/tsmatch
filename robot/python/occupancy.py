@@ -15,7 +15,6 @@ import time
 import cv2
 from object_detector import ObjectDetector
 from object_detector import ObjectDetectorOptions
-import utils
 
 import rospy
 import argparse
