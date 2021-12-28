@@ -125,7 +125,7 @@ class Describe extends React.Component {
     submit = async () => {
         let requestList = [];
         if (this.state.serviceRequestViaLink) {
-            if (!this.state.serviceRequestHost || !this.state.serviceRequestPort) {
+            if (this.state.serviceRequestHost == null || this.state.serviceRequestPort == null) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
             }
