@@ -6,14 +6,14 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { Configuration} from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
-// import * as fs from "fs";
-// const brokerURL = "mqtts://dataspine.efpf.linksmart.eu:8883";
-// const brokerURL = "mqtt://broker.hivemq.com:1883";
-// import * as path from "path";
+import {Configuration} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
+import * as fs from "fs";
+import * as path from "path";
+
+
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL_EXTERNAL}`);
-// const CERT = fs.readFileSync(path.resolve("./src/shared/cacert-2020-07-22.pem"));
+const CERT = fs.readFileSync(path.resolve("./src/shared/cacert-2021-10-26.pem"));
 
 if (!process.env.BROKER_URL_EXTERNAL) {
     NodeUtils.logError(new Error("Missing Broker URL"), "Environment variable BROKER_URL not specified.");
@@ -29,14 +29,14 @@ export function serviceConfigRaw(): Configuration {
     return {
         communication: {
             brokerUrl: process.env.BROKER_URL_EXTERNAL,
-            mqttClientOptions : {
+            mqttClientOptions: {
                 username: process.env.BROKER_USERNAME_EXTERNAL,
                 password: process.env.BROKER_PASSWORD_EXTERNAL,
                 // username: "for:bnouhanna@fortiss.org",
                 // password: "ARFiKh71xR5nTSQSPMnSS9BB",
-                // rejectUnauthorized: false,
-                // cert: CERT,
-                // protocol: "mqtts",
+                rejectUnauthorized: false,
+                cert: CERT,
+                protocol: "mqtts",
             },
             shouldAutoStart: true,
         },

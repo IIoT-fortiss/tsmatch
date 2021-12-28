@@ -73,7 +73,7 @@ export class APISensorController extends ThingSensorObservationObserverControlle
                 // advertise the sensor and it's location
                 const payload = {sensor, location};
                 this.communicationManager
-                    .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(payload));
+                    .publishRaw(process.env.TOPIC_DISCOVERY, JSON.stringify(payload));
                 this.observeSensors();
             } else {
                 this.sensorQueue.push(sensor);

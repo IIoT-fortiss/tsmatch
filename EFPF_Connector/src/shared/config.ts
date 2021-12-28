@@ -6,8 +6,8 @@
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
-import { AgentInfo, Configuration} from "@coaty/core";
-import { NodeUtils } from "@coaty/core/runtime-node";
+import {AgentInfo, Configuration} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
 
 
 NodeUtils.logInfo(`BROKER_URL=${process.env.BROKER_URL}`);
@@ -26,27 +26,16 @@ export function serviceConfig(agentInfo: AgentInfo, agentName: string): Configur
     return {
         common: {
             agentInfo,
-            agentIdentity: { name: agentName },
+            agentIdentity: {name: agentName},
         },
         communication: {
             brokerUrl: process.env.BROKER_URL,
-            mqttClientOptions : {
+            mqttClientOptions: {
                 username: process.env.BROKER_USERNAME,
                 password: process.env.BROKER_PASSWORD,
             },
             namespace: "coaty.demonstrator2",
             shouldAutoStart: true,
-        },
-        databases: {
-            neo4j: {
-                adapter: "Neo4jAdapter",
-                connectionString: `bolt://${process.env.NEO4J_HOST}:${process.env.NEO4J_PORT}`,
-                connectionOptions: {
-                    NEO4J_USERNAME: process.env.NEO4J_USERNAME,
-                    NEO4J_PASSWORD: process.env.NEO4J_PASSWORD,
-                    NEO4J_DATABASE: process.env.NEO4J_DATABASE,
-                }
-            }
-        },
+        }
     };
 }

@@ -1,8 +1,8 @@
 /**
  * Copyright (C) 2020 fortiss GmbH
- * @author Nisrine Bnouhanna – {@link "bnouhanna@fortiss.org"}
+ * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
  * @version 1.1
- * an API that receives service request and publishes observation based on the specified request
+ * Establish communication between EFPF broker and TSMatch
  * Uses coatyio Siemens AG. Licensed under the MIT License
  */
 
@@ -14,7 +14,7 @@ import {Subject} from "rxjs";
 /**
  * Generate a service request based on user input then advertize it as object request
  */
-export class RawController extends Controller {
+export class EFPFController extends Controller {
 
     private _rawSubject = new Subject();
     private _deleteRequest = new Subject();
@@ -94,11 +94,11 @@ export class RawController extends Controller {
      * Subscribe to the sensor deadvertisement topic and advertise the messages
      * @param rawSensorDeadvertise
      */
-    registerSensorDeadvertize(rawSensorDeadvertise) {
-        rawSensorDeadvertise.subscribe((sensorDeadvertize) => {
+    registerSensorDeadvertise(rawSensorDeadvertise) {
+        rawSensorDeadvertise.subscribe((sensorDeadvertise) => {
             console.log("Sensor deadvertised");
             this.communicationManager
-                .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertize));
+                .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensorDeadvertise));
         });
     }
 
