@@ -118,7 +118,7 @@ export class SensorThingsController extends SensorSourceController {
             metadata: {
                 building: {
                     name: "HT",
-                    address: "Test address 1"
+                    address: "Mies-van-der-Rohe-Straße 6, 80807 München"
                 },
                 floor: "15",
                 room: "1",
