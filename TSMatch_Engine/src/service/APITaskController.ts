@@ -8,7 +8,6 @@
 
 import {AdvertiseEvent, Controller, TaskStatus} from "@coaty/core";
 import {DbContext} from "@coaty/core/db";
-import {Subject} from "rxjs";
 import {
     DatabaseChange,
     modelTypes,
@@ -27,8 +26,6 @@ import {LocationRepository} from "../shared/repository/LocationRepository";
 export class APITaskController extends Controller {
     serviceRequest;
     private _dbCtx: DbContext;
-    private _response = new Subject();
-    private _results = new Subject();
 
     onInit() {
         super.onInit();
@@ -38,26 +35,12 @@ export class APITaskController extends Controller {
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
         this._observeMatchingResults();
-    }
-
-    registerRaw(rawObs) {
-        rawObs.subscribe(([topic, payload]) => {
-            this._generateRequests(payload.toString());
-        });
-    }
-
-    unsubscribeRequestRaw(rawUnsubscribeRaw) {
-        rawUnsubscribeRaw.subscribe(([topic, payload]) => {
-            this._deleteRequest(payload.toString());
-        });
-    }
-
-    get responseObservable() {
-        return this._response.asObservable();
-    }
-
-    get resultsObservable() {
-        return this._results.asObservable();
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_REQUEST)
+            .subscribe(topicWithPayload => this._generateRequests(topicWithPayload));
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_DELETE_REQUEST)
+            .subscribe(topicWithPayload => this._deleteRequest(topicWithPayload));
     }
 
     /**
@@ -122,10 +105,11 @@ export class APITaskController extends Controller {
 
                     // find the locations that has no sensor related with the given service request
                     this._findNonMatchedLocations(matchedLocations).then(nonMatchedLocationList => {
-                        this._response.next({
-                            grouping: groupingList,
-                            nonMatchedLocations: nonMatchedLocationList
-                        });
+                        this.communicationManager
+                            .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify({
+                                grouping: groupingList,
+                                nonMatchedLocations: nonMatchedLocationList
+                            }));
                     });
 
                     // get unsuccessful groupings that are not yet sent as response (requests)
@@ -138,7 +122,8 @@ export class APITaskController extends Controller {
                                 response["requestId"] = requestId;
 
                                 GroupingRepository.markGroupingAsResponseSent(this._dbCtx, requestId);
-                                this._response.next(response);
+                                this.communicationManager
+                                    .publishRaw(process.env.TOPIC_RESPONSE, JSON.stringify(response));
                             }
                         });
                     })
@@ -164,7 +149,8 @@ export class APITaskController extends Controller {
                     sensorIds: sensorIdList,
                     location: j.grouping[0].location
                 };
-                this._results.next(obs);
+                this.communicationManager
+                    .publishRaw(process.env.TOPIC_OBSERVATION, JSON.stringify(obs));
             });
     }
 
@@ -219,7 +205,8 @@ export class APITaskController extends Controller {
      * @private
      */
     private _generateRequests(message) {
-        message = JSON.parse(message);
+        let payload = message[1];
+        message = JSON.parse(payload.toString());
         if (message.hasOwnProperty("featureOfInterest") && message.hasOwnProperty("unitOfMeasurement") && message.hasOwnProperty("creatorId") && message.hasOwnProperty("threshold") && message.hasOwnProperty("location") && message.hasOwnProperty("uuid") && message.uuid !== undefined && message.location !== undefined && message.threshold !== undefined && message.creatorId !== undefined && message.unitOfMeasurement !== undefined && message.featureOfInterest !== undefined) {
             // tslint:disable-next-line: max-line-length
             let serviceRequest = this._createRequest(message);
@@ -265,7 +252,7 @@ export class APITaskController extends Controller {
      * @private
      */
     private _deleteRequest(message) {
-        message = JSON.parse(message);
+        message = JSON.parse(message[1]);
         console.log("Delete request: ", message);
         if (message.hasOwnProperty("requestId") && message.requestId !== undefined) {
             RequestRepository.deleteRequest(this._dbCtx, message.requestId).then(result => {

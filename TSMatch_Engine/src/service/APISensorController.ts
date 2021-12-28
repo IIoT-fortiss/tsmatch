@@ -7,15 +7,11 @@
  */
 import {DbContext} from "@coaty/core/db";
 import {ThingSensorObservationObserverController} from "@coaty/core/sensor-things";
-import {Subject} from "rxjs";
 import {ThingRepository} from "../shared/repository/ThingRepository";
 import {LocationRepository} from "../shared/repository/LocationRepository";
 import {JSONUtil} from "../shared/util/JSONUtil";
 
 export class APISensorController extends ThingSensorObservationObserverController {
-    private _sensorsSubscription = new Subject();
-    private _sensorsDeadvertise = new Subject();
-    private _allSensorsSubscription = new Subject();
     private _dbCtx: DbContext;
     private sensorQueue = [];
     private isWorking = false;
@@ -27,6 +23,9 @@ export class APISensorController extends ThingSensorObservationObserverControlle
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_REQUEST_DISCOVERY_ALL)
+            .subscribe(topicWithPayload => this._GetAllSensors(topicWithPayload.toString()));
 
         // Monitor information about changes in the currently registered sensors.
         this.registeredSensorsChangeInfo$.subscribe(changeInfo => {
@@ -39,27 +38,12 @@ export class APISensorController extends ThingSensorObservationObserverControlle
                     }
                 });
             } else if (changeInfo.removed.length !== 0) {
-                changeInfo.removed.forEach(sensor => this._sensorsDeadvertise.next(sensor["thing"]));
+                changeInfo.removed.forEach(sensor => {
+                    this.communicationManager
+                        .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(sensor["thing"]));
+                });
             }
         });
-    }
-
-    GetAllSensorsRaw(rawAllSensors) {
-        rawAllSensors.subscribe(([topic, payload]) => {
-            this._GetAllSensors(payload.toString());
-        });
-    }
-
-    get sensorDeadvertisedObservable() {
-        return this._sensorsDeadvertise.asObservable();
-    }
-
-    get sensorDiscoveryObservable() {
-        return this._sensorsSubscription.asObservable();
-    }
-
-    get allSensorDiscoveryObservable() {
-        return this._allSensorsSubscription.asObservable();
     }
 
     /**
@@ -88,7 +72,8 @@ export class APISensorController extends ThingSensorObservationObserverControlle
 
                 // advertise the sensor and it's location
                 const payload = {sensor, location};
-                this._sensorsSubscription.next(payload);
+                this.communicationManager
+                    .publishRaw(process.env.TOPIC_DEADVERTIZE, JSON.stringify(payload));
                 this.observeSensors();
             } else {
                 this.sensorQueue.push(sensor);
@@ -119,7 +104,8 @@ export class APISensorController extends ThingSensorObservationObserverControlle
 
                     // publish the sensors along with their location
                     const payload = {sensor, location};
-                    this._allSensorsSubscription.next(payload);
+                    this.communicationManager
+                        .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(payload));
                 });
             })
         });
