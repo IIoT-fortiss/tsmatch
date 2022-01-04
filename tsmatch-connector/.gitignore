@@ -1,0 +1,6 @@
+node_modules
+build
+.eslintignore
+.gitignore
+package-lock.json
+src/agent.info.ts

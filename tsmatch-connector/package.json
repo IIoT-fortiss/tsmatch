@@ -1,0 +1,29 @@
+{
+  "name": "tsmatch-connector",
+  "version": "1.0.0",
+  "description": "A package that allows to interact with a TSMatch (Things to Service Matching) instance",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc ./src/**.ts --outDir ./build",
+    "test": "node ./build/Test.js",
+    "lint": "gts lint",
+    "clean": "gts clean",
+    "fix": "gts fix"
+  },
+  "keywords": [
+    "tsmatch",
+    "iiot",
+    "efpf"
+  ],
+  "author": "Erkan Karabulut",
+  "license": "ISC",
+  "devDependencies": {
+    "tslint": "^6.1.3",
+    "typescript": "^4.5.4",
+    "gts": "^3.1.0",
+    "@types/node": "^14.11.2"
+  },
+  "dependencies": {
+    "mqtt": "^4.3.1"
+  }
+}

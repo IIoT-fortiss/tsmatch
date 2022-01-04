@@ -1,1 +1,11 @@
 .idea
+.eslintignore
+.eslintrc.json
+.gitignore
+.prettierrc.js
+build/
+node_modules/
+package-lock.json
+package.json
+tsconfig.json
+tslint.json
