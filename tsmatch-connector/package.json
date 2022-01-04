@@ -15,7 +15,7 @@
     "iiot",
     "efpf"
   ],
-  "author": "Erkan Karabulut",
+  "author": "Erkan Karabulut <karabulut@fortiss.org> (https://fortiss.org)",
   "license": "ISC",
   "devDependencies": {
     "tslint": "^6.1.3",
