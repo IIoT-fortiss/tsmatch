@@ -135,7 +135,6 @@ router.delete('/request/:uuid', (req, res) => {
 
 // Deleting all messages sent by this API from the database
 router.delete('/allrequests', (req, res) => {
-    console.log("uuidList:", uuidList);
     for (let i = 0; i < uuidList.length; i++) {
         tsmatchConnector.deleteRequest({
             'requestId': uuidList[i]
