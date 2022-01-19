@@ -26,7 +26,7 @@ NodeUtils.handleProcessTermination();
 const configuration: Configuration = {
     common: {
         agentInfo,
-        agentIdentity: {name: "Temperature Sensor"},
+        agentIdentity: {name: "Mobile IoT Thing"},
     },
     communication: {
         brokerUrl: process.env.BROKER_URL,

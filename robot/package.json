@@ -1,0 +1,33 @@
+{
+  "name": "Robot",
+  "version": "1.0.0",
+  "description": "Mobile IoT thing",
+  "scripts": {
+    "build": "tsc ./src/**/**.ts --outDir ./build",
+    "lint": "gulp lint",
+    "lint:fix": "gulp lint:fix",
+    "start": "node -r dotenv/config dist/agent/agent.js"
+  },
+  "readme": "README.md",
+  "author": "Siemens AG",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@coaty/core": "^2.4.1",
+    "node-dht-sensor": "^0.4.3",
+    "prompts": "^2.3.1",
+    "dotenv": "^11.0.0",
+    "rxjs": "^7.5.2"
+  },
+  "devDependencies": {
+    "@types/node": "^13.7.0",
+    "@types/prompts": "^2.0.3",
+    "fs-extra": "^8.1.0",
+    "gulp": "^4.0.2",
+    "gulp-sourcemaps": "^2.6.5",
+    "gulp-tslint": "^8.1.4",
+    "gulp-typescript": "^5.0.1",
+    "tslint": "^5.20.1",
+    "typescript": "^3.7.5"
+  }
+}

@@ -69,17 +69,18 @@ def detect(image: Image) -> None:
             print(category.label)
 
     print(person_count)
+    sys.stdout.flush()
     # Calculate the FPS
-    if counter % fps_avg_frame_count == 0:
-        end_time = time.time()
-        fps = fps_avg_frame_count / (end_time - start_time)
-        start_time = time.time()
-
-    # Show the FPS
-    fps_text = 'FPS = {:.1f}'.format(fps)
-    text_location = (left_margin, row_size)
-    cv2.putText(fps_text, text_location, cv2.FONT_HERSHEY_PLAIN,
-          font_size, text_color, font_thickness)
+    #if counter % fps_avg_frame_count == 0:
+    #    end_time = time.time()
+    #    fps = fps_avg_frame_count / (end_time - start_time)
+    #    start_time = time.time()
+#
+    ## Show the FPS
+    #fps_text = 'FPS = {:.1f}'.format(fps)
+    #text_location = (left_margin, row_size)
+    #cv2.putText(fps_text, text_location, cv2.FONT_HERSHEY_PLAIN,
+    #      font_size, text_color, font_thickness)
 
 
 def image_received(raw_compressed_image):
@@ -126,6 +127,12 @@ if __name__ == '__main__':
         action='store_true',
         required=False,
         default=False)
+    parser.add_argument(
+        '--framerate',
+        help='Frame rate',
+        required=False,
+        type=int,
+        default=1)
     args = parser.parse_args()
 
     model = args.model
