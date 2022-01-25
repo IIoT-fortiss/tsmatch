@@ -16,6 +16,8 @@ RUN apk update && \
 # copy sensor files
 COPY . .
 
+RUN pip3 install -r python/requirements.txt
+
 # install dependencies, build and run the application
 RUN npm install && \
     npm run build
