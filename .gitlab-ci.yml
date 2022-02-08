@@ -38,8 +38,8 @@ build_docker:
   # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
   # A good practice is to have the scripts in files and call the files here
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-api:latest -f ./EFPF_Connector/Dockerfile ./EFPF_Connector
-    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-engine:latest -f ./TSMatch_Engine/Dockerfile ./TSMatch_Engine
+    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-api:latest -f ./efpf_connector/Dockerfile ./efpf_connector
+    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-engine:latest -f ./tsmatch_engine/Dockerfile ./tsmatch_engine
     - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
     - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
     - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/Dockerfile ./thing
