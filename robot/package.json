@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Mobile IoT thing",
   "scripts": {
-    "build": "tsc ./src/**/**.ts --outDir ./build",
+    "build": "gulp build",
     "lint": "gulp lint",
     "lint:fix": "gulp lint:fix",
     "start": "node -r dotenv/config dist/agent/agent.js"

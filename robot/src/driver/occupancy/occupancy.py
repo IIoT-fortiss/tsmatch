@@ -15,7 +15,6 @@ import time
 import cv2
 from object_detector import ObjectDetector
 from object_detector import ObjectDetectorOptions
-import utils
 
 import rospy
 import argparse
@@ -69,6 +68,7 @@ def detect(image: Image) -> None:
                 person_count = person_count + 1
 
     print(person_count)
+    sys.stdout.flush()
     # Calculate the FPS
     # if counter % fps_avg_frame_count == 0:
     #     end_time = time.time()

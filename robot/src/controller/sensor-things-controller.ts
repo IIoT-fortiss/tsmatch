@@ -20,7 +20,6 @@ import {
     Thing,
 } from "@coaty/core/sensor-things";
 import * as sensor_config from "../sensor";
-import * as dhtSensorDriver from "node-dht-sensor";
 
 /**
  * Handles registration of sensor objects.
@@ -110,7 +109,7 @@ export class SensorThingsController extends SensorSourceController {
             metadata: {
                 building: {
                     name: "HT",
-                    address: "Mies-van-der-Rohe-Straße 6, 80807 München"
+                    address: "Mies-van-der-Rohe-Straße 6, 80807 München",
                 },
                 floor: "15",
                 room: "1",

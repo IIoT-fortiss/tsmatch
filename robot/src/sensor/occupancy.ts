@@ -2,14 +2,14 @@
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – {@link "karabulut@fortiss.org"}
  * @version 1.0
- * Describing an air quality sensor and reading data from it
+ * Describing an occupancy sensor and reading data from it
  */
 
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
 import {spawn} from "child_process";
 
 /**
- * Describes the Grove air quality sensor and runs the sensor driver to read observations
+ * Describes the occupancy sensor and runs the sensor driver to read observations
  */
 export class Occupancy {
     _value: number = 0;
@@ -19,11 +19,11 @@ export class Occupancy {
     }
 
     /**
-     * describe the air quality sensor
+     * describe the occupancy sensor
      * @param parentObjectId: IoT thing object ID
      */
     public _getSensorConfig(parentObjectId: string) {
-        const airQualitySensor: Sensor = {
+        const occupancySensor: Sensor = {
             name: "Camera sensor",
             objectId: "17f98945-4a78-41b0-84f0-bb9a4a807b13",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
@@ -45,7 +45,7 @@ export class Occupancy {
             metadata: {},
         };
 
-        return airQualitySensor;
+        return occupancySensor;
     }
 
     public _getValue() {
@@ -58,9 +58,9 @@ export class Occupancy {
      * @private
      */
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3", [__dirname + "/../../src/driver/occupancy/occupancy.py",
+        const occupancySensor = spawn("python3", [__dirname + "/../../src/driver/occupancy/occupancy.py",
             "--model", __dirname + "/../../src/driver/occupancy/efficientdet_lite0.tflite"]);
-        airQualitySensor.stdout.on("data", (data) => {
+        occupancySensor.stdout.on("data", (data) => {
             this._value = parseFloat(Buffer.from(data).toString());
         });
     }

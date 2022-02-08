@@ -1,25 +1,28 @@
-FROM alpine:3.10
+FROM ros:noetic-robot
 
-WORKDIR /opt/thing
+WORKDIR /opt/robot
 
-# change local date time to Europe/Berlin
-RUN apk add tzdata && \
-    cp /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
-    echo "Europe/Berlin" > /etc/timezone
+# update. upgrade packages
+RUN apt-get update && \
+    apt-get upgrade -y
 
-# update. upgrade packages and install nodejs and npm
-RUN apk update && \
-    apk upgrade && \
-    apk add --no-cache linux-headers python3 py3-pip python3-dev make g++ nodejs npm curl sudo bash git && \
-    pip3 install setuptools wheel pyserial adafruit-io
+# install required linux packages
+RUN apt-get install -y apt-utils python3.8 python3-pip python3-dev make g++ nodejs npm curl \
+    sudo bash nano git python3-rospy libraspberrypi-bin libraspberrypi-dev
 
-# copy sensor files
+# install required python packages
+RUN pip3 install --upgrade setuptools wheel pyserial adafruit-io \
+        numpy Pillow tflite_runtime matplotlib opencv-python
+
+# copy files
 COPY . .
 
-RUN pip3 install -r python/requirements.txt
+# run entrypoint file
+RUN bash -c "chmod +x entrypoint.sh && ./entrypoint.sh"
 
 # install dependencies, build and run the application
-RUN npm install && \
-    npm run build
+RUN npm install
+
+RUN npm run build
 
 CMD npm start
