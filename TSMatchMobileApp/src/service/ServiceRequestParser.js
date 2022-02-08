@@ -127,18 +127,18 @@ export default class ServiceRequestParser {
                     return obj.$.name === noprefixMessageInput;
                 })
 
-                let taxonomy = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
-                    return obj.$.ref === 'Taxonomy';
+                let ontology = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
+                    return obj.$.ref === 'ontology';
                 })[0]['xsd:element'];
                 let QoS = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
                     return obj.$.ref === 'QoS';
                 })[0]['xsd:element'];
 
-                for (let k = 0; k < taxonomy.length; k++) {
-                    if (Object.keys(taxonomy[j]['xsd:element'][0]['xsd:element'][0].$).includes('name')) {
-                        input.push([taxonomy[j].$.ref, taxonomy[j]['xsd:element'][0].$.ref, taxonomy[j]['xsd:element'][0]['xsd:element'][0].$.name])
+                for (let k = 0; k < ontology.length; k++) {
+                    if (Object.keys(ontology[j]['xsd:element'][0]['xsd:element'][0].$).includes('name')) {
+                        input.push([ontology[j].$.ref, ontology[j]['xsd:element'][0].$.ref, ontology[j]['xsd:element'][0]['xsd:element'][0].$.name])
                     } else {
-                        input.push([taxonomy[j].$.ref, taxonomy[j]['xsd:element'][0].$.ref, taxonomy[j]['xsd:element'][0]['xsd:element'][0]['xsd:element'][0].$.name])
+                        input.push([ontology[j].$.ref, ontology[j]['xsd:element'][0].$.ref, ontology[j]['xsd:element'][0]['xsd:element'][0]['xsd:element'][0].$.name])
                     }
                 }
 
@@ -164,9 +164,9 @@ export default class ServiceRequestParser {
 
             for (let j = 0; j < inputs[i].length; j++) {
                 if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'domain') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['domain']) {
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['domain']) {
                         request["domain"] = inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim();
-                        let element = config['taxonomy']['domain'][request["domain"]];
+                        let element = config['ontology']['domain'][request["domain"]];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["domainDetail"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -185,12 +185,12 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Domain used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Domain used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 } else if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'monitoring aspects') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['monitoring aspect']) {
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['monitoring aspect']) {
                         request["monitoringAspect"] = inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim();
-                        let element = config['taxonomy']['monitoring aspect'][request["monitoringAspect"]];
+                        let element = config['ontology']['monitoring aspect'][request["monitoringAspect"]];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["monitoringAspectDetail"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -209,11 +209,11 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Monitoring Aspect used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Monitoring Aspect used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 } else if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'measurement types') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['measurement type']) {
-                        let element = config['taxonomy']['measurement type'][inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim()];
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['measurement type']) {
+                        let element = config['ontology']['measurement type'][inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim()];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["featureOfInterest"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -232,7 +232,7 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Measurement Type used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Measurement Type used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 }
             }
@@ -272,18 +272,18 @@ export default class ServiceRequestParser {
                 return obj.$.name === noprefixOperationInput;
             })
 
-            let taxonomy = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
-                return obj.$.ref === 'Taxonomy';
+            let ontology = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
+                return obj.$.ref === 'ontology';
             })[0]['xsd:element'];
             let QoS = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
                 return obj.$.ref === 'QoS';
             })[0]['xsd:element'];
 
-            for (let j = 0; j < taxonomy.length; j++) {
-                if (Object.keys(taxonomy[j]['xsd:element'][0]['xsd:element'][0].$).includes('name')) {
-                    input.push([taxonomy[j].$.ref, taxonomy[j]['xsd:element'][0].$.ref, taxonomy[j]['xsd:element'][0]['xsd:element'][0].$.name])
+            for (let j = 0; j < ontology.length; j++) {
+                if (Object.keys(ontology[j]['xsd:element'][0]['xsd:element'][0].$).includes('name')) {
+                    input.push([ontology[j].$.ref, ontology[j]['xsd:element'][0].$.ref, ontology[j]['xsd:element'][0]['xsd:element'][0].$.name])
                 } else {
-                    input.push([taxonomy[j].$.ref, taxonomy[j]['xsd:element'][0].$.ref, taxonomy[j]['xsd:element'][0]['xsd:element'][0]['xsd:element'][0].$.name])
+                    input.push([ontology[j].$.ref, ontology[j]['xsd:element'][0].$.ref, ontology[j]['xsd:element'][0]['xsd:element'][0]['xsd:element'][0].$.name])
                 }
             }
 
@@ -308,9 +308,9 @@ export default class ServiceRequestParser {
 
             for (let j = 0; j < inputs[i].length; j++) {
                 if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'domain') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['domain']) {
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['domain']) {
                         request["domain"] = inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim();
-                        let element = config['taxonomy']['domain'][request["domain"]];
+                        let element = config['ontology']['domain'][request["domain"]];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["domainDetail"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -329,12 +329,12 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Domain used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Domain used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 } else if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'monitoring aspects') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['monitoring aspect']) {
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['monitoring aspect']) {
                         request["monitoringAspect"] = inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim();
-                        let element = config['taxonomy']['monitoring aspect'][request["monitoringAspect"]];
+                        let element = config['ontology']['monitoring aspect'][request["monitoringAspect"]];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["monitoringAspectDetail"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -353,11 +353,11 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Monitoring Aspect used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Monitoring Aspect used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 } else if (inputs[i][j][0].replace(/_|-/g, ' ').toLowerCase().trim() === 'measurement types') {
-                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['measurement type']) {
-                        let element = config['taxonomy']['measurement type'][inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim()];
+                    if (inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['measurement type']) {
+                        let element = config['ontology']['measurement type'][inputs[i][j][1].replace(/_|-/g, ' ').toLowerCase().trim()];
                         if (typeof (element[Object.keys(element)[0]]) != 'object') {
                             if (element.includes(inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim())) {
                                 request["featureOfInterest"] = inputs[i][j][2].replace(/_|-/g, ' ').toLowerCase().trim();
@@ -376,7 +376,7 @@ export default class ServiceRequestParser {
                             }
                         }
                     } else {
-                        error += `The Measurement Type used in the input ${i + 1} is not included in the Taxonomy \n`;
+                        error += `The Measurement Type used in the input ${i + 1} is not included in the ontology \n`;
                     }
                 }
             }
@@ -399,7 +399,7 @@ export default class ServiceRequestParser {
     static async owlParsing(parsedObject) {
         let xmlns = parsedObject[Object.keys(parsedObject)].$['xmlns'];
 
-        let taxonomyPrefix = parsedObject[Object.keys(parsedObject)].$['xmlns:Taxonomy'];
+        let ontologyPrefix = parsedObject[Object.keys(parsedObject)].$['xmlns:ontology'];
 
         let matched = Object.keys(parsedObject[Object.keys(parsedObject)].$).filter(function (key) {
             return parsedObject[Object.keys(parsedObject)].$[key] === xmlns;
@@ -451,16 +451,16 @@ export default class ServiceRequestParser {
                 inputPrefix = `${serviceName}:`;
             } else if (typeof (inputIndividual[0][`hasDomain`]) !== 'undefined') {
 
-            } else if (taxonomyPrefix === "http://www.semanticweb.org/tostes/ontologies/2021/6/Taxonomy#") {
-                inputPrefix = 'Taxonomy:'
+            } else if (ontologyPrefix === "http://www.semanticweb.org/tostes/ontologies/2021/6/ontology#") {
+                inputPrefix = 'ontology:'
             } else {
                 return 'Unknown Prefix for input inside OWL file'
             }
 
             let domain = inputIndividual[0][`${inputPrefix}hasDomain`][0].$['rdf:resource'].split('#')[1];
-            if (domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['domain']) {
+            if (domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['domain']) {
                 input["domain"] = domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim();
-                let element = config['taxonomy']['domain'][input["domain"]];
+                let element = config['ontology']['domain'][input["domain"]];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(domain.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -480,12 +480,12 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Domain used in the input ${i + 1} is not included in the Taxonomy \n`;
+                error += `The Domain used in the input ${i + 1} is not included in the ontology \n`;
             }
 
             let measurementType = inputIndividual[0][`${inputPrefix}hasMeasurementType`][0].$['rdf:resource'].split('#')[1];
-            if (measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['measurement type']) {
-                let element = config['taxonomy']['measurement type'][measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim()];
+            if (measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['measurement type']) {
+                let element = config['ontology']['measurement type'][measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim()];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(measurementType.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -505,13 +505,13 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Measurement Type used in the input ${i + 1} is not included in the Taxonomy \n`;
+                error += `The Measurement Type used in the input ${i + 1} is not included in the ontology \n`;
             }
 
             let monitoringAspect = inputIndividual[0][`${inputPrefix}hasMonitoringAspect`][0].$['rdf:resource'].split('#')[1];
-            if (monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['taxonomy']['monitoring aspect']) {
+            if (monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['monitoring aspect']) {
                 input["monitoringAspect"] = monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim();
-                let element = config['taxonomy']['monitoring aspect'][input["monitoringAspect"]];
+                let element = config['ontology']['monitoring aspect'][input["monitoringAspect"]];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(monitoringAspect.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -531,7 +531,7 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Monitoring Aspect used in the input ${i + 1} is not included in the Taxonomy \n`;
+                error += `The Monitoring Aspect used in the input ${i + 1} is not included in the ontology \n`;
             }
 
             input['domain'] = (await ServiceRequestParser.titleCase(input['domain']));

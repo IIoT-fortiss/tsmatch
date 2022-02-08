@@ -8,15 +8,15 @@
 
 import * as natural from "natural";
 import * as stringSimilarity from "string-similarity";
-import {TaxonomyRepository} from "../shared/repository/TaxonomyRepository";
+import {OntologyRepository} from "../shared/repository/OntologyRepository";
 import {DbContext} from "@coaty/core/db";
 
 // grouping based on the functionality required by the service request e.g. temperature, pressure ...
-export function matchBasedOnStringSimilarity(taxonomyNode, deviceDescriptionList: any[]) {
+export function matchBasedOnStringSimilarity(ontologyNode, deviceDescriptionList: any[]) {
     const results = [];
 
     for (const deviceDescription of deviceDescriptionList) {
-        if (stringSimilarity.compareTwoStrings(taxonomyNode, deviceDescription.sensor.properties.observedProperty_name) > 0.5) {
+        if (stringSimilarity.compareTwoStrings(ontologyNode, deviceDescription.sensor.properties.observedProperty_name) > 0.5) {
             results.push(deviceDescription);
         }
     }
@@ -24,7 +24,7 @@ export function matchBasedOnStringSimilarity(taxonomyNode, deviceDescriptionList
 }
 
 /**
- * find the respective measurement type of a service request in our taxonomy
+ * find the respective measurement type of a service request in our ontology
  * using tf-idf method
  * @param serviceDescription
  * @param dbContext
@@ -33,7 +33,7 @@ export function findMeasurementType(serviceDescription, dbContext: DbContext) {
     const TfIdf = natural.TfIdf;
     const tfidf = new TfIdf();
     let val = "non";
-    let taxonomyNodeList = [
+    let ontologyNodeList = [
         "Temperature",
         "Humidity",
         "Headcount",
@@ -45,10 +45,10 @@ export function findMeasurementType(serviceDescription, dbContext: DbContext) {
 
     tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
     return new Promise<any>((resolve, reject) => {
-        // get list of synonyms for each of the taxonomy nodes listed above
-        TaxonomyRepository.getListOfSynonyms(taxonomyNodeList, dbContext).then(result => {
+        // get list of synonyms for each of the ontology nodes listed above
+        OntologyRepository.getListOfSynonyms(ontologyNodeList, dbContext).then(result => {
             result.forEach(item => {
-                // calculate the tf-idf score for each of the synonym with the taxonomy nodes listed above
+                // calculate the tf-idf score for each of the synonym with the ontology nodes listed above
                 tfidf.tfidfs(item._fields[1].join(" "), (i, measure) => {
                     if (measure >= 0.2) {
                         val = item._fields[0];

@@ -88,11 +88,11 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                         // grouping is not possible case
                         if (Object.keys(grouping).length === 0) {
                             console.warn("Grouping is not possible: ", serviceDescription.objectId);
-                            // create relations to taxonomy nodes
+                            // create relations to ontology nodes
                             this.dbContext.callExtension("runQuery",
                                 `match (r:Request {objectId: $requestObjectId})
-                        match (t1:Taxonomy {name: $measurementAspect})
-                        match (t2:Taxonomy {name: $domain})
+                        match (t1:Ontology {name: $measurementAspect})
+                        match (t2:Ontology {name: $domain})
                         set r.isProcessed=true
                         merge (r)-[:INFLUENCED_BY]->(t1)
                         merge (r)-[:INFLUENCED_BY]->(t2)`, {
@@ -100,7 +100,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                     measurementAspect: serviceDescription.monitoringAspectDetail,
                                     domain: serviceDescription.domainDetail,
                                 }).then(result => {
-                                console.info(`Created relation between taxonomy nodes and request ${serviceDescription.objectId}.`);
+                                console.info(`Created relation between ontology nodes and request ${serviceDescription.objectId}.`);
                             })
                             Events._advertiseDatabaseChange(this.communicationManager, this.runtime.newUuid());
                         } else {
@@ -131,13 +131,13 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                 aggregationId++;
                             }
 
-                            // create relations between service request and taxonomy nodes
+                            // create relations between service request and ontology nodes
                             console.info(`Grouping is successful! Relations between sensors and request ${serviceDescription.objectId} is created.`);
                             this.dbContext.callExtension("runQuery",
                                 `match (r:Request {objectId: $requestObjectId})
-                        match (t1:Taxonomy {name: $measurementType})
-                        match (t2:Taxonomy {name: $measurementAspect})
-                        match (t3:Taxonomy {name: $domain})
+                        match (t1:Ontology {name: $measurementType})
+                        match (t2:Ontology {name: $measurementAspect})
+                        match (t3:Ontology {name: $domain})
                         merge (r)-[:INFLUENCED_BY]->(t1)
                         merge (r)-[:INFLUENCED_BY]->(t2)
                         merge (r)-[:INFLUENCED_BY]->(t3)`, {
@@ -146,7 +146,7 @@ export class TaskController extends ObjectCacheController<ServiceTaskRequest> {
                                     measurementAspect: serviceDescription.monitoringAspectDetail,
                                     domain: serviceDescription.domainDetail,
                                 }).then(result => {
-                                console.info(`Created relation between taxonomy nodes and request ${serviceDescription.objectId}.`);
+                                console.info(`Created relation between ontology nodes and request ${serviceDescription.objectId}.`);
                             });
                         }
                     });

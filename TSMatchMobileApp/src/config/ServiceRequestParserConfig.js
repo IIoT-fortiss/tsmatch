@@ -2,11 +2,11 @@
  * Copyright (C) 2021 fortiss GmbH
  * @author Jorge de Lime Tostes – "tostes@fortiss.org"
  * @version 1.2
- * Sensor taxonomy as json object
+ * Sensor ontology as json object
  */
 
-taxonomy = {
-    'taxonomy': {
+ontology = {
+    'ontology': {
         'domain': {
             'health': [
                 'nursing home',
@@ -148,4 +148,4 @@ taxonomy = {
     }
 };
 
-module.exports = taxonomy;
+module.exports = ontology;

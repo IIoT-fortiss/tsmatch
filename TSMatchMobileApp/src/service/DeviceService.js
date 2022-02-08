@@ -6,7 +6,8 @@
  */
 
 import React from "react";
-import Icon from "react-native-vector-icons/Entypo";
+import Entypo from "react-native-vector-icons/Entypo";
+import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
 import * as Colors from '../constant/string/Colors';
@@ -22,17 +23,19 @@ export default class DeviceService {
      */
     static getDeviceIconByType(name) {
         if (name.toLowerCase().includes("temperature")) {
-            return <Icon color={Colors.blue} name="thermometer" size={50}/>;
+            return <Entypo color={Colors.blue} name="thermometer" size={50}/>;
         } else if (name.toLowerCase().includes("humidity")) {
-            return <Icon color={Colors.blue} name="water" size={50}/>;
+            return <Entypo color={Colors.blue} name="water" size={50}/>;
         } else if (name.toLowerCase().includes("sound")) {
-            return <Icon color={Colors.blue} name="sound" size={50}/>;
+            return <Entypo color={Colors.blue} name="sound" size={50}/>;
         } else if (name.toLowerCase().includes("co2")) {
-            return <Icon color={Colors.blue} name="air" size={50}/>;
+            return <Entypo color={Colors.blue} name="air" size={50}/>;
         } else if (name.toLowerCase().includes("particulate")) {
             return <MaterialCommunityIcons color={Colors.blue} name="air-filter" size={50}/>
+        } else if (name.toLowerCase().includes("occupancy")) {
+            return <Ionicons color={Colors.blue} name="people" size={50}/>
         } else {
-            return <Icon name="help" size={50}/>;
+            return <Entypo name="help" size={50}/>;
         }
     }
 

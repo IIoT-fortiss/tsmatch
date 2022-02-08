@@ -73,46 +73,46 @@ export class Neo4jAdapter extends DbAdapterBase {
         await this.createConstraints();
         await this.createIndexes();
 
-        const taxonomy = jsyaml.load(fs.readFileSync(__dirname + '/../../taxonomy.yaml', 'utf8'));
-        await this.createTaxonomy(taxonomy);
+        const ontology = jsyaml.load(fs.readFileSync(__dirname + '/../../ontology.yaml', 'utf8'));
+        await this.createOntology(ontology);
 
         NodeUtils.logInfo("Database initialization is done!");
     }
 
     /**
-     * Create predefined taxonomy using taxonomy.yaml file in the root folder
+     * Create predefined ontology using ontology.yaml file in the root folder
      */
-    async createTaxonomy(taxonomy: {}, parent: string = null) {
-        for (let element in taxonomy) {
+    async createOntology(ontology: {}, parent: string = null) {
+        for (let element in ontology) {
             if (parent == null) {
-                await this.runQuery(`merge (parent: Taxonomy {name: $name})`, {
+                await this.runQuery(`merge (parent: Ontology {name: $name})`, {
                     name: element
                 });
-                await this.createTaxonomy(taxonomy[element], element);
+                await this.createOntology(ontology[element], element);
             } else {
-                if (typeof taxonomy[element] == "object") {
+                if (typeof ontology[element] == "object") {
                     await this.runQuery(
-                        `merge (parent:Taxonomy {name: $parentName})
-                merge (child:Taxonomy {name: $childName})
+                        `merge (parent:Ontology {name: $parentName})
+                merge (child:Ontology {name: $childName})
                 merge (child)-[:ASSOCIATED_WITH]->(parent)`, {
                             childName: element,
                             parentName: parent
                         });
-                    await this.createTaxonomy(taxonomy[element], element);
+                    await this.createOntology(ontology[element], element);
                 } else {
                     await this.runQuery(
-                        `match (parent:Taxonomy {name: $parentName})
+                        `match (parent:Ontology {name: $parentName})
                     where parent.synonyms is not null
                     and all(item in parent.synonyms where toLower(item) <> toLower($synonym))
                     set parent.synonyms = parent.synonyms + $synonym`, {
-                            synonym: taxonomy[element],
+                            synonym: ontology[element],
                             parentName: parent
                         });
                     await this.runQuery(
-                        `match (parent:Taxonomy {name: $parentName})
+                        `match (parent:Ontology {name: $parentName})
                     where parent.synonyms is null
                     set parent += {synonyms: [$synonym]}`, {
-                            synonym: taxonomy[element],
+                            synonym: ontology[element],
                             parentName: parent
                         });
 

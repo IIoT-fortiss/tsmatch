@@ -7,7 +7,7 @@
 
 import React from 'react';
 import store from "../config/store";
-import {View, Text, SafeAreaView, TextInput, Image, FlatList, TouchableOpacity, Modal} from 'react-native';
+import {View, Text, SafeAreaView, TextInput, FlatList, TouchableOpacity, Modal} from 'react-native';
 import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
