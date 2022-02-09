@@ -40,7 +40,8 @@ export function findMeasurementType(serviceDescription, dbContext: DbContext) {
         "Pressure",
         "CO2 concentration",
         "Volume",
-        "Particulate"
+        "Particulate",
+        "Occupancy"
     ]
 
     tfidf.addDocument(serviceDescription.FeatureOfInterest.toString());
