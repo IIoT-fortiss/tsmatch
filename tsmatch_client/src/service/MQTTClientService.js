@@ -150,7 +150,6 @@ export default class MQTTClientService {
         let topic = message.destinationName;
         let payload = JSON.parse(message.payloadString);
 
-        console.log("message published");
         // handle the message according to it's topic
         switch (topic) {
             case Constants.constants.DISCOVERY_TOPIC:

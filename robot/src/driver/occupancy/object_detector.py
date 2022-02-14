@@ -1,3 +1,5 @@
+# Source: https://github.com/tensorflow/examples/blob/master/lite/examples/object_detection/raspberry_pi/object_detector.py
+# Dataset (efficientdet_lite0.tflite): https://github.com/tensorflow/examples/blob/master/lite/examples/object_detection/raspberry_pi/setup.sh
 # Copyright 2021 The TensorFlow Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");

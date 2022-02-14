@@ -2,8 +2,10 @@
 Copyright (C) 2021 fortiss GmbH
 @author Erkan Karabulut – karabulut@fortiss.org
 @version 1.0
-Detect humans
+Read image data from raspicam camera node and detect humans in the data using object_detector.py
+Benefited from: https://github.com/tensorflow/examples/tree/master/lite/examples/object_detection/raspberry_pi
 """
+
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -69,17 +71,6 @@ def detect(image: Image) -> None:
 
     print(person_count)
     sys.stdout.flush()
-    # Calculate the FPS
-    # if counter % fps_avg_frame_count == 0:
-    #     end_time = time.time()
-    #     fps = fps_avg_frame_count / (end_time - start_time)
-    #     start_time = time.time()
-
-    # Show the FPS
-    # fps_text = 'FPS = {:.1f}'.format(fps)
-    # text_location = (left_margin, row_size)
-    # cv2.putText(fps_text, text_location, cv2.FONT_HERSHEY_PLAIN,
-    #       font_size, text_color, font_thickness)
 
 
 def image_received(raw_compressed_image):

@@ -27,6 +27,8 @@ export class TSMatchController extends Controller {
 
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
+
+        // subscribe to thing discovery, deadvertisement and observation topics
         this.communicationManager
             .observeRaw(process.env.TOPIC_DISCOVERY)
             .subscribe(discoveredSensor => {
@@ -46,6 +48,10 @@ export class TSMatchController extends Controller {
             });
     }
 
+    /**
+     * Subscribe to service request and response topics and advertise them
+     * @param rawObs
+     */
     registerRaw(rawObs) {
         rawObs.subscribe(([topic, payload]) => {
             this.communicationManager
@@ -59,6 +65,10 @@ export class TSMatchController extends Controller {
             });
     }
 
+    /**
+     * Subscribe to service request deletion topic and advertise them
+     * @param rawUnsubscribeRaw
+     */
     unsubscribeRequestRaw(rawUnsubscribeRaw) {
         rawUnsubscribeRaw.subscribe(([topic, payload]) => {
             this.communicationManager
@@ -74,6 +84,11 @@ export class TSMatchController extends Controller {
         return this._results.asObservable();
     }
 
+    /**
+     * Subscribe to sensor list request and response topics and re-advertise them
+     * @param rawAllSensors
+     * @constructor
+     */
     GetAllSensorsRaw(rawAllSensors) {
         rawAllSensors.subscribe(([topic, payload]) => {
             this.communicationManager
