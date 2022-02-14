@@ -36,7 +36,7 @@ export class Occupancy {
             },
             observationType: ObservationTypes.MEASUREMENT,
             observedProperty: {
-                name: "Headcount",
+                name: "Occupancy",
                 description: "The number of people",
                 definition: "A link to the definition",
             },
