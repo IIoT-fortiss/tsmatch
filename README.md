@@ -36,34 +36,18 @@ cd thing
 chmod +x start_sensor.sh
 ./start_sensor.sh
 ```
-```
-
-### TSMatch API
-Run with NPM:
-```bash
-cd TSMatch_API
-npm install 
-npm run build
-npm run service
-```
-Run with provided docker container runner script:
-```bash
-cd TSMatch_API
-chmod +x start_tsmatch_api.sh
-./start_tsmatch_api.sh
-```
 
 ### TSMatch Engine
 Run with NPM:
 ```bash
-cd TSMatch_Engine
+cd tsmatch_engine
 npm install 
 npm run build
 npm run service
 ```
 Run with provided docker container runner script:
 ```bash
-cd TSMatch_Engine
+cd tsmatch_engine
 chmod +x start_tsmatch_engine.sh
 ./start_tsmatch_engine.sh
 ```
@@ -82,6 +66,21 @@ Installation:
 Or download the APK file directly to your smart phone.
 - With using a file manager, move into the folder where APK file is located.
 - Click on APK file and follow the instructions of the APK installer on your smart phone.  
+
+### EFPF Connector
+Run with NPM:
+```bash
+cd efpf_connector
+npm install 
+npm run build
+npm run service
+```
+Run with provided docker container runner script:
+```bash
+cd efpf_connector
+chmod +x start_efpf_connector.sh
+./start_efpf_connector.sh
+```
 
 ## Runtime
 
