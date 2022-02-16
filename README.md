@@ -36,25 +36,6 @@ cd thing
 chmod +x start_sensor.sh
 ./start_sensor.sh
 ```
-
-### robot
-The current robot (mobile IoT thing) implementation has 2 use cases; i) rotation around the demonstrator stand; ii) 
-going back and forth on the demonstrator stand based on a map of the stand. Both implementations are rule-based and overall
-the robot implementation is still work-in-progress.
-
-In order to run the robot;
-- First, connect to the NUC device where [roscore](http://wiki.ros.org/roscore) is installed and run the roscore by simply running `roscore`
-command on the terminal.
-- Second, connect to the RPI device that is placed on the robot and run the following command to launch the robot `roslaunch turtlebot3_bringup turtlebot3_robot.launch`.
-- After that, place the robot in the middle of the demonstrator stand, go into the source directory of the robot code and run one of the following python scripts:
-
-```
-cd ./robot/src/
-# run only one of the following python scripts
-# moves robot around the demonstrator stand
-python3 move_to_sides.py
-# moves robot back and forth based on a map of the demonstrator stand
-python3 send_goal.py
 ```
 
 ### TSMatch API
