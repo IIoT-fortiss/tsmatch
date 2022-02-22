@@ -18,7 +18,7 @@ export class OntologyRepository {
      */
     public static getListOfSynonyms(ontologyNodeList, dbContext: DbContext): Promise<any> {
         return dbContext.callExtension("runQuery",
-            `match (s:Taxonomy) where any(item in $ontologyNodeList where item = s.name)
+            `match (s:Ontology) where any(item in $ontologyNodeList where item = s.name)
             return s.name, s.synonyms`, {
                 ontologyNodeList: ontologyNodeList
             });

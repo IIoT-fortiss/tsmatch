@@ -48,8 +48,8 @@ export default class DeviceService {
         let locationString = "";
 
         locationString += "Building: " + device.location.building.name + ": " + device.location.building.address;
-        locationString += "\nFloor: " + device.location.floor;
-        locationString += "\nRoom: " + device.location.room;
+        locationString += " Floor: " + device.location.floor;
+        locationString += " Room: " + device.location.room;
 
         return locationString;
     }

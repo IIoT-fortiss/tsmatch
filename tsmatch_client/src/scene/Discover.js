@@ -245,7 +245,7 @@ let styles = EStyleSheet.create({
     },
     modalView: {
         width: "300rem",
-        height: "190rem",
+        height: "200rem",
         alignSelf: "center",
         top: "25%",
         borderRadius: "10rem",
@@ -271,7 +271,8 @@ let styles = EStyleSheet.create({
     },
     text: {
         fontSize: "12rem",
-        color: Colors.blue
+        color: Colors.blue,
+        width: "220rem"
     },
     modalCloseButton: {
         padding: "10rem",

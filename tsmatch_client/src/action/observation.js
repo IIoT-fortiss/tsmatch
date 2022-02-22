@@ -12,9 +12,16 @@ export const addObservation = observation => (
     }
 );
 
-export const removeAllObservations = observation => (
+export const removeObservations = observation => (
     {
         type: 'REMOVE_OBSERVATION',
         observation: observation
+    }
+);
+
+export const removeAllObservations = deviceId => (
+    {
+        type: 'REMOVE_DEVICE_OBSERVATIONS',
+        deviceId: deviceId
     }
 );
