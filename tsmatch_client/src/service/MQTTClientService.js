@@ -165,7 +165,7 @@ export default class MQTTClientService {
                         console.log("Device de-advertised: ", device.name, " - ", device.objectId);
                         // remove device and all it's observation from react-redux
                         store.dispatch({type: "REMOVE_DEVICE", device: device});
-                        store.dispatch({type: "REMOVE_OBSERVATION", objectId: device.objectId});
+                        store.dispatch({type: "REMOVE_DEVICE_OBSERVATIONS", deviceId: device.objectId});
 
                         store.getState().response.responseList.forEach(response => {
                             Object.keys(response.grouping).forEach(requestId => {

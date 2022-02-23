@@ -169,7 +169,8 @@ let styles = EStyleSheet.create({
         marginTop: '10rem',
         fontSize: '15rem',
         fontWeight: 'bold',
-        color: Colors.blue
+        color: Colors.blue,
+        marginHorizontal: "10rem"
     },
     graph: {
         flexDirection: "row",

@@ -27,6 +27,16 @@ const observation = (state = initialState, action) => {
                 }
             });
             break;
+        case 'REMOVE_DEVICE_OBSERVATIONS':
+            let counter = 0;
+            while (counter < state.observationList.length) {
+                let observation = state.observationList[counter];
+                if (observation.sensorIds.includes(action.deviceId)) {
+                    state.observationList.splice(state.observationList.indexOf(observation), 1);
+                } else {
+                    counter++;
+                }
+            }
     }
 
     return {observationList: state.observationList};
