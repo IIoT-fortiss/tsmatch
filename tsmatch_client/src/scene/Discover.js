@@ -155,6 +155,9 @@ class Discover extends React.Component {
                         placeholderTextColor={Colors.blue}
                         placeholder={this.props.messages.searchBarPlaceHolder}
                         onChange={this.updateSearchText} style={styles.searchBar}/>
+                    <Text style={styles.totalNumberOfDevices}>
+                        Device count: {this.state.deviceList.length}
+                    </Text>
                 </View>
                 <View style={styles.deviceList}>
                     <FlatList
@@ -190,7 +193,8 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     searchBarView: {
-        marginVertical: "20rem"
+        marginVertical: "10rem",
+        flexDirection: "row"
     },
     searchBar: {
         width: "150rem",
@@ -285,6 +289,14 @@ let styles = EStyleSheet.create({
     leftAlignment: {
         alignItems: "flex-end",
         margin: "10rem"
+    },
+    totalNumberOfDevices: {
+        color: Colors.blue,
+        fontSize: "12rem",
+        width: "160rem",
+        textAlign: "right",
+        justifyContent: "flex-start",
+        textAlignVertical: "center"
     }
 });
 
