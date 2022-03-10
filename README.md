@@ -1,5 +1,5 @@
-# TSMatch v1.0 code
-TSMatch is middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
+# TSMatch v1.0 middleware
+TSMatch is a middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
 For that, release v1 of TSMatch  follows a semantic similarity matchmaking approach.
 
 The TSMatch is based on different code of which the key blocks are:
@@ -15,11 +15,11 @@ The TSMatch is based on different code of which the key blocks are:
 and WSDL
 ------ 
 
-## Installation, Building, and Running The TSMatch Components
+# Getting Started - Install TSMatch
 
 Use the package manager [npm](https://www.npmjs.com/) for the installation of modules and packages.
 
-### database
+## database
 The graphdb component is based on the latest [Neo4j image](https://hub.docker.com/_/neo4j). Run the container automatically with the provided script:
 ```bash
 cd graphdb
@@ -27,7 +27,7 @@ chmod +x start_graphdb.sh
 ./start_graphdb.sh
 ```
 
-### MQTT broker
+## MQTT broker
 The MQTT broker uses [Alpine image](https://hub.docker.com/_/alpine?tab=tags) version 3.8: Run the container automatically with the provided script:
 ```bash
 cd broker
@@ -35,7 +35,7 @@ chmod +x start_broker.sh
 ./start_broker.sh
 ```
 
-### sensor
+## Things
 Run with NPM:
 ```bash
 cd thing
@@ -50,7 +50,7 @@ chmod +x start_sensor.sh
 ./start_sensor.sh
 ```
 
-### TSMatch Engine
+## TSMatch Engine
 Run with NPM:
 ```bash
 cd tsmatch_engine
@@ -65,7 +65,7 @@ chmod +x start_tsmatch_engine.sh
 ./start_tsmatch_engine.sh
 ```
 
-### TSMatch client
+## TSMatch client
 There is currently an Android app that can be tested. The apk file is located under [TSMatchMobileApp/android/app/build/outputs/apk/release]
 Requirements: 
 - Minimum SDK version of the app is 16. This means it supports Android 4.1 and above.
@@ -79,7 +79,7 @@ Installation:
 - With a file manager, move into the folder where the apk file is located.
 - Click on apk file and follow the instructions of the apk installer on your smartphone.  
 
-### EFPF Connector
+## EFPF Connector
 Run with NPM:
 ```bash
 cd efpf_connector
@@ -106,3 +106,17 @@ chmod +x start_efpf_connector.sh
 4.  A new node (linked sensor descriptions) is stored in graphDB.
 5.  The average value of the linked sensors are then sent to the apk.
 
+# Contributing
+- feel free to contribute to the current release. Please consider the guidelines in CONTRIBUTING.md. 
+
+# License
+
+Code and documentation copyright 2022 fortiss GmbH, under the MIT license.
+
+Documentation is licensed under CC.
+
+# Credits
+
+- Nisrine Bnouhanna
+- Erkan Karabulut
+- Jorge de Lima Tostes
