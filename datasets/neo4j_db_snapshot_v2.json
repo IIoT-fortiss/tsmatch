@@ -1,0 +1,6810 @@
+﻿[
+  {
+    "s": {
+"identity": 1011,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Manual",
+"description": "If the measurement was taken when human effort was involved.",
+"id": "class60"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1012,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RotationalSpeed",
+"description": "Rotational speed (or speed of revolution) of an object rotating around an axis is the number of turns of the object divided by time, specified as revolutions per minute (rpm), revolutions per second (rev/s), or radians per second (rad/s). (Source Wikipedia)",
+"id": "class13"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1013,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AccRrcConnSetupSuccRate",
+"description": "Radio Resource Control connection setup success rate.",
+"id": "class445"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1014,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MinuteAngle",
+"description": "A Minute of Angle (MOA) is an angular measurement. A MOA is 1/60th of a degree.",
+"id": "class406"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1015,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Ventilation",
+"description": "An actuator to automatically open/close the ventilation.",
+"id": "class264"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1016,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricField1800MHz",
+"description": "A field of force associated with a moving electric charge equivalent to an electric field and a magnetic field at right angles to each other and to the direction of propagation. Applied to the 1800 MHz UHF band.",
+"id": "class301"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1017,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "OpticalDustSensor",
+"description": "A sensing device that measures dust particle concentration using optical sensing mean.",
+"id": "class277"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1018,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountPeopleStaying",
+"description": "Number of people that stayed within an area for more than a threshold of time.",
+"id": "class170"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1019,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MilligramPerLitre",
+"description": "Level of Dissolved substance in liquid measured in mg per litre.",
+"id": "class439"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1020,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationNO",
+"description": "Measure of the concentration of Carbon Monoxide (CO) gas suspended in the atmosphere.",
+"id": "class102"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1021,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Volt",
+"description": "The SI unit of electromotive force, the difference of potential that would carry one ampere of current against one ohm resistance.",
+"id": "class78"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1022,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Experiment",
+"description": "Experiment based measurements.",
+"id": "class224"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1023,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationO3",
+"description": "The concentration of ozone (O3) gas suspended in the atmosphere.",
+"id": "class101"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1024,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Irrigation",
+"description": "An actuator to automatically irrigate.",
+"id": "class175"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1025,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Object",
+"description": "IoT entity",
+"id": "class49"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1026,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Coordinates",
+"description": "Triples for location in the (Latitude, Longitude, Altitude) format.",
+"id": "class250"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1027,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "UltrasonicSensor",
+"description": "Ultrasonic sensors are used to deduce human posture in smart home for example.",
+"id": "class465"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1028,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PartsPerBillion",
+"description": "It describes the concentration of something in parts per billion parts of water or soil, expressed in any (but common) unit of measurement.",
+"id": "class396"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1029,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Drawer",
+"description": "An actuator to automatically open/close the drawer.",
+"id": "class127"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1030,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VehicleOverspeedState",
+"description": "Measure to indicates whether the vehicle is exceeding the legal speed limit.",
+"id": "class467"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1031,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FillLevel",
+"description": "Property used to determine the level a certain object such as waste bin is filled upto.",
+"id": "class124"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1032,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricalSensor",
+"description": "Sensor that measures the changes in electrical or magnetic signals based on an environmental input.",
+"id": "class201"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1033,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SunPositionDirection",
+"description": "The position of the Sun in the sky is a function of both time and the geographic coordinates of the observer on the surface of the Earth. (Source Wikipedia).",
+"id": "class410"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1034,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HeartBeatSensor",
+"description": "Device to count heart beats per minute.",
+"id": "class472"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1035,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Power",
+"description": "It is the rate, per unit time, at which electrical energy is transferred by an electric circuit.",
+"id": "class87"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1036,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PPM",
+"description": "It describes the concentration of something in water or soil.",
+"id": "class249"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1037,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CoffeeMachine",
+"description": "An actuator to automatically switch on/off the coffee machine.",
+"id": "class135"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1038,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MillimetrePerHour",
+"description": "A unit of both speed (scalar) and velocity (vector), defined as the distance of one millimetre travelled per unit hour.",
+"id": "class199"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1039,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "OxidationReductionPotentialSensor",
+"description": "Measures the Water Oxidation Reduction Potential (ORP) as the tendency of a chemical species to acquire electrons and thereby be reduced.",
+"id": "class299"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1040,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Kelvin",
+"description": "Kelvin is a unit of measurement for temperature.",
+"id": "class446"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1041,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoilTemperature",
+"description": "Soil temperature is the bulk temperature of the soil, not the surface (skin) temperature.",
+"id": "class425"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1042,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStateEmergencyVehicle",
+"description": "",
+"id": "class474"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1043,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Neighbours",
+"description": "When the source of the sound were noisy neighbours.",
+"id": "class448"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1044,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationSO2",
+"description": "Measure of the concentration of Sulphur dioxide (SO2) gas suspended in the atmosphere.",
+"id": "class125"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1045,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DegreeAngle",
+"description": "A plane angle unit which is equal to 1/360 of a full rotation or pi/180 rad.",
+"id": "class271"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1046,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterNH4IonSensor",
+"description": "Sensor used to measure NH4 concentration level in the water.",
+"id": "class202"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1047,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "QuantityKind",
+"description": "A QuantityKind is an abstract classifier that represents the concept of kind of quantity that is defined as aspect common to mutually comparable quantities. A QuantityKind represents the essence of a quantity without any numerical value or unit. Quantities of the same kind within a given system of quantities have the same quantity dimension. However, quantities of the same dimension are not necessarily of the same kind.",
+"id": "class232",
+"aggregationPoint": true
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1048,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Mass",
+"description": "Mass is a property of a physical body. It is the measure of an object's resistance to acceleration when a net force is applied.",
+"id": "class116"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1049,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SolarRadiationSensor",
+"description": "Device used to detect Solar Radiation.",
+"id": "class40"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1050,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MobHoPrepSuccRate",
+"description": "Handover Preparation Success Rate.",
+"id": "class31"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1051,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VirtualEntity",
+"description": "Computational or data element representing a Physical Entity. Virtual Entities can be either Active or Passive Digital Entities.
+
+Physical Entities are represented in the digital world by a Virtual Entity. This
+term is also referred to as ?virtual counterpart? in the literature (Ro?mer et al. 2002),
+but using the same root term ?entity? in both concepts clearer shows the relationship
+of these concepts. There are many kinds of digital representations of Physical
+Entities: 3D models, avatars, database entries, objects (or instances of a class in an
+object-oriented programming language), and even a social-network account could
+be viewed as such a representation, because it digitally represents certain aspects of
+its human owner, such as a photograph or a list of his hobbies.
+
+Also see, Enabling Things to Talk: Designing IoT solutions with the IoT Architectural Reference Model, Alessandro Bassi, Martin Bauer, Martin Fiedler, Thorsten Kramp,
+Rob van Kranenburg, Sebastian Lange, Stefan Meissner",
+"id": "class291"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1052,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ResAverageLicConnectedUsers",
+"description": "Connected Users to a communication channel/platform",
+"id": "class99"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1053,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DirectionOfArrival",
+"description": "The azimuth direction of a  source relative to the azimuth direction of the DOA sensor.",
+"id": "class286"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1054,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Accuracy",
+"description": "",
+"id": "class305"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1055,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PublicTransit",
+"description": "When the source of the sound was Public transit.",
+"id": "class476"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1056,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VoiceCommandController",
+"description": "An actuating device called  that allows to semi-control the environment of the Voice Command Sensor.",
+"id": "class142"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1057,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RelativeHumidity",
+"description": "The ratio of vapour pressure to saturation vapour pressure, where vapour pressure is the pressure exerted by the molecules of water vapour and saturation vapour pressure is the pressure exerted by molecules of water vapour in AIR that has attained saturation.",
+"id": "class364"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1058,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Point",
+"description": "",
+"id": "class327"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1059,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PeopleFlowCountSensor",
+"description": "Device used to count the number of people the moves from an area towards another area during a time window.",
+"id": "class361"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1060,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DewPointTemperature",
+"description": "The temperature at which dew forms and is a measure of atmospheric moisture. It is the temperature to which air must be cooled at constant pressure and water content to reach saturation. A higher dew point indicates more moisture in the air; a dew point greater than 20 Degree C (68 Degree F) is considered uncomfortable and greater than 22 Degree C (72 Degree F) is considered to be extremely humid.",
+"id": "class38"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1061,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Cupboard",
+"description": "An actuator to automatically open/close the cupboard.",
+"id": "class51"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1062,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Communication",
+"description": "Communication related properties.",
+"id": "class432"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1063,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Calibration",
+"description": "Measure of blood calcium level.",
+"id": "class156"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1064,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Magnetometer",
+"description": "A magnetometer is an device that measures magnetism?either magnetization of magnetic material like a ferromagnet, or the strength and, in some cases, direction of the magnetic field at a point in space. (Source Wikipedia).",
+"id": "class418"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1065,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Entity",
+"description": "Any object that is relevant from a user or application perspective. (IoT-A Definition)",
+"id": "class155"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1066,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationVOC",
+"description": "Measure of the concentration of Volatile Organic Compound gas suspended in the atmosphere.",
+"id": "class192"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1067,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindChillSensor",
+"description": "Device used to detect Wind Chill.",
+"id": "class43"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1068,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BuildingTemperature",
+"description": "Measure of building or room temperature.",
+"id": "class161"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1069,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RFID",
+"description": "A tagging device can be RFID.",
+"id": "class25"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1070,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterO2IonSensor",
+"description": "Sensor used to measure O2 concentration level in the water.",
+"id": "class21"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1071,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Centimetre",
+"description": "A metric unit of length, equal to one hundredth of a metre.",
+"id": "class262"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1072,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MetrePerSecond",
+"description": "A speed/velocity unit which is equal to the speed of an object traveling 1 metre distance in one second.",
+"id": "class454"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1073,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GasDetector",
+"description": "Device that detects the presence of gases in an area, often as part of a safety system.",
+"id": "class319"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1074,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PeopleStayDurationSensor",
+"description": "Device used to measure the time people stays within an area.",
+"id": "class367"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1075,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Millivolt",
+"description": "One thousandth of a volt.",
+"id": "class173"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1076,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IntDlLatency",
+"description": "Downlink Latency.",
+"id": "class206"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1077,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AutomaticSensing",
+"description": "When the devices are set to take the observations Automatically without any external aid.",
+"id": "class464"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1078,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Kilogram",
+"description": "The SI unit of mass, it is equal to the mass of the international prototype of the kilogram.",
+"id": "class349"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1079,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VehicleCountSensor",
+"description": "Device used to count the number of vehicles (e.g., used within the Citypulse project).",
+"id": "class200"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1080,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Platform",
+"description": "",
+"id": "class147"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1081,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LoRaInterface",
+"description": "This device is used for long range low power wireless communications. We can use this device to report network metrics (SNR, latence, etc.)",
+"id": "class381"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1082,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricCharge",
+"description": "It is the physical property of matter that causes it to experience a force when placed in an electromagnetic field. (Source Wikipedia).",
+"id": "class172"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1083,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VisibilitySensor",
+"description": "Device used to detect Visibility.",
+"id": "class226"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1084,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Frequency",
+"description": "Frequency is the number of occurrences of a repeating event per unit time.",
+"id": "class449"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1085,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentWaterConcentrationO2",
+"description": "Measure of O2 concentration in Water ",
+"id": "class35"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1086,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Watt",
+"description": "It is the SI unit of power, equivalent to one joule per second, corresponding to the rate of consumption of energy in an electric circuit where the potential difference is one volt and the current one ampere.",
+"id": "class114"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1087,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Milligram",
+"description": "One thousandth of a gram.",
+"id": "class282"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1088,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Place",
+"description": "Location, Place, GPS coordinates as an Internet of Things (IoT) applicative domain.",
+"id": "class79"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1089,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Curtain",
+"description": "An actuator to automatically open/close the curtain.",
+"id": "class479"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1090,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Kilometre",
+"description": "A metric unit of measurement equal to 1,000 metres (approx 0.62 miles).",
+"id": "class316"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1091,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "EnergyMeter",
+"description": "Sensor to measure power or energy consumption.",
+"id": "class442"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1092,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricField2100MHz",
+"description": "A field of force associated with a moving electric charge equivalent to an electric field and a magnetic field at right angles to each other and to the direction of propagation. Applied to the 2100 MHz UHF band.",
+"id": "class111"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1093,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ResponseTime",
+"description": "",
+"id": "class218"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1094,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Motion",
+"description": "It is the action or process of moving or being moved.",
+"id": "class417"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1095,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterNO3IonSensor",
+"description": "Sensor used to measure NO3 concentration level in the water.",
+"id": "class219"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1096,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricCurrent",
+"description": "Electric current is the flow of electric charge. It is a base quantity in the International System of Units. Electric current is electric charge divided by time. Electric Current is the flow (movement) of electric charge. The amount of electric current through some surface, e.g., a section through a copper conductor, is defined as the amount of electric charge flowing through that surface over time.",
+"id": "class58"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1097,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SkinConductanceSensor",
+"description": "Device used to detect Skin Conductance.",
+"id": "class281"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1098,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PHSensor",
+"description": "Device used to detect PH level.",
+"id": "class359"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1099,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MilligramPerSquareMetre",
+"description": "A dose unit which is equal to 1 milligram of a substance per square metre of surface area of the recipient subject.",
+"id": "class70"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1100,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Hertz",
+"description": "The SI unit of frequency, equal to one cycle per second.",
+"id": "class14"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1101,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GramPerCubicMetre",
+"description": "It is defined by mass in grams divided by volume in cubic metres.",
+"id": "class311"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1102,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CurrentSensor",
+"description": "A current sensor is a device that detects electric current in a wire, and generates a signal proportional to that current.",
+"id": "class328"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1103,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Service",
+"description": "Service provided by an IoT Device",
+"id": "class353"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1104,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Coverage",
+"description": "The coverage of an IoT device (i.e. a temperature sensor inside a room has a coverage of that room).",
+"id": "class187"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1105,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FillLevelGasTank",
+"description": "Ratio of volume of combustible exhaust fluid to the total volume of diesel exhaust fluid storage container.",
+"id": "class139"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1106,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TemperatureEngine",
+"description": "The temperature of a vehicle engine.",
+"id": "class248"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1107,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WeightSensor",
+"description": "Device used to weight an object.",
+"id": "class322"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1108,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "EnergyDOI",
+"description": "Energy or Smart Grid as an Internet of Things (IoT) applicative domain.",
+"id": "class158"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1109,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MeasurementCapability",
+"description": "",
+"id": "class151"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1110,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BodyTemperature",
+"description": "Measure of body temperature.",
+"id": "class331"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1111,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Milliwatt",
+"description": "A unit of power equal to one thousandth of a watt.",
+"id": "class138"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1112,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RadiationParticleDetector",
+"description": "A particle detector, also known as a radiation detector or Geiger counter, is a device used to detect, track, and/or identify ionising particles, such as those produced by nuclear decay, cosmic radiation, or reactions in a particle accelerator.",
+"id": "class344"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1113,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BloodPressureSensor",
+"description": "Device used to measure Blood Pressure.",
+"id": "class82"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1114,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Speed",
+"description": "The rate at which someone or something moves or operates or is able to move or operate.",
+"id": "class69"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1115,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Tesla",
+"description": "It is the SI unit of magnetic flux density.",
+"id": "class215"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1116,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "NO2Sensor",
+"description": "Sensor detecting levels of Nitrogen Dioxide (NO2) in the environment.",
+"id": "class342"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1117,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindSpeed",
+"description": "The ratio of the distance covered by moving air to the time quantity taken to cover it.",
+"id": "class117"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1118,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "KilogramPerCubicMetre",
+"description": "It is SI derived unit of density, defined by mass in kilograms divided by volume in cubic metres.",
+"id": "class309"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1119,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MmolPerLitre",
+"description": "It is the amount of a substance that corresponds to its formula mass in milligrams. MmolPerLitre is used to measure cholesterol.",
+"id": "class154"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1120,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentWaterConcentrationNO3Ion",
+"description": "Measure of NO3 ion concentration in Water ",
+"id": "class260"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1121,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VoltAmpereReactive",
+"description": "In electric power transmission and distribution, volt-ampere reactive (var) is a unit in which reactive power is expressed in an AC electric power system.",
+"id": "class284"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1122,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LitrePer100Kilometres",
+"description": "A consumption unit which is equal to the one of a vehicle which needs 1 fuel litre in order to traverse 100 kilometres.",
+"id": "class393"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1123,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ThrottleSensor",
+"description": "It is a device used to monitor the throttle position of a vehicle.",
+"id": "class141"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1124,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AtmosphericPressureSensor",
+"description": "Atmospheric Pressure Sensor, Barometer or Barometric Pressure Sensor is a scientific instrument used in meteorology to measure atmospheric pressure.",
+"id": "class39"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1125,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Year",
+"description": "Year as a unit of time.",
+"id": "class59"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1126,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MeasurementProperty",
+"description": "",
+"id": "class341"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1127,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Agriculture",
+"description": "Agriculture, Smart farm as an Internet of Things (IoT) applicative domain.",
+"id": "class86"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1128,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoilHumiditySensor",
+"description": "Soil Humidity sensor, Soil moisture, Hygrometer are an instrument used for measuring the soil moisture or soil humidity.",
+"id": "class383"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1129,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WorkingState",
+"description": "Indicator of whether a person (or object) is working or not",
+"id": "class431"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1130,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MinuteTime",
+"description": "A unit of time equal to 60 seconds or 1/60th of an hour.",
+"id": "class407"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1131,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Millisecond",
+"description": "One thousandth of a second.",
+"id": "class62"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1132,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PeopleCountSensor",
+"description": "Device used to count the number of people (eg, used within an indoor area).",
+"id": "class181"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1133,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentration",
+"description": "Measure of Chemical Agent Atmospheric Concentration",
+"id": "class85"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1134,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirPollution",
+"description": "Usually measured using Air Quality Index (AQI), it is the measure of Air Pollution in the environment. It is similar to Air Quality.",
+"id": "class29"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1135,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MagneticFluxDensity",
+"description": "It is the magnetic flux  through a surface is the surface integral of the normal component of the magnetic field (B) passing through that surface. The SI unit of magnetic flux is the weber (Wb). (Source Wikipedia).",
+"id": "class162"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1136,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AlcoholLevelSensor",
+"description": "Device used to detect and measure Alcohol Level in the system.",
+"id": "class243"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1137,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Capacitance",
+"description": "Measure of the ability of a system to store an electric charge.",
+"id": "class130"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1138,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Illuminance",
+"description": "Illuminance is the total luminous flux incident on a surface, per unit area.",
+"id": "class452"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1139,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RadiationParticlesPerMinute",
+"description": "The number of ionizing events detected in one minute.",
+"id": "class451"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1140,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "KiloWattHour",
+"description": "Measure of electrical energy equivalent to a power consumption of one thousand watts for one hour.",
+"id": "class238"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1141,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Direction",
+"description": "Measurements of sensors are affected by the direction of the sensing device. This concept is used to reflect it.",
+"id": "class143"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1142,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Temperature",
+"description": "It is the air temperature.",
+"id": "class118"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1143,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MagneticField",
+"description": "A region around a magnetic material or a moving electric charge within which the force of magnetism acts.",
+"id": "class355"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1144,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Latency",
+"description": "",
+"id": "class369"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1145,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SpeedAverage",
+"description": "",
+"id": "class179"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1146,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TemperatureWasteContainer",
+"description": "The temperature of the air that would be indicated by a thermometer exposed to the air inside a waste container.",
+"id": "class241"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1147,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "City",
+"description": "Smart City as an Internet of Things (IoT) applicative domain.",
+"id": "class208"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1148,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Invalid",
+"description": "If the measurement was tagged invalid.",
+"id": "class231"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1149,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SkinConductance",
+"description": "Electroderal activity (also known as skin conductance or galvanic skin response) directly correlates to the sympathetic nervous system activity and thus provides a powerful tool for monitoring arousal and certain aspects of autonomic regulation.",
+"id": "class374"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1150,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FoodTemperature",
+"description": "Measure of temperature of the food.",
+"id": "class376"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1151,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Glucometer",
+"description": "Device used to detect glucometer, blood sugar, blood glucose level",
+"id": "class460"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1152,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IntDlThroughputKbps",
+"description": "Downlink Throughput.",
+"id": "class398"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1153,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RevolutionsPerMinute",
+"description": "",
+"id": "class122"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1154,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sink",
+"description": "An actuator to automatically switch on/off the sink.",
+"id": "class123"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1155,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MethaneSensor",
+"description": "Device used to detect Methane in the environment.",
+"id": "class253"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1156,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SunPositionElevationSensor",
+"description": "Device used to detect sun elevation.",
+"id": "class456"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1157,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeRelatedState",
+"description": "Indicator of whether a person (or object) has overpassed a particular time threshold (e.g. maximum number of hours driving, etc.)",
+"id": "class422"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1158,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MmHg",
+"description": "A millimetre of mercury is a manometric unit of pressure, formerly defined as the extra pressure generated by a column of mercury one millimetre high and now defined as precisely 133.322387415 pascals. It is denoted by the symbol mmHg. It  is used to measure blood pressure measurements (systolic and diastolic).",
+"id": "class339"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1159,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ShakeSensor",
+"description": "Shake sensor is used to deduce the quality of the road, earthquakes.",
+"id": "class129"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1160,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MetaData",
+"description": "",
+"id": "class186"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1161,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Others",
+"description": "Relates to phenomenon and unit that are not available currently in the current version of Taxonomy.",
+"id": "class447"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1162,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BloodGlucose",
+"description": "Measure of Blood glucose level or blood sugar level.",
+"id": "class73"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1163,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BuildingAutomation",
+"description": "Smart Home/Building Automation as an Internet of Things (IoT) applicative domain.",
+"id": "class283"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1164,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Humidity",
+"description": "A quantity representing the amount of water vapour in the atmosphere or in a gas.",
+"id": "class198"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1165,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LuminousIntensity",
+"description": " It is a measure of the wavelength-weighted power emitted by a light source in a particular direction per unit solid angle, based on the luminosity function, a standardized model of the sensitivity of the human eye. The SI unit of luminous intensity is the candela (cd), an SI base unit. (Source Wikipedia)",
+"id": "class229"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1166,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WashingMachine",
+"description": "An actuator to automatically switch on/off the washing machine.",
+"id": "class242"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1167,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Calcium",
+"description": "Measure of blood calcium level.",
+"id": "class132"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1168,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Cholesterol",
+"description": "Measure of the cholesterol level in a system.",
+"id": "class402"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1169,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IntUlThroughputKbps",
+"description": "Uplink Throughput.",
+"id": "class412"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1170,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MileageDistanceToService",
+"description": "The distance which can be travelled by the vehicle before the next service inspection is required.  A negative distance is transmitted if the service inspection has been passed.",
+"id": "class164"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1171,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BoardThermometer",
+"description": "Device used to measure board temperature.",
+"id": "class23"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1172,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HumiditySensor",
+"description": "Humidity sensor or hygrometer is an instrument used for measuring the moisture concent in the environment.",
+"id": "class365"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1173,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Millibar",
+"description": "One thousandth of a bar.",
+"id": "class19"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1174,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DecibelMilliwatt",
+"description": "It describes power ratio in decibels of the measured power referenced to one milliwatt.",
+"id": "class34"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1175,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Polygon",
+"description": "The coverage is made up by linking several points by strait lines.",
+"id": "class295"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1176,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Crowd",
+"description": "When the source of the sound was crowd.",
+"id": "class228"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1177,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microgram",
+"description": "It is a unit of mass equal to one billionth (1?10^?9) of a kilogram.",
+"id": "class373"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1178,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FogLamp",
+"description": "The actuator for turning on or off the fog lamp.",
+"id": "class351"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1179,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HumanPresenceDetector",
+"description": "Device used to detect if an object (vehicle, room, place, etc.) is occupied by Human.",
+"id": "class134"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1180,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricField2400MHz",
+"description": "A field of force associated with a moving electric charge equivalent to an electric field and a magnetic field at right angles to each other and to the direction of propagation. Applied to the 2400 MHz UHF band.",
+"id": "class433"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1181,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStatePeople",
+"description": "",
+"id": "class379"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1182,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountPeopleMoving",
+"description": "Number of people that moved outside an area towards another area during a time window.",
+"id": "class329"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1183,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DoorStateSensor",
+"description": "This sensor detects if a door is in the state of OPEN or CLOSED.",
+"id": "class48"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1184,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GyrometerSensor",
+"description": "A gyrometer is an instrument which measures an angular speed.",
+"id": "class91"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1185,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationAirParticles",
+"description": "Measure of the concentration of chemical particles suspended in the atmosphere.",
+"id": "class252"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1186,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SeatBeltTensionSensor",
+"description": " Actuator used to turn Seat Belt Tension Actuator on or off. ",
+"id": "class290"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1187,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PressureSensor",
+"description": "A device used to detect pressure. For example, it can be attached on the bed to infer if the user is lying, sleeping, sitting, bed occupancy, etc.",
+"id": "class318"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1188,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Pound",
+"description": "A unit of weight equal to 16 oz. 1 pound= 453.592 grams",
+"id": "class97"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1189,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MeasurementType",
+"description": "Type of Measurement done using a device.",
+"id": "class471"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1190,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DewPoint",
+"description": "It is the temperature to which air must be cooled at constant pressure to condense to form liquid.",
+"id": "class287"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1191,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Fridge",
+"description": "An actuator to automatically switch on/off the fridge.",
+"id": "class481"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1192,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Ohm",
+"description": "Ohm is the unit of electrical resistance.",
+"id": "class371"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1193,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountAvailableBicycles",
+"description": "Number of available bicycles at a particular bicycle docking station.",
+"id": "class165"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1194,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AccInitialERabEstabSuccRate",
+"description": "Initial E-UTRAN Radio Access Bearer establishment success rate.",
+"id": "class293"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1195,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AccelerationInstantaneous",
+"description": "The acceleration at a given instant of time.",
+"id": "class26"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1196,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Window",
+"description": "An actuator to automatically open/close the window.",
+"id": "class356"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1197,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SpeedMedian",
+"description": "",
+"id": "class6"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1198,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DeltaDewPointSensor",
+"description": "Device that measures the difference between Dewpoint and surface temperatures.",
+"id": "class246"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1199,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microvolt",
+"description": "It is a unit of electromotive force or potential difference equal to one millionth of a volt. ",
+"id": "class399"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1200,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Weight",
+"description": "A body's relative mass or the quantity of matter contained by it, giving rise to a downward force; the heaviness of a person or thing.",
+"id": "class84"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1201,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AccInitialERabSetupSuccRate",
+"description": "Initial E-UTRAN Radio Access Bearer setup success rate.",
+"id": "class384"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1202,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FuelLevel",
+"description": "Device used to detect fuel level in a system such a car.",
+"id": "class325"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1203,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DistanceNextBus",
+"description": "Estimated driving distance (in meters) between a bus and the next bus stop. ",
+"id": "class106"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1204,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Millimetre",
+"description": "One thousandth of a metre (0.039 in).",
+"id": "class98"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1205,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Animals",
+"description": "when the source of the sound were animals.",
+"id": "class244"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1206,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TrafficIntensity",
+"description": "The intensity of a traffic flow is the number of vehicles passing a cross section of a road in a unit of time.",
+"id": "class333"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1207,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GyroscopeSensor",
+"description": "A gyroscope is a device for measuring or maintaining orientation.",
+"id": "class100"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1208,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FuelConsumptionInstantaneous",
+"description": "A measure that displays the instantaneous fuel consumption of a vehicle during its operation.",
+"id": "class182"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1209,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Decibel",
+"description": "Decibel is a logarithmic unit used to express the ratio of two values of a physical quantity. It is often used to measure sound level.",
+"id": "class121"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1210,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Proximity",
+"description": "Measure to detect proximity.",
+"id": "class20"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1211,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HDOP",
+"description": "Describes the preceision of the GPS signal. Smaller the value is, more precise the signal is.",
+"id": "class423"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1212,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ThingProperty",
+"description": "",
+"id": "class159"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1213,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Instant",
+"description": "",
+"id": "class7"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1214,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Day",
+"description": "Day is a unit of time.",
+"id": "class413"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1215,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "NH3Sensor",
+"description": "Device used to detect NH3 level in the environment.",
+"id": "class115"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1216,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BloodPressure",
+"description": "Measure of the pressure in your blood vessels when your heart rests between beats.",
+"id": "class176"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1217,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HouseholdApplianceTemperature",
+"description": "Measure of Household Appliance Temperature.",
+"id": "class345"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1218,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DiastolicBloodPressure",
+"description": " Measure of the pressure in the arteries when the heart rests between beats.",
+"id": "class81"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1219,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PrecipitationSensor",
+"description": "It is a device measuring the amount of precipitation.",
+"id": "class392"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1220,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DustSensor",
+"description": "A sensing device that measures dust particle concentration.",
+"id": "class184"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1221,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationDust",
+"description": "Measure of the concentration of dust suspended in the air.",
+"id": "class153"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1222,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirThermometer",
+"description": "Device to measure the Air temperature of either indoor or outdoor atmosphere.",
+"id": "class41"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1223,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FillLevelGasTank1",
+"description": "Ratio of volume of combustible exhaust fluid to the total volume of diesel exhaust fluid storage container. This is the value for the primary tank of the vehicle.",
+"id": "class11"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1224,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FillLevelGasTank2",
+"description": "Ratio of volume of combustible exhaust fluid to the total volume of diesel exhaust fluid storage container. This is the value for the secondary tank of the vehicle.",
+"id": "class8"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1225,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Precision",
+"description": "",
+"id": "class207"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1226,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Clock",
+"description": "sensor that measures time",
+"id": "class401"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1227,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LightSensor",
+"description": "Light/Illuminance Sensor is used to adjust the brightness of the surface.",
+"id": "class28"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1228,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DirectionAzimuth",
+"description": "The geodetic azimuth of the direction towards which an object is point to.",
+"id": "class71"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1229,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirQuality",
+"description": "Usually measured using an air quality index (AQI) that is a number used by government agencies to communicate to the public how polluted the air currently is or how polluted it is forecast to become. Different countries have their own air quality indices, corresponding to different national air quality standards. It is the measure of Air Quality of the environment. It is similar to Air Pollution. (Source Wikipedia).",
+"id": "class148"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1230,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Thermometer",
+"description": "A device to measure the temperature in a room or outside.",
+"id": "class16"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1231,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Lavatory",
+"description": "An actuator to automatically switch on/off the lavatory.",
+"id": "class22"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1232,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindSpeedSensor",
+"description": "Wind Speed Sensor, Anemometer or Wind Velocity Sensor is used to measure the wind speed.",
+"id": "class96"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1233,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Bar",
+"description": "Metric unit of atmospheric pressure equal to 14.50 pounds per square inch (lb/in2), 1.02 kilograms per square centimetre (kg/cm2), 29.53 inches of mercury (in Hg), or 0.9869 atmosphere.",
+"id": "class112"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1234,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStateParking",
+"description": "",
+"id": "class163"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1235,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Unit",
+"description": "A Unit is an abstract classifier that represents the concept of measurement unit that is defined as real scalar quantity, defined and adopted by convention, with which any other quantity of the same kind can be compared to express the ratio of the two quantities as a number.
+        ",
+"id": "class119",
+"aggregationPoint": true
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1236,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Conductivity",
+"description": "Measure of ability to conduct electricity. It is measured in siemens per metre (S/m).",
+"id": "class265"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1237,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Pedometer",
+"description": "Pedometer is used to count the number of steps when walking, running, etc.",
+"id": "class415"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1238,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountPeople",
+"description": "Number of people within a particular area",
+"id": "class255"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1239,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Boiler",
+"description": "An actuator to automatically switch on/off the boiler.",
+"id": "class470"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1240,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SecondTime",
+"description": "Qualitatively defined as the second division of the hour by sixty, the first division by sixty being the minute. SI definition of second is \"the duration of 9 192 631 770 periods of the radiation corresponding to the transition between the two hyperfine levels of the ground state of the cesium 133 atom.",
+"id": "class296"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1241,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "OperationOutput",
+"description": "",
+"id": "class395"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1242,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sirens",
+"description": "When source of the sound were sirens either from ambulance, police car or factory etc.",
+"id": "class36"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1243,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DoorStatus",
+"description": "Describes if a door is OPEN or CLOSED.",
+"id": "class131"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1244,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "NFC",
+"description": "A tagging device can be NFC (Near Field Communication).",
+"id": "class427"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1245,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeOfArrivalSensor",
+"description": "Virtual device that estimates the remaining time for an object to arrive at a specific location.",
+"id": "class416"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1246,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Gauss",
+"description": "Gauss is the CGS unit of measurement of magnetic flux density (or magnetic induction) (B) (Source Wikipedia)",
+"id": "class394"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1247,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DirectionHeading",
+"description": "The course or direction in which a object (vehicle, person, ...) is moving.",
+"id": "class274"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1248,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Timestamp",
+"description": "",
+"id": "class462"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1249,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Lumen",
+"description": "The SI unit of luminous flux, equal to the amount of light emitted per second in a unit solid angle of one steradian from a uniform source of one candela.",
+"id": "class133"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1250,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SaltMeter",
+"description": "Device use to detect salinity of water.",
+"id": "class103"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1251,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microampere",
+"description": "It is a unit of electric current, or amount of electric charge per second.",
+"id": "class157"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1252,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SPO2",
+"description": "It is a measure of the amount of oxygenated haemoglobin in the blood.",
+"id": "class53"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1253,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ImageSensor",
+"description": "Sensor that detects and conveys the information that constitutes an image.",
+"id": "class239"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1254,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DegreeCelsius",
+"description": "A temperature unit which is equal to one kelvin degree. However, they have their zeros at different points. The centigrade scale has its zero at 273.15 K.",
+"id": "class372"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1255,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ObservationValue",
+"description": "",
+"id": "class310"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1256,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ECG",
+"description": "ECG or EKG (Electrocardiogram) device.",
+"id": "class330"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1257,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Lamp",
+"description": "An actuator to automatically switch on/off the lamp.",
+"id": "class237"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1258,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MobMobilitySuccRate",
+"description": "Handover Mobility Success Rate.",
+"id": "class269"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1259,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Fan",
+"description": "When the source of the sound was Fan.",
+"id": "class320"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1260,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MotionStateVehicle",
+"description": "",
+"id": "class76"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1261,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SpeedSensor",
+"description": "Sensor used to detect speed.",
+"id": "class257"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1262,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountEmptyDockingPoints",
+"description": "Number of empty docking points at a particular bicycle docking station.",
+"id": "class27"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1263,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ABS",
+"description": "The ABS (Anti-lock Braking System) receives information from ABS computer to control the pressure on the breaks, This helps the wheels not to get locked up, it adjust the break pressure and prevents the wheels from locking. (Definition Source Google).",
+"id": "class126"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1264,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FrequencySensor",
+"description": "Device used to detect the frequency.",
+"id": "class400"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1265,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FuelConsumptionTotal",
+"description": "Accumulated amount of fuel used during vehicle operation.",
+"id": "class211"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1266,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FuelConsumption",
+"description": "The amount of fuel a vehicle uses to travel a particular distance at a particular speed.",
+"id": "class270"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1267,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BeatPerMinute",
+"description": "BeatPerMinute (bpm) is the unit to measure heart rate.",
+"id": "class308"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1268,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Pressure",
+"description": "It is the physical force exerted on or against an object by something in contact with it.",
+"id": "class110"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1269,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Precipitation",
+"description": "It is any product of the condensation of atmospheric water vapour that falls under gravity.",
+"id": "class324"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1270,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LuminousFlux",
+"description": "Luminous Flux is the measure of the perceived power of light.",
+"id": "class150"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1271,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Transportation",
+"description": "Transportation, Smart Car/Vehicle, Intelligent Transport System (ITS) as an Internet of Things (IoT) applicative domain.",
+"id": "class370"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1272,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindDirectionSensor",
+"description": "Device used to detect wind direction.",
+"id": "class303"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1273,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RSSI",
+"description": "Received Signal Strength Indicator is the signal strength in a wireless network environment.",
+"id": "class307"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1274,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VehiclesPerMinute",
+"description": "Number of vehicles that traverse a concrete region of the space in one minute.",
+"id": "class347"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1275,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ActuatingDevice",
+"description": "Device that can actuate over an object or QuantityKind (e.g., switch on/off the light).",
+"id": "class352",
+"aggregationPoint": true
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1276,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ReactivePower",
+"description": "The portion of electricity that establishes and sustains the electric and magnetic fields of alternating-current equipment.",
+"id": "class466"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1277,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sodium",
+"description": "Measure of Blood Sodium level.",
+"id": "class306"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1278,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Energy",
+"description": "Energy is the property that must be transferred to an object in order to perform work on. (Source Wikipedia).",
+"id": "class408"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1279,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Inch",
+"description": "Length in inches.",
+"id": "class428"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1280,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DeviceUptime",
+"description": "Time a device is working and is available",
+"id": "class203"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1281,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DegreeFahrenheit",
+"description": "Measurement Unit to represent temperature on the Fahrenheit scale.",
+"id": "class185"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1282,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Litre",
+"description": "A metric unit of capacity defined as the volume of one kilogram of water under standard conditions. It is equal to 1,000 cubic centimetres.",
+"id": "class75"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1283,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeRelatedStateDriver",
+"description": "Indicator of whether the driver of a vehicle approaches or exceeds his/her working time limits.",
+"id": "class387"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1284,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirHumiditySensor",
+"description": "Sensor used to measure air humidity.",
+"id": "class475"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1285,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WattPerSquareMetre",
+"description": "It is the SI unit for radiative and other energy fluxes.",
+"id": "class314"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1286,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PeopleStayDurationAverage",
+"description": "Average time people stays within an area.",
+"id": "class18"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1287,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Heating",
+"description": "An actuator to automatically switch on/off the heating.",
+"id": "class334"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1288,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SolarRadiation",
+"description": "It is the power per unit area received from the Sun in the form of electromagnetic radiation in the wavelength range of the measuring instrument. (Source Wikipedia).",
+"id": "class421"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1289,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RadianPerSecond",
+"description": "The radian per second is defined as the change in the orientation of an object, in radians, every second. The radian per second is the SI unit of angular (rotational) speed.",
+"id": "class128"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1290,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Step",
+"description": "It is a measure of number of Step taken.",
+"id": "class346"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1291,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Lux",
+"description": "The SI unit of illuminance, equal to one lumen per square metre.",
+"id": "class236"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1292,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Percent",
+"description": "It is the amount in or for every hundred.",
+"id": "class56"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1293,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microwatt",
+"description": "It is a unit of power.",
+"id": "class61"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1294,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeRelatedStateDriver1",
+"description": "Indicates if the first driver approaches or exceeds working time limits (or other limits).",
+"id": "class434"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1295,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DishWasher",
+"description": "An actuator to automatically switch on/off the dishwasher.",
+"id": "class171"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1296,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IEEE802154InterfaceEnergyMeter",
+"description": "Sensor that measures the power consumption of the IEEE802.15.4 interface nodes.",
+"id": "class1"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1297,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeOfArrival",
+"description": "Estimated time till an object is arriving to a specific location (typically used in transportation).",
+"id": "class289"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1298,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CO2",
+"description": "Carbon Dioxide (CO2) measure in the atmosphere.",
+"id": "class136"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1299,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WorkingStateDriver2",
+"description": "",
+"id": "class145"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1300,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeRelatedStateDriver2",
+"description": "Indicates if the second driver approaches or exceeds working time limits (or other limits).",
+"id": "class435"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1301,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WorkingStateDriver1",
+"description": "",
+"id": "class146"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1302,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "COSensor",
+"description": "Device to detect Carbon Monoxide (CO) in the environment.",
+"id": "class461"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1303,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Metre",
+"description": "It is the unit of length.",
+"id": "class297"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1304,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterPHSensor",
+"description": "Device used to detect PH level of water.",
+"id": "class440"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1305,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "StayingPeopleCountSensor",
+"description": "Device used to count the number of people that stays within an area for more than a threshold of time.",
+"id": "class33"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1306,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DomainOfInterest",
+"description": "Application Domain for example: health, environment, etc.",
+"id": "class323"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1307,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Candela",
+"description": "Candela is the luminous intensity, in a given direction, of a source that emits monochromatic radiation of frequency 540 x 10^12 hertz and that has a radiant intensity in that direction of 1/683 watt per steradian. (Source Wikipedia).",
+"id": "class209"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1308,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Door",
+"description": "An actuator to automatically open/close the door.",
+"id": "class430"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1309,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Circle",
+"description": "Circle coverage it needs the location of the sensor as the centre of the circle and the radius as a DataProperty.",
+"id": "class204"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1310,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationCO",
+"description": "Measure of the concentration of Carbon Monoxide (CO) gas suspended in the atmosphere.",
+"id": "class315"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1311,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MobHoExecSuccRate",
+"description": "Handover Execution.",
+"id": "class424"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1312,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RoadOccupancy",
+"description": "",
+"id": "class169"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1313,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WeatherLuminosity",
+"description": "Luminosity.",
+"id": "class144"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1314,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SO2Sensor",
+"description": "Device use to detect Sulphur Dioxide (SO2) level in the environment.",
+"id": "class258"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1315,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Radian",
+"description": "The radian is a unit of angular measure defined such that an angle of one radian subtended from the centre of a unit circle produces an arc with arc length 1.",
+"id": "class419"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1316,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStateDriverCard1",
+"description": "Indicates the presence of the first driver card.",
+"id": "class304"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1317,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStateDriverCard2",
+"description": "Indicates the presence of the second driver card.",
+"id": "class288"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1318,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ActivePower",
+"description": "The product of the voltage across a branch of an alternating-current circuit and the component of the electric current that is in phase with the voltage.",
+"id": "class47"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1319,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RoadSurfaceThermometer",
+"description": "Device used to measure the road Surface temperature.",
+"id": "class174"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1320,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoundSensor",
+"description": "Sensor used to detect Noise level. It can be Sound Sensor, Noise level Sensor, Volume sensor, Microphone",
+"id": "class225"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1321,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ConductivitySensor",
+"description": "Device used to measure the conductivity of a system.",
+"id": "class482"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1322,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Count",
+"description": "Number of available particular things.",
+"id": "class177"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1323,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "O3Sensor",
+"description": "Device used to detect Ozone (O3) in the environment.",
+"id": "class366"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1324,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BoardTemperature",
+"description": "Measure of board temperature.",
+"id": "class302"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1325,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Miles",
+"description": "It is a unit of length that is equal to 1,760 yards (approx. 1.609 kilometres).",
+"id": "class223"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1326,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WiFiInterfaceEnergyMeter",
+"description": "Measure the average power consumption of the WiFi interface nodes.",
+"id": "class45"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1327,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Mileage",
+"description": "Measure of the number of miles or the average distance that a vehicle can travel on a specified quantity of fuel",
+"id": "class276"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1328,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Traffic",
+"description": "When the source of the sound was traffic.",
+"id": "class254"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1329,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterThermometer",
+"description": "This sensor reports Water temperature.",
+"id": "class160"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1330,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WeatherPrecipitation",
+"description": "Weather Precipitation.",
+"id": "class292"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1331,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "H2SSensor",
+"description": "Device used to measure of hydrogen sulphide in the environment.",
+"id": "class93"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1332,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoilMoistureTension",
+"description": "The force per unit area required to remove film water from soil.",
+"id": "class368"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1333,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterTemperature",
+"description": "Sea surface temperature (SST) is the water temperature close to the ocean's surface.",
+"id": "class3"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1334,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DistanceSensor",
+"description": "Distance Sensor is used to detect distance between two objects for example:  the safety distance with other cars. Distance sensor can be a laser.",
+"id": "class17"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1335,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Milliampere",
+"description": "One thousandth of an ampere.",
+"id": "class214"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1336,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricField900Mhz",
+"description": "A field of force associated with a moving electric charge equivalent to an electric field and a magnetic field at right angles to each other and to the direction of propagation. Applied to the 900 MHz UHF band.",
+"id": "class12"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1337,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LoRaInterfaceEnergyMeter",
+"description": "Measure the average power consumption of the LoRa interface nodes.",
+"id": "class233"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1338,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "QRCode",
+"description": "A tagging device can be QRCode.",
+"id": "class95"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1339,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AngularSpeed",
+"description": "It is the rate of change of angular displacement and is a vector quantity (more precisely, a pseudovector) that specifies the angular speed (rotational speed) of an object and the axis about which the object is rotating. (Source Wikipedia).",
+"id": "class483"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1340,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Scale",
+"description": "Arbitrary indirect reference which should be translated into meaningful measurements by using the corresponding decoding algorithm detailed in the resource description. In this case the returned values are part of a continuous variable which can take any numeric value.",
+"id": "class350"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1341,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SNR",
+"description": "Compares the level of a desired signal to the level of noise. ",
+"id": "class478"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1342,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SensingDevice",
+"description": "",
+"id": "class469",
+"aggregationPoint": true
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1343,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Source",
+"description": "Environmental Origin of a particular observation. With respect to one kind of Source (Sound source), it can be coming from traffic, siren of a police car, etc.",
+"id": "class420"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1344,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationNH3",
+"description": "Measure of the concentration of Ammonia (NH3) gas suspended in the atmosphere.",
+"id": "class360"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1345,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Health",
+"description": "Healthcare as an Internet of Things (IoT) applicative domain.",
+"id": "class105"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1346,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RoadTemperature",
+"description": "Temperature of the road.",
+"id": "class104"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1347,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Accelerometer",
+"description": " Accelerometers are used to automatically determine the orientation in which the user is holding the IoT Object (portrait or landscape).",
+"id": "class68"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1348,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "KilometrePerHour",
+"description": "It is a unit of speed, expressing the number of kilometres travelled in one hour.",
+"id": "class362"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1349,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SunPositionElevation",
+"description": "It is the altitude of the sun, the angle between the horizon and the centre of the sun's disc.",
+"id": "class280"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1350,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Visibility",
+"description": "The state of being able to see or be seen.",
+"id": "class300"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1351,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DecibelA",
+"description": "Sound pressure sensed by the human ear.",
+"id": "class80"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1352,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricField",
+"description": "Electric field is the electric force per unit charge.",
+"id": "class444"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1353,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VOCSensor",
+"description": "Sensor that detects levels of Volatile Organic Components (VOC) in the environment.",
+"id": "class205"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1354,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CloudCoverSensor",
+"description": "Cloud Cover Sensor is used to detect whether it is sunny, cloudy, etc.",
+"id": "class380"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1355,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WorkingStateDriver",
+"description": "Indicator of whether the driver of a vehicle is present or not",
+"id": "class468"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1356,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BodyThermometer",
+"description": "Device used to measure body temperature.",
+"id": "class326"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1357,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LeafWetnessSensor",
+"description": "Leaf Wetness Sensor is used in agriculture to check whether the plants need to be watered.",
+"id": "class411"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1358,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricPotential",
+"description": "Electric potential is the potential energy per unit charge associated with static (time-invariant) electric field.",
+"id": "class178"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1359,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Presence",
+"description": "Measure to know if an object is present. It is usually boolean.",
+"id": "class89"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1360,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Item",
+"description": "Each of the accountable elements within a group.",
+"id": "class259"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1361,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BoardVoltageSensor",
+"description": "Sensor used to measure board input voltage.",
+"id": "class378"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1362,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Odometer",
+"description": "An odometer or odograph is an instrument that indicates distance travelled by a vehicle, such as bicycle or automobile.",
+"id": "class437"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1363,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentConcentration",
+"description": "Measure of Chemical Agent Concentration",
+"id": "class74"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1364,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountStatellitesSignalReceived",
+"description": "Count of satellites from which a signal is received",
+"id": "class312"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1365,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Potassium",
+"description": "It is the measure of Blood Potassium Level.",
+"id": "class267"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1366,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoilThermometer",
+"description": "This sensor reports Soil temperature.",
+"id": "class193"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1367,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SiemensPerMetre",
+"description": "Conductivity is measured in Siemens per metre (S/m).",
+"id": "class357"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1368,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CloudCover",
+"description": "Measure of cloud cover at a certain time. ",
+"id": "class37"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1369,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Device",
+"description": "",
+"id": "class268"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1370,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoundPressureLevel",
+"description": "Sound pressure level is a logarithmic measure of the RMS sound pressure of a sound relative to a reference value, the threshold of hearing. The reference sound pressure was chosen conventionally to correspond to the quietest sound at 1000 Hz that the human ear can detect (20 uPa). In this case, the specific parameter is measured in an open environment.",
+"id": "class191"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1371,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Attribute",
+"description": "An attribute of an IoT object that can be exposed by an IoT service (i.e. a room (IoT Object) has a temperature (Attribute), that can be exposed by a temperature sensor (IoT device).",
+"id": "class57"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1372,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CholesterolSensor",
+"description": "Device used to measure the cholesterol level in a system.",
+"id": "class222"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1373,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Salinity",
+"description": "It is the measure of all the salts dissolved in water.",
+"id": "class90"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1374,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindDirection",
+"description": "The geodetic azimuth of the direction from which the wind is blowing.",
+"id": "class195"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1375,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DeviceUptimeClock",
+"description": "Sensor that measures time a device is working and is available.",
+"id": "class52"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1376,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WindChill",
+"description": "The cooling effect of wind blowing on a surface.",
+"id": "class152"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1377,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MileageTotal",
+"description": "The total distance travelled by the particular vehicle since its initial production.",
+"id": "class263"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1378,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "HeartBeat",
+"description": "The number of times your heart beats each minute (bpm).",
+"id": "class46"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1379,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Counter",
+"description": "Sensors that reckons occurrences or repetitions of physical objects, phenomena or events.",
+"id": "class391"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1380,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentWaterConcentrationNH4Ion",
+"description": "Measure of NH4 ion concentration in Water ",
+"id": "class32"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1381,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AccS1SigEstabSuccRate",
+"description": "S1 (S1 standardized interface between eNB and Evolved Packet Core) signalling establishment success rate.",
+"id": "class332"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1382,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ConstructionWork",
+"description": "When the source of the sound was a construction work.",
+"id": "class247"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1383,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GPSSensor",
+"description": "Device that allows an object to localize itself.",
+"id": "class94"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1384,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Deployment",
+"description": "",
+"id": "class140"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1385,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Tourism",
+"description": "Tourism as an Internet of Things (IoT) applicative domain.",
+"id": "class109"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1386,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TagDevice",
+"description": "Device that can redirect to a resource with information (i.e. RFID, NFC, QR-codes, bar-codes).",
+"id": "class298"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1387,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VoltageSensor",
+"description": "Device which can measure the difference in electric potential energy between two points per unit electric charge.",
+"id": "class388"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1388,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TV",
+"description": "An actuator to automatically switch on/off the television.",
+"id": "class67"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1389,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VoiceCommand",
+"description": "A voice command to control a voice controlled system or environment, such as a smart home.",
+"id": "class188"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1390,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Thing",
+"description": "",
+"id": "class458"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1391,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Wout",
+"description": "This unit is used to measure delta dew point within the Com4Innov testbed. Natural number (W/out unit).",
+"id": "class273"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1392,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Emotion",
+"description": "Affective Science, Emotion, Mood, Emotional State, Brain Wave as an Internet of Things (IoT) applicative domain.",
+"id": "class463"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1393,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Freezer",
+"description": "An actuator to automatically open/close the freezer.",
+"id": "class216"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1394,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricFieldSensor",
+"description": "Scientific instrument for measuring electromagnetic fields (EMF). Most of them measure the electromagnetic radiation flux density (DC fields) or the change in an electromagnetic field over time (AC fields).",
+"id": "class55"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1395,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ElectricalResistance",
+"description": "The electrical resistance of an electrical conductor is the opposition to the passage of an electric current through that conductor.",
+"id": "class194"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1396,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "EAQI",
+"description": "Unit to measure Air Quality in European cities.",
+"id": "class321"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1397,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DistanceNextBusSensor",
+"description": " Virtual device that represents a bus stop X and a bus line Y; it measures the driving distance between the next bus (belonging to line Y) and the bus stop X. ",
+"id": "class227"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1398,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AlarmSystem",
+"description": "An actuator to automatically switch on/off the alarm system.",
+"id": "class197"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1399,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FallDetector",
+"description": "Device to detect is a person has fallen.",
+"id": "class335"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1400,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CountAvailableTaxis",
+"description": "Number of taxis available at a particular taxi stop.",
+"id": "class414"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1401,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RecognizedActivity",
+"description": "Activity Recognized. This is usually made available as a part of analysis done by Google. The available activities recognized are IN_VEHICLE, ON_BICYCLE, ON_FOOT, RUNNING, STILL, TILTING, UNKNOWN, and WALKING.",
+"id": "class64"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1402,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirPollutantSensor",
+"description": "Air Pollutant Sensor are devices that detect and monitor the presence of air pollution in the surrounding area (source Wikipedia).",
+"id": "class397"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1403,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterLevel",
+"description": "The height reached by the water in a reservoir, river, storage tank, or similar.",
+"id": "class2"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1404,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sensor",
+"description": "",
+"id": "class15"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1405,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Seismometer",
+"description": "Seismometers are instruments that measure motions of the ground, including those of seismic waves generated by earthquakes, volcanic eruptions, and other seismic sources.",
+"id": "class403"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1406,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Acceleration",
+"description": "The rate of change of the velocity of a particle with respect to time.",
+"id": "class443"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1407,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Distance",
+"description": "Measure of how far apart objects are.",
+"id": "class426"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1408,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LocationQK",
+"description": "A particular place or position.",
+"id": "class120"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1409,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Weather",
+"description": "Weather Forecasting, Meterology as an Internet of Things (IoT) applicative domain.",
+"id": "class343"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1410,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "BatteryLevel",
+"description": "Measure of the percentage of the battery capacity that remains available.",
+"id": "class266"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1411,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SmokeDetector",
+"description": "Device used to detect if there is a fire or the smoke.",
+"id": "class42"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1412,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Shower",
+"description": "An actuator to automatically switch on/off the shower.",
+"id": "class77"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1413,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VehiclePresenceDetector",
+"description": "Device used to detect if an vehicle is present at a place.",
+"id": "class278"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1414,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SystolicBloodPressure",
+"description": "It is the pressure when the heart beats while pumping blood.",
+"id": "class50"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1415,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Millilitre",
+"description": "One thousandth of a litre (0.002 pint).",
+"id": "class272"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1416,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DewPointSensor",
+"description": "Device that measures dew point.",
+"id": "class363"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1417,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "FillLevelWasteContainer",
+"description": "Ratio between the current filleage level and the total capacity of a waste container.",
+"id": "class453"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1418,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GaseousPollutantSensor",
+"description": "Device used to detect poisonous gaseous in the environment.",
+"id": "class5"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1419,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoilHumidity",
+"description": "It is the quantity of water contained in a material, such as soil. ",
+"id": "class88"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1420,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DirectionOfArrivalSensor",
+"description": "Sensor that estimates the azimuth direction of sources relative to the sensor?s position.",
+"id": "class386"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1421,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Barcode",
+"description": "A tagging device can be Barcode.",
+"id": "class63"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1422,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AtmosphericPressure",
+"description": "The pressure exerted by the atmosphere as a consequence of gravitational attraction exerted upon the column of air lying directly above the point in question.",
+"id": "class473"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1423,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MetrePerSecondSquare",
+"description": "It is the unit of acceleration.",
+"id": "class137"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1424,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "GramPerLitre",
+"description": "It shows how many grams of a certain substance are present in one litre of a usually liquid or gaseous mixture.",
+"id": "class389"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1425,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Gram",
+"description": "",
+"id": "class220"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1426,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MicrowattPerSquareCentimetre",
+"description": "It is one of the unit for radiative and other energy fluxes.",
+"id": "class294"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1427,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Pascal",
+"description": "Unit for pressure (e.g., atmospheric pressure).",
+"id": "class66"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1428,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Rectangle",
+"description": "The coverage is made up by giving two points which are the opposite corners of a rectangle.",
+"id": "class441"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1429,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Centibar",
+"description": "The centibar is a unit of pressure defined as 1e-2 bar.",
+"id": "class24"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1430,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Metadata",
+"description": "Class used to describe properties that cannot be described by QuantityKind and Units. i.e. the resolution of a sensor.",
+"id": "class113"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1431,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sound",
+"description": "Measure of noise level in the environment",
+"id": "class234"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1432,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceStateDriverCard",
+"description": "Indicates the presence of the first driver card.",
+"id": "class10"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1433,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Tonne",
+"description": "It is a non-SI metric unit of mass equal to 1,000 kilograms.",
+"id": "class168"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1434,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Bus",
+"description": "A large motor vehicle carrying passengers by road, typically one serving the public on a fixed route and for a fare.",
+"id": "class230"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1435,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "DeltaDewPoint",
+"description": "Difference between Dewpoint and surface temperatures.",
+"id": "class313"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1436,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirTemperature",
+"description": "The temperature of the air that would be indicated by a thermometer exposed to the air at a location sheltered from direct solar radiation.",
+"id": "class240"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1437,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SensorOutput",
+"description": "",
+"id": "class285"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1438,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Voltage",
+"description": "An electromotive force or potential difference expressed in volts (Source Google).",
+"id": "class212"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1439,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Computer",
+"description": "Actuating devices for Computer or PC.",
+"id": "class251"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1440,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PH",
+"description": "It is a numeric scale used to specify the acidity or basicity of an aqueous solution.",
+"id": "class459"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1441,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentAtmosphericConcentrationNO2",
+"description": "Measure of the concentration of NO2 gas suspended in the atmosphere.",
+"id": "class196"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1442,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ProximitySensor",
+"description": "Detect if something is within proximity of a sensor.",
+"id": "class30"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1443,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SunPositionDirectionSensor",
+"description": "Sensor used to detect sun position.",
+"id": "class4"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1444,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RoomTemperature",
+"description": "Temperature of a room.",
+"id": "class340"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1445,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Blind",
+"description": "An actuator to automatically switch on/off the window blinds.",
+"id": "class457"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1446,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Resolution",
+"description": "",
+"id": "class183"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1447,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PulseOxymeter",
+"description": "Pulse Oxymeter, SpO2, Blood Oxygen Saturation Sensor are used to measure the concentration of oxygen in the blood.",
+"id": "class279"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1448,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IonisingRadiation",
+"description": "Ionising radiation is radiation that carries enough energy to free electrons from atoms or molecules, thereby ionizing them. Gamma rays, X-rays, and the higher ultraviolet part of the electromagnetic spectrum are ionizing, whereas the lower ultraviolet part of the electromagnetic spectrum, and also the lower part of the spectrum below UV, including visible light (including nearly all types of laser light), infrared, microwaves, and radio waves are all considered non-ionizing radiation.",
+"id": "class167"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1449,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AirConditioner",
+"description": "An actuator to automatically switch on/off the air conditioner.",
+"id": "class477"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1450,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "WaterConductivitySensor",
+"description": "Device used to measure the conductivity of water.",
+"id": "class438"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1451,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Hour",
+"description": "Hour of the day.",
+"id": "class317"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1452,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Okta",
+"description": "Okta is the unit to measure the cloud cover.",
+"id": "class480"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1453,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Coulomb",
+"description": "SI unit of electric charge.",
+"id": "class348"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1454,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Telephone",
+"description": "An actuator to automatically switch on/off the Telephone.",
+"id": "class65"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1455,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Service",
+"description": "",
+"id": "class409"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1456,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoundSource",
+"description": "Source where the sound originated.",
+"id": "class337"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1457,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "VoiceCommandSensor",
+"description": "Sensor that uses automatic speech recognition technology to match or reject a recorded voice command according to a specified set of available voice commands.",
+"id": "class107"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1458,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RotationalSpeedEngine",
+"description": "Rotational speed is a property that is the rate of rotation of a material around an axis, in this case the engine cylinders.",
+"id": "class450"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1459,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Hydrophone",
+"description": "A hydrophone is a microphone designed to be used underwater for recording or listening to underwater sound.",
+"id": "class235"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1460,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SpeedInstantaneous",
+"description": "",
+"id": "class256"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1461,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeOfArrivalNextBusSensor",
+"description": "Virtual device that represents a bus stop X and a bus line Y; it estimates the remaining time the next bus (belonging to line Y) will arrive at bus stop X. ",
+"id": "class404"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1462,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "KilobitsPerSecond",
+"description": "It is a unit of data transfer rate equal to: 1,000 bits per second.",
+"id": "class83"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1463,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "LeafWetness",
+"description": "Leaf wetness is a meteorological parameter that describes the amount of dew and precipitation left on surfaces. It is used for monitoring leaf moisture for agricultural purposes, such as fungus and disease control, for control of irrigation systems, and for detection of fog and dew conditions, and early detection of rainfall. (Source Wikipedia).",
+"id": "class213"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1464,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SoundPressureLevelAmbient",
+"description": "Similar to Sound.",
+"id": "class377"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1465,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Farad",
+"description": "SI unit of electrical capacitance.",
+"id": "class221"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1466,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Frequency",
+"description": "",
+"id": "class149"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1467,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MicrogramPerCubicMetre",
+"description": "Microgram per cubic metre is a unit of density defined as microgram divided by cubic metre. Milligram per cubic metre is a derived unit in the International System of Units.",
+"id": "class217"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1468,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Rainfall",
+"description": "The depth of precipitation (water-equivalent) that accumulated over a measurement time quantity.",
+"id": "class405"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1469,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TouchSensor",
+"description": "Device that captures and records physical touch or embrace on a device and/or object.",
+"id": "class436"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1470,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Degree",
+"description": "Degree",
+"id": "class72"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1471,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Index",
+"description": "",
+"id": "class375"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1472,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "TimeOfArrivalNextBus",
+"description": "Estimated time (in seconds) till a bus will arrive at a specific bus stop. ",
+"id": "class245"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1473,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Device",
+"description": "",
+"id": "class390"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1474,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "OxygenSensor",
+"description": "Device used to detect Oxygen (O2) in the environment.",
+"id": "class358"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1475,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "CO2Sensor",
+"description": "Carbon Dioxide (CO2) Sensor used to measure level of CO2 in the atmosphere.",
+"id": "class190"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1476,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ESP",
+"description": "The actuator for turning ESP on/off.",
+"id": "class44"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1477,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SnowChains",
+"description": "The actuator that turn Snow chains on/off.",
+"id": "class108"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1478,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MillivoltPerMetre",
+"description": "It is a measure of the intensity of the signal of a radio transmitter.",
+"id": "class385"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1479,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "NOSensor",
+"description": "Device used to detect Nitrogen Oxide (NO) in the environment.",
+"id": "class455"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1480,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "IntUlPacketLoss",
+"description": "Uplink Packet Loss.",
+"id": "class189"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1481,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Environment",
+"description": "Environment (earthquake, flooding, fire, pollution) as an Internet of Things (IoT) applicative domain.",
+"id": "class429"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1482,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "ChemicalAgentWaterConcentration",
+"description": "Measure of Chemical Agent Concentration in Water ",
+"id": "class180"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1483,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "AlcoholLevel",
+"description": "Measure of Alcohol Level in the system.",
+"id": "class92"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1484,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Observation",
+"description": "",
+"id": "class261"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1485,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Ampere",
+"description": "The ampere is the SI unit for measuring an electric current which is the flow of electric charges through a surface at the rate of one coulomb per second.The ampere is the SI unit for measuring an electric current which is the flow of electric charges through a surface at the rate of one coulomb per second.",
+"id": "class338"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1486,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MilligramPerCubicMetre",
+"description": "It is a density measurement unit.",
+"id": "class275"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1487,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "RetERabDrop",
+"description": "ERAB Drop.",
+"id": "class9"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1488,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "MotionState",
+"description": "Indicator of whether a person (or object) is detected upon his/her/its movement.",
+"id": "class382"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1489,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Dimensionless",
+"description": "Without dimensions; having no appreciable or noteworthy extent. Without physical meaning.",
+"id": "class166"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1490,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microwave",
+"description": "An actuator to automatically switch on/off the Microwave.",
+"id": "class210"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1491,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "System",
+"description": "",
+"id": "class336"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1492,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "PresenceDetector",
+"description": "Device used to detect if on object is occupied or not.",
+"id": "class354"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1493,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SecondAngle",
+"description": "It is a unit of angular measurement equal to 1/60 of one degree.",
+"id": "class54"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1494,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class490"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1495,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class493"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1496,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class492"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1497,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class491"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1498,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class489"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1499,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "anonymous",
+"description": "",
+"id": "class485"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1500,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "",
+"description": "",
+"id": "thing1"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1501,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "",
+"description": "",
+"id": "thing4"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1502,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "",
+"description": "",
+"id": "thing2"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1503,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "",
+"description": "",
+"id": "thing3"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1504,
+"labels": [
+        "Building",
+        "Location"
+      ],
+"properties": {
+"name": "HT",
+"address": "Mies-van-der-Rohe-Straße 6, 80807 München"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1505,
+"labels": [
+        "Floor",
+        "Location"
+      ],
+"properties": {
+"name": "15"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1506,
+"labels": [
+        "Location",
+        "Room"
+      ],
+"properties": {
+"name": "2"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1507,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Humidity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"observedProperty_description": "The relative humidity in the air ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/RelativeHumidity",
+"description": "Sensor measuring the relative humidity levels",
+"unitOfMeasurement_symbol": "%",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "percentage",
+"parentObjectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"encodingType": "",
+"name": "Humidity Sensor",
+"thing_objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"unitOfMeasurement_definition": "http://qudt.org/schema/qudt/qudt:integerPercentage",
+"coreType": "CoatyObject",
+"objectId": "db528fbb-6299-4e56-8a01-831f70d3a633",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1508,
+"labels": [
+        "Thing"
+      ],
+"properties": {
+"parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"name": "Environment monitoring Thing",
+"description": "An IoT device with multiple sensors",
+"objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"coreType": "CoatyObject",
+"objectType": "coaty.sensorThings.Thing"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1509,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Particulate density sensor",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"observedProperty_description": "Collects particulates in the air and measures density",
+"observedProperty_definition": "https://aqicn.org/sensor/sds011/",
+"description": "Sensor measuring particulate matter in the air",
+"unitOfMeasurement_symbol": "µg/m3",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Microgram per meter cube",
+"parentObjectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"encodingType": "",
+"name": "Nova particulate sensor",
+"thing_objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"unitOfMeasurement_definition": "https://www.eea.europa.eu/themes/air/air-quality/resources/glossary/g-m3#:~:text=The%20concentration%20of%20an%20air,meter%20air%20or%20%C2%B5g%2Fm3.",
+"coreType": "CoatyObject",
+"objectId": "f1d237da-1fca-4b75-be58-63c916035a02",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1510,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Sound intensity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"observedProperty_description": "The intensity of sound",
+"observedProperty_definition": "https://wiki.seeedstudio.com/Grove-Sound_Sensor/",
+"description": "Sensor measuring sound intensity",
+"unitOfMeasurement_symbol": "dB",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Decibels",
+"parentObjectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"encodingType": "",
+"name": "Sound Sensor",
+"thing_objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"unitOfMeasurement_definition": "https://en.wikipedia.org/wiki/Decibel",
+"coreType": "CoatyObject",
+"objectId": "82be79cf-e43a-48ee-abac-0c5b7f249230",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1511,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "CO2 concentration",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"observedProperty_description": "The concentration of CO2 in the air ",
+"observedProperty_definition": "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+"description": "Sensor measuring CO2 levels",
+"unitOfMeasurement_symbol": "PPM",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Parts per million",
+"parentObjectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"encodingType": "",
+"name": "CO2 Sensor",
+"thing_objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"unitOfMeasurement_definition": "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+"coreType": "CoatyObject",
+"objectId": "9eb4805a-e89d-478f-8000-8fe207d0ad7e",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1512,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Temperature",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "8b2ba4b8-e0da-40d9-bfab-8d38d8c7868e",
+"observedProperty_description": "The temperature value in the environment ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/Temperature",
+"description": "Sensor measuring temperature values",
+"unitOfMeasurement_symbol": "degC",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "DegreeCelsius",
+"parentObjectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"encodingType": "",
+"name": "Temperature Sensor",
+"thing_objectId": "0280d976-db64-4ddb-bf9f-a75b63d957ff",
+"unitOfMeasurement_definition": "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
+"coreType": "CoatyObject",
+"objectId": "6a6301bc-04fe-43ed-9a13-9d33b86dac6c",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1513,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Humidity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"observedProperty_description": "The relative humidity in the air ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/RelativeHumidity",
+"description": "Sensor measuring the relative humidity levels",
+"unitOfMeasurement_symbol": "%",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "percentage",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Humidity Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://qudt.org/schema/qudt/qudt:integerPercentage",
+"coreType": "CoatyObject",
+"objectId": "17b0f799-aea6-41e1-854c-65d294a8be92",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1514,
+"labels": [
+        "Thing"
+      ],
+"properties": {
+"parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"name": "Environment monitoring Thing",
+"description": "An IoT device with multiple sensors",
+"objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"coreType": "CoatyObject",
+"objectType": "coaty.sensorThings.Thing"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1515,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Particulate density sensor",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"observedProperty_description": "Collects particulates in the air and measures density",
+"observedProperty_definition": "https://aqicn.org/sensor/sds011/",
+"description": "Sensor measuring particulate matter in the air",
+"unitOfMeasurement_symbol": "µg/m3",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Microgram per meter cube",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Nova particulate sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "https://www.eea.europa.eu/themes/air/air-quality/resources/glossary/g-m3#:~:text=The%20concentration%20of%20an%20air,meter%20air%20or%20%C2%B5g%2Fm3.",
+"coreType": "CoatyObject",
+"objectId": "2b189084-cfc7-409b-97a2-67a2ca56d8fe",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1516,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Sound intensity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"observedProperty_description": "The intensity of sound",
+"observedProperty_definition": "https://wiki.seeedstudio.com/Grove-Sound_Sensor/",
+"description": "Sensor measuring sound intensity",
+"unitOfMeasurement_symbol": "dB",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Decibels",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Sound Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "https://en.wikipedia.org/wiki/Decibel",
+"coreType": "CoatyObject",
+"objectId": "cf9f7e42-f370-4d85-ab31-77de336290bc",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1517,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "CO2 concentration",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"observedProperty_description": "The concentration of CO2 in the air ",
+"observedProperty_definition": "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+"description": "Sensor measuring CO2 levels",
+"unitOfMeasurement_symbol": "PPM",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Parts per million",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "CO2 Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+"coreType": "CoatyObject",
+"objectId": "ecab7bac-7c85-4ed5-b351-c76b0e1746ae",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1518,
+"labels": [
+        "Location",
+        "Room"
+      ],
+"properties": {
+"name": "1",
+"prov": "Location"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1519,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Temperature",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "52fc8141-6420-44ac-ad72-17190e616b22",
+"observedProperty_description": "The temperature value in the environment ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/Temperature",
+"description": "Sensor measuring temperature values",
+"unitOfMeasurement_symbol": "degC",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "DegreeCelsius",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Temperature Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
+"coreType": "CoatyObject",
+"objectId": "08779717-7c3e-49f0-88f9-095a8afeeec1",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  }
+]
