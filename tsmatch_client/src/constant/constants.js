@@ -13,18 +13,18 @@ import store from "../config/store";
 export default class Constants {
     // default constants
     static constants = {
-        BROKER_URL: "10.0.33.39",
+        BROKER_URL: "10.0.5.213",
         BROKER_PORT: 9001,
         BROKER_USERNAME: "iiotlabadmin",
         BROKER_PASSWORD: "iiotlabadmin",
-        DISCOVERY_TOPIC: "INNOVINT/DISCOVERY/NDATA/TSMATCH_INNOVINT_1",
-        DEADVERTISE_TOPIC: "INNOVINT/DEADVERTIZE/NDATA/TSMATCH_INNOVINT_1",
-        OBSERVATION_REQUEST_TOPIC: "INNOVINT/HAMBURG_FACTORY1/REQUEST",
-        RESPONSE_TOPIC: "INNOVINT/RESPONSE/NDATA/TSMATCH_INNOVINT_1",
-        DELETE_REQUEST_TOPIC: "INNOVINT/HAMBURG_FACTORY1/DELETE_REQUEST",
-        OBSERVATION_TOPIC: "INNOVINT/OBSERVATION/NDATA/TSMATCH_INNOVINT_1",
-        DISCOVERY_ALL_TOPIC: "INNOVINT/HAMBURG_FACTORY1/REQUEST_DISCOVERY_ALL",
-        DISCOVERY_ALL_RESPONSE_TOPIC: "INNOVINT/DISCOVERY_ALL/NDATA/TSMATCH_INNOVINT_1",
+        DISCOVERY_TOPIC: "fortiss-org.TSMATCH.NDATA.DISCOVERY",
+        DEADVERTISE_TOPIC: "fortiss-org.TSMATCH.NDATA.DEADVERTIZE",
+        OBSERVATION_REQUEST_TOPIC: "fortiss-org.TSMATCH.NDATA.SERVICE_REQUEST",
+        RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.RESPONSE",
+        DELETE_REQUEST_TOPIC: "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST",
+        OBSERVATION_TOPIC: "fortiss-org.TSMATCH.NDATA.OBSERVATION",
+        DISCOVERY_ALL_TOPIC: "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL",
+        DISCOVERY_ALL_RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL",
         CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
         version: "1.4.0"
     };
@@ -35,11 +35,33 @@ export default class Constants {
      */
     static updateConstants(newConstants) {
         Object.keys(newConstants).map((constant) => {
-            if (constant !== "version"){
+            if (constant !== "version") {
                 this.constants[constant] = newConstants[constant];
             }
         });
 
         store.dispatch({type: "UPDATE_CONSTANTS", constants: this.constants})
+    }
+
+    static switchToEFPF() {
+        let efpfConfig = {
+            BROKER_URL: "efpf.smecluster.com",
+            BROKER_PORT: 9001,
+            BROKER_USERNAME: "username",
+            BROKER_PASSWORD: "password",
+        };
+
+        this.updateConstants(efpfConfig);
+    }
+
+    static switchToIIoTLab() {
+        let iiotLabConfig = {
+            BROKER_URL: "10.0.5.213",
+            BROKER_PORT: 9001,
+            BROKER_USERNAME: "iiotlabadmin",
+            BROKER_PASSWORD: "iiotlabadmin",
+        };
+
+        this.updateConstants(iiotLabConfig);
     }
 }

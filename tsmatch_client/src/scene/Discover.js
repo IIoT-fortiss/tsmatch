@@ -7,7 +7,7 @@
 
 import React from 'react';
 import store from "../config/store";
-import {View, Text, SafeAreaView, TextInput, FlatList, TouchableOpacity, Modal} from 'react-native';
+import {View, Text, SafeAreaView, TextInput, FlatList, TouchableOpacity, Modal, Image, ScrollView} from 'react-native';
 import {connect} from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../component/BottomNavigation";
@@ -15,6 +15,8 @@ import DeviceService from "../service/DeviceService";
 import {bindActionCreators} from "redux";
 import {addDevice, removeDevice} from "../action/device";
 import * as Colors from "../constant/string/Colors";
+import {Tooltip} from "react-native-elements";
+import MQTTClientService from "../service/MQTTClientService";
 
 /**
  * This class is used to discover alive sensors and list them in the UI
@@ -29,8 +31,19 @@ class Discover extends React.Component {
             deviceDetailModalVisible: false,
             thingName: null,
             location: null,
-            unit: null
+            unit: null,
+            brokerState: false
         };
+    }
+
+    /**
+     * Check if the mobile app connected to a broker or not
+     */
+    checkBrokerState() {
+        this.setState({brokerState: MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected()});
+        this.brokerStateTimer = setTimeout(() => {
+            this.checkBrokerState();
+        }, 1000);
     }
 
     /**
@@ -65,11 +78,17 @@ class Discover extends React.Component {
                 this.setState({deviceList: store.getState().device.deviceList})
             }
         });
+
+        // check every second if the app is connected to the broker
+        this.brokerStateTimer = setTimeout(() => {
+            this.checkBrokerState();
+        }, 1000);
     }
 
     componentWillUnmount() {
         // unsubscribe from react redux storage subscription
         this.unsubscribe();
+        clearTimeout(this.brokerStateTimer);
     }
 
     /**
@@ -115,6 +134,7 @@ class Discover extends React.Component {
             <Modal
                 animationType="slide"
                 transparent={true}
+                
                 visible={this.state.deviceDetailModalVisible}>
                 <View style={styles.modalView}>
                     <Text style={styles.modalHeader}>{this.props.messages.deviceDetails}</Text>
@@ -143,12 +163,15 @@ class Discover extends React.Component {
         return (
             <SafeAreaView style={styles.container}>
                 {this.renderDeviceDetailsModal()}
-                <Text style={styles.discover}>
-                    {this.props.messages.discover}
-                </Text>
-                <Text style={styles.discoverPageHeader}>
-                    {this.props.messages.discoverPageHeader}
-                </Text>
+                <ScrollView>
+                <View style={styles.title}>
+                    <Text style={styles.discover}>
+                        {this.props.messages.discover}
+                    </Text>
+                    <Text style={styles.discoverPageHeader}>
+                        {this.props.messages.discoverPageHeader}
+                    </Text>
+                </View>
                 <View style={styles.searchBarView}>
                     <TextInput
                         value={this.state.searchValue}
@@ -156,16 +179,19 @@ class Discover extends React.Component {
                         placeholder={this.props.messages.searchBarPlaceHolder}
                         onChange={this.updateSearchText} style={styles.searchBar}/>
                     <Text style={styles.totalNumberOfDevices}>
-                        Device count: {this.state.deviceList.length}
+                        {this.props.messages.connectionStatus}: {(this.state.brokerState ? this.props.messages.connected : this.props.messages.disconnected) + "\n"}
+                        {this.props.messages.deviceCount}: {this.state.deviceList.length}
                     </Text>
                 </View>
-                <View style={styles.deviceList}>
-                    <FlatList
-                        data={this.state.deviceList}
-                        renderItem={(item) => this.renderItem(item)}
-                        keyExtractor={item => item.objectId}
-                    />
-                </View>
+                
+            <View style={styles.deviceList}>
+                <FlatList
+                    data={this.state.deviceList}
+                    renderItem={(item) => this.renderItem(item)}
+                    keyExtractor={item => item.objectId}
+                />
+            </View>
+            </ScrollView>
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
@@ -179,35 +205,56 @@ let styles = EStyleSheet.create({
         flexDirection: 'column',
         backgroundColor: "#FFF"
     },
+    title:{
+        width:"100%",
+        flex:1,
+        justifyContent:"center",
+        marginBottom:"10rem",
+    },
     discover: {
+    
         textAlign: 'center',
-        margin: '10rem',
-        fontSize: '40rem',
+
+        fontSize: '30rem',
         fontWeight: 'bold',
         color: Colors.blue
     },
     discoverPageHeader: {
-        flex: 0.1,
         textAlign: 'center',
-        fontSize: '16rem',
-        color: Colors.blue
+            fontSize: '16rem',
+            marginHorizontal: '10%',
+            color: Colors.blue,
+        
     },
     searchBarView: {
+        flex:1,
+        flexDirection:"row",
+        marginHorizontal:"5%",
         marginVertical: "10rem",
-        flexDirection: "row"
+        width:"100%",
     },
     searchBar: {
-        width: "150rem",
+        alignItems:"flex-start",
+        width: "170rem",
         height: "40rem",
         borderWidth: "1rem",
         borderRadius: "5rem",
         fontSize: "12rem",
-        marginHorizontal: "20rem",
+        textAlign:"left",
+        padding:"5rem",
         borderColor: Colors.blue,
         color: Colors.blue
     },
+    totalNumberOfDevices: {
+        justifyContent:"flex-end",
+        color: Colors.blue,
+        fontSize: "12rem",
+        width: "170rem",
+        textAlign:"right"
+        
+    },
     deviceList: {
-        flex: 0.9,
+        flex: 3,
         marginBottom: "20rem",
         borderWidth: "1rem",
         borderColor: Colors.blue,
@@ -240,18 +287,18 @@ let styles = EStyleSheet.create({
         marginHorizontal: "5rem",
         alignItems: "center",
         justifyContent: "center",
-        width: "100rem"
+        width: "30%"
     },
     deviceDescription: {
-        width: "200rem",
+        width: "60%",
         fontSize: "12rem",
         color: Colors.blue
     },
     modalView: {
+        marginVertical:"3%",
         width: "300rem",
-        height: "200rem",
+        height: "180rem",
         alignSelf: "center",
-        top: "25%",
         borderRadius: "10rem",
         borderColor: Colors.blue,
         borderWidth: "1rem",
@@ -280,7 +327,6 @@ let styles = EStyleSheet.create({
     },
     modalCloseButton: {
         padding: "10rem",
-        marginBottom: "20rem",
         backgroundColor: Colors.light_blue,
         borderRadius: "15rem",
         textAlign: "left",
@@ -290,13 +336,11 @@ let styles = EStyleSheet.create({
         alignItems: "flex-end",
         margin: "10rem"
     },
-    totalNumberOfDevices: {
-        color: Colors.blue,
-        fontSize: "12rem",
-        width: "160rem",
-        textAlign: "right",
-        justifyContent: "flex-start",
-        textAlignVertical: "center"
+    
+    brokerIcon: {
+        alignItems: "flex-start",
+        marginLeft: "10rem",
+        marginTop: "10rem"
     }
 });
 

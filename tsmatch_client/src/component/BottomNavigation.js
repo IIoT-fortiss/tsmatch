@@ -33,11 +33,6 @@ class BottomNavigation extends React.Component {
                         </TouchableOpacity>
                     </View>
                     <View style={styles.navigationItem}>
-                        <TouchableOpacity onPress={() => this.props.navigation.navigate('Discover')}>
-                            <Image source={require("../asset/image/discover.png")} style={styles.navigationIcon}/>
-                        </TouchableOpacity>
-                    </View>
-                    <View style={styles.navigationItem}>
                         <TouchableOpacity onPress={() => this.props.navigation.navigate('Describe')}>
                             <Image source={require("../asset/image/describe.png")} style={styles.navigationIcon}/>
                         </TouchableOpacity>
@@ -64,16 +59,17 @@ let styles = EStyleSheet.create({
         backgroundColor: Colors.blue
     },
     navigationItem: {
-        marginHorizontal: "15rem",
+        marginHorizontal: "40rem",
         marginVertical: "10rem",
         flexDirection: 'column',
         justifyContent: "center",
-        alignItems: "center"
+        alignItems: "center",
+        height:"30rem"
     },
     navigationIcon: {
         backgroundColor: "white",
-        width: "60rem",
-        height: "60rem",
+        width: "40rem",
+        height: "40rem",
         borderRadius: "30rem"
     }
 });

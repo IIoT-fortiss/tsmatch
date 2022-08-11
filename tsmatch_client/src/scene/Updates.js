@@ -62,6 +62,7 @@ class Updates extends React.Component {
 
         // create lists of observations that are grouped by responseId, location
         let newObservationList = [];
+        
         _.forEach(groupedObservations, (observationsByLocation, responseId) => {
             _.forEach(observationsByLocation, (observationList, location) => {
                 // get most recent 10 observations
@@ -89,6 +90,12 @@ class Updates extends React.Component {
                         "values": observationValues
                     });
                 }
+                //const m = observationValues => Math.max(...observationValues);
+                var m = Math.max(...observationValues);
+                //const mi = observationValues => Math.min(...observationValues);
+                var mi = Math.min(...observationValues);
+
+           
             });
         });
         this.setState({observationList: newObservationList});
@@ -100,10 +107,12 @@ class Updates extends React.Component {
 
         // create a graph for each of the entry in observationList, which is grouped by location and responseId
         let renderList = this.state.observationList.map(observations => (
+
             <View key={graphIndex++}>
                 <Text style={styles.graphTitle}>
                     {observations.title}
                 </Text>
+                
                 <View key={observations.objectId} style={styles.graph}>
                     <YAxis
                         data={observations.values}
@@ -129,13 +138,16 @@ class Updates extends React.Component {
 
         return (
             <SafeAreaView style={styles.container}>
-                <Text style={styles.updates}>
-                    {this.props.messages.getUpdates}
-                </Text>
-                <Text style={styles.pageDescription}>
-                    {this.props.messages.getUpdatesDefinition}
-                </Text>
+                
                 <ScrollView style={styles.graphViewContainer}>
+                    <View style={styles.title}> 
+                        <Text style={styles.updates}>
+                            {this.props.messages.getUpdates}
+                        </Text>
+                        <Text style={styles.pageDescription}>
+                            {this.props.messages.getUpdatesDefinition}
+                        </Text>
+                    </View>
                     {renderList}
                 </ScrollView>
                 <View style={{flex: 1}}/>
@@ -148,14 +160,24 @@ class Updates extends React.Component {
 // CSS style
 let styles = EStyleSheet.create({
     container: {
-        flex: 10,
-        backgroundColor: "#FFF"
+        flex: 1,
+        backgroundColor: "#FFF",
+        flexDirection: 'column',
+
+    },
+    title:{
+        width:"100%",
+        flex:1,
+        justifyContent:"center",
+        marginBottom:"10rem"
     },
     updates: {
         textAlign: 'center',
         margin: '10rem',
-        fontSize: '40rem',
+        fontSize: '30rem',
         fontWeight: 'bold',
+        marginHorizontal: '10%',
+
         color: Colors.blue
     },
     pageDescription: {
@@ -173,13 +195,15 @@ let styles = EStyleSheet.create({
         marginHorizontal: "10rem"
     },
     graph: {
+        
         flexDirection: "row",
-        marginHorizontal: "15rem",
+        marginHorizontal: "10%",
         height: "200rem",
-        width: "340rem",
+        width: "80%",
         padding: "10rem",
-        marginTop: "10rem",
-        backgroundColor: Colors.light_blue
+        marginVertical: "5%",
+        backgroundColor: Colors.light_blue,
+        
     },
     lineChart: {
         flex: 1,

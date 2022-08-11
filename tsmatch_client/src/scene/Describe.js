@@ -31,8 +31,14 @@ import _ from "underscore";
 import DropDownPicker from 'react-native-dropdown-picker';
 import ServiceRequestParser from "../service/ServiceRequestParser";
 import CheckBox from '@react-native-community/checkbox';
-import LocalStorageService from "../service/LocalStorageService";
 import {Tooltip} from "react-native-elements";
+import DocumentPicker, {
+    DirectoryPickerResponse,
+    DocumentPickerResponse,
+    isInProgress,
+    types,
+} from 'react-native-document-picker'
+import * as RNFS from "react-native-fs";
 
 
 // This class includes UI and business logic of creating, listing and deleting service requests
@@ -52,17 +58,21 @@ class Describe extends React.Component {
             monitoredAspectList: [],
             isMounted: false,
             serviceRequestViaLink: false,
+            serviceRequestViaFile: false,
+            pickedFileName: this.props.messages.fileNotSelected,
+            pickedFileURI: null,
             responseList: [],
             requestQueue: [],
             fileName: "EnvironmentMonitoringService.owl",
             fileList: [
                 {value: "EnvironmentMonitoringService.owl", label: "EnvironmentMonitoringService.owl"},
                 {value: "MonitoringEnvironmentService_wsdl2.xml", label: "MonitoringEnvironmentService_wsdl2.xml"},
+                {value: "NewService.xml", label: "NewService.xml"},
             ],
-            serviceRequestHost: "10.0.33.39",
+            serviceRequestHost: "10.0.5.213",
             serviceRequestPort: "8000",
-            username: "iiotlabadmin",
-            password: "iiotlabadmin"
+            username: "username",
+            password: "password"
         };
 
         // type of the aspects that can be monitored
@@ -129,15 +139,39 @@ class Describe extends React.Component {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
             }
+            let file = await ServiceRequestParser.getFileFromURL("http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName);
+            console.log("http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName)
 
-            requestList = await ServiceRequestParser.getRequestsFromURL(
-                "http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName);
-            if (!requestList) {
+            if (!file.content) {
+                console.log("boas")
+                return false;
+            }
+
+            requestList = await ServiceRequestParser.getRequestsFromFile(file);
+            if (!requestList || !Array.isArray(requestList)) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
                 return;
             }
 
             this.setState({requestQueue: requestList});
+        } else if (this.state.serviceRequestViaFile) {
+            if (this.state.pickedFileURI == null) {
+                ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
+                return;
+            }
+
+            RNFS.readFile(this.state.pickedFileURI).then(async (data) => {
+                requestList = await ServiceRequestParser.getRequestsFromFile({
+                    content: data,
+                    fileName: this.state.pickedFileName
+                });
+                if (!requestList) {
+                    ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
+                    return;
+                }
+
+                this.setState({requestQueue: requestList});
+            });
         } else {
             // check if all necessary fields are filled
             if (this.state.updateSchedule == null || this.state.areaOfInterest == null ||
@@ -657,16 +691,18 @@ class Describe extends React.Component {
                     dropDownStyle={styles.dropdownPicker}
                     globalTextStyle={styles.dropdownPickerText}
                     onChangeItem={item => {
-                        this.setState({fileName: item.label})
+                        this.setState({fileName: item.label});
                     }}
                     onSearch={text => {
+                        console.log("search", this.state.fileList)
                         let fileList = this.state.fileList;
 
                         fileList.push({
+                            
                             value: text,
                             label: text
                         });
-
+                        console.log("text",fileName);
                         for (let i = 0; i < fileList.length; i++) {
                             if (fileList[i].label === this.state.previousFileName) {
                                 fileList.splice(i, 1);
@@ -674,7 +710,7 @@ class Describe extends React.Component {
                         }
 
                         this.setState({fileList: fileList, previousFileName: text});
-                    }}
+                    }}  
                 />
             </View>
         );
@@ -686,26 +722,35 @@ class Describe extends React.Component {
         let monitoringAspectSentenceView = this.getMonitoringAspectCardView();
 
         return (
+            
             <SafeAreaView style={styles.container}>
-                <Text style={styles.describe}>
-                    {this.props.messages.describe}
-                </Text>
-                <Text style={styles.centeredText}>
-                    {this.props.messages.describePageDefinition}
-                </Text>
                 <ScrollView style={styles.container} nestedScrollEnabled={true} keyboardShouldPersistTaps='always'>
-                    <View>
-                        {domainSelectionSentenceView}
-                        {monitoringAspectSentenceView}
+                <View style={styles.title}>
+                    <Text style={styles.describe}>
+                        {this.props.messages.describe}
+                    </Text>
+                    <Text style={styles.centeredText}>
+                        {this.props.messages.describePageDefinition}
+                    </Text>
+                </View>
+                    <View style={styles.describeArea}>
+                        {/* domainSelectionSentenceView */}
+                        {/* monitoringAspectSentenceView */}
                         {measurementTypeSentenceView}
                     </View>
                     <View style={styles.serviceRequestViaLinkContainer}>
                         <CheckBox
                             tintColors={{true: Colors.blue, false: Colors.blue}}
                             value={this.state.serviceRequestViaLink}
-                            onValueChange={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}/>
+                            onValueChange={() => this.setState({
+                                serviceRequestViaLink: !this.state.serviceRequestViaLink,
+                                serviceRequestViaFile: false
+                            })}/>
                         <TouchableOpacity
-                            onPress={() => this.setState({serviceRequestViaLink: !this.state.serviceRequestViaLink})}>
+                            onPress={() => this.setState({
+                                serviceRequestViaLink: !this.state.serviceRequestViaLink,
+                                serviceRequestViaFile: false
+                            })}>
                             <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
                         </TouchableOpacity>
                     </View>
@@ -726,31 +771,56 @@ class Describe extends React.Component {
                                            value={this.state.serviceRequestPort}
                                            onChange={(event) => this.setState({serviceRequestPort: event.nativeEvent.text})}/>
                             </View>
+                        </View>
+                    </View> : <View/>}
+                    <View style={styles.serviceRequestViaLinkContainer}>
+                        <CheckBox
+                            tintColors={{true: Colors.blue, false: Colors.blue}}
+                            value={this.state.serviceRequestViaFile}
+                            onValueChange={() => this.setState({
+                                serviceRequestViaFile: !this.state.serviceRequestViaFile,
+                                serviceRequestViaLink: false
+                            })}/>
+                        <TouchableOpacity
+                            onPress={() => this.setState({
+                                serviceRequestViaFile: !this.state.serviceRequestViaFile,
+                                serviceRequestViaLink: false
+                            })}>
+                            <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByFile}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    {this.state.serviceRequestViaFile ? <View>
+                        <View style={styles.requestByFileContainer}>
+                            <Text
+                                style={styles.requestByFileContainerDescription}>{this.props.messages.requestByFileDescription}</Text>
                             <View style={styles.horizontalLayout}>
-                                <Text
-                                    style={styles.serviceRequestLinkText}>{this.props.messages.username + ": "}</Text>
-                                <TextInput style={styles.serviceRequestTextInput}
-                                           value={this.state.username}
-                                           onChange={(event) => this.setState({username: event.nativeEvent.text})}/>
-                            </View>
-                            <View style={styles.horizontalLayout}>
-                                <Text
-                                    style={styles.serviceRequestLinkText}>{this.props.messages.password + ": "}</Text>
-                                <TextInput style={styles.serviceRequestTextInput}
-                                           secureTextEntry={true}
-                                           value={this.state.password}
-                                           onChange={(event) => this.setState({password: event.nativeEvent.text})}/>
+                                <TouchableOpacity onPress={async () => {
+                                    const pickerResult = await DocumentPicker.pickSingle({
+                                        presentationStyle: 'fullScreen',
+                                        copyTo: 'cachesDirectory',
+                                    });
+                                    this.setState({
+                                        pickedFileName: pickerResult.name,
+                                        pickedFileURI: pickerResult.fileCopyUri
+                                    })
+                                }}>
+                                    <Text style={styles.selectFileButton}>{this.props.messages.select}</Text>
+                                </TouchableOpacity>
+                                <Text style={styles.pickedFileName}>{this.state.pickedFileName}</Text>
                             </View>
                         </View>
                     </View> : <View/>}
-                    <TouchableOpacity
-                        onPress={() => {
-                            this.submit(this.state.selectedMeasurementType);
-                        }}>
-                        <View style={styles.submitButton}>
-                            <Text style={styles.submitText}>{this.props.messages.submit}</Text>
-                        </View>
-                    </TouchableOpacity>
+                    <View style={styles.submitArea}>
+                        <TouchableOpacity
+                            
+                            onPress={() => {
+                                this.submit(this.state.selectedMeasurementType);
+                            }}>
+                            <View style={styles.submitButton}>
+                                <Text style={styles.submitText}>{this.props.messages.submit}</Text>
+                            </View>
+                        </TouchableOpacity>
+                    </View>
                     <View style={styles.monitoredAspectsView}>
                         <Text
                             style={styles.monitoredAspectDescription}>{this.props.messages.monitoredAspects}</Text>
@@ -791,7 +861,7 @@ class Describe extends React.Component {
                                                 ) : <View style={styles.externalServiceIcon}/>}
                                                 <TouchableOpacity style={styles.deleteIcon}
                                                                   onPress={() => this.deleteAspect(requestId)}>
-                                                    <Icon name="trash" color={Colors.blue} size={20}/>
+                                                    <Icon name="trash" color={Colors.blue} size={30}/>
                                                 </TouchableOpacity>
                                             </View>);
                                         }
@@ -802,8 +872,7 @@ class Describe extends React.Component {
                             })}
                         </ScrollView>
                     </View>
-                    <View style={{flex: 0.5}}/>
-                </ScrollView>
+                    </ScrollView>
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
@@ -814,28 +883,41 @@ class Describe extends React.Component {
 let
     styles = EStyleSheet.create({
         container: {
-            flex: 10,
+            flex: 1,
+            flexDirection: 'column',
             backgroundColor: "#FFF"
+        },
+        title:{
+            width:"100%",
+            flex:1,
+            justifyContent:"center",
+            marginBottom:"10rem"
         },
         describe: {
             textAlign: 'center',
-            margin: '10rem',
-            fontSize: '40rem',
+
+            fontSize: '30rem',
             fontWeight: 'bold',
             color: Colors.blue
         },
         centeredText: {
             textAlign: 'center',
             fontSize: '16rem',
-            marginHorizontal: '15rem',
+            marginHorizontal: '10%',
             color: Colors.blue,
         },
+        describeArea:{
+            marginHorizontal: "10rem",
+            marginVertical:"10rem",
+            flex:2,
+        },
+        
         aspectPicker: {
             width: "170rem",
             height: "30rem",
             borderWidth: "1rem",
             justifyContent: "center",
-            marginVertical: '5rem',
+            marginVertical: '5%',
             borderColor: Colors.blue,
             borderRadius: "5rem"
         },
@@ -848,9 +930,10 @@ let
         },
         thresholdTextInput: {
             textAlign: "center",
-            justifyContent: "center",
-            fontSize: "12rem",
-            color: Colors.blue
+            textAlignVertical:"center",
+            fontSize: "15rem",
+            color: Colors.blue,
+            padding:"5rem"
         },
         updateSchedulePicker: {
             width: "150rem",
@@ -863,15 +946,16 @@ let
         areaOfInterestPicker: {
             width: "150rem",
             height: "30rem",
-            fontSize: "12rem",
+            fontSize: "14rem",
             borderWidth: "1rem",
             justifyContent: "center",
             marginVertical: '5rem',
-            marginHorizontal: "7rem",
+
             borderColor: Colors.blue,
             borderRadius: "5rem"
         },
         dropdownPickerContainer: {
+            marginVertical:"3rem",
             width: "150rem",
             height: "35rem",
             marginHorizontal: "5rem"
@@ -883,7 +967,8 @@ let
         dropdownPicker: {
             backgroundColor: Colors.light_blue,
             borderWidth: "1rem",
-            borderColor: Colors.blue
+            borderColor: Colors.blue,
+            
         },
         dropdownPickerItem: {
             backgroundColor: Colors.light_blue,
@@ -906,14 +991,24 @@ let
             height: "120rem",
         },
         dropdownPickerText: {
-            fontSize: "15rem",
-            color: Colors.blue
+            fontSize: "12rem",
+            color: Colors.blue,
+                        
+        },
+        serviceRequestViaLinkContainer: {
+            marginHorizontal:"10rem",
+            width:"100%",
+            flexDirection:"row",
+            alignItems: "flex-start",
+        },
+        submitArea:{
+            flex:1,
+            alignItems:"center"
         },
         submitButton: {
+            marginVertical:"3%",
             borderWidth: "1rem",
             borderRadius: "5rem",
-            marginTop: "15rem",
-            marginLeft: "10rem",
             width: "100rem",
             height: "30rem",
             justifyContent: "center",
@@ -922,9 +1017,11 @@ let
             borderColor: Colors.blue
         },
         submitText: {
-            color: Colors.blue
+            color: Colors.blue,
+            fontSize:"12rem"
         },
         sentence: {
+            
             fontSize: "15rem",
             color: Colors.blue
         },
@@ -940,12 +1037,11 @@ let
             backgroundColor: Colors.light_blue
         },
         monitoredAspectsView: {
-            flex: 3,
+            flex: 4,
             marginHorizontal: "10rem",
-            marginBottom: "15rem",
             fontSize: "12rem",
-            height: "200rem",
-            width: "350rem",
+            height: "300rem",
+            width: "100%",
             alignSelf: "center"
         },
         monitoredAspectDescription: {
@@ -957,7 +1053,8 @@ let
         },
         monitoredAspectList: {
             borderWidth: "1rem",
-            flex: 2.5,
+            marginBottom:"5rem",
+            marginHorizontal:"10rem",
             height: "200rem",
             borderRadius: "5rem",
             borderColor: Colors.blue
@@ -972,7 +1069,7 @@ let
         monitoredAspectText: {
             margin: "5rem",
             fontSize: "15rem",
-            width: "250rem",
+            width: "50%",
             color: Colors.blue
         },
         serviceRequestTextInput: {
@@ -988,7 +1085,8 @@ let
             color: Colors.blue
         },
         deleteIcon: {
-            width: "30rem",
+            width: "25%",
+            
             alignItems: "center",
             justifyContent: "center"
         },
@@ -1002,8 +1100,16 @@ let
         requestByURLFileNameContainer: {
             flexDirection: "column",
             backgroundColor: Colors.light_blue,
-            height: "260rem",
-            margin: "10rem",
+            height: "160rem",
+            marginHorizontal:"10rem",
+            borderRadius: "5rem",
+            alignItems: "flex-start",
+        },
+        requestByFileContainer: {
+            flexDirection: "column",
+            backgroundColor: Colors.light_blue,
+            height: "100rem",
+            marginHorizontal:"20rem",
             padding: "5rem",
             borderRadius: "5rem",
             alignItems: "flex-start",
@@ -1026,11 +1132,7 @@ let
             borderColor: Colors.blue,
             borderWidth: "1rem"
         },
-        serviceRequestViaLinkContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-            marginLeft: "5rem"
-        },
+        
         externalServiceIcon: {
             width: "30rem",
             justifyContent: "center"
@@ -1044,6 +1146,27 @@ let
             borderColor: Colors.blue,
             width: "150rem",
             height: "40rem"
+        },
+        requestByFileContainerDescription: {
+            color: Colors.blue,
+            textAlign: "center",
+            fontSize: "15rem",
+            margin: "5rem"
+        },
+        selectFileButton: {
+            backgroundColor: Colors.blue,
+            color: "white",
+            borderRadius: "5rem",
+            padding: "10rem",
+            marginLeft: "80rem",
+            marginTop: "10rem"
+        },
+        pickedFileName: {
+            width: "150rem",
+            marginLeft: "20rem",
+            color: Colors.blue,
+            fontSize: "15rem",
+            alignSelf: "center",
         }
     });
 
