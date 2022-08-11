@@ -1,0 +1,1922 @@
+﻿[
+  {
+    "s": {
+"identity": 1504,
+"labels": [
+        "Building",
+        "Location"
+      ],
+"properties": {
+"name": "HT",
+"address": "Mies-van-der-Rohe-Straße 6, 80807 München"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1505,
+"labels": [
+        "Floor",
+        "Location"
+      ],
+"properties": {
+"name": "15"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1506,
+"labels": [
+        "Location",
+        "Room"
+      ],
+"properties": {
+"name": "2"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1518,
+"labels": [
+        "Location",
+        "Room"
+      ],
+"properties": {
+"name": "1",
+"prov": "Location"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1520,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Taxonomy"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1521,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Domain"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1522,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Health"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1523,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Hospital",
+"synonyms": [
+          "Hospital"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1524,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Nursing Home",
+"synonyms": [
+          "Nursing Home"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1525,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Private Home",
+"synonyms": [
+          "Private Home"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1526,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Logistics"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1527,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Warehouse",
+"synonyms": [
+          "Warehouse"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1528,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Transport",
+"synonyms": [
+          "Transport"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1529,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Agriculture"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1530,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Irrigation",
+"synonyms": [
+          "Irrigation"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1531,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Livestock",
+"synonyms": [
+          "Livestock"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1532,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Crop",
+"synonyms": [
+          "Crop"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1533,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Smart City"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1534,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Public Building",
+"synonyms": [
+          "Public Building"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1535,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Mobility",
+"synonyms": [
+          "Mobility"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1536,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Green Space",
+"synonyms": [
+          "Green Space"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1537,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Environment",
+"synonyms": [
+          "Environment"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1538,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Energy",
+"synonyms": [
+          "Energy"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1539,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Building Management"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1540,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Hospitality",
+"synonyms": [
+          "Hospitality"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1541,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Offices",
+"synonyms": [
+          "Offices"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1542,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Retail",
+"synonyms": [
+          "Retail"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1543,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Manufacturing"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1544,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Facility",
+"synonyms": [
+          "Facility"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1545,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Equipment",
+"synonyms": [
+          "Equipment"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1546,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Monitoring Aspect"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1547,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Objects/Things"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1548,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Human",
+"synonyms": [
+          "Human"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1549,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Animal",
+"synonyms": [
+          "Animal"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1550,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Plant",
+"synonyms": [
+          "Plant"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1551,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Goods",
+"synonyms": [
+          "Goods"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1552,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Electrical Devices",
+"synonyms": [
+          "Electrical Devices"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1553,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Place"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1554,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Infrastructure",
+"synonyms": [
+          "Infrastructure"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1555,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Space",
+"synonyms": [
+          "Space"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1556,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Measurement Type"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1557,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Motion"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1558,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Movement",
+"synonyms": [
+          "Movement"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1559,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Velocity",
+"synonyms": [
+          "Velocity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1560,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Inertia",
+"synonyms": [
+          "Inertia"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1561,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Vibration",
+"synonyms": [
+          "Vibration"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1562,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Acceleration",
+"synonyms": [
+          "Acceleration"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1563,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Occupancy",
+"synonyms": [
+          "occupancy",
+          "people",
+          "headcount",
+          "person"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1564,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Rotation",
+"synonyms": [
+          "Rotation"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1565,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Destination",
+"synonyms": [
+          "Destination"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1566,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Position"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1567,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Orientation",
+"synonyms": [
+          "Orientation"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1568,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Inclination",
+"synonyms": [
+          "Inclination"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1569,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Proximity",
+"synonyms": [
+          "Proximity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1570,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Presence",
+"synonyms": [
+          "Presence"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1571,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Location",
+"synonyms": [
+          "Location"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1572,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Layout",
+"synonyms": [
+          "Layout"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1573,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Distance",
+"synonyms": [
+          "Distance"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1574,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Level",
+"synonyms": [
+          "Level"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1575,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Energy Consumption",
+"synonyms": [
+          "Energy Consumption"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1576,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Energy Production",
+"synonyms": [
+          "Energy Production"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1577,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Energy Storage",
+"synonyms": [
+          "Energy Storage"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1578,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Temperature",
+"synonyms": [
+          "temperature",
+          "heat",
+          "climate"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1579,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Humidity",
+"synonyms": [
+          "humidity",
+          "water",
+          "moisture",
+          "wetness",
+          "dampness",
+          "moistness"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1580,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Luminance",
+"synonyms": [
+          "Luminance"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1581,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Acoustic",
+"synonyms": [
+          "Acoustic"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1582,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Radiation",
+"synonyms": [
+          "Radiation"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1583,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Gas",
+"synonyms": [
+          "gas",
+          "air",
+          "CO2",
+          "purity",
+          "pollutant"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1584,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Magnetic Field",
+"synonyms": [
+          "Magnetic Field"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1585,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Chemical",
+"synonyms": [
+          "particulate",
+          "air quality",
+          "pm",
+          "particulate matter"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1586,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Electrical",
+"synonyms": [
+          "Electrical"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1587,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Color",
+"synonyms": [
+          "Color"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1588,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Machine Vision",
+"synonyms": [
+          "Machine Vision"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1589,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Electromagnetic Field",
+"synonyms": [
+          "Electromagnetic Field"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1590,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Mass"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1591,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Volume",
+"synonyms": [
+          "volume",
+          "sound"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1592,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Pressure",
+"synonyms": [
+          "pressure"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1593,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Density",
+"synonyms": [
+          "Density"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1594,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Deformation",
+"synonyms": [
+          "Deformation"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1595,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Viscosity",
+"synonyms": [
+          "Viscosity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1596,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Flow",
+"synonyms": [
+          "Flow"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1597,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Load",
+"synonyms": [
+          "Load"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1598,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Shock",
+"synonyms": [
+          "Shock"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1599,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Moisture",
+"synonyms": [
+          "Moisture"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1600,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Contact",
+"synonyms": [
+          "Contact"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1601,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Strain",
+"synonyms": [
+          "Strain"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1602,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Corrosion",
+"synonyms": [
+          "Corrosion"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1603,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Electrical Conductivity",
+"synonyms": [
+          "Electrical Conductivity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1604,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Oxygen",
+"synonyms": [
+          "Oxygen"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1605,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Biosensor"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1606,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Brain Electrical Activity",
+"synonyms": [
+          "Brain Electrical Activity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1607,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Eye Movement",
+"synonyms": [
+          "Eye Movement"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1608,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Heart Electrical Activity",
+"synonyms": [
+          "Heart Electrical Activity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1609,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Heart Rate",
+"synonyms": [
+          "Heart Rate"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1610,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Respiratory Flow",
+"synonyms": [
+          "Respiratory Flow"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1611,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Imaging",
+"synonyms": [
+          "Imaging"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1612,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Height",
+"synonyms": [
+          "Height"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1613,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Weight",
+"synonyms": [
+          "Weight"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1614,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Fat",
+"synonyms": [
+          "Fat"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1615,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Muscle Mass",
+"synonyms": [
+          "Muscle Mass"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1616,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Bone Density",
+"synonyms": [
+          "Bone Density"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1617,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Ground Reaction Force",
+"synonyms": [
+          "Ground Reaction Force"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1618,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Gait",
+"synonyms": [
+          "Gait"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1619,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Joint Torque",
+"synonyms": [
+          "Joint Torque"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1620,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Posture",
+"synonyms": [
+          "Posture"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1621,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Skeletal Muscles Activity",
+"synonyms": [
+          "Skeletal Muscles Activity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1622,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Glucose Level",
+"synonyms": [
+          "Glucose Level"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1623,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "pH",
+"synonyms": [
+          "pH"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1624,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Blood Pressure",
+"synonyms": [
+          "Blood Pressure"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1625,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "SpO2",
+"synonyms": [
+          "SpO2"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1626,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Sodium and Conductivity",
+"synonyms": [
+          "Sodium and Conductivity"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1627,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Blood Vessel Stiffness",
+"synonyms": [
+          "Blood Vessel Stiffness"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1628,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Microbial Structure",
+"synonyms": [
+          "Microbial Structure"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1629,
+"labels": [
+        "Ontology"
+      ],
+"properties": {
+"name": "Cell Structure",
+"synonyms": [
+          "Cell Structure"
+        ]
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1630,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Humidity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"observedProperty_description": "The relative humidity in the air ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/RelativeHumidity",
+"description": "Sensor measuring the relative humidity levels",
+"unitOfMeasurement_symbol": "%",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "percentage",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Humidity Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://qudt.org/schema/qudt/qudt:integerPercentage",
+"coreType": "CoatyObject",
+"objectId": "17b0f799-aea6-41e1-854c-65d294a8be92",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1631,
+"labels": [
+        "Thing"
+      ],
+"properties": {
+"parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"name": "Environment monitoring Thing",
+"description": "An IoT device with multiple sensors",
+"objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"coreType": "CoatyObject",
+"objectType": "coaty.sensorThings.Thing"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1632,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Particulate density sensor",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"observedProperty_description": "Collects particulates in the air and measures density",
+"observedProperty_definition": "https://aqicn.org/sensor/sds011/",
+"description": "Sensor measuring particulate matter in the air",
+"unitOfMeasurement_symbol": "µg/m3",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Microgram per meter cube",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Nova particulate sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "https://www.eea.europa.eu/themes/air/air-quality/resources/glossary/g-m3#:~:text=The%20concentration%20of%20an%20air,meter%20air%20or%20%C2%B5g%2Fm3.",
+"coreType": "CoatyObject",
+"objectId": "2b189084-cfc7-409b-97a2-67a2ca56d8fe",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1633,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Sound intensity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"observedProperty_description": "The intensity of sound",
+"observedProperty_definition": "https://wiki.seeedstudio.com/Grove-Sound_Sensor/",
+"description": "Sensor measuring sound intensity",
+"unitOfMeasurement_symbol": "dB",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Decibels",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Sound Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "https://en.wikipedia.org/wiki/Decibel",
+"coreType": "CoatyObject",
+"objectId": "cf9f7e42-f370-4d85-ab31-77de336290bc",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1634,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "CO2 concentration",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"observedProperty_description": "The concentration of CO2 in the air ",
+"observedProperty_definition": "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+"description": "Sensor measuring CO2 levels",
+"unitOfMeasurement_symbol": "PPM",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Parts per million",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "CO2 Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+"coreType": "CoatyObject",
+"objectId": "ecab7bac-7c85-4ed5-b351-c76b0e1746ae",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1635,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Temperature",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a3fad380-640e-4292-a931-13ac25ebd803",
+"observedProperty_description": "The temperature value in the environment ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/Temperature",
+"description": "Sensor measuring temperature values",
+"unitOfMeasurement_symbol": "degC",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "DegreeCelsius",
+"parentObjectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"encodingType": "",
+"name": "Temperature Sensor",
+"thing_objectId": "f22e35dc-fa81-4ed5-a4e2-f2ef3dcffc4b",
+"unitOfMeasurement_definition": "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
+"coreType": "CoatyObject",
+"objectId": "08779717-7c3e-49f0-88f9-095a8afeeec1",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1638,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Humidity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"observedProperty_description": "The relative humidity in the air ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/RelativeHumidity",
+"description": "Sensor measuring the relative humidity levels",
+"unitOfMeasurement_symbol": "%",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "percentage",
+"parentObjectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"encodingType": "",
+"name": "Humidity Sensor",
+"thing_objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"unitOfMeasurement_definition": "http://qudt.org/schema/qudt/qudt:integerPercentage",
+"coreType": "CoatyObject",
+"objectId": "5eb32975-033a-475a-a44a-53efa1974b9f",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1639,
+"labels": [
+        "Thing"
+      ],
+"properties": {
+"parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"name": "Environment monitoring Thing",
+"description": "An IoT device with multiple sensors",
+"objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"coreType": "CoatyObject",
+"objectType": "coaty.sensorThings.Thing"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1640,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Particulate density sensor",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"observedProperty_description": "Collects particulates in the air and measures density",
+"observedProperty_definition": "https://aqicn.org/sensor/sds011/",
+"description": "Sensor measuring particulate matter in the air",
+"unitOfMeasurement_symbol": "µg/m3",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Microgram per meter cube",
+"parentObjectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"encodingType": "",
+"name": "Nova particulate sensor",
+"thing_objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"unitOfMeasurement_definition": "https://www.eea.europa.eu/themes/air/air-quality/resources/glossary/g-m3#:~:text=The%20concentration%20of%20an%20air,meter%20air%20or%20%C2%B5g%2Fm3.",
+"coreType": "CoatyObject",
+"objectId": "dd526e21-df80-4151-94d5-102a0d3d7a51",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1641,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Sound intensity",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"observedProperty_description": "The intensity of sound",
+"observedProperty_definition": "https://wiki.seeedstudio.com/Grove-Sound_Sensor/",
+"description": "Sensor measuring sound intensity",
+"unitOfMeasurement_symbol": "dB",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Decibels",
+"parentObjectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"encodingType": "",
+"name": "Sound Sensor",
+"thing_objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"unitOfMeasurement_definition": "https://en.wikipedia.org/wiki/Decibel",
+"coreType": "CoatyObject",
+"objectId": "b454328b-5777-4e39-85a1-bb9a8bafc0f1",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1642,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "CO2 concentration",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"observedProperty_description": "The concentration of CO2 in the air ",
+"observedProperty_definition": "https://www.co2meter.com/blogs/news/15164297-co2-gas-concentration-defined",
+"description": "Sensor measuring CO2 levels",
+"unitOfMeasurement_symbol": "PPM",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "Parts per million",
+"parentObjectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"encodingType": "",
+"name": "CO2 Sensor",
+"thing_objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"unitOfMeasurement_definition": "http://groups.molbiosci.northwestern.edu/holmgren/Glossary/Definitions/Def-P/parts_per_million.html",
+"coreType": "CoatyObject",
+"objectId": "7d8f279d-90be-4ebb-b68e-e09ea5663f35",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1643,
+"labels": [
+        "Sensor"
+      ],
+"properties": {
+"observedProperty_name": "Temperature",
+"thing_objectType": "coaty.sensorThings.Thing",
+"thing_parentObjectId": "a6468a9e-f3fd-4377-b151-997822fa6e14",
+"observedProperty_description": "The temperature value in the environment ",
+"observedProperty_definition": "http://qudt.org/vocab/quantitykind/Temperature",
+"description": "Sensor measuring temperature values",
+"unitOfMeasurement_symbol": "degC",
+"objectType": "coaty.sensorThings.Sensor",
+"thing_name": "Environment monitoring Thing",
+"thing_description": "An IoT device with multiple sensors",
+"observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
+"unitOfMeasurement_name": "DegreeCelsius",
+"parentObjectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"encodingType": "",
+"name": "Temperature Sensor",
+"thing_objectId": "2a86d0ec-dbcd-4970-b5d6-00139c2920b9",
+"unitOfMeasurement_definition": "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCelsius",
+"coreType": "CoatyObject",
+"objectId": "e9a4196d-41fa-4e38-8a42-4422e8293ab9",
+"thing_coreType": "CoatyObject"
+      }
+    }
+  },
+  {
+    "s": {
+"identity": 1644,
+"labels": [
+        "Request"
+      ],
+"properties": {
+"unitOfMeasurement": "Celsius",
+"MQTTtopic": "updates",
+"monitoringAspectDetail": "Environment",
+"creatorId": "test",
+"domainDetail": "Offices",
+"monitoringAspect": "Place",
+"objectType": "coaty.sensorthings.ServiceDescription",
+"responseSent": true,
+"urgency": 3,
+"FeatureOfInterest": "Temperature",
+"domain": "Building Management",
+"isProcessed": true,
+"creationTimestamp": 1660208254693,
+"name": "Service Request",
+"coreType": "Task",
+"objectId": "f55344c1-9d16-4846-8de0-f0cb968d97c7",
+"Location": "Per-room",
+"status": 5
+      }
+    }
+  }
+]
