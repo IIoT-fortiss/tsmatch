@@ -161,7 +161,6 @@
      render() {
          return (
              <View style={styles.container}>
-                 {this.settingsModal()}
                  {this.howtoModal()}
                  <View style={styles.topView}>
                      <TouchableOpacity style={styles.howtoIcon} onPress={() => {
