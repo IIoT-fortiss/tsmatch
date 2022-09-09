@@ -49,8 +49,8 @@ export class SensorController extends ThingSensorObservationObserverController {
         });
 
         this.sensorObservation$.subscribe(({obs, sensor}) => {
-            obs["sensorId"] = obs["parentObjectId"]
-            delete obs["parentObjectId"]
+            obs["sensorId"] = obs["parentObjectId"];
+            delete obs["parentObjectId"];
             this.communicationManager.publishRaw(process.env.TOPIC_RAW_OBSERVATION, JSON.stringify(obs));
         });
 
@@ -78,7 +78,7 @@ export class SensorController extends ThingSensorObservationObserverController {
                         name: result[0]._fields[2],
                         address: result[0]._fields[3],
                     },
-                }
+                };
 
                 // advertise the sensor and it's location
                 const payload = {sensor, location};
@@ -100,7 +100,7 @@ export class SensorController extends ThingSensorObservationObserverController {
     _GetAllSensors(message) {
         ThingRepository.getAllSensors(this._dbCtx).then(result => {
             result.forEach(sensorData => {
-                let sensor = sensorData._fields[0].properties;
+                const sensor = sensorData._fields[0].properties;
 
                 // find the location info for each of the sensor
                 LocationRepository.getFeatureOfInterest(this._dbCtx, sensor.parentObjectId).then(result => {
@@ -111,14 +111,14 @@ export class SensorController extends ThingSensorObservationObserverController {
                             name: result[0]._fields[2],
                             address: result[0]._fields[3],
                         },
-                    }
+                    };
 
                     // publish the sensors along with their location
                     const payload = {sensor, location};
                     this.communicationManager
                         .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(payload));
                 });
-            })
+            });
         });
         console.log("Request for all sensor available received !!");
     }

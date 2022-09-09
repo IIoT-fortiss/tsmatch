@@ -61,7 +61,7 @@ NodeUtils.handleProcessTermination();
 // Register database adapters before resolving a Coaty container so that
 // controllers can create database contexts on initialization.
 
-BaseRepository.registerDBAdapter()
+BaseRepository.registerDBAdapter();
 
 // First, initialize the database
 BaseRepository.initializeDatabase(configuration.databases)
