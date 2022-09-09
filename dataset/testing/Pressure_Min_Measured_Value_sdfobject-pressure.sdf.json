@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Pressure (Object ID 3323)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "5d2efdc6-b093-4c02-b9d4-353665232d98",
+    "sensor":
+    {
+        "label": "Min Measured Value",
+        "description": "The minimum value measured by the sensor since power ON or reset.",
+        "writable": false,
+        "type": "number",
+        "uuid": "32f0f796-2e70-4e4a-a649-e4b4a4212256",
+        "name": "Min_Measured_Value",
+        "parent_description": "This IPSO object should be used to report pressure measurements. It also provides resources for minimum and maximum measured values, as well as the minimum and maximum range that can be measured by the sensor. An example measurement unit is pascals."
+    }
+}

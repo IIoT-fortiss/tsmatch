@@ -1,0 +1,20 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Illuminance (Object ID 3301)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "fd345bcf-553b-4aff-a154-102630755980",
+    "sensor":
+    {
+        "label": "Application Type",
+        "description": "The application type of the sensor or actuator as a string depending on the use case.",
+        "type": "string",
+        "uuid": "9211e0e5-87f1-428c-bb2d-466cc3f60717",
+        "name": "Application_Type",
+        "parent_description": "Illuminance sensor, example units = lx"
+    }
+}

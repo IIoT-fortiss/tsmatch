@@ -1,0 +1,40 @@
+{
+    "@context":
+    [
+        "http://www.w3.org/ns/td"
+    ],
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "BACnetDemoboard",
+    "version":
+    {
+        "instance": "1.1.0"
+    },
+    "security":
+    [
+        {
+            "scheme": "nosec"
+        }
+    ],
+    "uuid": "f81aa325-1a40-4c1d-90af-2e66c702ccf7",
+    "sensor":
+    {
+        "@type":
+        [
+            "BACnet:AnalogValueObject:presentValue"
+        ],
+        "type": "number",
+        "writable": false,
+        "observable": false,
+        "forms":
+        [
+            {
+                "href": "bacnet://192.168.0.41/OBJECT_ANALOG_INPUT/93/PROP_PRESENT_VALUE",
+                "contenttype": "application/json"
+            }
+        ],
+        "uuid": "8733c5ae-7b97-4515-bd25-c435cfa157fd"
+    }
+}

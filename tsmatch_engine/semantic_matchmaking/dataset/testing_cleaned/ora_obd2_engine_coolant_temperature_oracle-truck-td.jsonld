@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "ora_obd2_device_model",
+    "uuid": "27c0f2b9-2ec0-4c6a-8ecb-391bc13f3f86",
+    "sensor":
+    {
+        "name": "ora_obd2_engine_coolant_temperature",
+        "description": "Engine Coolant Temperature(in degree Celsius) Mode:01, PID: 05",
+        "type": "object",
+        "readOnly": true,
+        "title": "ora_obd2_engine_coolant_temperature",
+        "properties":
+        {
+            "ora_obd2_engine_coolant_temperature":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "0f588844-7b52-4597-a40f-9d54fe5d47cc"
+    }
+}

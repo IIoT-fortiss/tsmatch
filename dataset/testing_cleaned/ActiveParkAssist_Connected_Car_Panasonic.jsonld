@@ -1,0 +1,62 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "actions":
+    {
+        "brake":
+        {
+            "name": "brake",
+            "description": "brake",
+            "input":
+            {
+                "type": "object",
+                "readOnly": false,
+                "writeOnly": false,
+                "properties":
+                {
+                    "value":
+                    {
+                        "type": "number"
+                    }
+                }
+            },
+            "title": "brake"
+        },
+        "lockDoor":
+        {
+            "name": "lockDoor",
+            "description": "lock door",
+            "title": "lockDoor"
+        },
+        "unlockDoor":
+        {
+            "name": "unlockDoor",
+            "description": "unlock door",
+            "title": "unlockDoor"
+            }
+    },
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "ActiveParkAssist",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "ActiveParkAssist",
+        "properties":
+        {
+            "ActiveParkAssist":
+            {
+                "type": "string",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "string",
+                "writable": true
+            }
+        },
+        "uuid": "9d4a0c61-9797-4b11-8e39-6b221f23fe10"
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Illuminance (Object ID 3301)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "fd345bcf-553b-4aff-a154-102630755980",
+    "sensor":
+    {
+        "label": "Measurement Quality Indicator",
+        "description": "Measurement quality indicator reported by a smart sensor. 0: UNCHECKED No quality checks were done because they do not exist or can not be applied. 1: REJECTED WITH CERTAINTY The measured value is invalid. 2: REJECTED WITH PROBABILITY The measured value is likely invalid. 3: ACCEPTED BUT SUSPICIOUS The measured value is likely OK. 4: ACCEPTED The measured value is OK. 5-15: Reserved for future extensions. 16-23: Vendor specific measurement quality.",
+        "writable": false,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 23,
+        "uuid": "820d78a9-f04d-4b63-b546-113f6b73dcc1",
+        "name": "Measurement_Quality_Indicator",
+        "parent_description": "Illuminance sensor, example units = lx"
+    }
+}

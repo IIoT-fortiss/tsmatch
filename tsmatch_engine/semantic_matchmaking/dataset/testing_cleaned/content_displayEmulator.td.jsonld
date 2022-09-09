@@ -1,0 +1,100 @@
+{
+    "title": "MyDispThing",
+    "@type": "saref:Device",
+    "actions":
+    {
+        "showText":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "showText"
+        },
+        "playVideo":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "playVideo",
+            "type": "playVOD",
+            "input":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "identifier":
+                    {
+                        "type": "string"
+                    },
+                    "name":
+                    {
+                        "type": "string"
+                    },
+                    "description":
+                    {
+                        "type": "string"
+                    },
+                    "url":
+                    {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "pauseVideo":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "pauseVideo",
+            "type": "pauseVOD"
+        },
+        "stopVideo":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "stopVideo",
+            "type": "stopVOD"
+        },
+        "presentationWebApp":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "presentationWebApp",
+            "type": "presentationWebApp",
+            "input":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "identifier":
+                    {
+                        "type": "string"
+                    },
+                    "name":
+                    {
+                        "type": "string"
+                    },
+                    "description":
+                    {
+                        "type": "string"
+                    },
+                    "url":
+                    {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "launchNewsApp":
+        {
+            "safe": true,
+            "idempotent": false,
+            "title": "launchNewsApp"
+        }
+    },
+    "uuid": "c92c3676-e5ee-4a8c-9ecb-d48560125160",
+    "sensor":
+    {
+        "title": "availableContent",
+        "type": "string",
+        "uuid": "e4d47c5b-e629-46b0-9aed-e70d0574b589"
+    }
+}

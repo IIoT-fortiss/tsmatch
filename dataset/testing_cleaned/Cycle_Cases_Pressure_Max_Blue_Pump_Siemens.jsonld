@@ -1,0 +1,24 @@
+{
+    "@type": "Thing",
+    "name": "Blue Pump",
+    "description": "Blue Pump Data",
+    "base": "https://michaelw3cam7iotjls-michaelprod1.uscom-central-1.oraclecloud.com/iot/api/v2/apps/0-AB/devices/6AF409AF-0E0A-453E-AC8E-E09755C53166/deviceModels/urn%3Acom%3Ablue%3Apump%3Adata",
+    "sensor":
+    {
+        "name": "Cycle_Cases_Pressure_Max",
+        "description": "Cycle Case Pressure Max on single cycle in BAR",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "Cycle_Cases_Pressure_Max",
+        "properties":
+        {
+            "Cycle_Cases_Pressure_Max":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "22f3868e-f918-4b10-8d78-69a6b9ee48eb"
+    }
+}

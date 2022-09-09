@@ -1,0 +1,15 @@
+{
+    "@type": "Thing",
+    "description": "Raspberry Pi SenseHat",
+    "title": "SenseHat3",
+    "uuid": "9b041bbf-7f3e-4eaa-8602-5d7390135c9f",
+    "sensor":
+    {
+        "description": "The percentage of relative humidity.",
+        "observable": true,
+        "readOnly": true,
+        "type": "number",
+        "writeOnly": false,
+        "uuid": "6e5ce61f-2329-413b-8aea-b6a6c2732347"
+    }
+}

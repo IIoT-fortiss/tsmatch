@@ -1,0 +1,19 @@
+{
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "BACnetDemoboard",
+    "uuid": "f81aa325-1a40-4c1d-90af-2e66c702ccf7",
+    "sensor":
+    {
+        "@type":
+        [
+            "BACnet:AnalogValueObject:presentValue"
+        ],
+        "type": "number",
+        "writable": false,
+        "observable": false,
+        "uuid": "8733c5ae-7b97-4515-bd25-c435cfa157fd"
+    }
+}

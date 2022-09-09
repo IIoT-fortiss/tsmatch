@@ -1,0 +1,32 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "fcd42678-7f1a-4007-9227-89c104f8dac6",
+    "sensor":
+    {
+        "echonet:epc": "0xBB",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "oneOf":
+        [
+            {
+                "type": "number",
+                "unit": "Celsius",
+                "minimum": -127,
+                "maximum": 125
+            },
+            {
+                "type": "string",
+                "enum":
+                [
+                    "unmeasurable"
+                ]
+            }
+        ],
+        "title": "roomTemperature",
+        "description": "Measured value of room temperature",
+        "uuid": "4f5c6120-064c-4c55-8e82-a0a644f3b12a"
+    }
+}

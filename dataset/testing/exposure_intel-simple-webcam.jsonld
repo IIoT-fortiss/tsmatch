@@ -1,0 +1,76 @@
+{
+    "@context":
+    [
+        "https://w3c.github.io/wot/w3c-wot-td-context.jsonld",
+        "https://w3c.github.io/wot/w3c-wot-common-context.jsonld",
+        {
+            "iot": "http://iotschema.org/",
+            "http": "http://iotschema.org/protocol/http"
+        }
+    ],
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "SimpleWebCamera-core2.local",
+    "uuid": "18a7a317-21a0-470b-b38a-616102a969d7",
+    "sensor":
+    {
+        "@type":
+        [
+            "iot:CurrentLevel"
+        ],
+        "label": "Exposure",
+        "type": "object",
+        "properties":
+        {
+            "exposure":
+            {
+                "@type":
+                [
+                    "iot:LevelData"
+                ],
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+            },
+            "required":
+            [
+                "exposure"
+            ]
+        },
+        "writable": true,
+        "observable": true,
+        "forms":
+        [
+            {
+                "href": "http://core2.local:8081/api/exposure",
+                "mediaType": "application/json",
+                "rel":
+                [
+                    "readProperty"
+                ],
+                "http:methodName": "GET"
+            },
+            {
+                "href": "http://core2.local:8081/api/exposure",
+                "mediaType": "application/json",
+                "rel":
+                [
+                    "writeProperty"
+                ],
+                "http:methodName": "POST"
+            },
+            {
+                "href": "http://core2.local:8081/api/exposure/observe",
+                "rel":
+                [
+                    "observeProperty"
+                ],
+                "http:methodName": "GET",
+                "subProtocol": "LongPoll"
+            }
+        ],
+        "uuid": "7c527ece-9897-4379-b344-b3887bfaed91"
+    }
+}

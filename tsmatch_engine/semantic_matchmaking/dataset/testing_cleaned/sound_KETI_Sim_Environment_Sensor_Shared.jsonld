@@ -1,0 +1,26 @@
+{
+    "@type": "Thing",
+    "name": "KETI IoT Sensor Model",
+    "uuid": "fb205998-fe82-4e81-84bd-dfc77081907d",
+    "sensor":
+    {
+        "name": "sound",
+        "type": "object",
+        "writable": true,
+        "label": "sound",
+        "properties":
+        {
+            "sound":
+            {
+                "type": "number",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "number",
+                "writable": true
+            }
+        },
+        "uuid": "a5221af4-43da-4c80-949f-6bf187fa4b27"
+    }
+}

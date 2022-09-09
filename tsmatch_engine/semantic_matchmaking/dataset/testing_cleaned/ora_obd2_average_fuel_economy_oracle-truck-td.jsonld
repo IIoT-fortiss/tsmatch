@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "ora_obd2_device_model",
+    "uuid": "27c0f2b9-2ec0-4c6a-8ecb-391bc13f3f86",
+    "sensor":
+    {
+        "name": "ora_obd2_average_fuel_economy",
+        "description": "The average fuel economy of the Vehicle (KM/Litre)",
+        "type": "object",
+        "readOnly": true,
+        "title": "ora_obd2_average_fuel_economy",
+        "properties":
+        {
+            "ora_obd2_average_fuel_economy":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "3b15de37-f4c3-412c-8444-acb0b65ee221"
+    }
+}

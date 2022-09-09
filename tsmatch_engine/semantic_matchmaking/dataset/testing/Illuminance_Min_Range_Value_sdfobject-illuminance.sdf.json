@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Illuminance (Object ID 3301)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "fd345bcf-553b-4aff-a154-102630755980",
+    "sensor":
+    {
+        "label": "Min Range Value",
+        "description": "The minimum value that can be measured by the sensor.",
+        "writable": false,
+        "type": "number",
+        "uuid": "f5c418f0-bf61-4270-a4f7-db6138295d0a",
+        "name": "Min_Range_Value",
+        "parent_description": "Illuminance sensor, example units = lx"
+    }
+}

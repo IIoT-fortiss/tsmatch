@@ -1,0 +1,21 @@
+{
+    "title": "Virtual Camera",
+    "@context": "https://www.w3.org/2022/wot/td/v1.1",
+    "@type":
+    [
+        "Camera"
+    ],
+    "description": "",
+    "selectedCapability": "Camera",
+    "uuid": "a56acb9b-9f3c-4340-a50f-b341aafc08ff",
+    "sensor":
+    {
+        "name": "image",
+        "value": null,
+        "title": "Image",
+        "type": "null",
+        "@type": "ImageProperty",
+        "readOnly": true,
+        "uuid": "e975e4b5-7118-4a64-8aee-7eaef70a7053"
+    }
+}

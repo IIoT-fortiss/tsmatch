@@ -1,0 +1,26 @@
+{
+    "@type": "Thing",
+    "name": "KETI IoT Sensor Model",
+    "uuid": "fb205998-fe82-4e81-84bd-dfc77081907d",
+    "sensor":
+    {
+        "name": "co2",
+        "type": "object",
+        "writable": true,
+        "label": "co2",
+        "properties":
+        {
+            "co2":
+            {
+                "type": "number",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "number",
+                "writable": true
+            }
+        },
+        "uuid": "3678b608-7cb8-46b7-a0cf-b6898c671090"
+    }
+}

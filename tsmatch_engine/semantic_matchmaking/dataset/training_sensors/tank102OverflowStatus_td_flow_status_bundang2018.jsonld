@@ -1,0 +1,1 @@
+{"name": "FloatSwitchS112", "base": "coap://192.168.2.134:5683/FloatSwitchS112/", "uuid": "162bf4d1-f4c7-46c9-a2c6-f0a7148f841c", "sensor": {"type": "boolean", "forms": [{"href": "tank102OverflowStatus", "mediaType": "application/json"}], "uuid": "d811ba4b-4bd8-4b87-a7e7-6ee9395f93ad"}}

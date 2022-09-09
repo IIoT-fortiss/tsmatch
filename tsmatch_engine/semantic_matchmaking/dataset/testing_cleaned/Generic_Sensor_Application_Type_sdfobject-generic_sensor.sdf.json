@@ -1,0 +1,21 @@
+{
+   "info":{
+      "title":"OMA LwM2M Generic Sensor (Object ID 3300)",
+      "version":"2022-02-21",
+      "copyright":"Copyright 2019 Open Mobile Alliance.",
+      "license":"BSD-3-Clause"
+   },
+   "namespace":{
+      "oma":"https://onedm.org/ecosystem/oma"
+   },
+   "defaultNamespace":"oma",
+   "uuid":"4a708c14-d7c7-499b-8034-cedc4ab96d15",
+   "sensor":{
+      "label":"Application Type",
+      "description":"The application type of the sensor or actuator as a string depending on the use case.",
+      "type":"string",
+      "uuid":"90d53d5d-8c6d-4ec6-b9cf-f10fe82baa8e",
+      "name":"Application_Type",
+      "parent_description":"This IPSO object allows the description of a generic sensor. It is based on the description of a value and a unit according to the SenML specification. Thus, any type of value defined within this specification can be reported using this object. This object may be used as a generic object if a dedicated one does not exist."
+   }
+}

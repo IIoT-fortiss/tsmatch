@@ -134,7 +134,7 @@ class Discover extends React.Component {
             <Modal
                 animationType="slide"
                 transparent={true}
-                
+
                 visible={this.state.deviceDetailModalVisible}>
                 <View style={styles.modalView}>
                     <Text style={styles.modalHeader}>{this.props.messages.deviceDetails}</Text>
@@ -163,7 +163,6 @@ class Discover extends React.Component {
         return (
             <SafeAreaView style={styles.container}>
                 {this.renderDeviceDetailsModal()}
-                <ScrollView>
                 <View style={styles.title}>
                     <Text style={styles.discover}>
                         {this.props.messages.discover}
@@ -183,15 +182,14 @@ class Discover extends React.Component {
                         {this.props.messages.deviceCount}: {this.state.deviceList.length}
                     </Text>
                 </View>
-                
-            <View style={styles.deviceList}>
-                <FlatList
-                    data={this.state.deviceList}
-                    renderItem={(item) => this.renderItem(item)}
-                    keyExtractor={item => item.objectId}
-                />
-            </View>
-            </ScrollView>
+
+                <View style={styles.deviceList}>
+                    <FlatList
+                        data={this.state.deviceList}
+                        renderItem={(item) => this.renderItem(item)}
+                        keyExtractor={item => item.objectId}
+                    />
+                </View>
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
@@ -205,56 +203,53 @@ let styles = EStyleSheet.create({
         flexDirection: 'column',
         backgroundColor: "#FFF"
     },
-    title:{
-        width:"100%",
-        flex:1,
-        justifyContent:"center",
-        marginBottom:"10rem",
+    title: {
+        width: "100%",
+        flex: 1,
+        justifyContent: "center",
+        marginBottom: "10rem",
     },
     discover: {
-    
         textAlign: 'center',
-
         fontSize: '30rem',
         fontWeight: 'bold',
         color: Colors.blue
     },
     discoverPageHeader: {
         textAlign: 'center',
-            fontSize: '16rem',
-            marginHorizontal: '10%',
-            color: Colors.blue,
-        
+        fontSize: '16rem',
+        marginHorizontal: '10%',
+        color: Colors.blue,
+
     },
     searchBarView: {
-        flex:1,
-        flexDirection:"row",
-        marginHorizontal:"5%",
+        flexDirection: "row",
+        marginHorizontal: "5%",
         marginVertical: "10rem",
-        width:"100%",
+        width: "100%",
     },
     searchBar: {
-        alignItems:"flex-start",
+        alignItems: "flex-start",
         width: "170rem",
         height: "40rem",
         borderWidth: "1rem",
         borderRadius: "5rem",
         fontSize: "12rem",
-        textAlign:"left",
-        padding:"5rem",
+        textAlign: "left",
+        padding: "5rem",
         borderColor: Colors.blue,
         color: Colors.blue
     },
     totalNumberOfDevices: {
-        justifyContent:"flex-end",
+        justifyContent: "flex-end",
         color: Colors.blue,
         fontSize: "12rem",
         width: "170rem",
-        textAlign:"right"
-        
+        textAlign: "right"
+
     },
     deviceList: {
-        flex: 3,
+        flex: 5,
         marginBottom: "20rem",
         borderWidth: "1rem",
         borderColor: Colors.blue,
@@ -295,7 +290,7 @@ let styles = EStyleSheet.create({
         color: Colors.blue
     },
     modalView: {
-        marginVertical:"3%",
+        marginVertical: "3%",
         width: "300rem",
         height: "180rem",
         alignSelf: "center",
@@ -336,7 +331,7 @@ let styles = EStyleSheet.create({
         alignItems: "flex-end",
         margin: "10rem"
     },
-    
+
     brokerIcon: {
         alignItems: "flex-start",
         marginLeft: "10rem",

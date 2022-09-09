@@ -1,0 +1,32 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0xBE",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "oneOf":
+        [
+            {
+                "type": "number",
+                "unit": "Celsius",
+                "minimum": -127,
+                "maximum": 125
+            },
+            {
+                "type": "string",
+                "enum":
+                [
+                    "unmeasurable"
+                ]
+            }
+        ],
+        "title": "outdoorTemperature",
+        "description": "Measured outdoor air temperature",
+        "uuid": "c3e519ad-9bc2-4db7-b8c6-12f19fef3de4"
+    }
+}

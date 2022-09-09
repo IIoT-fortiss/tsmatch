@@ -205,7 +205,7 @@ export default class MQTTClientService {
                 let requestExists = false;
 
                 for (let request of requestList) {
-                    if (request.uuid === payload.responseId) {
+                    if (request.uuid === payload.requestId) {
                         requestExists = true;
                         break;
                     }
@@ -220,7 +220,7 @@ export default class MQTTClientService {
 
                 requestList.forEach(request => {
                     // check if the observation value exceeds the previously set threshold
-                    if (request.uuid === payload.responseId) {
+                    if (request.uuid === payload.requestId) {
                         if (payload.results > request.threshold) {
                             console.log("Threshold exceeded! Value: ",
                                 payload.results, ", Threshold: ", request.threshold);

@@ -57,7 +57,6 @@ class Describe extends React.Component {
             label: this.props.messages.temperature,
             monitoredAspectList: [],
             isMounted: false,
-            serviceRequestViaLink: false,
             serviceRequestViaFile: false,
             pickedFileName: this.props.messages.fileNotSelected,
             pickedFileURI: null,
@@ -134,27 +133,7 @@ class Describe extends React.Component {
     // Triggered when user submits a request
     submit = async () => {
         let requestList = [];
-        if (this.state.serviceRequestViaLink) {
-            if (this.state.serviceRequestHost == null || this.state.serviceRequestPort == null) {
-                ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
-                return;
-            }
-            let file = await ServiceRequestParser.getFileFromURL("http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName);
-            console.log("http://" + this.state.serviceRequestHost + ":" + this.state.serviceRequestPort + "/" + this.state.fileName)
-
-            if (!file.content) {
-                console.log("boas")
-                return false;
-            }
-
-            requestList = await ServiceRequestParser.getRequestsFromFile(file);
-            if (!requestList || !Array.isArray(requestList)) {
-                ToastAndroid.showWithGravityAndOffset(this.props.messages.invalidURL, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0);
-                return;
-            }
-
-            this.setState({requestQueue: requestList});
-        } else if (this.state.serviceRequestViaFile) {
+        if (this.state.serviceRequestViaFile) {
             if (this.state.pickedFileURI == null) {
                 ToastAndroid.showWithGravityAndOffset(this.props.messages.fillAllPlacesError, ToastAndroid.LONG, ToastAndroid.TOP, 0, 0)
                 return;
@@ -182,6 +161,7 @@ class Describe extends React.Component {
 
             // create a request object
             let manuallyCreatedRequest = {
+                "QuantityKind": this.state.selectedMeasurementType,
                 "featureOfInterest": this.state.selectedMeasurementType,
                 "unitOfMeasurement": MeasurementUnitService.getUnitOfMeasurementByAspect(this.state.selectedMeasurementType),
                 "threshold": this.state.threshold,
@@ -297,12 +277,11 @@ class Describe extends React.Component {
             if (exists && response) {
                 // extract list of sensors used to process describe request
                 let sensorList = [];
-                let nonMatchedLocations = [];
 
                 Object.keys(response.grouping).forEach(requestId => {
                     if (requestId === request.uuid) {
                         Object.keys(response.grouping[requestId]).forEach(aggregationId => {
-                            response.grouping[requestId][aggregationId].forEach(sensorObjectId => {
+                            response.grouping[requestId][aggregationId]["sensor_list"].forEach(sensorObjectId => {
                                 this.props.deviceList.forEach(device => {
                                     if (device.objectId === sensorObjectId) {
                                         sensorList.push(device.name);
@@ -310,12 +289,6 @@ class Describe extends React.Component {
                                 });
                             })
                         });
-
-                        Object.keys(response.nonMatchedLocations).forEach(requestId => {
-                            if (requestId === request.uuid) {
-                                nonMatchedLocations = response.nonMatchedLocations[requestId];
-                            }
-                        })
                     }
                 });
 
@@ -326,8 +299,7 @@ class Describe extends React.Component {
                     aspectInsertResult: true,
                     type: request.featureOfInterest,
                     function: this.props.messages.meanFunction,
-                    sensors: sensorList,
-                    nonMatchedLocations: nonMatchedLocations
+                    sensors: sensorList
                 };
                 this.setState({responseList: [...this.state.responseList, ...[coatyResponse]]})
                 this.scheduleNextRequest();
@@ -694,15 +666,12 @@ class Describe extends React.Component {
                         this.setState({fileName: item.label});
                     }}
                     onSearch={text => {
-                        console.log("search", this.state.fileList)
                         let fileList = this.state.fileList;
-
                         fileList.push({
-                            
+
                             value: text,
                             label: text
                         });
-                        console.log("text",fileName);
                         for (let i = 0; i < fileList.length; i++) {
                             if (fileList[i].label === this.state.previousFileName) {
                                 fileList.splice(i, 1);
@@ -710,83 +679,41 @@ class Describe extends React.Component {
                         }
 
                         this.setState({fileList: fileList, previousFileName: text});
-                    }}  
+                    }}
                 />
             </View>
         );
     }
 
     render() {
-        let domainSelectionSentenceView = this.getDomainSelectionCardView();
         let measurementTypeSentenceView = this.getDescribeSentenceCardView();
-        let monitoringAspectSentenceView = this.getMonitoringAspectCardView();
 
         return (
-            
             <SafeAreaView style={styles.container}>
                 <ScrollView style={styles.container} nestedScrollEnabled={true} keyboardShouldPersistTaps='always'>
-                <View style={styles.title}>
-                    <Text style={styles.describe}>
-                        {this.props.messages.describe}
-                    </Text>
-                    <Text style={styles.centeredText}>
-                        {this.props.messages.describePageDefinition}
-                    </Text>
-                </View>
+                    <View style={styles.title}>
+                        <Text style={styles.describe}>
+                            {this.props.messages.describe}
+                        </Text>
+                        <Text style={styles.centeredText}>
+                            {this.props.messages.describePageDefinition}
+                        </Text>
+                    </View>
                     <View style={styles.describeArea}>
-                        {/* domainSelectionSentenceView */}
-                        {/* monitoringAspectSentenceView */}
                         {measurementTypeSentenceView}
                     </View>
-                    <View style={styles.serviceRequestViaLinkContainer}>
-                        <CheckBox
-                            tintColors={{true: Colors.blue, false: Colors.blue}}
-                            value={this.state.serviceRequestViaLink}
-                            onValueChange={() => this.setState({
-                                serviceRequestViaLink: !this.state.serviceRequestViaLink,
-                                serviceRequestViaFile: false
-                            })}/>
-                        <TouchableOpacity
-                            onPress={() => this.setState({
-                                serviceRequestViaLink: !this.state.serviceRequestViaLink,
-                                serviceRequestViaFile: false
-                            })}>
-                            <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    {this.state.serviceRequestViaLink ? <View>
-                        <View style={styles.requestByURLFileNameContainer}>
-                            {this.filePickerModal()}
-                            <View style={styles.horizontalLayout}>
-                                <Text
-                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestHost + ": "}</Text>
-                                <TextInput style={styles.serviceRequestTextInput}
-                                           value={this.state.serviceRequestHost}
-                                           onChange={(event) => this.setState({serviceRequestHost: event.nativeEvent.text})}/>
-                            </View>
-                            <View style={styles.horizontalLayout}>
-                                <Text
-                                    style={styles.serviceRequestLinkText}>{this.props.messages.serviceRequestPort + ": "}</Text>
-                                <TextInput style={styles.serviceRequestTextInput}
-                                           value={this.state.serviceRequestPort}
-                                           onChange={(event) => this.setState({serviceRequestPort: event.nativeEvent.text})}/>
-                            </View>
-                        </View>
-                    </View> : <View/>}
-                    <View style={styles.serviceRequestViaLinkContainer}>
+                    <View style={styles.serviceRequestViaFileContainer}>
                         <CheckBox
                             tintColors={{true: Colors.blue, false: Colors.blue}}
                             value={this.state.serviceRequestViaFile}
                             onValueChange={() => this.setState({
                                 serviceRequestViaFile: !this.state.serviceRequestViaFile,
-                                serviceRequestViaLink: false
                             })}/>
                         <TouchableOpacity
                             onPress={() => this.setState({
                                 serviceRequestViaFile: !this.state.serviceRequestViaFile,
-                                serviceRequestViaLink: false
                             })}>
-                            <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByFile}</Text>
+                            <Text style={styles.underlinedLeftAlignedText}>{this.props.messages.requestByUrl}</Text>
                         </TouchableOpacity>
                     </View>
                     {this.state.serviceRequestViaFile ? <View>
@@ -812,7 +739,7 @@ class Describe extends React.Component {
                     </View> : <View/>}
                     <View style={styles.submitArea}>
                         <TouchableOpacity
-                            
+
                             onPress={() => {
                                 this.submit(this.state.selectedMeasurementType);
                             }}>
@@ -872,7 +799,7 @@ class Describe extends React.Component {
                             })}
                         </ScrollView>
                     </View>
-                    </ScrollView>
+                </ScrollView>
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
@@ -887,15 +814,14 @@ let
             flexDirection: 'column',
             backgroundColor: "#FFF"
         },
-        title:{
-            width:"100%",
-            flex:1,
-            justifyContent:"center",
-            marginBottom:"10rem"
+        title: {
+            width: "100%",
+            flex: 1,
+            justifyContent: "center",
+            marginBottom: "10rem"
         },
         describe: {
             textAlign: 'center',
-
             fontSize: '30rem',
             fontWeight: 'bold',
             color: Colors.blue
@@ -906,12 +832,11 @@ let
             marginHorizontal: '10%',
             color: Colors.blue,
         },
-        describeArea:{
+        describeArea: {
             marginHorizontal: "10rem",
-            marginVertical:"10rem",
-            flex:2,
+            marginVertical: "10rem",
+            flex: 2,
         },
-        
         aspectPicker: {
             width: "170rem",
             height: "30rem",
@@ -930,10 +855,10 @@ let
         },
         thresholdTextInput: {
             textAlign: "center",
-            textAlignVertical:"center",
+            textAlignVertical: "center",
             fontSize: "15rem",
             color: Colors.blue,
-            padding:"5rem"
+            padding: "5rem"
         },
         updateSchedulePicker: {
             width: "150rem",
@@ -955,7 +880,7 @@ let
             borderRadius: "5rem"
         },
         dropdownPickerContainer: {
-            marginVertical:"3rem",
+            marginVertical: "3rem",
             width: "150rem",
             height: "35rem",
             marginHorizontal: "5rem"
@@ -968,7 +893,6 @@ let
             backgroundColor: Colors.light_blue,
             borderWidth: "1rem",
             borderColor: Colors.blue,
-            
         },
         dropdownPickerItem: {
             backgroundColor: Colors.light_blue,
@@ -993,20 +917,20 @@ let
         dropdownPickerText: {
             fontSize: "12rem",
             color: Colors.blue,
-                        
+
         },
-        serviceRequestViaLinkContainer: {
-            marginHorizontal:"10rem",
-            width:"100%",
-            flexDirection:"row",
+        serviceRequestViaFileContainer: {
+            marginHorizontal: "10rem",
+            width: "100%",
+            flexDirection: "row",
             alignItems: "flex-start",
         },
-        submitArea:{
-            flex:1,
-            alignItems:"center"
+        submitArea: {
+            flex: 1,
+            alignItems: "center"
         },
         submitButton: {
-            marginVertical:"3%",
+            marginVertical: "3%",
             borderWidth: "1rem",
             borderRadius: "5rem",
             width: "100rem",
@@ -1018,10 +942,9 @@ let
         },
         submitText: {
             color: Colors.blue,
-            fontSize:"12rem"
+            fontSize: "12rem"
         },
         sentence: {
-            
             fontSize: "15rem",
             color: Colors.blue
         },
@@ -1053,8 +976,8 @@ let
         },
         monitoredAspectList: {
             borderWidth: "1rem",
-            marginBottom:"5rem",
-            marginHorizontal:"10rem",
+            marginBottom: "5rem",
+            marginHorizontal: "10rem",
             height: "200rem",
             borderRadius: "5rem",
             borderColor: Colors.blue
@@ -1086,7 +1009,7 @@ let
         },
         deleteIcon: {
             width: "25%",
-            
+
             alignItems: "center",
             justifyContent: "center"
         },
@@ -1101,7 +1024,7 @@ let
             flexDirection: "column",
             backgroundColor: Colors.light_blue,
             height: "160rem",
-            marginHorizontal:"10rem",
+            marginHorizontal: "10rem",
             borderRadius: "5rem",
             alignItems: "flex-start",
         },
@@ -1109,7 +1032,7 @@ let
             flexDirection: "column",
             backgroundColor: Colors.light_blue,
             height: "100rem",
-            marginHorizontal:"20rem",
+            marginHorizontal: "20rem",
             padding: "5rem",
             borderRadius: "5rem",
             alignItems: "flex-start",
@@ -1128,11 +1051,10 @@ let
             fontSize: "14rem",
             marginLeft: "5rem"
         },
-        serviceRequestViaLinkCheckbox: {
+        serviceRequestViaFileCheckbox: {
             borderColor: Colors.blue,
             borderWidth: "1rem"
         },
-        
         externalServiceIcon: {
             width: "30rem",
             justifyContent: "center"

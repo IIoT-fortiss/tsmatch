@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Audio Clip (Object ID 3339)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "69cd87bc-e817-4da5-b72b-da1d127ae9e7",
+    "sensor":
+    {
+        "label": "Duration",
+        "description": "The duration of the sound once trigger.",
+        "type": "number",
+        "unit": "s",
+        "uuid": "a1748e99-2c78-4ef2-b977-3562767a5472",
+        "name": "Duration",
+        "parent_description": "This IPSO object should be used for a speaker that plays a pre-recorded audio clip or an audio output that is sent elsewhere. For example, an elevator which announces the floor of the building. A resource is provided to store the clip, a dimmer resource controls the relative sound level of the playback, and a duration resource limits the maximum playback time. After the duration time is reached, any remaining samples in the clip are ignored, and the clip player will be ready to play another clip."
+    }
+}

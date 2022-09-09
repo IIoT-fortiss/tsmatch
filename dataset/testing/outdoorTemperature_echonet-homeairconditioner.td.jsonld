@@ -1,0 +1,77 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        "https://www.w3.org/2022/wot/td/v1.1",
+        {
+            "@language": "en"
+        },
+        {
+            "echonet": "https://echonet.jp/"
+        }
+    ],
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "security":
+    [
+        "nosec_sc"
+    ],
+    "forms":
+    [
+        {
+            "href": "http://192.168.30.110:8081/homeairconditioner/all/properties",
+            "contentType": "application/json",
+            "op":
+            [
+                "readallproperties"
+            ]
+        }
+    ],
+    "securityDefinitions":
+    {
+        "nosec_sc":
+        {
+            "scheme": "nosec"
+        }
+    },
+    "uuid": "fcd42678-7f1a-4007-9227-89c104f8dac6",
+    "sensor":
+    {
+        "echonet:epc": "0xBE",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "oneOf":
+        [
+            {
+                "type": "number",
+                "unit": "Celsius",
+                "minimum": -127,
+                "maximum": 125
+            },
+            {
+                "type": "string",
+                "enum":
+                [
+                    "unmeasurable"
+                ]
+            }
+        ],
+        "forms":
+        [
+            {
+                "href": "http://192.168.30.110:8081/homeairconditioner/properties/outdoorTemperature",
+                "contentType": "application/json",
+                "op":
+                [
+                    "readproperty"
+                ],
+                "htv:methodName": "GET"
+            }
+        ],
+        "title": "outdoorTemperature",
+        "description": "Measured outdoor air temperature",
+        "uuid": "660226c2-cb44-4ee6-b8b5-219a9a961acc"
+    }
+}

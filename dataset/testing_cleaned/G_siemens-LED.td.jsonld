@@ -1,0 +1,31 @@
+{
+    "title": "LED Thing Model",
+    "actions":
+    {
+        "fadeIn":
+        {
+            "title": "fadeIn",
+            "input":
+            {
+                "type": "number",
+                "description": "fadeIn in ms"
+            }
+        },
+        "fadeOut":
+        {
+            "title": "fadeOut",
+            "input":
+            {
+                "type": "number",
+                "description": "fadeOut in ms"
+            }
+        }
+    },
+    "uuid": "7db59003-92cc-440a-a81d-428dcd9b053b",
+    "sensor":
+    {
+        "type": "number",
+        "description": "Green color",
+        "uuid": "24ba6153-81ec-4e73-b6d3-235ee8787453"
+    }
+}

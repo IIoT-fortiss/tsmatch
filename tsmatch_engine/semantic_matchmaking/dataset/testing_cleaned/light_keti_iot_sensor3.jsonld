@@ -1,0 +1,49 @@
+{
+    "name": "keti_iot_sensor3",
+    "description": "KETI Environment IoT Sensor",
+    "actions":
+    {
+        "setthreshold_light":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/actions/setthreshold_light",
+                    "mediaType": "application/json"
+                }
+            ]
+        }
+    },
+    "events":
+    {
+        "onunderflow_light":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/events/onunderflow_light",
+                    "mediaType": "application/json",
+                    "subProtocol": "LongPoll"
+                }
+            ]
+        }
+    },
+    "uuid": "6abd2df0-8254-4312-9181-aa2b066ff07f",
+    "sensor":
+    {
+        "type": "number",
+        "description": "light lux",
+        "observable": true,
+        "writeable": false,
+        "forms":
+        [
+            {
+                "href": "http://192.168.1.249:8080/keti_iot_sensor3/properties/light",
+                "mediaType": "application/json"
+            }
+        ],
+        "uuid": "b6c0911f-8344-4239-9e4b-97e30c3d01ab"
+    }
+}

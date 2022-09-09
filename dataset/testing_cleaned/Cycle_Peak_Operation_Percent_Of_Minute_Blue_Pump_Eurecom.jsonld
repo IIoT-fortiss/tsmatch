@@ -1,0 +1,23 @@
+{
+    "name": "Blue Pump",
+    "description": "Blue Pump Data",
+    "uuid": "ab7d6ef8-f124-4795-b91a-0ff1109aacef",
+    "sensor":
+    {
+        "name": "Cycle_Peak_Operation_Percent_Of_Minute",
+        "description": "Cycle Peak Operation Percent of Minute",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "Cycle_Peak_Operation_Percent_Of_Minute",
+        "properties":
+        {
+            "Cycle_Peak_Operation_Percent_Of_Minute":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "ecdd078a-6b2c-4dab-ac56-4dfb090f1c79"
+    }
+}

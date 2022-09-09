@@ -1,0 +1,22 @@
+{
+    "title": "Virtual Air Quality Sensor",
+    "@type":
+    [
+        "AirQualitySensor"
+    ],
+    "description": "",
+    "selectedCapability": "AirQualitySensor",
+    "uuid": "3f4a1a7d-d629-4a86-979e-2c71d7c3cac0",
+    "sensor":
+    {
+        "name": "concentration",
+        "value": 20,
+        "title": "Gas Concentration",
+        "type": "number",
+        "@type": "ConcentrationProperty",
+        "unit": "ppm",
+        "minimum": 0,
+        "readOnly": true,
+        "uuid": "dae3e135-5fa6-46e8-a40e-6294228d5e2f"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "name": "HVAC device model",
+    "description": "HVAC device model",
+    "uuid": "5862ea52-9146-4834-89a5-ce7a6cac10fb",
+    "sensor":
+    {
+        "name": "outputTemp",
+        "description": "Output temperature ([0 .. +50] Celsius degrees)",
+        "type": "number",
+        "writable": false,
+        "label": "temperature",
+        "uuid": "a3ed10df-b334-4f03-8d8b-f5af5edeb26a"
+    }
+}

@@ -1,0 +1,1 @@
+{"name": "Switch-000e7bfe7b1005fd01", "security": [{"schema": "basic"}], "base": "http://wot.f-ncs.ad.jp/Things/000e7bfe7b1005fd01/", "uuid": "e7b95696-c132-4c95-926c-eeac3fcd5d7b", "sensor": {"observable": false, "forms": [{"href": "property/F1"}], "writable": false, "uuid": "31eb5ae4-87d0-40f9-94a1-09595a39962d"}}

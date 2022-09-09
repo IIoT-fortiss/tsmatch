@@ -1,0 +1,21 @@
+{
+   "info":{
+      "title":"OMA LwM2M On/Off switch (Object ID 3342)",
+      "version":"2022-02-21",
+      "copyright":"Copyright 2019 Open Mobile Alliance.",
+      "license":"BSD-3-Clause"
+   },
+   "namespace":{
+      "oma":"https://onedm.org/ecosystem/oma"
+   },
+   "defaultNamespace":"oma",
+   "uuid":"40390ae1-9a26-410b-9ee0-552eb1ebb53c",
+   "sensor":{
+      "label":"Application Type",
+      "description":"The application type of the sensor or actuator as a string depending on the use case.",
+      "type":"string",
+      "uuid":"6fedb661-ec40-4292-9d74-baeaa8d68e72",
+      "name":"Application_Type",
+      "parent_description":"This IPSO object should be used with an On/Off switch to report the state of the switch."
+   }
+}

@@ -1,0 +1,25 @@
+{
+    "@type":
+    [
+        "Thing",
+        "auto:Car",
+        "vss:Vehicle"
+    ],
+    "name": "MyCarThing",
+    "vss:vin": "3NKMHZ6X64M059595",
+    "description": "MyCarThing uses JSON-LD 1.1 serialization",
+    "uuid": "72420f3c-c937-4532-9a45-b62f6125fefb",
+    "sensor":
+    {
+        "@type":
+        [
+            "vss:ESCIsEngaged",
+            "iot:SwitchStatus"
+        ],
+        "description": "Shows the current status of the ESC of the car",
+        "writable": true,
+        "observable": true,
+        "type": "boolean",
+        "uuid": "8d697803-11b4-4eec-9db1-3d7e362694cd"
+    }
+}

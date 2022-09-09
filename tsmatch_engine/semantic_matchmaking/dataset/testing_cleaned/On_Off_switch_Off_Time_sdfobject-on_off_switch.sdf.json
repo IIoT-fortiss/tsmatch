@@ -1,0 +1,22 @@
+{
+   "info":{
+      "title":"OMA LwM2M On/Off switch (Object ID 3342)",
+      "version":"2022-02-21",
+      "copyright":"Copyright 2019 Open Mobile Alliance.",
+      "license":"BSD-3-Clause"
+   },
+   "namespace":{
+      "oma":"https://onedm.org/ecosystem/oma"
+   },
+   "defaultNamespace":"oma",
+   "uuid":"40390ae1-9a26-410b-9ee0-552eb1ebb53c",
+   "sensor":{
+      "label":"Off Time",
+      "description":"The time in seconds in the off state. Writing a value of 0 resets the counter.",
+      "type":"integer",
+      "unit":"s",
+      "uuid":"d051c631-a550-4cd0-980b-7b2b73874015",
+      "name":"Off_Time",
+      "parent_description":"This IPSO object should be used with an On/Off switch to report the state of the switch."
+   }
+}

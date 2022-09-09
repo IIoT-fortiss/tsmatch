@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Copyright (C) 2022 fortiss GmbH
+# author Erkan Karabulut – {@link "karabulut@fortiss.org"}
+# @version 1.0
+# stop graphdb container
+
 docker run \
   --name neo4j_graphdb \
   -d --restart always \

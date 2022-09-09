@@ -1,0 +1,13 @@
+{
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "f6d7fbea-17ac-404e-acb9-d505c2e3a390",
+    "sensor":
+    {
+        "name": "CollisionSensor",
+        "type": "number",
+        "writable": false,
+        "label": "CollisionSensor",
+        "uuid": "0fe1e16e-ab5e-49a9-bf0e-8a1f906a5f86"
+    }
+}

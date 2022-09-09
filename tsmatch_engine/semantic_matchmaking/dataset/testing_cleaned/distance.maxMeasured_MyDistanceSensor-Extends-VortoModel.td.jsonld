@@ -1,0 +1,12 @@
+{
+    "@type": "Thing",
+    "title": "My DistanceSensor",
+    "description": "DistanceSensor unit",
+    "uuid": "5b15ec40-46f4-4c39-b4dd-cd5750ec0e52",
+    "sensor":
+    {
+        "title": "maxMeasured",
+        "type": "integer",
+        "uuid": "75aca7d1-06d1-4b8b-99cb-87387dce9582"
+    }
+}

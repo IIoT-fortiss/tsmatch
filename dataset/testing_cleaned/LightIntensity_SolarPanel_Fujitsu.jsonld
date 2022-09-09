@@ -1,0 +1,23 @@
+{
+    "@type": "Thing",
+    "title": "SolarPanel",
+    "description": "Simple Solar Panel simulation",
+    "uuid": "270a5953-f53d-408c-b435-52f24034c797",
+    "sensor":
+    {
+        "name": "LightIntensity",
+        "description": "Light intensity in Lux",
+        "type": "object",
+        "readOnly": true,
+        "title": "LightIntensity",
+        "properties":
+        {
+            "LightIntensity":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "51509897-9b2a-4b88-9b39-7f1cf19f8be1"
+    }
+}

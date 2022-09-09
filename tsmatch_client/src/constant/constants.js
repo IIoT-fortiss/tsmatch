@@ -13,14 +13,14 @@ import store from "../config/store";
 export default class Constants {
     // default constants
     static constants = {
-        BROKER_URL: "10.0.5.213",
+        BROKER_URL: "10.0.33.39",
         BROKER_PORT: 9001,
         BROKER_USERNAME: "iiotlabadmin",
         BROKER_PASSWORD: "iiotlabadmin",
         DISCOVERY_TOPIC: "fortiss-org.TSMATCH.NDATA.DISCOVERY",
         DEADVERTISE_TOPIC: "fortiss-org.TSMATCH.NDATA.DEADVERTIZE",
         OBSERVATION_REQUEST_TOPIC: "fortiss-org.TSMATCH.NDATA.SERVICE_REQUEST",
-        RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.RESPONSE",
+        RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.SERVICE_RESPONSE",
         DELETE_REQUEST_TOPIC: "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST",
         OBSERVATION_TOPIC: "fortiss-org.TSMATCH.NDATA.OBSERVATION",
         DISCOVERY_ALL_TOPIC: "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL",
@@ -56,7 +56,7 @@ export default class Constants {
 
     static switchToIIoTLab() {
         let iiotLabConfig = {
-            BROKER_URL: "10.0.5.213",
+            BROKER_URL: "10.0.33.39",
             BROKER_PORT: 9001,
             BROKER_USERNAME: "iiotlabadmin",
             BROKER_PASSWORD: "iiotlabadmin",

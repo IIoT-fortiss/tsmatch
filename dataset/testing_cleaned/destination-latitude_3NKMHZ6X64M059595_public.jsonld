@@ -1,0 +1,24 @@
+{
+    "@type":
+    [
+        "Thing",
+        "auto:Car",
+        "vss:Vehicle"
+    ],
+    "name": "MyCarThing",
+    "description": "MyCarThing uses JSON-LD 1.1 serialization",
+    "uuid": "72420f3c-c937-4532-9a45-b62f6125fefb",
+    "sensor":
+    {
+        "@type":
+        [
+            "vss:Latitude",
+            "iot:Property"
+        ],
+        "description": "Shows the current latitude of the destination",
+        "writable": false,
+        "observable": true,
+        "type": "number",
+        "uuid": "af2334d4-db69-4b8f-9d6a-b9e8d36bdbd6"
+    }
+}

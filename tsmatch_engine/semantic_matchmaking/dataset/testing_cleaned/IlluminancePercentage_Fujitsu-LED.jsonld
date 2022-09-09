@@ -1,0 +1,23 @@
+{
+    "name": "GeneralLighting-000e7b137c10029001",
+    "security":
+    [
+        {
+            "scheme": "basic"
+        }
+    ],
+    "base": "http://wot.f-ncs.ad.jp/Things/000e7b137c10029001/",
+    "uuid": "4e1026c1-8d35-4f80-a3fa-35c6b4e0ffc7",
+    "sensor":
+    {
+        "observable": false,
+        "forms":
+        [
+            {
+                "href": "property/IlluminancePercentage"
+            }
+        ],
+        "writable": false,
+        "uuid": "03e48ed3-f32e-4cf0-b1d2-e8013b7acb74"
+    }
+}

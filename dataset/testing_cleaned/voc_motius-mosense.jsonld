@@ -1,0 +1,44 @@
+{
+    "@type":
+    [
+        "Thing",
+        "MoSense"
+    ],
+    "actions":
+    {
+        "blink":
+        {
+            "idempotent": false,
+            "input":
+            {
+                "type": "boolean"
+            },
+            "safe": false,
+            "title": "Blink NeoPixel LED in Red"
+        }
+    },
+    "description": "Sensor board for environmental data, made by MotiusIO.",
+    "events":
+    {
+        "airQualityCritical":
+        {
+            "data":
+            {
+                "type": "boolean"
+            },
+            "description": "[FAKED FOR NOW] The Edge AI predicts a critical air quality",
+            "title": "Air quality critical"
+        }
+    },
+    "sensor":
+    {
+        "observable": true,
+        "readOnly": true,
+        "title": "Volatile Organic Compounds from the BME680",
+        "type": "number",
+        "unit": "ppb",
+        "uuid": "e74094ea-fbb3-413a-a03e-077a4a654503"
+    },
+    "title": "mosense",
+    "uuid": "661fae7b-5296-4cf1-ad7d-fff5ef2999e6"
+}

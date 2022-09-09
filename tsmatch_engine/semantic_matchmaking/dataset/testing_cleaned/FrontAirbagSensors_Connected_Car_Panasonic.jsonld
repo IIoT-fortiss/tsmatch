@@ -1,0 +1,23 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "FrontAirbagSensors",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "FrontAirbagSensors",
+        "properties":
+        {
+            "FrontAirbagSensors":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "a5c88159-6a42-427e-ad36-de77ee2a81b3"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "actions":
+    {
+        "brake":
+        {
+            "name": "brake",
+            "description": "brake",
+            "input":
+            {
+                "type": "number"
+            },
+            "label": "brake"
+        }
+    },
+    "uuid": "f6d7fbea-17ac-404e-acb9-d505c2e3a390",
+    "sensor":
+    {
+        "name": "AutomaticBrakeActuator",
+        "type": "integer",
+        "writable": true,
+        "label": "AutomaticBrakeActuator",
+        "uuid": "375d4f7f-903e-4352-9d3b-06b3f1e01558"
+    }
+}

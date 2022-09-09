@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "ora_obd2_device_model",
+    "uuid": "27c0f2b9-2ec0-4c6a-8ecb-391bc13f3f86",
+    "sensor":
+    {
+        "name": "ora_obd2_true_odometer",
+        "description": "Distance travelled information.",
+        "type": "object",
+        "readOnly": true,
+        "title": "ora_obd2_true_odometer",
+        "properties":
+        {
+            "ora_obd2_true_odometer":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "4c8baf20-c783-4806-9938-ad69a861dbf5"
+    }
+}

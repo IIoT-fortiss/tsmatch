@@ -1,0 +1,21 @@
+{
+    "@type":
+    [
+        "OnOffSwitch",
+        "Light",
+        "ColorControl"
+    ],
+    "description": "",
+    "selectedCapability": "Light",
+    "uuid": "e67fce45-ec62-489f-84d2-eaa07c90a926",
+    "sensor":
+    {
+        "name": "color",
+        "value": "#ffffff",
+        "title": "Color",
+        "type": "string",
+        "@type": "ColorProperty",
+        "readOnly": false,
+        "uuid": "a68114e4-bdd1-4084-9fe1-191f85a3fb7b"
+    }
+}

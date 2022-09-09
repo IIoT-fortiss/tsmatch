@@ -1,0 +1,22 @@
+{
+   "@type":"Thing",
+   "name":"KETI IoT Sensor Model",
+   "uuid":"fb205998-fe82-4e81-84bd-dfc77081907d",
+   "sensor":{
+      "name":"voc",
+      "type":"object",
+      "writable":true,
+      "label":"voc",
+      "properties":{
+         "voc":{
+            "type":"number",
+            "writable":false
+         },
+         "value":{
+            "type":"number",
+            "writable":true
+         }
+      },
+      "uuid":"6c5b6a0f-952c-4cfb-a9c9-b363cdd97634"
+   }
+}

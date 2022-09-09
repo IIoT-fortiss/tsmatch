@@ -1,0 +1,13 @@
+{
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "f6d7fbea-17ac-404e-acb9-d505c2e3a390",
+    "sensor":
+    {
+        "name": "ora_uncertainty",
+        "type": "number",
+        "writable": false,
+        "label": "ora_accuracy",
+        "uuid": "d78a5dc0-7361-4c54-abcc-507eb1e7a3a5"
+    }
+}

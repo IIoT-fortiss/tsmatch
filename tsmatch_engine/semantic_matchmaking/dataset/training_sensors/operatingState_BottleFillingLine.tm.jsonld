@@ -1,0 +1,39 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        {
+            "saref": "https://w3id.org/saref#"
+        }
+    ],
+    "@type": "tm:ThingModel",
+    "title": "Bottle filling line TM",
+    "links":
+    [
+        {
+            "rel": "tm:submodel",
+            "href": "BottleFill.tm.jsonld",
+            "type": "application/tm+json"
+        },
+        {
+            "rel": "tm:submodel",
+            "href": "BottleCapping.tm.jsonld",
+            "type": "application/tm+json"
+        },
+        {
+            "rel": "tm:submodel",
+            "href": "Sprayhead.tm.jsonld",
+            "type": "application/tm+json"
+        }
+    ],
+    "uuid": "a09f2162-161d-4f6e-9661-5afaf7848722",
+    "sensor":
+    {
+        "@type": "saref:MultiLevelState",
+        "description": "The current state of the system, possible states are 'Wait','In Progress'",
+        "readOnly": true,
+        "observable": true,
+        "type": "string",
+        "uuid": "c6573581-25cb-44a5-ba8d-cbdb90cbb866"
+    }
+}

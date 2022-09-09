@@ -1,0 +1,23 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "CrossTrafficAlert",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "CrossTrafficAlert",
+        "properties":
+        {
+            "CrossTrafficAlert":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "d81bb95b-4a65-422d-89fd-16a946d38c04"
+    }
+}

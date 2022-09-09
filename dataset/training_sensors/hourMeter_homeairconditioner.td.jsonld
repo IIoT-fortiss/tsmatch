@@ -1,0 +1,91 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        {
+            "echonet": "https://echonet.jp/"
+        },
+        {
+            "@language": "en"
+        }
+    ],
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "security":
+    [
+        "nosec_sc"
+    ],
+    "forms":
+    [
+        {
+            "href": "http://192.168.30.110:8081/homeairconditioner/all/properties",
+            "contentType": "application/json",
+            "op":
+            [
+                "readallproperties"
+            ]
+        }
+    ],
+    "securityDefinitions":
+    {
+        "nosec_sc":
+        {
+            "scheme": "nosec"
+        }
+    },
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0x9A",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "type": "object",
+        "properties":
+        {
+            "unit":
+            {
+                "type": "string",
+                "enum":
+                [
+                    "second",
+                    "minute",
+                    "hour",
+                    "day"
+                ],
+                "descriptions":
+                {
+                    "ja": "積算運転時間",
+                    "en": "Cumulative operating time"
+                }
+            },
+            "time":
+            {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4294967295,
+                "descriptions":
+                {
+                    "ja": "時間",
+                    "en": "time"
+                }
+            }
+        },
+        "forms":
+        [
+            {
+                "href": "http://192.168.30.110:8081/homeairconditioner/properties/hourMeter",
+                "contentType": "application/json",
+                "op":
+                [
+                    "readproperty"
+                ],
+                "htv:methodName": "GET"
+            }
+        ],
+        "title": "hourMeter",
+        "description": "Cumulative operating time",
+        "uuid": "ef95b906-31bf-4ade-b028-c9e5b0af1398"
+    }
+}

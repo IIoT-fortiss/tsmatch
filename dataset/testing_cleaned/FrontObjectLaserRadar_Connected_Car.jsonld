@@ -1,0 +1,13 @@
+{
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "f6d7fbea-17ac-404e-acb9-d505c2e3a390",
+    "sensor":
+    {
+        "name": "FrontObjectLaserRadar",
+        "type": "string",
+        "writable": true,
+        "label": "FrontObjectLaserRadar",
+        "uuid": "8b692d7b-18f3-408d-ac88-0723b737a9bb"
+    }
+}

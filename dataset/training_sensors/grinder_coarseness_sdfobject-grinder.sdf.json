@@ -1,0 +1,23 @@
+{
+    "info":
+    {
+        "copyright": "copyright 2016-2017, 2019 Open Connectivity Foundation, Inc. All rights reserved.",
+        "license": "BSD-3-Clause",
+        "title": "Grinder",
+        "version": "2019-02-15"
+    },
+    "namespace":
+    {
+        "ocf": "https://onedm.org/ecosystem/ocf"
+    },
+    "defaultNamespace": "ocf",
+    "uuid": "40996c68-e6a3-4839-babe-4b67a753e169",
+    "sensor":
+    {
+        "description": "The desired coarseness when grinding.",
+        "type": "integer",
+        "uuid": "5d0f0329-4d84-457e-9f9d-7363d5aa5ca6",
+        "name": "coarseness",
+        "parent_description": "This Resource describes the attributes associated with a grinder. The Property \"coarseness\" of the grounds is an integer. The higher the value, the less coarse. The Property \"remaining\" is a percentage that represents the unground material left."
+    }
+}

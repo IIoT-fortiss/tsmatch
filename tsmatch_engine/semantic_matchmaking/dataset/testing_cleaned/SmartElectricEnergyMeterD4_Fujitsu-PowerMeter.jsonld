@@ -1,0 +1,17 @@
+{
+    "title": "SmartElectricEnergyMeter-000e7bdd7510028801",
+    "uuid": "40ff7ae9-a0ea-417d-baaf-6e8c028c450a",
+    "sensor":
+    {
+        "enums":
+        [
+            1.0,
+            0.1,
+            0.01,
+            0.001
+        ],
+        "readOnly": true,
+        "type": "number",
+        "uuid": "d80e8b1e-a1fd-4607-9b33-2c23abf25251"
+    }
+}

@@ -1,0 +1,64 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        {
+            "echonet": "https://echonet.jp/"
+        },
+        {
+            "@language": "en"
+        }
+    ],
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "security":
+    [
+        "nosec_sc"
+    ],
+    "forms":
+    [
+        {
+            "href": "http://192.168.30.110:8081/homeairconditioner/all/properties",
+            "contentType": "application/json",
+            "op":
+            [
+                "readallproperties"
+            ]
+        }
+    ],
+    "securityDefinitions":
+    {
+        "nosec_sc":
+        {
+            "scheme": "nosec"
+        }
+    },
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0xB4",
+        "readOnly": false,
+        "writeOnly": false,
+        "observable": false,
+        "type": "number",
+        "unit": "%",
+        "minimum": 0,
+        "maximum": 100,
+        "forms":
+        [
+            {
+                "href": "http://192.168.30.110:8081/homeairconditioner/properties/relativeHumidityDehumidifying",
+                "contentType": "application/json",
+                "op":
+                [
+                    "readproperty",
+                    "writeproperty"
+                ]
+            }
+        ],
+        "title": "relativeHumidityDehumidifying",
+        "description": "Set value of relative humidity in dehumidifying mode",
+        "uuid": "a3577f27-49dd-40e4-95f0-6fac30874076"
+    }
+}
