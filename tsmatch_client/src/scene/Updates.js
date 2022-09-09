@@ -105,7 +105,6 @@ class Updates extends React.Component {
                         "min": min,
                         "max": max,
                         "currently": lastOne
-
                     });
                 }
 
