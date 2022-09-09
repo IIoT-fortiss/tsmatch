@@ -38,22 +38,28 @@ build_docker:
   # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
   # A good practice is to have the scripts in files and call the files here
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-api:latest -f ./efpf_connector/Dockerfile ./efpf_connector
-    - docker build -t $CI_REGISTRY_IMAGE/tsmatch-engine:latest -f ./tsmatch_engine/Dockerfile ./tsmatch_engine
+    - docker build -t $CI_REGISTRY_IMAGE/rabbitmq-connector:latest -f ./connectors/rabbitmq_connector/Dockerfile ./connectors/rabbitmq_connector
+    - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
+    - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
+    - docker build -t $CI_REGISTRY_IMAGE/semantic_matchmaking:latest -f ./tsmatch_engine/semantic_matchmaking/Dockerfile ./tsmatch_engine/semantic_matchmaking
+    - docker build -t $CI_REGISTRY_IMAGE/ontology_interface:latest -f ./esi/ontology_interface/Dockerfile ./esi/ontology_interface
     - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
     - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
     - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/Dockerfile ./thing
-    - docker push $CI_REGISTRY_IMAGE/tsmatch-api:latest
-    - docker push $CI_REGISTRY_IMAGE/tsmatch-engine:latest
+    - docker push $CI_REGISTRY_IMAGE/rabbitmq-connector:latest
+    - docker push $CI_REGISTRY_IMAGE/thing-discovery:latest
+    - docker push $CI_REGISTRY_IMAGE/data_aggregation:latest
+    - docker push $CI_REGISTRY_IMAGE/semantic_matchmaking:latest
     - docker push $CI_REGISTRY_IMAGE/graphdb:latest
     - docker push $CI_REGISTRY_IMAGE/broker:latest
     - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
+    - docker push $CI_REGISTRY_IMAGE/ontology_interface:latest
 
     # run_images:
     # stage: test
-    # image: $CI_REGISTRY_IMAGE/tsmatch-api:latest
+    # image: $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
     # script:
-    # - docker run -d -p 5001:5001 $CI_REGISTRY_IMAGE/tsmatch-api:latest
+    # - docker run -d -p 5001:5001 $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
 
 
 deploy_to_device:
