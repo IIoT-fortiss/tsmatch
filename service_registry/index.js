@@ -9,6 +9,8 @@ const express = require('express');
 const app = express();
 const fs = require('fs')
 
+process.title = "registry"
+
 /**
  * A GET API that receive file names and returns the file content
  */
