@@ -15,8 +15,8 @@ export default class Constants {
     static constants = {
         BROKER_URL: "10.0.33.39",
         BROKER_PORT: 9001,
-        BROKER_USERNAME: "iiotlabadmin",
-        BROKER_PASSWORD: "iiotlabadmin",
+        BROKER_USERNAME: "tsmatchdemouser",
+        BROKER_PASSWORD: "tsmatchdemouser",
         DISCOVERY_TOPIC: "fortiss-org.TSMATCH.NDATA.DISCOVERY",
         DEADVERTISE_TOPIC: "fortiss-org.TSMATCH.NDATA.DEADVERTIZE",
         OBSERVATION_REQUEST_TOPIC: "fortiss-org.TSMATCH.NDATA.SERVICE_REQUEST",
@@ -58,8 +58,8 @@ export default class Constants {
         let iiotLabConfig = {
             BROKER_URL: "10.0.33.39",
             BROKER_PORT: 9001,
-            BROKER_USERNAME: "iiotlabadmin",
-            BROKER_PASSWORD: "iiotlabadmin",
+            BROKER_USERNAME: "tsmatchdemouser",
+            BROKER_PASSWORD: "tsmatchdemouser",
         };
 
         this.updateConstants(iiotLabConfig);
