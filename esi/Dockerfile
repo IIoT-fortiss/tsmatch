@@ -3,13 +3,14 @@ FROM node:16-alpine3.14
 # Create app directory
 WORKDIR /opt/openapi
 
-# Install app dependencies
-COPY package.json /opt/openapi
-
-RUN npm install
-
 # Bundle app source
 COPY . /opt/openapi
+
+# Setup tsmatch connector package
+RUN cd package/tsmatch_connector && npm install && npm run build && cd ../..
+
+# install dependencies
+RUN npm install
 
 # Port to the outside
 EXPOSE 3003
