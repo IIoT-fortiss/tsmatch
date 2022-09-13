@@ -1,0 +1,43 @@
+{
+    "@type": "Thing",
+    "actions":
+    {
+        "flipH":
+        {
+            "idempotent": false,
+            "safe": false
+        },
+        "flipV":
+        {
+            "idempotent": false,
+            "safe": false
+        }
+    },
+    "description": "Raspberry Pi SenseHat",
+    "title": "SenseHat3",
+    "uuid": "9b041bbf-7f3e-4eaa-8602-5d7390135c9f",
+    "sensor":
+    {
+        "description": "Get 3 Floats representing the rotational intensity of each axis in rads/second.",
+        "observable": true,
+        "properties":
+        {
+            "x":
+            {
+                "type": "number"
+            },
+            "y":
+            {
+                "type": "number"
+            },
+            "z":
+            {
+                "type": "number"
+            }
+        },
+        "readOnly": true,
+        "type": "object",
+        "writeOnly": false,
+        "uuid": "046bbae5-8512-47e5-926a-bd9184ad146e"
+    }
+}

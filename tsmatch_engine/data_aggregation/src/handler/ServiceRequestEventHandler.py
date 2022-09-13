@@ -1,0 +1,153 @@
+"""
+Copyright (C) 2022 fortiss GmbH
+@author Erkan Karabulut – karabulut@fortiss.org
+@version 1.0
+A class that is dedicated to handling events related with IoT service requests
+"""
+
+import uuid
+import logging
+import os
+import json
+from collections import defaultdict
+
+from repository.ServiceRequestRepository import ServiceRequestRepository
+from repository.OntologyRepository import OntologyRepository
+from repository.SensorRepository import SensorRepository
+from service.ServiceRequest import ServiceRequest
+from util.Neo4jUtil import *
+
+
+class ServiceRequestEventHandler:
+    """
+    This class includes operations regarding IoT service requests events
+    """
+
+    def __init__(self):
+        # initialize repository classes
+        self.service_request = ServiceRequest()
+        self.service_request_repository = ServiceRequestRepository()
+        self.sensor_repository = SensorRepository()
+        self.ontology_repository = OntologyRepository()
+
+    def service_request_received(self, service_request, mqtt_client):
+        """
+        Called when an IoT service request has received.
+        Checks the IoT infrastructure for sensors that corresponds to the given service request.
+        Subscribes to data from those devices, and continuously aggregate and publish the data
+        :param service_request: an IoT service request in JSON format
+        :param mqtt_client: MQTT client object
+        :return: List of IoT things that corresponds to the given service request
+        """
+        if 'uuid' not in service_request:
+            service_request['uuid'] = str(uuid.uuid4())
+
+        if 'QuantityKind' not in service_request:
+            mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
+                "result": False,
+                "message": "Service request must include a QuantityKind!"
+            }))
+            return
+
+        # check if there is a service request with the given ID in the db
+        response = self.service_request_repository.get_service_request(service_request["uuid"])
+        if len(response) == 0:
+            # get aggregation points
+            aggregation_points = self.ontology_repository.get_aggregation_points()
+            filters = []
+            # find aggregation point values inside the request
+            for ap in aggregation_points:
+                if ap['name'] in service_request:
+                    filters.append(service_request[ap['name']])
+
+            # find sensors with that are matched to given aggregation points
+            sensor_list = []
+            for sensor in self.sensor_repository.get_sensors_with_ep(filters):
+                sensor_list.append(node_to_json(sensor['s']))
+
+            if len(sensor_list) == 0:
+                # no matching sensors
+                logging.info("No sensor found with the given requirements")
+                mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
+                    "result": False,
+                    "message": "No sensor found with the given requirements"
+                }))
+            else:
+                # store the matching result and publish it over response topic
+                self.service_request_repository.store_service_request(service_request)
+                logging.info("Matching is successful! " + str(len(sensor_list)) +
+                             " sensor(s) satisfy the given requirements.")
+
+                if "location" in service_request:
+                    matching_groups = self.group_by_location(sensor_list, service_request["location"])
+                else:
+                    matching_groups = self.group_by_location(sensor_list, "Per-device")
+
+                mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
+                    "result": True,
+                    "grouping": {
+                        service_request['uuid']: matching_groups
+                    }
+                }))
+                self.service_request.add_new_matching(request_id=service_request['uuid'],
+                                                      matching_groups=matching_groups)
+        else:
+            logging.warning("There is already a service request with the given uuid!")
+
+    def group_by_location(self, sensor_list, location):
+        location_based_grouping = {}
+        aggregation_id = 0
+        aggregation_group_list = []
+
+        for sensor in sensor_list:
+            raw_location = self.sensor_repository.get_sensor_location(sensor["objectId"])[0]
+            sensor_location = {
+                "room": raw_location["room"]["name"],
+                "floor": raw_location["floor"]["name"],
+                "building": {
+                    "name": raw_location["building"]["name"],
+                    "address": raw_location["building"]["address"]
+                }
+            }
+            sensor["location"] = sensor_location
+
+            if location == "Per-room":
+                group = sensor_location["building"]["address"] + " - " + \
+                        sensor_location["floor"] + " - " + \
+                        sensor_location["room"]
+            elif location == "Per-floor":
+                group = sensor_location["building"]["address"] + " - " + \
+                        sensor_location["floor"]
+            elif location == "Per-building":
+                group = sensor_location["building"]["address"]
+            else:
+                group = sensor_location["building"]["address"] + " - " + \
+                        sensor_location["floor"] + " - " + \
+                        sensor_location["room"] + " - " + \
+                        sensor["objectId"]
+
+            if group not in aggregation_group_list:
+                aggregation_group_list.append(group)
+                location_based_grouping[aggregation_id] = {}
+                location_based_grouping[aggregation_id]["sensor_list"] = []
+                location_based_grouping[aggregation_id]["location"] = group
+                aggregation_id += 1
+
+            location_based_grouping[aggregation_group_list.index(group)]["sensor_list"].append(sensor["objectId"])
+
+        return location_based_grouping
+
+    def delete_service_request(self, request):
+        """
+        delete a given service request
+        :param request:
+        :return:
+        """
+        if "requestId" not in request:
+            return
+
+        # check if such a service request exists and delete it
+        self.service_request_repository.delete_service_request(request["requestId"])
+        if request["requestId"] in self.service_request.request_matching:
+            # delete it from the matching queue as well
+            del self.service_request.request_matching[request["requestId"]]

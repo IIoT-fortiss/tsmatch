@@ -1,0 +1,28 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "FrontObjectLaserRadar",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "FrontObjectLaserRadar",
+        "properties":
+        {
+            "FrontObjectLaserRadar":
+            {
+                "type": "string",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "string",
+                "writable": true
+            }
+        },
+        "uuid": "40b1906d-a5dd-4f18-8acd-f42240029463"
+    }
+}

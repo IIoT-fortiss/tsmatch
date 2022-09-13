@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "Blue Pump 2",
+    "description": "Blue Pump 2 - Profile compliant WebThing (properties + actions)",
+    "uuid": "5713788e-d344-4423-9eb9-4972c602a2c1",
+    "sensor":
+    {
+        "description": "Cycle Maximum Inlet Pressure on single cycle in BAR",
+        "type": "object",
+        "readOnly": true,
+        "title": "Cycle_Maximum_Inlet_Pressure",
+        "properties":
+        {
+            "Cycle_Maximum_Inlet_Pressure":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "192a01fb-6f45-4653-9b66-fb92fae7690b"
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0x9A",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "type": "object",
+        "properties":
+        {
+            "unit":
+            {
+                "type": "string",
+                "enum":
+                [
+                    "second",
+                    "minute",
+                    "hour",
+                    "day"
+                ],
+                "descriptions":
+                {
+                    "ja": "積算運転時間",
+                    "en": "Cumulative operating time"
+                }
+            },
+            "time":
+            {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4294967295,
+                "descriptions":
+                {
+                    "ja": "時間",
+                    "en": "time"
+                }
+            }
+        },
+        "title": "hourMeter",
+        "description": "Cumulative operating time",
+        "uuid": "ef95b906-31bf-4ade-b028-c9e5b0af1398"
+    }
+}

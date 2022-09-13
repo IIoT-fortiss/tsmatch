@@ -1,0 +1,30 @@
+{
+    "@type":
+    [
+        "Thing",
+        "auto:Car",
+        "vss:Vehicle"
+    ],
+    "name": "MyCarThing",
+    "vss:vin": "3NKMHZ6X64M059595",
+    "description": "MyCarThing uses JSON-LD 1.1 serialization",
+    "uuid": "72420f3c-c937-4532-9a45-b62f6125fefb",
+    "sensor":
+    {
+        "@type":
+        [
+            "vss:IsBelted",
+            "iot:SwitchStatus"
+        ],
+        "description": "Shows if the front left seat of the car is belted",
+        "vss:position":
+        [
+            "front",
+            "left"
+        ],
+        "writable": false,
+        "observable": true,
+        "type": "boolean",
+        "uuid": "8627953b-a142-4e4c-a1bf-b520b263c42c"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "@type": "Thing",
+    "name": "KETI IoT Sensor Model",
+    "uuid": "fb205998-fe82-4e81-84bd-dfc77081907d",
+    "sensor":
+    {
+        "name": "humidity",
+        "type": "object",
+        "writable": true,
+        "label": "humidity",
+        "properties":
+        {
+            "humidity":
+            {
+                "type": "number",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "number",
+                "writable": true
+            }
+        },
+        "uuid": "145b5e1b-fb01-409a-8827-8d7bc51cb5d3"
+    }
+}

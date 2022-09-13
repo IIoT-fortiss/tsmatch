@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "ora_obd2_device_model",
+    "uuid": "27c0f2b9-2ec0-4c6a-8ecb-391bc13f3f86",
+    "sensor":
+    {
+        "name": "ora_obd2_total_fuel_used",
+        "description": "Total fuel used by a vehicle.",
+        "type": "object",
+        "readOnly": true,
+        "title": "ora_obd2_total_fuel_used",
+        "properties":
+        {
+            "ora_obd2_total_fuel_used":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "1bf9785d-e802-4aa0-bb13-cda712f302bd"
+    }
+}

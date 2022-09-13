@@ -5,14 +5,14 @@
  * This file contains UI and business logic of "Updates" page, which includes graphs of observations
  */
 
-import React from 'react';
-import {View, Text, ScrollView, SafeAreaView} from 'react-native';
+import React, {useState} from 'react';
+import {View, Text, ScrollView, SafeAreaView, Button, TouchableOpacity} from 'react-native';
 import {connect} from 'react-redux';
 import BottomNavigation from "../component/BottomNavigation";
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {LineChart, Grid, YAxis} from 'react-native-svg-charts'
 import store from "../config/store";
-import _ from "underscore";
+import _, {zip} from "underscore";
 import AspectService from "../service/AspectService";
 import ObservationService from "../service/ObservationService";
 import * as Colors from '../constant/string/Colors';
@@ -26,7 +26,17 @@ class Updates extends React.Component {
         this.state = {
             observationList: [],
             selectedAspectList: [],
-            isMounted: false
+            isMounted: false,
+            graphVisible: false,
+            statistics: [
+                {
+                    graphId: "",
+                    min: 10,
+                }
+            ]
+        };
+        visibility = {
+            visible: true
         };
     }
 
@@ -48,9 +58,9 @@ class Updates extends React.Component {
      * Create a list of observations grouped by description/response and location
      */
     retrieveObservations() {
-        // Group observations by responseId
+        // Group observations by requestId
         let groupedObservations = _.groupBy(this.props.observationList, function (observation) {
-            return observation.responseId;
+            return observation.requestId;
         });
 
         // group observations by location string
@@ -60,9 +70,10 @@ class Updates extends React.Component {
             });
         });
 
-        // create lists of observations that are grouped by responseId, location
+        // create lists of observations that are grouped by requestId, location
         let newObservationList = [];
-        _.forEach(groupedObservations, (observationsByLocation, responseId) => {
+
+        _.forEach(groupedObservations, (observationsByLocation, requestId) => {
             _.forEach(observationsByLocation, (observationList, location) => {
                 // get most recent 10 observations
                 let mostRecentObservations = _.sortBy(observationList, function (observation) {
@@ -77,66 +88,112 @@ class Updates extends React.Component {
                 // extract observation values
                 let observationValues = [];
                 orderedObservations.map(observation => (
-                    observationValues.push(observation.results)
+                    observationValues.push(observation.value)
                 ));
-
+                //const m = observationValues => Math.max(...observationValues);
+                let max = Math.max(...observationValues);
+                //const mi = observationValues => Math.min(...observationValues);
+                let min = Math.min(...observationValues);
+                let lastOne = observationValues[observationValues.length - 1];
                 // create an object for the observation list that can be visualized
-                let request = AspectService.findRequestById(observationList[0].responseId, this.props.requestList);
+                let request = AspectService.findRequestById(observationList[0].requestId, this.props.requestList);
                 if (request) {
-                    let graphTitle = request.featureOfInterest + " - " + ObservationService.getLocationTextFromObservation(observationList[0]);
+                    let graphTitle = observationList[0]["location"];
                     newObservationList.push({
                         "title": graphTitle,
-                        "values": observationValues
+                        "values": observationValues,
+                        "min": min,
+                        "max": max,
+                        "currently": lastOne
                     });
                 }
+
             });
         });
         this.setState({observationList: newObservationList});
+
     }
 
     render() {
         const contentInset = {top: 20, bottom: 20}
         let graphIndex = 0;
 
-        // create a graph for each of the entry in observationList, which is grouped by location and responseId
+        const textHidden = this.state.graphVisible ? "Hide Details" : "Show Details";
+
+
+        // create a graph for each of the entry in observationList, which is grouped by location and requestId
         let renderList = this.state.observationList.map(observations => (
+
             <View key={graphIndex++}>
                 <Text style={styles.graphTitle}>
                     {observations.title}
                 </Text>
-                <View key={observations.objectId} style={styles.graph}>
-                    <YAxis
-                        data={observations.values}
-                        contentInset={contentInset}
-                        svg={{
-                            fill: Colors.blue,
-                            fontSize: 12,
-                        }}
-                        numberOfTicks={10}
-                        formatLabel={(value) => value}
-                    />
-                    <LineChart
-                        style={styles.lineChart}
-                        data={observations.values}
-                        svg={{stroke: Colors.blue}}
-                        contentInset={contentInset}
-                    >
-                        <Grid/>
-                    </LineChart>
+
+                <View key={observations.objectId}>
+                    <View style={styles.statistic} numberOfLines={1}>
+                        <Text style={styles.statisticText}>
+                            Current: {observations.currently}
+                        </Text>
+                        <Text style={styles.statisticText}>
+                            Maximum: {observations.max}
+
+                        </Text>
+                        <Text style={styles.statisticText}>
+                            Minimum: {observations.min}
+
+                        </Text>
+                    </View>
+                    <View style={styles.buttonContainer}>
+                        <TouchableOpacity
+                            onPress={() => {
+                                this.setState({graphVisible: !this.state.graphVisible});
+                            }}>
+                            <Text style={styles.hideShowButton}>{textHidden}</Text>
+
+
+                        </TouchableOpacity>
+                    </View>
+                    {this.state.graphVisible ?
+                        <View key={observations.objectId} style={styles.graph}>
+                            <YAxis
+                                data={observations.values}
+                                contentInset={contentInset}
+                                svg={{
+                                    fill: Colors.blue,
+                                    fontSize: 12,
+                                }}
+                                numberOfTicks={10}
+                                formatLabel={(value) => value}
+                            />
+                            <LineChart
+                                style={styles.lineChart}
+                                data={observations.values}
+                                svg={{stroke: Colors.blue}}
+                                contentInset={contentInset}
+                            >
+                                <Grid/>
+                            </LineChart>
+                        </View> : null}
                 </View>
             </View>
         ));
 
         return (
             <SafeAreaView style={styles.container}>
-                <Text style={styles.updates}>
-                    {this.props.messages.getUpdates}
-                </Text>
-                <Text style={styles.pageDescription}>
-                    {this.props.messages.getUpdatesDefinition}
-                </Text>
+
                 <ScrollView style={styles.graphViewContainer}>
-                    {renderList}
+                    <View style={styles.title}>
+                        <Text style={styles.updates}>
+                            {this.props.messages.getUpdates}
+                        </Text>
+                        <Text style={styles.pageDescription}>
+                            {this.props.messages.getUpdatesDefinition}
+                        </Text>
+                    </View>
+
+                    <View>
+                        {renderList}
+                    </View>
                 </ScrollView>
                 <View style={{flex: 1}}/>
                 <BottomNavigation navigation={this.props.navigation}/>
@@ -148,14 +205,24 @@ class Updates extends React.Component {
 // CSS style
 let styles = EStyleSheet.create({
     container: {
-        flex: 10,
-        backgroundColor: "#FFF"
+        flex: 1,
+        backgroundColor: "#FFF",
+        flexDirection: 'column',
+
+    },
+    title: {
+        width: "100%",
+        flex: 1,
+        justifyContent: "center",
+        marginBottom: "10rem"
     },
     updates: {
         textAlign: 'center',
         margin: '10rem',
-        fontSize: '40rem',
+        fontSize: '30rem',
         fontWeight: 'bold',
+        marginHorizontal: '10%',
+
         color: Colors.blue
     },
     pageDescription: {
@@ -166,20 +233,55 @@ let styles = EStyleSheet.create({
     },
     graphTitle: {
         textAlign: 'center',
-        marginTop: '10rem',
+        marginTop: '20rem',
         fontSize: '15rem',
         fontWeight: 'bold',
         color: Colors.blue,
         marginHorizontal: "10rem"
     },
     graph: {
+
         flexDirection: "row",
-        marginHorizontal: "15rem",
+        marginHorizontal: "10%",
         height: "200rem",
-        width: "340rem",
+        width: "80%",
         padding: "10rem",
-        marginTop: "10rem",
+        marginVertical: "1%",
+        backgroundColor: Colors.light_blue,
+
+    },
+    statistic: {
+        flexWrap: "wrap",
+        marginHorizontal: "10%",
+        flexDirection: "row",
+        justifyContent: "center",
+        width: "80%",
+        padding: "10rem",
+        marginTop: "3%",
         backgroundColor: Colors.light_blue
+
+
+    },
+    statisticText: {
+        fontSize: "15rem",
+        color: Colors.blue,
+        marginVertical: "2%",
+        marginHorizontal: "3%",
+    },
+    buttonContainer: {
+        marginHorizontal: "10%",
+        width: "80%",
+        backgroundColor: Colors.light_blue,
+        flexDirection: "row",
+        justifyContent: "flex-end"
+
+
+    },
+    hideShowButton: {
+
+        margin: "5%",
+        fontSize: "10rem",
+        color: Colors.blue
     },
     lineChart: {
         flex: 1,

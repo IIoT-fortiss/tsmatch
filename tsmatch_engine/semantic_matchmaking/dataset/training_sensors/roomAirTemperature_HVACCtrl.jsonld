@@ -1,0 +1,41 @@
+{
+    "@context":
+    [
+        "http://www.w3.org/ns/td"
+    ],
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "BACnetDemoboard",
+    "version":
+    {
+        "instance": "1.1.0"
+    },
+    "security":
+    [
+        {
+            "scheme": "nosec"
+        }
+    ],
+    "uuid": "f81aa325-1a40-4c1d-90af-2e66c702ccf7",
+    "sensor":
+    {
+        "@type":
+        [
+            "BACnet:AnalogValueObject:presentValue"
+        ],
+        "description": "The actual room temperarture in celsius, needs to be corrected by y=0.5x+12.2",
+        "type": "number",
+        "writable": false,
+        "observable": false,
+        "forms":
+        [
+            {
+                "href": "bacnet://192.168.0.41/OBJECT_ANALOG_INPUT/74/PROP_PRESENT_VALUE",
+                "contenttype": "application/json"
+            }
+        ],
+        "uuid": "7195268d-bb78-4da4-b3a4-3d53aaa88fc9"
+    }
+}

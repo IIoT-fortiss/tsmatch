@@ -1,0 +1,24 @@
+{
+    "title": "generalLighting",
+    "description": "General lighting",
+    "@type": "Thing",
+    "uuid": "4d763822-62ab-42bd-b6ac-c484c23301d7",
+    "sensor":
+    {
+        "echonet:epc": "0xB6",
+        "readOnly": false,
+        "writeOnly": false,
+        "observable": false,
+        "type": "string",
+        "enum":
+        [
+            "auto",
+            "normal",
+            "night",
+            "color"
+        ],
+        "title": "operationMode",
+        "description": "Lighting mode setting",
+        "uuid": "a867482b-740e-4ce7-8167-e8a1f0572ab0"
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "Blue Pump 2",
+    "description": "Blue Pump 2 - Profile compliant WebThing (properties + actions)",
+    "uuid": "5713788e-d344-4423-9eb9-4972c602a2c1",
+    "sensor":
+    {
+        "description": "Cycle Peak Operation Percent of Minute",
+        "type": "object",
+        "readOnly": true,
+        "title": "Cycle_Peak_Operation_Percent_Of_Minute",
+        "properties":
+        {
+            "Cycle_Peak_Operation_Percent_Of_Minute":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "e6420137-eac7-4175-b202-da35e31af716"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Illuminance (Object ID 3301)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "fd345bcf-553b-4aff-a154-102630755980",
+    "sensor":
+    {
+        "label": "Timestamp",
+        "description": "The timestamp of when the measurement was performed.",
+        "writable": false,
+        "type": "number",
+        "sdfType": "unix-time",
+        "uuid": "2a43bc6e-9238-4c82-969b-448b1bcc9ad5",
+        "name": "Timestamp",
+        "parent_description": "Illuminance sensor, example units = lx"
+    }
+}

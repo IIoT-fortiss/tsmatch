@@ -1,0 +1,18 @@
+FROM alpine:3.12
+
+# change local date time to Europe/Berlin
+RUN apk add tzdata && \
+    cp /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
+    echo "Europe/Berlin" > /etc/timezone
+
+RUN apk update && \
+    apk upgrade && \
+    apk add --no-cache nodejs npm sudo
+
+WORKDIR /opt/rabbitmq_connector
+
+COPY . .
+
+RUN npm install
+
+CMD npm start

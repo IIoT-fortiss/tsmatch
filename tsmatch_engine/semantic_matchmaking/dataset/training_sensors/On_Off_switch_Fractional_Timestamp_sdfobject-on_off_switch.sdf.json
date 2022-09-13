@@ -1,0 +1,25 @@
+{
+   "info":{
+      "title":"OMA LwM2M On/Off switch (Object ID 3342)",
+      "version":"2022-02-21",
+      "copyright":"Copyright 2019 Open Mobile Alliance.",
+      "license":"BSD-3-Clause"
+   },
+   "namespace":{
+      "oma":"https://onedm.org/ecosystem/oma"
+   },
+   "defaultNamespace":"oma",
+   "uuid":"40390ae1-9a26-410b-9ee0-552eb1ebb53c",
+   "sensor":{
+      "label":"Fractional Timestamp",
+      "description":"Fractional part of the timestamp when sub-second precision is used (e.g., 0.23 for 230 ms).",
+      "writable":false,
+      "type":"number",
+      "unit":"s",
+      "minimum":0,
+      "maximum":1,
+      "uuid":"6e63beb9-0e10-4dfb-a26a-cf9d55f13882",
+      "name":"Fractional_Timestamp",
+      "parent_description":"This IPSO object should be used with an On/Off switch to report the state of the switch."
+   }
+}

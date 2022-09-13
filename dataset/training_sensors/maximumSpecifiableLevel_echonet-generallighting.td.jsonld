@@ -1,0 +1,111 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        "https://www.w3.org/2022/wot/td/v1.1",
+        {
+            "@language": "en"
+        },
+        {
+            "echonet": "https://echonet.jp/"
+        }
+    ],
+    "title": "generalLighting",
+    "description": "General lighting",
+    "@type": "Thing",
+    "security":
+    [
+        "nosec_sc"
+    ],
+    "forms":
+    [
+        {
+            "href": "http://192.168.30.110:8081/generallighting/all/properties",
+            "contentType": "application/json",
+            "op":
+            [
+                "readallproperties"
+            ]
+        }
+    ],
+    "securityDefinitions":
+    {
+        "nosec_sc":
+        {
+            "scheme": "nosec"
+        }
+    },
+    "uuid": "4d763822-62ab-42bd-b6ac-c484c23301d7",
+    "sensor":
+    {
+        "echonet:epc": "0xB4",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "type": "object",
+        "properties":
+        {
+            "brightness":
+            {
+                "oneOf":
+                [
+                    {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 255
+                    },
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "notBrightness"
+                        ]
+                    }
+                ],
+                "descriptions":
+                {
+                    "ja": "1Byte目:照度",
+                    "en": "Byte 1: illuminance"
+                }
+            },
+            "color":
+            {
+                "oneOf":
+                [
+                    {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 255
+                    },
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "notColor"
+                        ]
+                    }
+                ],
+                "descriptions":
+                {
+                    "ja": "2Byte目:光色",
+                    "en": "Byte 2: light color"
+                }
+            }
+        },
+        "forms":
+        [
+            {
+                "href": "http://192.168.30.110:8081/generallighting/properties/maximumSpecifiableLevel",
+                "contentType": "application/json",
+                "op":
+                [
+                    "readproperty"
+                ],
+                "htv:methodName": "GET"
+            }
+        ],
+        "title": "maximumSpecifiableLevel",
+        "description": "Maximum specifiable values",
+        "uuid": "96144585-7b82-4776-a757-ae827b3dfde1"
+    }
+}

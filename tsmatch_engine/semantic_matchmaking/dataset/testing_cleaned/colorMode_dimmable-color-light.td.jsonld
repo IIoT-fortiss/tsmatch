@@ -1,0 +1,27 @@
+{
+    "title": "Virtual Dimmable Color Light",
+    "@type":
+    [
+        "OnOffSwitch",
+        "Light",
+        "ColorControl"
+    ],
+    "description": "",
+    "selectedCapability": "Light",
+    "uuid": "e67fce45-ec62-489f-84d2-eaa07c90a926",
+    "sensor":
+    {
+        "name": "colorMode",
+        "value": "color",
+        "title": "Color Mode",
+        "type": "string",
+        "@type": "ColorModeProperty",
+        "enum":
+        [
+            "color",
+            "temperature"
+        ],
+        "readOnly": true,
+        "uuid": "5342f870-8dfd-4dd9-a39e-69542640f0ee"
+    }
+}

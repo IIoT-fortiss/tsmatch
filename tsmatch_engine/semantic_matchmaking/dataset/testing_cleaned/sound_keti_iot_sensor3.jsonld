@@ -1,0 +1,45 @@
+{
+    "name": "keti_iot_sensor3",
+    "description": "KETI Environment IoT Sensor",
+    "@type": "Thing",
+    "actions":
+    {
+        "setthreshold_sound":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/actions/setthreshold_sound",
+                    "mediaType": "application/json"
+                }
+            ]
+        }
+    },
+    "events":
+    {
+        "onoverflow_sound":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/events/onoverflow_sound",
+                    "mediaType": "application/json",
+                    "subProtocol": "LongPoll"
+                }
+            ]
+        }
+    },
+    "links":
+    [],
+    "uuid": "6abd2df0-8254-4312-9181-aa2b066ff07f",
+    "sensor":
+    {
+        "type": "number",
+        "description": "sound level",
+        "observable": true,
+        "writeable": false,
+        "uuid": "7ebeff7a-2bcf-447a-8c74-2801138074b2"
+    }
+}

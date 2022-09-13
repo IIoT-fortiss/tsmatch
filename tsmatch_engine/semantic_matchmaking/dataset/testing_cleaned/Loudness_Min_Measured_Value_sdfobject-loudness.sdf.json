@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Loudness (Object ID 3324)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "74a0d016-004d-4a97-abca-158de2e70c75",
+    "sensor":
+    {
+        "label": "Min Measured Value",
+        "description": "The minimum value measured by the sensor since power ON or reset.",
+        "writable": false,
+        "type": "number",
+        "uuid": "fb7451eb-c223-47b6-b063-52031b3827bf",
+        "name": "Min_Measured_Value",
+        "parent_description": "This IPSO object should be used to report loudness or noise level measurements. It also provides resources for minimum and maximum measured values, as well as the minimum and maximum range that can be measured by the sensor. An example measurement unit is decibels."
+    }
+}

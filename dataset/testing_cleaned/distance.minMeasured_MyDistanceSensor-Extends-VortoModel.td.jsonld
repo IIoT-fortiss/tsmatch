@@ -1,0 +1,13 @@
+{
+    "@type": "Thing",
+    "title": "My DistanceSensor",
+    "description": "DistanceSensor unit",
+    "uuid": "5b15ec40-46f4-4c39-b4dd-cd5750ec0e52",
+    "sensor":
+    {
+        "title": "minMeasured",
+        "type": "integer",
+        "minumum": 0,
+        "uuid": "e624757e-2d37-426a-8ddb-ab1da13f4bfa"
+    }
+}

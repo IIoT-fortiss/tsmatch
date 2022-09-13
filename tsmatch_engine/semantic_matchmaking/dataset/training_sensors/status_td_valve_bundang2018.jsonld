@@ -1,0 +1,1 @@
+{"name": "Valve", "base": "coap://193.168.2.199:5683/", "actions": {"OpenPneumaticValve": {"forms": [{"href": "open"}]}, "ClosePneumaticValve": {"forms": [{"href": "close"}]}}, "uuid": "7dde5148-f0d6-4084-9f9f-d21359a8c643", "sensor": {"type": "boolean", "forms": [{"href": "status"}], "uuid": "ea4fbfd7-c81b-4079-89aa-0b39db834df2"}}

@@ -11,7 +11,7 @@
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
     <wsdl:types>
-        <xsd:import namespace="URL_for_Schema" schemaLocation="taxonomy_2.xsd"/>
+        <xsd:import namespace="URL_for_Schema" schemaLocation="ontology_2.xsd"/>
 
         <xsd:import namespace="URL_for_Schema" schemaLocation="QoS_2.xsd"/>
 
@@ -23,7 +23,7 @@
             <xsd:element name="TemperatureInput">
                 <xsd:complexType>
                     <xsd:sequence>
-                        <xsd:element ref="Taxonomy">
+                        <xsd:element ref="Ontology">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
                                     <xsd:element name="Offices" type="xsd:string"/>
@@ -51,7 +51,7 @@
             <xsd:element name="HumidityInput">
                 <xsd:complexType>
                     <xsd:sequence>
-                        <xsd:element ref="Taxonomy">
+                        <xsd:element ref="Ontology">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
                                     <xsd:element name="Offices" type="xsd:string"/>
@@ -79,7 +79,7 @@
             <xsd:element name="OccupancyInput">
                 <xsd:complexType>
                     <xsd:sequence>
-                        <xsd:element ref="Taxonomy">
+                        <xsd:element ref="Ontology">
                             <xsd:element ref="Domain">
                                 <xsd:element ref="Building-Management">
                                     <xsd:element name="Offices" type="xsd:string"/>

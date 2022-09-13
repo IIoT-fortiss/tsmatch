@@ -1,0 +1,49 @@
+{
+    "title": "LED Thing Model",
+    "actions":
+    {
+        "fadeIn":
+        {
+            "title": "fadeIn",
+            "input":
+            {
+                "type": "number",
+                "description": "fadeIn in ms"
+            },
+            "forms":
+            [
+                {
+                    "href": "http://127.0.13.211:4563/fadeIn"
+                }
+            ]
+        },
+        "fadeOut":
+        {
+            "title": "fadeOut",
+            "input":
+            {
+                "type": "number",
+                "description": "fadeOut in ms"
+            },
+            "forms":
+            [
+                {
+                    "href": "http://127.0.13.211:4563/fadeOut"
+                }
+            ]
+        }
+    },
+    "uuid": "7db59003-92cc-440a-a81d-428dcd9b053b",
+    "sensor":
+    {
+        "type": "number",
+        "description": "Blue color",
+        "forms":
+        [
+            {
+                "href": "http://127.0.13.211:4563/B"
+            }
+        ],
+        "uuid": "6480bed0-70c7-4c04-b505-463283b31a6f"
+    }
+}

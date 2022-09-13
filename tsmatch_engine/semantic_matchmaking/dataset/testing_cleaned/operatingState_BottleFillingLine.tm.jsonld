@@ -1,0 +1,14 @@
+{
+    "@type": "tm:ThingModel",
+    "title": "Bottle filling line TM",
+    "uuid": "a09f2162-161d-4f6e-9661-5afaf7848722",
+    "sensor":
+    {
+        "@type": "saref:MultiLevelState",
+        "description": "The current state of the system, possible states are 'Wait','In Progress'",
+        "readOnly": true,
+        "observable": true,
+        "type": "string",
+        "uuid": "c6573581-25cb-44a5-ba8d-cbdb90cbb866"
+    }
+}

@@ -1,0 +1,57 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "actions":
+    {
+        "brake":
+        {
+            "name": "brake",
+            "description": "brake",
+            "input":
+            {
+                "type": "object",
+                "readOnly": false,
+                "writeOnly": false,
+                "properties":
+                {
+                    "value":
+                    {
+                        "type": "number"
+                    }
+                }
+            },
+            "title": "brake",
+            "forms":
+            [
+                {
+                    "href": "https://michaelw3cam7iotjls-michaelprod1.uscom-central-1.oraclecloud.com/iot/api/v2/apps/0-AB/devices/54F510A6-DA22-4732-AB5E-4F53F1DC734F/deviceModels/urn%3Acom%3Aoracle%3Aiot%3Aconnected-car/actions/brake",
+                    "contentType": "application/json"
+                }
+            ]
+        }
+    },
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "AutomaticBrakeActuator",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "AutomaticBrakeActuator",
+        "properties":
+        {
+            "AutomaticBrakeActuator":
+            {
+                "type": "integer",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "integer",
+                "writable": true
+            }
+        },
+        "uuid": "63437903-81fa-48e2-b0b2-1693e939ca76"
+    }
+}

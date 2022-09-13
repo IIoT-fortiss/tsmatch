@@ -1,0 +1,80 @@
+{
+    "@context":
+    [
+        "http://www.w3.org/ns/td",
+        {
+            "auto": "https://auto.schema.org/"
+        },
+        {
+            "iot": "https://iotschema.org/"
+        },
+        {
+            "vss": "https://automotive.eurecom.fr/vsso#"
+        },
+        {
+            "qudt": "http://www.qudt.org/1.1/schema/qudt#"
+        },
+        {
+            "qudtunit": "http://www.qudt.org/1.1/vocab/unit#"
+        },
+        {
+            "sosa": "http://www.w3.org/ns/sosa/"
+        },
+        {
+            "sosa:isObservedBy":
+            {
+                "@type": "@id"
+            }
+        },
+        {
+            "qudt:unit":
+            {
+                "@type": "@id"
+            }
+        }
+    ],
+    "@type":
+    [
+        "Thing",
+        "auto:Car",
+        "vss:Vehicle"
+    ],
+    "base": "https://18.197.31.47/3NKMHZ6X64M059595/",
+    "name": "MyCarThing",
+    "vss:vin": "3NKMHZ6X64M059595",
+    "description": "MyCarThing uses JSON-LD 1.1 serialization",
+    "security":
+    [
+        {
+            "scheme": "oauth2"
+        }
+    ],
+    "actions":
+    {},
+    "uuid": "72420f3c-c937-4532-9a45-b62f6125fefb",
+    "sensor":
+    {
+        "@type":
+        [
+            "vss:DoorIsOpen",
+            "iot:SwitchStatus"
+        ],
+        "description": "Shows if the front left door of the car is open",
+        "vss:position":
+        [
+            "front",
+            "left"
+        ],
+        "writable": false,
+        "observable": true,
+        "type": "boolean",
+        "forms":
+        [
+            {
+                "href": "property/front-left-door-isopen",
+                "mediaType": "application/json"
+            }
+        ],
+        "uuid": "64cb48cc-b290-40b0-bf9e-f59b20507429"
+    }
+}

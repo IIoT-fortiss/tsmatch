@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "Blue Pump 2",
+    "description": "Blue Pump 2 - Profile compliant WebThing (properties + actions)",
+    "uuid": "5713788e-d344-4423-9eb9-4972c602a2c1",
+    "sensor":
+    {
+        "description": "Cycle Case Pressure Min on single cycle in BAR",
+        "type": "object",
+        "readOnly": true,
+        "title": "Cycle_Cases_Pressure_Min",
+        "properties":
+        {
+            "Cycle_Cases_Pressure_Min":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "843be150-af60-4d36-b5fe-03074c4e7f9c"
+    }
+}

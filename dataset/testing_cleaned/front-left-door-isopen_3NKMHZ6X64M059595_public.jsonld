@@ -1,0 +1,37 @@
+{
+    "@type":
+    [
+        "Thing",
+        "auto:Car",
+        "vss:Vehicle"
+    ],
+    "name": "MyCarThing",
+    "vss:vin": "3NKMHZ6X64M059595",
+    "description": "MyCarThing uses JSON-LD 1.1 serialization",
+    "uuid": "72420f3c-c937-4532-9a45-b62f6125fefb",
+    "sensor":
+    {
+        "@type":
+        [
+            "vss:DoorIsOpen",
+            "iot:SwitchStatus"
+        ],
+        "description": "Shows if the front left door of the car is open",
+        "vss:position":
+        [
+            "front",
+            "left"
+        ],
+        "writable": false,
+        "observable": true,
+        "type": "boolean",
+        "forms":
+        [
+            {
+                "href": "property/front-left-door-isopen",
+                "mediaType": "application/json"
+            }
+        ],
+        "uuid": "64cb48cc-b290-40b0-bf9e-f59b20507429"
+    }
+}

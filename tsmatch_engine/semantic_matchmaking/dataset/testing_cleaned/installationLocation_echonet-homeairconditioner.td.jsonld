@@ -1,0 +1,17 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "fcd42678-7f1a-4007-9227-89c104f8dac6",
+    "sensor":
+    {
+        "echonet:epc": "0x81",
+        "readOnly": false,
+        "writeOnly": false,
+        "observable": true,
+        "type": "string",
+        "title": "installationLocation",
+        "description": "Installation location",
+        "uuid": "0bd00492-b9e2-47d5-8f56-0fbfbd504b3b"
+    }
+}

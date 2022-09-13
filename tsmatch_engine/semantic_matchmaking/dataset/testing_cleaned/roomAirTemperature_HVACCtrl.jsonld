@@ -1,0 +1,20 @@
+{
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "BACnetDemoboard",
+    "uuid": "f81aa325-1a40-4c1d-90af-2e66c702ccf7",
+    "sensor":
+    {
+        "@type":
+        [
+            "BACnet:AnalogValueObject:presentValue"
+        ],
+        "description": "The actual room temperature in celsius, needs to be corrected by y=0.5x+12.2",
+        "type": "number",
+        "writable": false,
+        "observable": false,
+        "uuid": "7195268d-bb78-4da4-b3a4-3d53aaa88fc9"
+    }
+}

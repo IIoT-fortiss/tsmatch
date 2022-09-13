@@ -1,0 +1,57 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "actions":
+    {
+        "brake":
+        {
+            "name": "brake",
+            "description": "brake",
+            "input":
+            {
+                "type": "object",
+                "readOnly": false,
+                "writeOnly": false,
+                "properties":
+                {
+                    "value":
+                    {
+                        "type": "number"
+                    }
+                }
+            },
+            "title": "brake",
+            "forms":
+            [
+                {
+                    "href": "https://michaelw3cam7iotjls-michaelprod1.uscom-central-1.oraclecloud.com/iot/api/v2/apps/0-AB/devices/54F510A6-DA22-4732-AB5E-4F53F1DC734F/deviceModels/urn%3Acom%3Aoracle%3Aiot%3Aconnected-car/actions/brake",
+                    "contentType": "application/json"
+                }
+            ]
+        }
+    },
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "ASCD",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "ASCD",
+        "properties":
+        {
+            "ASCD":
+            {
+                "type": "string",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "string",
+                "writable": true
+            }
+        },
+        "uuid": "1844676e-f96b-4966-9d40-527eb6aac4a5"
+    }
+}

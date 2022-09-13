@@ -1,0 +1,24 @@
+{
+    "info":
+    {
+        "copyright": "copyright 2016-2017, 2019 Open Connectivity Foundation, Inc. All rights reserved.",
+        "license": "BSD-3-Clause",
+        "title": "Colour Hue and Saturation",
+        "version": "2019-02-15"
+    },
+    "namespace":
+    {
+        "ocf": "https://onedm.org/ecosystem/ocf"
+    },
+    "defaultNamespace": "ocf",
+    "uuid": "23c01c17-3f79-4a2b-b0be-78019d43c83f",
+    "sensor":
+    {
+        "type": "number",
+        "writable": false,
+        "description": "When exposed the value in 'precision' provides a +/- tolerance against the Properties in the Resource. Thus if a Property is UPDATED to a value and that Property then RETRIEVED, the RETRIEVED value is valid if in the range of the set value +/- precision",
+        "uuid": "5ab0e16e-b3cf-40ed-b2dc-4546623f4efa",
+        "name": "precision",
+        "parent_description": "This Resource describes the colour using hue-saturation conventions. The Property \"hue\" is the hue angle, it is a number value as defined by the CIECAM02 model definition (see reference [CIE CIE159:2004]). A Device that does not support fractional hue angles can provide integer values. If Property \"precision\" is provided it applies to the hue angle. The Property \"saturation\" is an integer value as defined by the CIECAM02 model definition (see reference [CIE CIE159:2004]). The Property \"saturation\" can be converted to a percentage by saturation/maximumsaturation X 100; where maximumsaturation is 32767 if the Property itself is not present. The Property \"maximumsaturation\" is the upper bound on the saturation supported by the Device. If not present the maximum value for saturation is 32767. The Resource provides the colour using hue and saturation conventions."
+    }
+}

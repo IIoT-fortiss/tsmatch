@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Pressure (Object ID 3323)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "5d2efdc6-b093-4c02-b9d4-353665232d98",
+    "sensor":
+    {
+        "label": "Max Range Value",
+        "description": "The maximum value that can be measured by the sensor.",
+        "writable": false,
+        "type": "number",
+        "uuid": "bdc12e45-10c0-437a-841b-65a63a309515",
+        "name": "Max_Range_Value",
+        "parent_description": "This IPSO object should be used to report pressure measurements. It also provides resources for minimum and maximum measured values, as well as the minimum and maximum range that can be measured by the sensor. An example measurement unit is pascals."
+    }
+}

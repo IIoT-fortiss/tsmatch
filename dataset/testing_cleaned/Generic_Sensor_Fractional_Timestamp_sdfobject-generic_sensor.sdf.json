@@ -1,0 +1,25 @@
+{
+   "info":{
+      "title":"OMA LwM2M Generic Sensor (Object ID 3300)",
+      "version":"2022-02-21",
+      "copyright":"Copyright 2019 Open Mobile Alliance.",
+      "license":"BSD-3-Clause"
+   },
+   "namespace":{
+      "oma":"https://onedm.org/ecosystem/oma"
+   },
+   "defaultNamespace":"oma",
+   "uuid":"4a708c14-d7c7-499b-8034-cedc4ab96d15",
+   "sensor":{
+      "label":"Fractional Timestamp",
+      "description":"Fractional part of the timestamp when sub-second precision is used (e.g., 0.23 for 230 ms).",
+      "writable":false,
+      "type":"number",
+      "unit":"s",
+      "minimum":0,
+      "maximum":1,
+      "uuid":"272d5e94-8e1d-4ee7-805d-e34944997be2",
+      "name":"Fractional_Timestamp",
+      "parent_description":"This IPSO object allows the description of a generic sensor. It is based on the description of a value and a unit according to the SenML specification. Thus, any type of value defined within this specification can be reported using this object. This object may be used as a generic object if a dedicated one does not exist."
+   }
+}

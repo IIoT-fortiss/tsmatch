@@ -1,0 +1,1 @@
+{"name": "GeneralLighting-000e7b137c10029001", "security": [{"scheme": "basic"}], "base": "http://wot.f-ncs.ad.jp/Things/000e7b137c10029001/", "uuid": "47bd770a-0945-471f-a3df-7f3e5d9fde81", "sensor": {"observable": false, "forms": [{"href": "property/FaultStatus"}], "writable": false, "uuid": "ac306cbb-7b33-4ee8-9a9c-4d46289cbbb5"}}

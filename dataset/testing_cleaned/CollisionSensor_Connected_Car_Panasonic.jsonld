@@ -1,0 +1,23 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "CollisionSensor",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "CollisionSensor",
+        "properties":
+        {
+            "CollisionSensor":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "524b5ce0-305d-439f-87bb-93483ab0f1cf"
+    }
+}

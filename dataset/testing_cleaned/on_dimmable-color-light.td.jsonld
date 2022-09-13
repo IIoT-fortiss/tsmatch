@@ -1,0 +1,20 @@
+{
+    "title": "Virtual Dimmable Color Light",
+    "@type":
+    [
+        "OnOffSwitch",
+        "Light",
+        "ColorControl"
+    ],
+    "description": "",
+    "uuid": "e67fce45-ec62-489f-84d2-eaa07c90a926",
+    "sensor":
+    {
+        "name": "on",
+        "value": false,
+        "title": "On/Off",
+        "type": "boolean",
+        "@type": "OnOffProperty",
+        "uuid": "d295af77-277a-4753-bdbc-c876b51da012"
+    }
+}

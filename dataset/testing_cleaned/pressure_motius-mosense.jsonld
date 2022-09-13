@@ -1,0 +1,17 @@
+{
+   "@type":[
+      "Thing",
+      "MoSense"
+   ],
+   "title":"mosense",
+   "description":"Sensor board for environmental data, made by MotiusIO.",
+   "uuid":"661fae7b-5296-4cf1-ad7d-fff5ef2999e6",
+   "sensor":{
+      "title":"Barometric Pressure from the BME680",
+      "unit":"hPa",
+      "type":"number",
+      "observable":true,
+      "readOnly":true,
+      "uuid":"5df445e0-06ef-4289-9023-0fb3e04973be"
+   }
+}

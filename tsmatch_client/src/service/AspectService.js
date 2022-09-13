@@ -54,7 +54,9 @@ export default class AspectService {
      * @param payload
      * @param requestList
      */
+
     static storeResponse(payload, requestList) {
+
         if (Object.keys(payload).length === 0) {
             console.log("Empty response arrived: ", payload);
             return;
@@ -64,14 +66,12 @@ export default class AspectService {
             for (let request of requestList) {
                 if (Object.keys(payload.grouping).includes(request.uuid)) {
                     store.dispatch({type: "ADD_RESPONSE", response: payload})
-                    console.log("Response arrived:", JSON.stringify(payload));
                 }
             }
         } else if (payload.requestId) {
             for (let request of requestList) {
                 if (payload.requestId === request.uuid) {
                     store.dispatch({type: "ADD_RESPONSE", response: payload})
-                    console.log("Response arrived:", JSON.stringify(payload));
                 }
             }
         }

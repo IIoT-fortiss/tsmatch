@@ -1,0 +1,66 @@
+{
+    "title": "generalLighting",
+    "description": "General lighting",
+    "@type": "Thing",
+    "uuid": "4d763822-62ab-42bd-b6ac-c484c23301d7",
+    "sensor":
+    {
+        "echonet:epc": "0xB4",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "type": "object",
+        "properties":
+        {
+            "brightness":
+            {
+                "oneOf":
+                [
+                    {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 255
+                    },
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "notBrightness"
+                        ]
+                    }
+                ],
+                "descriptions":
+                {
+                    "ja": "1Byte目:照度",
+                    "en": "Byte 1: illuminance"
+                }
+            },
+            "color":
+            {
+                "oneOf":
+                [
+                    {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 255
+                    },
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "notColor"
+                        ]
+                    }
+                ],
+                "descriptions":
+                {
+                    "ja": "2Byte目:光色",
+                    "en": "Byte 2: light color"
+                }
+            }
+        },
+        "title": "maximumSpecifiableLevel",
+        "description": "Maximum specifiable values",
+        "uuid": "96144585-7b82-4776-a757-ae827b3dfde1"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "security": "nosec_sc",
+    "modified": "2020-09-30T18:33:04+09:00",
+    "title": "fsensor-f4",
+    "uuid": "6260934d-9561-41c7-9149-94859d0abd6e",
+    "sensor":
+    {
+        "@type": "iot:Proximity",
+        "observable": false,
+        "readOnly": true,
+        "type": "object",
+        "properties":
+        {
+            "proximity":
+            {
+                "type": "number"
+            },
+            "rssi":
+            {
+                "type": "number"
+            }
+        },
+        "uuid": "7ca3abc6-9cdd-4baa-9fc9-7aa5532e29a4"
+    }
+}

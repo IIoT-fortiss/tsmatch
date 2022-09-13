@@ -1,102 +1,89 @@
-# TSMatch v1.0 middleware
-TSMatch is a middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
-For that, release v1 of TSMatch  follows a semantic similarity matchmaking approach.
+# TSMatch Demonstrator Software
 
-The TSMatch is based on different code of which the key blocks are:
-- TSMatch server-side (tsmatch_engine). Performs the semantic matchmaking and has the following Components
------ graphdb, storing Things descriptions, service descriptions, ontologies, and new data nodes (aggregated Things based on a category, e.g., temperature measurement)
-- broker, Mosquitto (MQTT broker). TSMatch currently relies on an MQTT broker as message bus. The tsmatch client and engine interconnect to the MQTT broker.
-- api_connector. Provides an external service connector via OpenAPI
-- tsmatch_client. Corresponds to the end-user application. Currently can be used for environmental monitoring.
-- thing. Provides a Thing description containing information about multiple sensors. The Thing integrates a Coaty agent. Coaty provides a way for IoT Things to advertise their semantic descriptions via multicast, notify subscribers when the IoT Thing is no longer available, by  sending a deadvertized event.
-- tsmatch_connector. provides an MQTT connector to easily use a TSMatch instance. This corresponds to an MQTT connector.
-- efpf_connector. Connector to the European Factory Platform (EFPF) message bus, based on RabbitMQ.
-- service_registry. Example for an external set of services. Currently holds environment monitoring service specification examples based on OWL
-and WSDL
------- 
+The fortiss IIoT Labs TSMatch demonstrates the use of the fortiss open-source TSMatch middleware in the context of a smart factory, for the purpose of environmental monitoring.
 
-# Getting Started - Install TSMatch
+TSMatch relies on semantic matchmaking based on Machine Learning, to provide a more accurate measurement result for an IoT service provided by the user. For that purpose, TSMatch consists of a semantic matchmaking engine, and a client application, currently available in Android.
 
-Use the package manager [npm](https://www.npmjs.com/) for the installation of modules and packages.
 
-## database
-The graphdb component is based on the latest [Neo4j image](https://hub.docker.com/_/neo4j). Run the container automatically with the provided script:
-```bash
-cd graphdb
-chmod +x start_graphdb.sh
-./start_graphdb.sh
+## How it Works: Components, Interfaces, Connections, Dependencies on External Software
+
+The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
+For that, release v1 of TSMatch  follows a semantic similarity matchmaking approach. Release v2 of TSMatch considers a ML-based.
+
+Following a client-server approach, TSMatch comprises a server-side, the TSMatch engine, and a TSMatch client.
+
+The [TSMatch Engine](./semantic_matchmaking): is composed of 2 main functional blocks and several interfaces:
+
+- [Semantic Matchmaking](./semantic_matchmaking): Performs  semantic matchmaking between IoT Things descriptions (stored on a database) and Ontologies. The result is a set of enriched data nodes, which are also stored in a database.
+- [Data aggregation](./data_aggregation): Sensor data aggregator.
+- [Ontology interface](./ontology_interface): Provides support for ontologies to be imported into TSMatch.
+- [Connectors](./connectors): Different connectors, e.g., Mosquitto to RabbitMQ; HTTP/REST, etc.
+- [External Service Interface](./esi): Interface based on OpenAPI to interconnect to an external service registry.
+
+The input and output of the matchmaking and data aggregation processes are stored on a local Neo4J database:
+
+- [Neo4j Graph DB](./graphdb), storing Things descriptions, service descriptions, ontologies, and new data nodes (aggregated Things based on a category, e.g., temperature measurement).
+
+The [TSMatch client](./tsmatch_client) provides you with the Android client (source and binary).
+
+Moreover, TSMatch relies on the following external components:
+
+- [An MQTT broker](./broker). TSMatch currently relies on an MQTT broker based on Mosquitto as message bus. The tsmatch client and engine interconnect to the MQTT broker.
+- [Thing discovery](./thing_discovery): IoT Thing discovery is supported via [Coaty](https://coaty.io)
+- [Service Registry](./service_registry): Holds a set of service descriptions. Currently holds environment monitoring service specification examples based on OWL and WSDL, which the user can select via the TSMatch client.
+
+For the purpose of demonstration, you can also consider the following:
+
+- [IoT Things](./thing): An IoT Thing implementation using Raspberry Pi devices and physical sensors 
+
+
+- [Datasets](./dataset): All the datasets used in TSMatch:
+-- [Ontologies](./ontology). We provide a copy of the FIESTA-IoT project which can be used to play with TSMatch.
+-- [Testing](./testing), [Testing Cleaned](./testing_cleaned), [Training](./training), [Training Cleaned](./training_sensors),holding a collected set of IoT Things descriptions that have been used respectively as testing and training sets.
+-- [word2vec](./word2vec), holding the wording that has been used to train the ML Word2Vec algorithm TSMatch relies upon.
+
+
+
+<div align="center">
+<img src="./architecture.png" alt="TSMatch Architecture">
+</div>
+
+
+
+For a full technical description, please refer to the [documentation] which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
+
+## Getting Started: Run TSMatch
+
+Each of the components listed above (except the Android app, and the libraries) runs inside a docker container. We provide various
+shell scripts to run the TSMatch either locally on a single machine or running each container separately.
+
+### Locally
+
+In order to run TSMatch locally, type the following command:
+
+```
+chmod +x start_tsmatch_locally.sh
+./start_tsmatch_locally.sh
 ```
 
-## MQTT broker
-The MQTT broker uses [Alpine image](https://hub.docker.com/_/alpine?tab=tags) version 3.8: Run the container automatically with the provided script:
-```bash
-cd broker
-chmod +x start_broker.sh
-./start_broker.sh
+[`start_tsmatch_locally.sh`](./start_tsmatch_locally.sh) file stops the currently running TSMatch components if there any, 
+and then restarts each container. In order to stop all of the containers, run the following script:
+
+```
+chmod +x stop_tsmatch.sh
+./stop_tsmatch.sh
 ```
 
-## Things
-Run with NPM:
-```bash
-cd thing
-npm install
-npm run build
-npm start 
-```
-Run with provided docker container runner script:
-```bash
-cd thing
-chmod +x start_sensor.sh
-./start_sensor.sh
-```
+[`stop_tsmatch.sh`](stop_tsmatch.sh) scripts stops each of the TSMatch components if they are running.
 
-## TSMatch Engine
-Run with NPM:
-```bash
-cd tsmatch_engine
-npm install 
-npm run build
-npm run service
-```
-Run with provided docker container runner script:
-```bash
-cd tsmatch_engine
-chmod +x start_tsmatch_engine.sh
-./start_tsmatch_engine.sh
-```
+### Separately running each module
 
-## TSMatch client
-There is currently an Android app that can be tested. The apk file is located under [TSMatchMobileApp/android/app/build/outputs/apk/release]
-Requirements: 
-- Minimum SDK version of the app is 16. This means it supports Android 4.1 and above.
-- In case there is no file manager in the smart phone, install one from the google Play Store. Some popular ones: EZ File Explorer, File Manager.  
-- Installing unknown apps must be allowed on the smart phone, since the app is not in Play Store.
-The way to allow unknown apps on a smart phone changes according to android version. How to do it is explained [here](https://www.verizon.com/support/knowledge-base-222186/).
-
-Installation:
-
-- Connect your phone to a computer with a USB cable and move the APK file into your smart phone, or download it diretly from the git.
-- With a file manager, move into the folder where the apk file is located.
-- Click on apk file and follow the instructions of the apk installer on your smartphone.  
-
-## EFPF Connector
-Run with NPM:
-```bash
-cd efpf_connector
-npm install 
-npm run build
-npm run service
-```
-Run with provided docker container runner script:
-```bash
-cd efpf_connector
-chmod +x start_efpf_connector.sh
-./start_efpf_connector.sh
-```
+We also provide a start and stop script to run each of the modules separately. Please refer to the folder of each module
+to access the scripts.
 
 ## Runtime
 
--   Upon start, the sensors are registered in MQTT and advertised via coaty.io . The TSMatch component observe the registered sensors and store the sensor data (include sensor, thing, feature of interest description in the DB).
+-   Upon start, the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the DB).
 -   Then, the TSMatch client (app) will ask you to fill in some basic service request through thecommand line, then the service request is advertised.
 -   The TSMatch engine then:
 
@@ -117,6 +104,15 @@ Documentation is licensed under CC.
 
 # Credits
 
+TSMatch v1.0
 - Nisrine Bnouhanna
 - Erkan Karabulut
 - Jorge de Lima Tostes
+- Rute C. Sofia
+
+TSMatch v2.0
+- Erkan Karabulut
+- Tiago Rodrigues
+- Mitula Donga
+- Mert Sarac
+- Rute C. Sofia

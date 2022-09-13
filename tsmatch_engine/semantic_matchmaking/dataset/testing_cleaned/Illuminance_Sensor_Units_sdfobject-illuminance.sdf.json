@@ -1,0 +1,25 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Illuminance (Object ID 3301)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2019 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "fd345bcf-553b-4aff-a154-102630755980",
+    "sensor":
+    {
+        "label": "Sensor Units",
+        "description": "Measurement Units Definition.",
+        "writable": false,
+        "type": "string",
+        "uuid": "e8fcce81-b71d-4fd3-94be-d6cd6ce5c3d0",
+        "name": "Sensor_Units",
+        "parent_description": "Illuminance sensor, example units = lx"
+    }
+}

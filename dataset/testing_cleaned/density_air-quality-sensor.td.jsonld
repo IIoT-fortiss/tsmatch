@@ -1,0 +1,21 @@
+{
+   "title":"Virtual Air Quality Sensor",
+   "@type":[
+      "AirQualitySensor"
+   ],
+   "description":"",
+   "selectedCapability":"AirQualitySensor",
+   "security":"oauth2_sc",
+   "uuid":"3f4a1a7d-d629-4a86-979e-2c71d7c3cac0",
+   "sensor":{
+      "name":"density",
+      "value":20,
+      "title":"Particulate Density",
+      "type":"number",
+      "@type":"DensityProperty",
+      "unit":"micrograms per cubic metre",
+      "minimum":0,
+      "readOnly":true,
+      "uuid":"bd8643dd-7441-43cf-952e-471574b4a6c4"
+   }
+}

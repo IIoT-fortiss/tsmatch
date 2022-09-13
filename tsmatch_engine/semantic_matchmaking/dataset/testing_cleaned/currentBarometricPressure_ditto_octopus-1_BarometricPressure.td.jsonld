@@ -1,0 +1,23 @@
+{
+    "title": "Barometric Pressure Sensor",
+    "@type": "Thing",
+    "actions":
+    {
+        "resetMinMaxMeasurements":
+        {
+            "title": "Reset min/max measurement",
+            "description": "Resets the minimum and maximum sensor measurement to the current sensor value."
+        }
+    },
+    "uuid": "44007c58-2dd5-4c4f-a4a3-6326b8e51f55",
+    "sensor":
+    {
+        "@type": "om2:Pressure",
+        "title": "Current barometric pressure",
+        "description": "The last or current measured barometric pressure in 'hPa'.",
+        "type": "number",
+        "unit": "om2:hectopascal",
+        "observable": true,
+        "uuid": "53f8805e-2101-4fb5-957f-402bf9e5ac14"
+    }
+}

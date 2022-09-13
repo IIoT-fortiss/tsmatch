@@ -1,0 +1,32 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0xBA",
+        "readOnly": true,
+        "writeOnly": false,
+        "observable": false,
+        "oneOf":
+        [
+            {
+                "type": "number",
+                "unit": "%",
+                "minimum": 0,
+                "maximum": 100
+            },
+            {
+                "type": "string",
+                "enum":
+                [
+                    "unmeasurable"
+                ]
+            }
+        ],
+        "title": "humidity",
+        "description": "Measured value of room relative humidity",
+        "uuid": "cc8999de-7274-47ad-9b3e-e7f90e686260"
+    }
+}

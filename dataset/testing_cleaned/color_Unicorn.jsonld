@@ -1,0 +1,96 @@
+{
+    "name": "Unicorn",
+    "@type": "Thing",
+    "actions":
+    {
+        "gradient":
+        {
+            "input":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "object",
+                    "properties":
+                    {
+                        "r":
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                        },
+                        "g":
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                        },
+                        "b":
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                        }
+                    }
+                },
+                "minItems": 2
+            }
+        },
+        "forceColor":
+        {
+            "input":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "r":
+                    {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                    },
+                    "g":
+                    {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                    },
+                    "b":
+                    {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                    }
+                }
+            }
+        }
+    },
+    "uuid": "ece8426a-add1-4f6e-a774-797918de03f5",
+    "sensor":
+    {
+        "type": "object",
+        "properties":
+        {
+            "r":
+            {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+            },
+            "g":
+            {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+            },
+            "b":
+            {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+            }
+        },
+        "writable": true,
+        "uuid": "4c4b8321-5fd5-4b4a-88fb-078b0e6898a4"
+    }
+}

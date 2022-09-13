@@ -1,0 +1,17 @@
+{
+    "extends": "@coaty/core/tslint-config",
+    "rules": {
+        "no-console": false,
+        "ordered-imports": false,
+        "max-line-length": false,
+        "forin": false,
+        "no-shadowed-variable": false,
+        "non-arrow": false,
+        "only-arrow-functions": false,
+        "trailing-comma": false,
+        "semicolon": false,
+        "triple-equals": false,
+        "prefer-const": false
+    }
+}
+

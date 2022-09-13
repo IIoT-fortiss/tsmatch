@@ -1,0 +1,100 @@
+{
+    "@context":
+    [
+        "https://w3c.github.io/wot/w3c-wot-td-context.jsonld",
+        "https://w3c.github.io/wot/w3c-wot-common-context.jsonld",
+        {
+            "iot": "http://iotschema.org/",
+            "http": "http://iotschema.org/protocol/http"
+        }
+    ],
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "SimpleWebCamera-core2.local",
+    "actions":
+    {
+        "crop":
+        {
+            "label": "Crop",
+            "input":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "xo":
+                    {
+                        "label": "x origin (pixels)",
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "yo":
+                    {
+                        "label": "y origin (pixels)",
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "x":
+                    {
+                        "label": "x size (pixels)",
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "y":
+                    {
+                        "label": "y size (pixels)",
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required":
+                [
+                    "x",
+                    "y"
+                ]
+            },
+            "forms":
+            [
+                {
+                    "href": "http://core2.local:8081/api/frame/crop",
+                    "mediaType": "image/jpeg",
+                    "rel":
+                    [
+                        "invokeAction"
+                    ],
+                    "http:methodName": "POST"
+                }
+            ]
+        }
+    },
+    "uuid": "18a7a317-21a0-470b-b38a-616102a969d7",
+    "sensor":
+    {
+        "label": "frame",
+        "writable": false,
+        "observable": true,
+        "forms":
+        [
+            {
+                "href": "http://core2.local:8081/api/frame",
+                "mediaType": "image/jpeg",
+                "rel":
+                [
+                    "readProperty"
+                ],
+                "http:methodName": "GET"
+            },
+            {
+                "href": "http://core2.local:8081/api/frame/observe",
+                "rel":
+                [
+                    "observeProperty"
+                ],
+                "http:methodName": "GET",
+                "subProtocol": "LongPoll"
+            }
+        ],
+        "uuid": "f45f35f8-6da5-49c7-94d3-e7780f9f8084"
+    }
+}

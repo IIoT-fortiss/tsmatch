@@ -1,0 +1,26 @@
+{
+    "info":
+    {
+        "title": "OMA LwM2M Location (Object ID 3336)",
+        "version": "2022-02-21",
+        "copyright": "Copyright 2021 Open Mobile Alliance.",
+        "license": "BSD-3-Clause"
+    },
+    "namespace":
+    {
+        "oma": "https://onedm.org/ecosystem/oma"
+    },
+    "defaultNamespace": "oma",
+    "uuid": "2e3df174-00f3-4592-8c3f-d21c70151d5a",
+    "sensor":
+    {
+        "label": "Timestamp",
+        "description": "The timestamp of when the measurement was performed.",
+        "writable": false,
+        "type": "number",
+        "sdfType": "unix-time",
+        "uuid": "a478f05f-b157-4414-89aa-6b4b1338d213",
+        "name": "Timestamp",
+        "parent_description": "This IPSO object represents GPS coordinates. This object is compatible with the LwM2M management object for location, but uses reusable resources."
+    }
+}

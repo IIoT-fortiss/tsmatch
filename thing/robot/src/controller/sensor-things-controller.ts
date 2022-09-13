@@ -1,0 +1,169 @@
+/**
+ * Copyright (C) 2020 fortiss GmbH
+ * @author Nisrine Bnouhanna – bnouhanna@fortiss.org
+ * @version 1.0
+ * specify the controller for the IoT Thing coaty agent based on the sensorSource controller
+ * Uses coatyio Siemens AG. Licensed under the MIT License
+ */
+
+import {AdvertiseEvent, CoatyObject, ResolveEvent, TimeInterval, Uuid} from "@coaty/core";
+import {NodeUtils} from "@coaty/core/runtime-node";
+import {
+    EncodingTypes,
+    FeatureOfInterest,
+    MockSensorIo,
+    Observation,
+    Sensor,
+    SensorContainer,
+    SensorSourceController,
+    SensorThingsTypes,
+    Thing,
+} from "@coaty/core/sensor-things";
+import * as sensor_config from "../sensor";
+
+/**
+ * Handles registration of sensor objects.
+ */
+export class SensorThingsController extends SensorSourceController {
+
+    private _thing: Thing;
+    private _sensorsArray: Sensor[] = [];
+    private _featureOfInterest: FeatureOfInterest;
+
+    private _occupancySensor: sensor_config.Occupancy;
+
+    private _dataStore = new Map<Uuid, CoatyObject>();
+
+    /**
+     * Initialize the sensors right after coaty starts to run
+     */
+    onCommunicationManagerStarting() {
+        super.onCommunicationManagerStarting();
+
+        this._occupancySensor = new sensor_config.Occupancy();
+
+        this._createObjects();
+        this._observeDiscover();
+
+        NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
+    }
+
+    /**
+     * Create an observation
+     * @param container
+     * @param value
+     * @param resultQuality
+     * @param validTime
+     * @param parameters
+     * @protected
+     */
+    protected createObservation(
+        container: SensorContainer,
+        value: any,
+        resultQuality?: string[],
+        validTime?: TimeInterval,
+        parameters?: { [key: string]: any; }): Observation {
+        return super.createObservation(
+            container,
+            this._observation(container.sensor.objectId),
+            resultQuality,
+            validTime,
+            parameters,
+            this._featureOfInterest.objectId);
+    }
+
+    /**
+     * Initialize the IoT thing, sensors and featureOfInterest objects and advertise them
+     * @private
+     */
+    private _createObjects() {
+        this._sensorsArray = [];
+
+        // describe the IoT thing
+        this._thing = {
+            name: "Environment monitoring Thing",
+            objectId: "e0635d91-e70e-4aeb-83ee-d6bd4e570ab4",
+            objectType: SensorThingsTypes.OBJECT_TYPE_THING,
+            parentObjectId: this.container.identity.objectId,
+            coreType: "CoatyObject",
+            description: "An IoT device with multiple sensors",
+            // locationId: this._featureOfInterest.objectId,
+        };
+
+        // advertise the IoT thing
+        this._dataStore.set(this._thing.objectId, this._thing);
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._thing));
+
+        // relate sensors to the IoT thing
+        this._registerSensor(this._occupancySensor._getSensorConfig(this._thing.objectId));
+
+        // initialize a featureOFInterest(location) object for the thing
+        this._featureOfInterest = {
+            name: "Location",
+            objectId: "1f554821-5664-44ea-bbc2-edf28c7d810d",
+            objectType: SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST,
+            coreType: "CoatyObject",
+            description: "The location of the Thing",
+            encodingType: EncodingTypes.UNDEFINED,
+            parentObjectId: this._thing.objectId,
+            metadata: {
+                building: {
+                    name: "HT",
+                    address: "Mies-van-der-Rohe-Straße 6, 80807 München",
+                },
+                floor: "15",
+                room: "1",
+            },
+        };
+
+        // advertise the featureOfInterest
+        this._dataStore.set(this._featureOfInterest.objectId, this._featureOfInterest);
+        this.communicationManager.publishAdvertise(AdvertiseEvent.withObject(this._featureOfInterest));
+    }
+
+    /**
+     * register a given sensor in coaty
+     * @param sensor
+     * @private
+     */
+    private _registerSensor(sensor: Sensor) {
+        this._dataStore.set(sensor.objectId, sensor);
+        this._sensorsArray.push(sensor);
+        this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+    }
+
+    /**
+     * Observer/discover IoT things, sensors and featureOfInterest objects
+     * @private
+     */
+    private _observeDiscover() {
+        this.communicationManager.observeDiscover()
+            .subscribe(event => {
+                if (event.data.isDiscoveringObjectId) {
+                    if (this._dataStore.has(event.data.objectId)) {
+                        event.resolve(ResolveEvent.withObject(this._dataStore.get(event.data.objectId)));
+                    }
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_THING)) {
+                    event.resolve(ResolveEvent.withObject(this._thing));
+                } else if (event.data.isObjectTypeCompatible(SensorThingsTypes.OBJECT_TYPE_FEATURE_OF_INTEREST)) {
+                    event.resolve(ResolveEvent.withObject(this._featureOfInterest));
+                }
+            });
+    }
+
+    /**
+     * Read observations from sensors
+     * @param sensorId
+     * @private
+     */
+    private _observation(sensorId: string): number {
+        const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
+        switch (metricIndex) {
+            case 0:
+                return this._occupancySensor._getValue();
+            default:
+                throw new TypeError("There are only 5 metrics. Got index " + metricIndex);
+        }
+
+    }
+}

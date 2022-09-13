@@ -1,0 +1,17 @@
+{
+    "title": "Octopus Suite Edition",
+    "description": "The Octopus board Bosch IoT Suite edition.",
+    "uuid": "52d8324c-91f8-40c1-8123-f31334cca65b",
+    "sensor":
+    {
+        "@type": "om2:ElectricPotential",
+        "title": "Current voltage",
+        "description": "The last or current measured voltage of the board in 'V'.",
+        "type": "number",
+        "unit": "om2:volt",
+        "minimum": 0,
+        "readOnly": true,
+        "observable": true,
+        "uuid": "d8dacead-c5cf-4227-a690-63613a8e04be"
+    }
+}

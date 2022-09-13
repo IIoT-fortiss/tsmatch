@@ -1,0 +1,54 @@
+{
+   "@type":"",
+   "actions":{
+      "fillColor":{
+         "idempotent":false,
+         "input":{
+            "oneOf":[
+               {
+                  "description":"fully saturated one color as string",
+                  "enum":[
+                     "red",
+                     "green",
+                     "blue"
+                  ],
+                  "type":"string"
+               },
+               {
+                  "description":"[r,g,b] input",
+                  "items":{
+                     "maximum":255,
+                     "minimum":0,
+                     "type":"integer"
+                  },
+                  "maxItems":3,
+                  "minItems":3,
+                  "type":"array"
+               }
+            ]
+         },
+         "safe":false
+      },
+      "fillRandom":{
+         "idempotent":false,
+         "safe":false
+      }
+   },
+   "description":"LED matrix",
+   "title":"UnicornPHAT1",
+   "uuid":"1aaa2bdc-ed13-4008-bd87-874a668d8748",
+   "sensor":{
+      "description":"Array of pixels with their RGB colors",
+      "items":{
+         "type":"integer"
+      },
+      "maxItems":32,
+      "minItems":32,
+      "observable":true,
+      "readOnly":false,
+      "title":"pixels",
+      "type":"array",
+      "writeOnly":false,
+      "uuid":"c6060fe6-eded-4edf-95f0-8bf6ae30b96a"
+   }
+}

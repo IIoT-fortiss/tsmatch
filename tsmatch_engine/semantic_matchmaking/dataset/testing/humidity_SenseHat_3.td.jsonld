@@ -1,0 +1,66 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        {
+            "@language": "en"
+        }
+    ],
+    "@type": "Thing",
+    "description": "Raspberry Pi SenseHat",
+    "forms":
+    [
+        {
+            "contentType": "application/json",
+            "href": "https://esiremotelab.esi.ei.tum.de:8081/SenseHat3/all/properties",
+            "op":
+            [
+                "readallproperties",
+                "readmultipleproperties",
+                "writeallproperties",
+                "writemultipleproperties"
+            ]
+        }
+    ],
+    "security": "basic_sc",
+    "securityDefinitions":
+    {
+        "basic_sc":
+        {
+            "in": "header",
+            "scheme": "basic"
+        }
+    },
+    "title": "SenseHat3",
+    "uuid": "9b041bbf-7f3e-4eaa-8602-5d7390135c9f",
+    "sensor":
+    {
+        "description": "The percentage of relative humidity.",
+        "forms":
+        [
+            {
+                "contentType": "application/json",
+                "href": "https://esiremotelab.esi.ei.tum.de:8081/SenseHat3/properties/humidity",
+                "htv:methodName": "GET",
+                "op":
+                [
+                    "readproperty"
+                ]
+            },
+            {
+                "contentType": "application/json",
+                "href": "https://esiremotelab.esi.ei.tum.de:8081/SenseHat3/properties/humidity/observable",
+                "op":
+                [
+                    "observeproperty"
+                ],
+                "subprotocol": "longpoll"
+            }
+        ],
+        "observable": true,
+        "readOnly": true,
+        "type": "number",
+        "writeOnly": false,
+        "uuid": "6e5ce61f-2329-413b-8aea-b6a6c2732347"
+    }
+}

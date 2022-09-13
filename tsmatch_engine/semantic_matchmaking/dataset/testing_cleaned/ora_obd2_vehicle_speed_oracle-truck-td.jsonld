@@ -1,0 +1,22 @@
+{
+    "@type": "Thing",
+    "title": "ora_obd2_device_model",
+    "uuid": "27c0f2b9-2ec0-4c6a-8ecb-391bc13f3f86",
+    "sensor":
+    {
+        "name": "ora_obd2_vehicle_speed",
+        "description": "The current speed of the vehicle measured in Km/hour. Mode:01,PID:0D",
+        "type": "object",
+        "readOnly": true,
+        "title": "ora_obd2_vehicle_speed",
+        "properties":
+        {
+            "ora_obd2_vehicle_speed":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "uuid": "4ec038a7-66c8-49bd-8409-499ad66b5926"
+    }
+}

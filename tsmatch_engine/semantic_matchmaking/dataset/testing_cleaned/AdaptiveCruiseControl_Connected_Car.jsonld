@@ -1,0 +1,13 @@
+{
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "f6d7fbea-17ac-404e-acb9-d505c2e3a390",
+    "sensor":
+    {
+        "name": "AdaptiveCruiseControl",
+        "type": "string",
+        "writable": true,
+        "label": "AdaptiveCruiseControl",
+        "uuid": "fbc2e09d-7289-4481-9502-b3861a6ab1a9"
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "@type":
+    [
+        "Thing",
+        "MoSense"
+    ],
+    "title": "mosense",
+    "description": "Sensor board for environmental data, made by MotiusIO.",
+    "actions":
+    {
+        "blink":
+        {
+            "title": "Blink NeoPixel LED in Red",
+            "input":
+            {
+                "type": "boolean"
+            },
+            "safe": false,
+            "idempotent": false
+        }
+    },
+    "uuid": "661fae7b-5296-4cf1-ad7d-fff5ef2999e6",
+    "sensor":
+    {
+        "title": "Humidity Sensor from the BME680",
+        "unit": "% r.H.",
+        "type": "number",
+        "observable": true,
+        "readOnly": true,
+        "uuid": "d7655b14-b0d5-4c29-8e54-cdfc27308e88"
+    }
+}

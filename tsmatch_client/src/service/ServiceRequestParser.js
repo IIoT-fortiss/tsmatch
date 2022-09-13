@@ -4,18 +4,29 @@
  * @version 1.2
  * Get an xml file by url, parse it and extract service requests
  */
+
 const xml2js = require('xml2js');
 import * as config from '../config/ServiceRequestParserConfig';
 
 import uuid from 'react-native-uuid';
+import * as RNFS from "react-native-fs";
+
+
+let requestObject = {
+    "featureOfInterest": "",
+    "unitOfMeasurement": "unit",
+    "threshold": "30",
+    "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
+    "location": "Per-room",
+    "uuid": uuid.v4(),
+    "domain": "",
+    "domainDetail": "",
+    "monitoringAspect": "",
+    "monitoringAspectDetail": ""
+};
 
 export default class ServiceRequestParser {
-    static async getRequestsFromURL(url) {
-        let file = await this.getFileFromURL(url);
-        if (!file.content) {
-            return false;
-        }
-
+    static async getRequestsFromFile(file) {
         let parsedObject = file.content;
         let fileName = file.fileName;
         let fileNameComponents = fileName.split('.');
@@ -25,7 +36,7 @@ export default class ServiceRequestParser {
         const extIsInvalid = (validExtensions.indexOf(extension) === -1);
 
         if (extIsInvalid) {
-            console.log('Invalid file extension')
+            console.error('Invalid file extension')
         } else {
             const wsdlExtensions = ['xml', 'wsdl'];
             if (wsdlExtensions.indexOf(extension) !== -1) {
@@ -71,7 +82,7 @@ export default class ServiceRequestParser {
                     return json;
                 });
         } catch (err) {
-            console.log("Error: ", err);
+            console.error("Error: ", err);
             return err;
         }
 
@@ -273,7 +284,7 @@ export default class ServiceRequestParser {
             })
 
             let ontology = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
-                return obj.$.ref === 'ontology';
+                return obj.$.ref === 'Ontology';
             })[0]['xsd:element'];
             let QoS = resultElement[0]['xsd:complexType'][0]['xsd:sequence'][0]['xsd:element'].filter(obj => {
                 return obj.$.ref === 'QoS';
@@ -397,9 +408,10 @@ export default class ServiceRequestParser {
     }
 
     static async owlParsing(parsedObject) {
+        //Parsing Process
         let xmlns = parsedObject[Object.keys(parsedObject)].$['xmlns'];
 
-        let ontologyPrefix = parsedObject[Object.keys(parsedObject)].$['xmlns:ontology'];
+        let ontologyPrefix = parsedObject[Object.keys(parsedObject)].$['xmlns:Ontology'];
 
         let matched = Object.keys(parsedObject[Object.keys(parsedObject)].$).filter(function (key) {
             return parsedObject[Object.keys(parsedObject)].$[key] === xmlns;
@@ -428,19 +440,9 @@ export default class ServiceRequestParser {
         let inputs = [];
         let error = ``;
 
+        //Validation Process
         for (let i = 0; i < inputNames.length; i++) {
-            let input = {
-                "featureOfInterest": "",
-                "unitOfMeasurement": "unit",
-                "threshold": "30",
-                "creatorId": "FORTISS_IIOTLAB_DESCRIPTION_PARSER",
-                "location": "Per-room",
-                "uuid": uuid.v4(),
-                "domain": "",
-                "domainDetail": "",
-                "monitoringAspect": "",
-                "monitoringAspectDetail": ""
-            };
+            let input = requestObject;
 
             let inputIndividual = parsedObject[Object.keys(parsedObject)]['owl:NamedIndividual'].filter(obj => {
                 return obj.$['rdf:about'].split('#')[1] === inputNames[i];
@@ -451,16 +453,16 @@ export default class ServiceRequestParser {
                 inputPrefix = `${serviceName}:`;
             } else if (typeof (inputIndividual[0][`hasDomain`]) !== 'undefined') {
 
-            } else if (ontologyPrefix === "http://www.semanticweb.org/tostes/ontologies/2021/6/ontology#") {
-                inputPrefix = 'ontology:'
+            } else if (ontologyPrefix === "http://www.semanticweb.org/tostes/ontologies/2021/6/Ontology#") {
+                inputPrefix = 'Ontology:'
             } else {
                 return 'Unknown Prefix for input inside OWL file'
             }
 
             let domain = inputIndividual[0][`${inputPrefix}hasDomain`][0].$['rdf:resource'].split('#')[1];
-            if (domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['domain']) {
+            if (domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['default']["ontology"]['domain']) {
                 input["domain"] = domain.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim();
-                let element = config['ontology']['domain'][input["domain"]];
+                let element = config['default']["ontology"]['domain'][input["domain"]];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(domain.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -480,12 +482,12 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Domain used in the input ${i + 1} is not included in the ontology \n`;
+                error += `The Domain used in the input ${i + 1} is not included in the Ontology \n`;
             }
 
             let measurementType = inputIndividual[0][`${inputPrefix}hasMeasurementType`][0].$['rdf:resource'].split('#')[1];
-            if (measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['measurement type']) {
-                let element = config['ontology']['measurement type'][measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim()];
+            if (measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['default']["ontology"]['measurement type']) {
+                let element = config['default']["ontology"]['measurement type'][measurementType.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim()];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(measurementType.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -505,13 +507,13 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Measurement Type used in the input ${i + 1} is not included in the ontology \n`;
+                error += `The Measurement Type used in the input ${i + 1} is not included in the Ontology \n`;
             }
 
             let monitoringAspect = inputIndividual[0][`${inputPrefix}hasMonitoringAspect`][0].$['rdf:resource'].split('#')[1];
-            if (monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['ontology']['monitoring aspect']) {
+            if (monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim() in config['default']["ontology"]['monitoring aspect']) {
                 input["monitoringAspect"] = monitoringAspect.split(':')[0].replace(/_|-/g, ' ').toLowerCase().trim();
-                let element = config['ontology']['monitoring aspect'][input["monitoringAspect"]];
+                let element = config['default']["ontology"]['monitoring aspect'][input["monitoringAspect"]];
 
                 if (typeof (element[Object.keys(element)[0]]) != 'object') {
                     if (element.includes(monitoringAspect.split(':')[1].replace(/_|-/g, ' ').toLowerCase().trim())) {
@@ -531,7 +533,7 @@ export default class ServiceRequestParser {
                     }
                 }
             } else {
-                error += `The Monitoring Aspect used in the input ${i + 1} is not included in the ontology \n`;
+                error += `The Monitoring Aspect used in the input ${i + 1} is not included in the Ontology \n`;
             }
 
             input['domain'] = (await ServiceRequestParser.titleCase(input['domain']));

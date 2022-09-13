@@ -1,0 +1,38 @@
+{
+    "security":
+    [
+        "__auto_added_sc__"
+    ],
+    "title": "SmartElectricEnergyMeter-000e7bdd7510028801",
+    "securityDefinitions":
+    {
+        "__auto_added_sc__":
+        {
+            "scheme": "basic"
+        },
+        "nosec_sc":
+        {
+            "scheme": "nosec"
+        }
+    },
+    "@context": "https://www.w3.org/2019/wot/td/v1",
+    "actions":
+    {},
+    "events":
+    {},
+    "base": "https://wot.f-ncs.ad.jp/Things/urn%3Acom%3Afujitsu%3Aechonet-lite%3A000e7bdd7510028801/",
+    "uuid": "40ff7ae9-a0ea-417d-baaf-6e8c028c450a",
+    "sensor":
+    {
+        "readOnly": true,
+        "type": "string",
+        "forms":
+        [
+            {
+                "contentType": "text/plain",
+                "href": "property/MakerCode"
+            }
+        ],
+        "uuid": "167ae038-0a84-4c86-9875-b0aa6efe06cc"
+    }
+}

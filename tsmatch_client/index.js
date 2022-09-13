@@ -11,7 +11,7 @@ import PushNotificationService from "./src/service/PushNotificationService";
 // set rem value for the whole project
 // rem is a scale factor for texts
 const entireScreenWidth = Dimensions.get('window').width;
-EStyleSheet.build({$rem: entireScreenWidth / 380});
+EStyleSheet.build({$rem: entireScreenWidth / 400});
 
 const pushNotificationService = new PushNotificationService();
 pushNotificationService.configure();

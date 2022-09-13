@@ -1,0 +1,5 @@
+Django==4.0.3
+neo4j==4.4.2
+requests==2.27.1
+numpy==1.22.3
+paho-mqtt==1.6.1

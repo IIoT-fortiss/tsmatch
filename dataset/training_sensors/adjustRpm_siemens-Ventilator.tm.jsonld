@@ -1,0 +1,1 @@
+{"@context": ["https://www.w3.org/2019/wot/td/v1", "https://www.w3.org/2022/wot/td/v1.1"], "@type": "tm:ThingModel", "title": "Ventilator Thing Model", "version": {"model": "1.0.0"}, "uuid": "e08c1e13-6495-4181-a1dd-fe1e15921d22", "sensor": {"type": "number", "minimum": 200, "maximum": 1200, "uuid": "f65487a6-c841-47ce-b65f-b5a29b88c9d7"}}

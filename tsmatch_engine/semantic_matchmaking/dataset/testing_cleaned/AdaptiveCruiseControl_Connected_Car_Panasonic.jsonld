@@ -1,0 +1,50 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "actions":
+    {
+        "brake":
+        {
+            "name": "brake",
+            "description": "brake",
+            "input":
+            {
+                "type": "object",
+                "readOnly": false,
+                "writeOnly": false,
+                "properties":
+                {
+                    "value":
+                    {
+                        "type": "number"
+                    }
+                }
+            },
+            "title": "brake"
+        }
+    },
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "AdaptiveCruiseControl",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "AdaptiveCruiseControl",
+        "properties":
+        {
+            "AdaptiveCruiseControl":
+            {
+                "type": "string",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "string",
+                "writable": true
+            }
+        },
+        "uuid": "1b7028d9-1bd3-49b2-9050-7cce01be0c4a"
+    }
+}

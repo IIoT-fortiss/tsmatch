@@ -1,0 +1,57 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1",
+        "https://www.w3.org/2022/wot/td/v1.1"
+    ],
+    "@type": "Thing",
+    "title": "Blue Pump 2",
+    "description": "Blue Pump 2 - Profile compliant WebThing (properties + actions)",
+    "profile": "https://www.w3.org/2022/wot/profile/core/v1",
+    "version":
+    {
+        "instance": "1.0.0"
+    },
+    "base": "http://130.35.140.146:24042",
+    "securityDefinitions":
+    {
+        "basic_sc":
+        {
+            "scheme": "basic",
+            "in": "header"
+        }
+    },
+    "security":
+    [
+        "basic_sc"
+    ],
+    "created": "2022-03-15T12:57:09.459Z",
+    "modified": "2022-03-16T19:01:09.459Z",
+    "userLastModified": "Michael Lagally",
+    "support": "mailto:Michael.Lagally@oracle.com",
+    "uuid": "5713788e-d344-4423-9eb9-4972c602a2c1",
+    "sensor":
+    {
+        "description": "Cycle Return Pressure Max on single cycle in BAR",
+        "type": "object",
+        "readOnly": true,
+        "title": "Cycle_Return_Pressure_Max",
+        "properties":
+        {
+            "Cycle_Return_Pressure_Max":
+            {
+                "type": "number",
+                "readOnly": true
+            }
+        },
+        "forms":
+        [
+            {
+                "href": "http://130.35.140.146:24042/properties/Cycle_Return_Pressure_Max",
+                "contentType": "application/json",
+                "op": "readproperty"
+            }
+        ],
+        "uuid": "f9bbcbee-8f4e-4471-96f8-01c4fb8bb085"
+    }
+}

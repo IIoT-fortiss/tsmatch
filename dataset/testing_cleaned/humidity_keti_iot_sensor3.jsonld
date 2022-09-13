@@ -1,0 +1,52 @@
+{
+    "name": "keti_iot_sensor3",
+    "description": "KETI Environment IoT Sensor",
+    "@type": "Thing",
+    "actions":
+    {
+        "setthreshold_humidity":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/actions/setthreshold_humidity",
+                    "mediaType": "application/json"
+                }
+            ]
+        }
+    },
+    "events":
+    {
+        "onoverflow_humidity":
+        {
+            "type": "number",
+            "forms":
+            [
+                {
+                    "href": "http://192.168.1.249:8080/keti_iot_sensor3/events/onoverflow_humidity",
+                    "mediaType": "application/json",
+                    "subProtocol": "LongPoll"
+                }
+            ]
+        }
+    },
+    "links":
+    [],
+    "uuid": "6abd2df0-8254-4312-9181-aa2b066ff07f",
+    "sensor":
+    {
+        "type": "number",
+        "description": "humidity value",
+        "observable": true,
+        "writeable": false,
+        "forms":
+        [
+            {
+                "href": "http://192.168.1.249:8080/keti_iot_sensor3/properties/humidity",
+                "mediaType": "application/json"
+            }
+        ],
+        "uuid": "0da8d264-8239-49e9-97de-a0e8022e5eae"
+    }
+}

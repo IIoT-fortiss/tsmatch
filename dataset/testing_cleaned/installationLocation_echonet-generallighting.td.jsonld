@@ -1,0 +1,17 @@
+{
+    "title": "generalLighting",
+    "description": "General lighting",
+    "@type": "Thing",
+    "uuid": "4d763822-62ab-42bd-b6ac-c484c23301d7",
+    "sensor":
+    {
+        "echonet:epc": "0x81",
+        "readOnly": false,
+        "writeOnly": false,
+        "observable": true,
+        "type": "string",
+        "title": "installationLocation",
+        "description": "Installation location",
+        "uuid": "b18b611f-d27c-41ae-ad12-548f7fc2be29"
+    }
+}

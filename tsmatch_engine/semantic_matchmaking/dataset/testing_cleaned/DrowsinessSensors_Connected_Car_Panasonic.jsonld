@@ -1,0 +1,23 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "DrowsinessSensors",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "DrowsinessSensors",
+        "properties":
+        {
+            "DrowsinessSensors":
+            {
+                "type": "integer",
+                "writable": false
+            }
+        },
+        "uuid": "de6a5c9e-d40a-463c-9712-13bd881dbbbc"
+    }
+}

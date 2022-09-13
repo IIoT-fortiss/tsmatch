@@ -1,0 +1,26 @@
+{
+    "@type": "Thing",
+    "name": "KETI IoT Sensor Model",
+    "uuid": "fb205998-fe82-4e81-84bd-dfc77081907d",
+    "sensor":
+    {
+        "name": "light",
+        "type": "object",
+        "writable": true,
+        "label": "light",
+        "properties":
+        {
+            "light":
+            {
+                "type": "number",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "number",
+                "writable": true
+            }
+        },
+        "uuid": "e36c92be-7723-44d6-9119-4d5925ec4bfd"
+    }
+}

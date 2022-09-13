@@ -1,0 +1,25 @@
+{
+    "title": "Virtual Dimmable Color Light",
+    "@type":
+    [
+        "OnOffSwitch",
+        "Light",
+        "ColorControl"
+    ],
+    "description": "",
+    "selectedCapability": "Light",
+    "security": "oauth2_sc",
+    "uuid": "e67fce45-ec62-489f-84d2-eaa07c90a926",
+    "sensor":
+    {
+        "name": "colorTemperature",
+        "value": 2500,
+        "title": "Color Temperature",
+        "type": "number",
+        "@type": "ColorTemperatureProperty",
+        "unit": "kelvin",
+        "minimum": 2500,
+        "maximum": 9000,
+        "uuid": "cd1d7506-48ab-470f-80e8-4b497353730f"
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "title": "homeAirConditioner",
+    "description": "Home air conditioner",
+    "@type": "Thing",
+    "uuid": "0aa35a89-15a1-421b-9c7a-2c64a042fd95",
+    "sensor":
+    {
+        "echonet:epc": "0xB4",
+        "readOnly": false,
+        "writeOnly": false,
+        "observable": false,
+        "type": "number",
+        "unit": "%",
+        "minimum": 0,
+        "maximum": 100,
+        "title": "relativeHumidityDehumidifying",
+        "description": "Set value of relative humidity in dehumidifying mode",
+        "uuid": "a3577f27-49dd-40e4-95f0-6fac30874076"
+    }
+}

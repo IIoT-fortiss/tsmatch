@@ -1,0 +1,28 @@
+{
+    "@type": "Thing",
+    "name": "Connected_Car",
+    "description": "Simplified Connected Car",
+    "uuid": "9b9c8488-63e2-4020-af0b-cdc1d559c293",
+    "sensor":
+    {
+        "name": "BlindSpotDetection",
+        "type": "object",
+        "readOnly": false,
+        "writeOnly": false,
+        "title": "BlindSpotDetection",
+        "properties":
+        {
+            "BlindSpotDetection":
+            {
+                "type": "number",
+                "writable": false
+            },
+            "value":
+            {
+                "type": "number",
+                "writable": true
+            }
+        },
+        "uuid": "a1cd5c81-c3f5-4375-99de-0dfbc15de890"
+    }
+}

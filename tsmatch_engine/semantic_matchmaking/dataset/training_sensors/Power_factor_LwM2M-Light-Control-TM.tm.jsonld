@@ -1,0 +1,21 @@
+{
+    "@context":
+    [
+        "https://www.w3.org/2019/wot/td/v1"
+    ],
+    "@type": "tm:ThingModel",
+    "title": "OMA LwM2M Light Control (Object ID 3311)",
+    "tm:required":
+    [
+        "#/properties/On_Off"
+    ],
+    "uuid": "3fb1a28a-3be6-40e4-97f2-477d23518e5c",
+    "sensor":
+    {
+        "title": "Power_factor",
+        "description": "If applicable, the power factor of the current consumption.",
+        "writable": false,
+        "type": "number",
+        "uuid": "875b0e42-5ffa-40e8-9561-0ead48fd8463"
+    }
+}

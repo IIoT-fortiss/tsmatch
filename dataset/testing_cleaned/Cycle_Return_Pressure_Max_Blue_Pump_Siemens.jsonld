@@ -1,0 +1,24 @@
+{
+    "@type": "Thing",
+    "name": "Blue Pump",
+    "description": "Blue Pump Data",
+    "uuid": "96c1545b-5cb4-4872-88e5-618c7d7948bd",
+    "sensor":
+    {
+        "name": "Cycle_Return_Pressure_Max",
+        "description": "Cycle Return Pressure Max on single cycle in BAR",
+        "type": "object",
+        "readOnly": true,
+        "writeOnly": false,
+        "title": "Cycle_Return_Pressure_Max",
+        "properties":
+        {
+            "Cycle_Return_Pressure_Max":
+            {
+                "type": "number",
+                "writable": false
+            }
+        },
+        "uuid": "b1ddfcba-d3fb-46ef-9a73-bfd374a1f3f3"
+    }
+}

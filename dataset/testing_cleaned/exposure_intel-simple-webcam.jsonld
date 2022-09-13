@@ -1,0 +1,37 @@
+{
+    "@type":
+    [
+        "Thing"
+    ],
+    "name": "SimpleWebCamera-core2.local",
+    "uuid": "18a7a317-21a0-470b-b38a-616102a969d7",
+    "sensor":
+    {
+        "@type":
+        [
+            "iot:CurrentLevel"
+        ],
+        "label": "Exposure",
+        "type": "object",
+        "properties":
+        {
+            "exposure":
+            {
+                "@type":
+                [
+                    "iot:LevelData"
+                ],
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+            },
+            "required":
+            [
+                "exposure"
+            ]
+        },
+        "writable": true,
+        "observable": true,
+        "uuid": "7c527ece-9897-4379-b344-b3887bfaed91"
+    }
+}

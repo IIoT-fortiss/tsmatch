@@ -1,0 +1,16 @@
+{
+    "name": "HVAC device model",
+    "description": "HVAC device model",
+    "createdAsString": "2018-06-18T13:20:01.670Z",
+    "created": 1529328001670,
+    "uuid": "5862ea52-9146-4834-89a5-ce7a6cac10fb",
+    "sensor":
+    {
+        "name": "motorAmperage",
+        "description": "Motor Amperage (normal: 50A, +/- 2%)",
+        "type": "number",
+        "writable": false,
+        "label": "motorAmperage",
+        "uuid": "dcdbd6f1-98ad-4aa2-884a-343f2a75bcef"
+    }
+}
