@@ -36,8 +36,8 @@ class TDToOntologyMatching:
         # load trained model for word2vec and clustering/kmeans methods
         self.word2vec = Word2Vec()
         self.word2vec.load_data()
-        self.kmeans = KMeans(self.word2vec)
-        self.kmeans.load_data(initial_clusters=False)
+        # self.kmeans = KMeans(self.word2vec)
+        # self.kmeans.load_data(initial_clusters=False)
 
         print("Extracting aggregation points...")
         self.get_aggregation_points()
