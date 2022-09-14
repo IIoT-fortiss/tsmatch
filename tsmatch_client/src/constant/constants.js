@@ -26,7 +26,7 @@ export default class Constants {
         DISCOVERY_ALL_TOPIC: "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL",
         DISCOVERY_ALL_RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL",
         CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
-        version: "1.4.0"
+        version: "2.0.0"
     };
 
     /**
