@@ -200,6 +200,7 @@ const Messages = {
         updateSchedule: "Update Schedule",
         upload: "Upload",
         uploadNewAspect: "Upload your description",
+        useFromSettings: "Custom settings",
         username: "Username",
         velocity: "Velocity",
         vibration: "Vibration",

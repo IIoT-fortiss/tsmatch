@@ -14,7 +14,7 @@ cd graphdb && ./start_graphdb.sh && cd ..
 
 # run thing_discovery container
 echo -e "\n$(date -u): Running thing_discovery container..."
-cd tsmatch_engine/thing_discovery && ./start_thing_discovery.sh && cd ../..
+cd thing_discovery && ./start_thing_discovery.sh && cd ..
 
 # run semantic_matchmaking container
 echo -e "\n$(date -u): Running semantic_matchmaking container..."
