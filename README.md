@@ -1,11 +1,15 @@
-# TSMatch Demonstrator Software
+# TSMatch v2.0 Middleware
 
-The fortiss IIoT Labs TSMatch demonstrates the use of the fortiss open-source TSMatch middleware in the context of a smart factory, for the purpose of environmental monitoring.
+TSMatch is a fortiss middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
+For that, TSMatch v2.0 relies on semantic matchmaking based on NLP with a neural network model.
 
-TSMatch relies on semantic matchmaking based on Machine Learning, to provide a more accurate measurement result for an IoT service provided by the user. For that purpose, TSMatch consists of a semantic matchmaking engine, and a client application, currently available in Android.
+Full information on how TSMatch works and its components is available in the [TSMatch Technical Report](./Documentation/IIoT___TSMatch_Technical_Report.pdf). 
+
+Information on the ML-based semantic matchmaking is available [here](.//Documentation/MSc_Thesis.pdf). 
 
 
-## How it Works: Components, Interfaces, Connections, Dependencies on External Software
+
+# 1. How it Works: Components, Interfaces, Connections, Dependencies on External Software
 
 The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
 For that, release v1 of TSMatch  follows a semantic similarity matchmaking approach. Release v2 of TSMatch considers a ML-based.
@@ -48,18 +52,21 @@ For the purpose of demonstration, you can also consider the following:
 <img src="./architecture.png" alt="TSMatch Architecture">
 </div>
 
+For a full technical description, please refer to the [documentation](./documentation) which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
+
+# 2. Getting Started: Run TSMatch
 
 
-For a full technical description, please refer to the [documentation] which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
-
-## Getting Started: Run TSMatch
+A full explanation on how to run TSMatch can be found in [documentation](./documentation), on the TSMatch technical report. This README provides a summarized version of the steps to take.
 
 Each of the components listed above (except the Android app, and the libraries) runs inside a docker container. We provide various
 shell scripts to run the TSMatch either locally on a single machine or running each container separately.
 
-### Locally
+## 2.1 Start the TSMatch Engine (server-side) Locally
 
-In order to run TSMatch locally, type the following command:
+Ensure that the IP addresses in the various .env files correspond to the IP of your (wireless, local) interface.
+
+In order to run TSMatch on a LAN, type the following command:
 
 ```
 chmod +x start_tsmatch_locally.sh
@@ -76,12 +83,14 @@ chmod +x stop_tsmatch.sh
 
 [`stop_tsmatch.sh`](stop_tsmatch.sh) scripts stops each of the TSMatch components if they are running.
 
-### Separately running each module
+Check with the usual docker commands that all required containers are adequately running.
+
+## 2.2 Separately running each module
 
 We also provide a start and stop script to run each of the modules separately. Please refer to the folder of each module
 to access the scripts.
 
-## Runtime
+## 2.3 Runtime
 
 -   Upon start, the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the DB).
 -   Then, the TSMatch client (app) will ask you to fill in some basic service request through thecommand line, then the service request is advertised.
@@ -93,24 +102,63 @@ to access the scripts.
 4.  A new node (linked sensor descriptions) is stored in graphDB.
 5.  The average value of the linked sensors are then sent to the apk.
 
-# Contributing
+## 2.4 Use Synthetic Things
+
+To play with TSMatch, you can use the synthetic Things that are stored in [IoT Things](./thing). Specifically, use the Raspberry PI based Thing, which generates values for Temperature (currently until 20C; you can adapt this). Thing has to be started separately via the start script in the thing/raspberr_pi directory.
+
+## 2.5 TSMatch client
+There is currently an Android app that can be tested. The apk file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release)
+
+Requirements: 
+
+- Minimum SDK version of the app is 16. This means it supports Android 4.1 and above.
+- In case there is no file manager in the smart phone, install one from the google Play Store. Some popular ones: EZ File Explorer, File Manager.  
+- Installing unknown apps must be allowed on the smart phone, since the app is not in Play Store.
+The way to allow unknown apps on a smart phone changes according to android version. How to do it is explained [here](https://www.verizon.com/support/knowledge-base-222186/).
+
+Installation:
+
+- Connect your phone to a computer with a USB cable and move the APK file into your smart phone, or download it diretly from the git.
+- With a file manager, move into the folder where the apk file is located.
+- Click on apk file and follow the instructions of the apk installer on your smartphone.  
+
+# 3. Interconnecting with the EFPF Data Spine: EFPF Connector
+
+Run with NPM:
+```bash
+cd efpf_connector
+npm install 
+npm run build
+npm run service
+```
+Run with provided docker container runner script:
+```bash
+cd efpf_connector
+chmod +x start_efpf_connector.sh
+./start_efpf_connector.sh
+```
+
+# 4. Contributing
 - feel free to contribute to the current release. Please consider the guidelines in CONTRIBUTING.md. 
 
-# License
+
+# 5. License
 
 Code and documentation copyright 2022 fortiss GmbH, under the MIT license.
 
 Documentation is licensed under CC.
 
-# Credits
+# 6. Credits and Acknowledgements
 
-TSMatch v1.0
+TSMatch has been partially supported via the Horizon Europe project EFPF Grant Agreement 825075 (2019-2023).
+
+TSMatch v1.0 team
 - Nisrine Bnouhanna
 - Erkan Karabulut
 - Jorge de Lima Tostes
 - Rute C. Sofia
 
-TSMatch v2.0
+TSMatch v2.0 team
 - Erkan Karabulut
 - Tiago Rodrigues
 - Mitula Donga
