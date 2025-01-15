@@ -47,35 +47,61 @@ For the purpose of demonstration, you can also consider the following:
 
 For a full technical description, please refer to the [documentation](./documentation) which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
 
-# 2. Getting Started: Run TSMatch
+# 2.How to Run TSMatch
 
-# Prerequisites
+## 2.1 Prerequisites
 Technology stack used for this project: 
 
 
-## Operating System
-- Ubuntu
+* Operating System: Ubuntu
+* Software
+	* Python (stable version 3.12)
+	* Docker Alpine
+	* Node.js
 
-## Software
-- Python (stable version 3.12)
-- Docker Alpine
-- Node.js
+* Dependencies
+	* Neo4j database
+	* Coaty framework
+* Additional Tools
+	* (Optional) Postman for Ontology Interface
+	* Connection to internal PR01 network
 
-## Dependencies
-- Neo4j database
-- Coaty framework
+## 2.2 Deployment TSMatch Engine
+Clone the repository:
 
-## Additional Tools
-- (Optional) Postman for Ontology Interface
-- Connection to internal PR01 network
+```bash
+git clone https://git.fortiss.org/iiot/iiot_lab/tsmatch.git
+cd tsmatch
+```
 
 
-## 2.1 Start the TSMatch Engine (server-side) Locally
+
+Set up environment variables for each component of TSMatch .env environment file with your editor of choice and configure it: 
+```bash
+nvim .env
+```
+
+
+Currently the following default values are needed for the .env file: 
+
+NEO4J_HOST=10.0.33.39
+NEO4J_PORT=7687
+NEO4J_DATABASE=neo4j
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=tsmatchdemouser
+
+# MQTT Broker
+BROKER_HOST=10.0.33.39
+BROKER_PORT=1883
+BROKER_USERNAME=tsmatchdemouser
+BROKER_PASSWORD=tsmatchdemouser
+
+
+Run the TSMatch Engine (server-side) Locally
 
 Ensure that the IP addresses in the various .env files correspond to the IP of your (wireless, local) interface.
 
 In order to run TSMatch on a LAN, type the following command:
-
 ```
 chmod +x start_tsmatch_locally.sh
 ./start_tsmatch_locally.sh
@@ -93,11 +119,6 @@ chmod +x stop_tsmatch.sh
 
 Check with the usual docker commands that all required containers are adequately running.
 
-## 2.2 Separately running each module
-
-We also provide a start and stop script to run each of the modules separately. Please refer to the folder of each 
-## 2.3 Runtime
-
 -   Upon start, the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the DB).
 -   Then, the TSMatch client (app) will ask you to fill in some basic service request through thecommand line, then the service request is advertised.
 -   The TSMatch engine then:
@@ -108,9 +129,29 @@ We also provide a start and stop script to run each of the modules separately. P
 4.  A new node (linked sensor descriptions) is stored in graphDB.
 5.  The average value of the linked sensors are then sent to the apk.
 
+## 2.3 Prepare the Database
+
+Verify database connection by using Neo4J desktop or web browser, enter default username and password and ensure that database is accessible:
+
+```bash
+10.0.33.39:7474
+```
+
+
+Import ontologies to TSMatch, send a POST request to port 8080 with either Postman or by following command
+
+```bash
+curl -X PUT -H "Content-Type: application/json" -d '{"data": "http://path/to/ontology.owl"}' http://10.0.33.39:8080/ontology
+```
+
+
 ## 2.4 Use Synthetic Things
 
 To play with TSMatch, you can use the synthetic Things that are stored in [IoT Things](./thing). Specifically, use the Raspberry PI based Thing, which generates values for Temperature (currently until 20C; you can adapt this). Thing has to be started separately via the start script in the thing/raspberr_pi directory.
+```bash
+chmod +x start_thing.sh
+./start_thing.sh
+```
 
 ## 2.5 TSMatch client
 There is currently an Android app that can be tested. The apk file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release)
@@ -126,8 +167,6 @@ Installation:
 
 - Connect your phone to a computer with a USB cable and move the APK file into your smart phone, or download it diretly from the git.
 - With a file manager, move into the folder where the apk file is located.
-- Click on apk file and follow the instructions of the apk installer on your smartphone.  
-
 # 3. Interconnecting with the EFPF Data Spine: EFPF Connector
 
 Run with NPM:
@@ -150,7 +189,7 @@ chmod +x start_efpf_connector.sh
 
 # 5. License
 
-Code and documentation copyright 2022 fortiss GmbH, under the MIT license.
+Code and documentation copyright 2025 fortiss GmbH, under the MIT license.
 
 Documentation is licensed under CC.
 
@@ -172,5 +211,5 @@ TSMatch v2.0 team
 - Rute C. Sofia
 
 TSMatch v3.0 team
--Mehriniso Mangliyeva
--Rute C. Sofia
+- Mehriniso Mangliyeva
+- Rute C. Sofia
