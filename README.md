@@ -47,7 +47,7 @@ For the purpose of demonstration, you can also consider the following:
 
 For a full technical description, please refer to the [documentation](./documentation) which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
 
-# 2.How to Run TSMatch
+# 5.How to Run TSMatch
 
 ## 2.1 Prerequisites
 Technology stack used for this project: 
@@ -66,7 +66,7 @@ Technology stack used for this project:
 	* (Optional) Postman for Ontology Interface
 	* Connection to internal PR01 network
 
-## 2.2 Deployment TSMatch Engine
+## 2.2 Deploy TSMatch Engine
 Clone the repository:
 
 ```bash
@@ -83,26 +83,23 @@ nvim .env
 
 
 Currently the following default values are needed for the .env file: 
-
+```bash
 NEO4J_HOST=10.0.33.39
 NEO4J_PORT=7687
 NEO4J_DATABASE=neo4j
 NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=tsmatchdemouser
+NEO4J_PASSWORD=<password>
 
-# MQTT Broker
 BROKER_HOST=10.0.33.39
 BROKER_PORT=1883
-BROKER_USERNAME=tsmatchdemouser
-BROKER_PASSWORD=tsmatchdemouser
-
-
-Run the TSMatch Engine (server-side) Locally
-
-Ensure that the IP addresses in the various .env files correspond to the IP of your (wireless, local) interface.
-
-In order to run TSMatch on a LAN, type the following command:
+BROKER_USERNAME=<name>
+BROKER_PASSWORD=<password>
 ```
+
+Run the TSMatch Engine (server-side) locally, after ensuring that IP addresses in the various .env files correspond to the IP of your (wireless, local) type the following command:
+
+
+```bash
 chmod +x start_tsmatch_locally.sh
 ./start_tsmatch_locally.sh
 ```
@@ -119,15 +116,13 @@ chmod +x stop_tsmatch.sh
 
 Check with the usual docker commands that all required containers are adequately running.
 
--   Upon start, the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the DB).
--   Then, the TSMatch client (app) will ask you to fill in some basic service request through thecommand line, then the service request is advertised.
--   The TSMatch engine then:
+Initlally the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the Neo4J database). The TSMatch client (app) will ask you to fill in some basic service request through the command line, after the service request is advertised. Upon receiving service request TSMatch does the following steps: 
 
-1.  receives the service request and stores it in the graphDB. 
-2.  Sensors are first selected based on the feature of interest specified by the user (e.g., temperature).
-3.  Sensors are grouped based upon an aggregation category defined by the user (e.g., per-room).
-4.  A new node (linked sensor descriptions) is stored in graphDB.
-5.  The average value of the linked sensors are then sent to the apk.
+* receives the service request and stores it in the graphDB. 
+* Sensors are first selected based on the feature of interest specified by the user (e.g., temperature).
+* Sensors are grouped based upon an aggregation category defined by the user (e.g., per-room).
+* A new node (linked sensor descriptions) is stored in graphDB.
+* The average value of the linked sensors are then sent to the apk.
 
 ## 2.3 Prepare the Database
 
@@ -145,7 +140,7 @@ curl -X PUT -H "Content-Type: application/json" -d '{"data": "http://path/to/ont
 ```
 
 
-## 2.4 Use Synthetic Things
+## 2.4 Deploy RPI Things 
 
 To play with TSMatch, you can use the synthetic Things that are stored in [IoT Things](./thing). Specifically, use the Raspberry PI based Thing, which generates values for Temperature (currently until 20C; you can adapt this). Thing has to be started separately via the start script in the thing/raspberr_pi directory.
 ```bash
@@ -153,7 +148,7 @@ chmod +x start_thing.sh
 ./start_thing.sh
 ```
 
-## 2.5 TSMatch client
+## 2.5 Run TSMatch Client
 There is currently an Android app that can be tested. The apk file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release)
 
 Requirements: 
@@ -167,6 +162,8 @@ Installation:
 
 - Connect your phone to a computer with a USB cable and move the APK file into your smart phone, or download it diretly from the git.
 - With a file manager, move into the folder where the apk file is located.
+
+
 # 3. Interconnecting with the EFPF Data Spine: EFPF Connector
 
 Run with NPM:
