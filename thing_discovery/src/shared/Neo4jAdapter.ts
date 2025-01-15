@@ -80,10 +80,10 @@ export class Neo4jAdapter extends DbAdapterBase {
     async createConstraints() {
         // sensor.objectId must be unique
         await this.runQuery(`create constraint constraint_sensor_objectId if not exists
-            on (s:Sensor) assert s.objectId is unique`, {});
+            for (s:Sensor) require s.objectId is unique`, {});
         // thing.objectId must be unique
         await this.runQuery(`create constraint constraint_thing_objectId if not exists
-            on (t:Thing) assert t.objectId is unique`, {});
+            for (t:Thing) require t.objectId is unique`, {});
     }
 
     async createIndexes() {

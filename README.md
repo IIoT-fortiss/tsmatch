@@ -1,13 +1,6 @@
-# TSMatch v2.0 Middleware
+# TSMatch v3.0-MM Middleware
 
-TSMatch is a fortiss middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
-For that, TSMatch v2.0 relies on semantic matchmaking based on NLP with a neural network model.
-
-Full information on how TSMatch works and its components is available in the [TSMatch Technical Report](./Documentation/IIoT___TSMatch_Technical_Report.pdf). 
-
-Information on the ML-based semantic matchmaking is available [here](.//Documentation/MSc_Thesis.pdf). 
-
-
+TSMatch is a fortiss middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs. This branch introduces enhancements and fixes for the TSMatch module.
 
 # 1. How it Works: Components, Interfaces, Connections, Dependencies on External Software
 
@@ -56,11 +49,26 @@ For a full technical description, please refer to the [documentation](./document
 
 # 2. Getting Started: Run TSMatch
 
+# Prerequisites
+Technology stack used for this project: 
 
-A full explanation on how to run TSMatch can be found in [documentation](./documentation), on the TSMatch technical report. This README provides a summarized version of the steps to take.
 
-Each of the components listed above (except the Android app, and the libraries) runs inside a docker container. We provide various
-shell scripts to run the TSMatch either locally on a single machine or running each container separately.
+## Operating System
+- Ubuntu
+
+## Software
+- Python (stable version 3.12)
+- Docker Alpine
+- Node.js
+
+## Dependencies
+- Neo4j database
+- Coaty framework
+
+## Additional Tools
+- (Optional) Postman for Ontology Interface
+- Connection to internal PR01 network
+
 
 ## 2.1 Start the TSMatch Engine (server-side) Locally
 
@@ -87,9 +95,7 @@ Check with the usual docker commands that all required containers are adequately
 
 ## 2.2 Separately running each module
 
-We also provide a start and stop script to run each of the modules separately. Please refer to the folder of each module
-to access the scripts.
-
+We also provide a start and stop script to run each of the modules separately. Please refer to the folder of each 
 ## 2.3 Runtime
 
 -   Upon start, the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the DB).
@@ -164,3 +170,7 @@ TSMatch v2.0 team
 - Mitula Donga
 - Mert Sarac
 - Rute C. Sofia
+
+TSMatch v3.0 team
+-Mehriniso Mangliyeva
+-Rute C. Sofia

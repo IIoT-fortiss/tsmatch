@@ -19,8 +19,8 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as sensor_config from "../sensor";
 import * as dhtSensorDriver from "node-dht-sensor";
+import * as sensor_config from "../sensor";
 
 /**
  * Handles registration of sensor objects.
@@ -67,15 +67,18 @@ export class SensorThingsController extends SensorSourceController {
         value: any,
         resultQuality?: string[],
         validTime?: TimeInterval,
-        parameters?: { [key: string]: any; }): Observation {
+        parameters?: { [key: string]: any },
+    ): Observation {
         return super.createObservation(
             container,
             this._observation(container.sensor.objectId),
             resultQuality,
             validTime,
             parameters,
-            this._featureOfInterest.objectId);
+            this._featureOfInterest.objectId,
+        );
     }
+
 
     /**
      * Initialize the IoT thing, sensors and featureOfInterest objects and advertise them
@@ -118,7 +121,7 @@ export class SensorThingsController extends SensorSourceController {
             metadata: {
                 building: {
                     name: "HT",
-                    address: "Mies-van-der-Rohe-Straße 6, 80807 München"
+                    address: "Mies-van-der-Rohe-Straße 6, 80807 München",
                 },
                 floor: "15",
                 room: "1",
