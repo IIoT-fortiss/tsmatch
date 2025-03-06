@@ -1,4 +1,4 @@
-# TSMatch v3.0-MM Middleware
+# TSMatch v3.0 - 2024
 
 TSMatch is a fortiss middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs. This branch introduces enhancements and fixes for the TSMatch module.
 
