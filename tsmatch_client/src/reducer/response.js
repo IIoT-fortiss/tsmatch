@@ -78,4 +78,3 @@ const response = (state = initialState, action) => {
 }
 
 export default response;
-

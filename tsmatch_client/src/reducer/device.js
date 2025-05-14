@@ -1,53 +1,53 @@
 /**
- * Copyright (C) 2021 fortiss GmbH
- * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
- * Device/sensor related operations on react-redux storage
+ * Copyright (C) 2021–2025 fortiss GmbH
+ * SPDX-License-Identifier: MIT
+ * 
+ * @author Erkan Karabulut – karabulut@fortiss.org
+ * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
+ * @version 1.3
+ * Description: Redux reducer for managing device/sensor state.
  */
 
 const initialState = {
     deviceList: []
-}
-
-/**
- * Device storage operations on react redux
- * @param state
- * @param action
- * @returns {{deviceList: []}}
- */
-const device = (state = initialState, action) => {
+  };
+  
+  /**
+   * Handles add/remove operations on the list of devices in the Redux store.
+   */
+  const device = (state = initialState, action) => {
     switch (action.type) {
-        case 'ADD_DEVICE':
-            let isDeviceExist = false;
-            state.deviceList.map((device) => {
-                // check if the device is already exists
-                if (device.objectId === action.device.objectId) {
-                    isDeviceExist = true;
-                }
-            })
-
-            if (!isDeviceExist) {
-                state.deviceList.push(action.device);
-            }
-            break;
-        case 'REMOVE_DEVICE':
-            let index = -1;
-            // search for the given device and remove
-            for (let i = 0; i < state.deviceList.length; i++) {
-                if (state.deviceList[i].objectId === action.device.objectId) {
-                    index = i;
-                    break;
-                }
-            }
-
-            if (index !== -1) {
-                state.deviceList.splice(index, 1);
-            }
-            break;
+      case 'ADD_DEVICE': {
+        // Avoid adding duplicates (based on objectId and source)
+        const exists = state.deviceList.some(
+          device =>
+            device.objectId === action.device.objectId &&
+            device.source === action.device.source
+        );
+        if (!exists) {
+          return {
+            deviceList: [...state.deviceList, action.device]
+          };
+        }
+        return state;
+      }
+  
+      case 'REMOVE_DEVICE': {
+        // Remove matching device from the list
+        const updatedList = state.deviceList.filter(
+          device =>
+            !(device.objectId === action.device.objectId &&
+              device.source === action.device.source)
+        );
+        return {
+          deviceList: updatedList
+        };
+      }
+  
+      default:
+        return state;
     }
-
-    return {deviceList: state.deviceList};
-}
-
-export default device
-
+  };
+  
+  export default device;
+  

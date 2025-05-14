@@ -6,7 +6,7 @@
  */
 
 import {GET_USER_LOCALE} from '../action/language'
-import Messages from '../constant/string/Messages'
+import Messages from '../constant/common/Messages'
 
 /**
  * default language is English

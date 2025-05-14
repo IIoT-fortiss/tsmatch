@@ -8,7 +8,6 @@
 import store from "../config/store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import MQTTClientService from "./MQTTClientService";
-import Constants from "../constant/constants";
 
 /**
  * This class is used to store/restore data from local storage

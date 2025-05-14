@@ -1,12 +1,18 @@
 /**
- * Copyright (C) 2021 fortiss GmbH
- * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
- * Creates a redux store along with reducers/actions and shares it
+ * Copyright (C) 2021–2025 fortiss GmbH
+ * SPDX-License-Identifier: MIT
+ *
+ * @author Erkan Karabulut – karabulut@fortiss.org
+ * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
+ * @version 2.0
+ * Description: Initializes and exports the Redux store using Redux Toolkit.
  */
 
-import {createStore} from 'redux';
-import reducers from '../reducer';
+import { configureStore } from '@reduxjs/toolkit';
+import rootReducer from '../reducer';
 
-// create react redux store with using the reducers
-export default store = createStore(reducers);
+const store = configureStore({
+  reducer: rootReducer,
+});
+
+export default store;

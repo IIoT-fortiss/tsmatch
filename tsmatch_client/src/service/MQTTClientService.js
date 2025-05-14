@@ -1,281 +1,349 @@
 /**
- * Copyright (C) 2021 fortiss GmbH
- * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
- * This file includes MQTT broker interactions
+ * Copyright (C) 2021–2025 fortiss GmbH
+ * SPDX-License-Identifier: MIT
+ *
+ * @author Ricardo da Costa Lima – dacostalima@fortiss.org
+ * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
+ * @version 2.0
+ * Description: Comprehensive MQTT broker interactions for React Native using Paho
  */
 
 import init from 'react_native_mqtt';
+import Paho from 'paho-mqtt';
 import uuid from 'react-native-uuid';
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import Constants from "../constant/constants";
-import store from '../config/store'
-import PushNotification from "react-native-push-notification";
-import DeviceService from "./DeviceService";
-import AspectService from "./AspectService";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from '../constant/constants';
+import store from '../config/store';
+import DeviceService from './DeviceService';
+import AspectService from './AspectService';
+import PushNotification from 'react-native-push-notification';
 
+// Initialize Paho MQTT storage
 init({
-    size: 10000,
-    storageBackend: AsyncStorage,
-    defaultExpires: 1000 * 3600 * 24,
-    enableCache: true,
-    sync: {},
+  size: 10000,
+  storageBackend: AsyncStorage,
+  defaultExpires: 1000 * 3600 * 24,
+  enableCache: true,
+  sync: {},
 });
 
 const defaultConnectOptions = {
-    reconnect: false,
-    cleanSession: true,
-    mqttVersion: 3,
-    keepAliveInterval: 60,
-    timeout: 60
-}
+  reconnect: false,
+  cleanSession: true,
+  mqttVersion: 3,
+  keepAliveInterval: 60,
+  timeout: 60,
+};
 
-/**
- * This class is used to connect/disconnect to/from an MQTT broker, send/receive messages and subscribe to topics
- */
+const clientState = {
+  isConnecting: false,
+  isDisconnecting: false,
+  connectionAttempts: 0,
+  maxConnectionAttempts: 5,
+  reconnectTimer: null,
+};
+
 export default class MQTTClientService {
-    static mqtt = null;
-    static QOS = 2;
-    static RETAIN = false;
+  static mqtt = null;
+  static QOS = 2;
+  static RETAIN = false;
 
-    /**
-     * Connect to the mqtt broker
-     */
-    static connect() {
-        // Get constants from react-redux storage and update Constants class
-        Constants.updateConstants(store.getState().constants.constantsObject);
-        let host = Constants.constants.BROKER_URL;
-        let port = parseInt(Constants.constants.BROKER_PORT);
-        let options = {
-            userName: Constants.constants.BROKER_USERNAME,
-            password: Constants.constants.BROKER_PASSWORD
-        };
+  /**
+   * Establish connection to MQTT broker
+   */
+  static connect() {
+    // Only attempt connection if valid configuration exists
+    if (!Constants.constants.BROKER_URL || !Constants.constants.BROKER_PORT) {
+      console.log('MQTT connection skipped - no valid broker configuration');
+      return false;
+    }
 
-        // create a client ID based on current datetime
-        let currentTime = +new Date();
-        let clientID = currentTime + uuid.v1();
-        clientID = clientID.slice(0, 23);
+    if (clientState.isConnecting) {
+      console.log('MQTT connection already in progress');
+      return;
+    }
+    clientState.isConnecting = true;
 
-        this.mqtt = new Paho.MQTT.Client(host, port, clientID);
-        this.mqtt.onConnectionLost = (res) => {
-            MQTTClientService.onMQTTLost(res);
-        };
-        this.mqtt.onFailure = (res) => {
-            MQTTClientService.onMQTTFailure(res);
+    // Sync constants from Redux store
+    const reduxConstants = store.getState().constants.constantsObject;
+    if (reduxConstants) {
+      const current = Constants.constants;
+      let updated = false;
+      Object.keys(reduxConstants).forEach(key => {
+        if (reduxConstants[key] !== current[key]) {
+          updated = true;
         }
-        this.mqtt.onMessageArrived = (message) => {
-            MQTTClientService.onMQTTMessageArrived(message);
-        };
-
-        const connectOptions = options ? options : defaultConnectOptions;
-
-        this.mqtt.connect({
-            onSuccess: MQTTClientService.onMQTTSuccess,
-            onFailure: MQTTClientService.onMQTTFailure,
-            ...connectOptions
-        });
+      });
+      if (updated) Constants.updateConstants(reduxConstants);
     }
 
-    /**
-     * Successfully connected to a broker
-     */
-    static onMQTTSuccess = () => {
-        MQTTClientService.onMQTTConnect()
+    const host = Constants.constants.BROKER_URL;
+    const port = parseInt(Constants.constants.BROKER_PORT, 10);
+    console.log('Connecting to MQTT broker at', host, port);
+    if (!host || isNaN(port)) {
+      console.error('Invalid MQTT broker URL or port');
+      clientState.isConnecting = false;
+      return;
     }
 
-    /**
-     * Failed while connecting to a broker or disconnected with a failure
-     */
-    static onMQTTFailure = (res) => {
-        MQTTClientService.onMQTTLost(res);
-    }
-
-    /**
-     * Subscribe to a given channel
-     * @param channel
-     */
-    static subscribeChannel(channel) {
-        console.log('Subscribe to channel: ', channel)
-        if (!this.mqtt || !this.mqtt.isConnected()) {
-            return;
+    // Reuse existing client if already connected
+    if (this.mqtt && this.mqtt.isConnected) {
+      try {
+        if (this.mqtt.isConnected()) {
+          console.log('Reusing existing MQTT connection');
+          this.resubscribeToAllTopics();
+          clientState.isConnecting = false;
+          clientState.connectionAttempts = 0;
+          return;
         }
-        this.mqtt.subscribe(channel, this.QOS);
+      } catch {} // fall through to reconnect
     }
 
-    /**
-     * Unsubscribe from a given channel
-     * @param channel
-     */
-    static unsubscribeChannel(channel) {
-        console.log('Unsubscribe to channel: ', channel);
-        if (!this.mqtt || !this.mqtt.isConnected()) {
-            return;
+    // Clean up old client
+    if (this.mqtt) {
+      try {
+        if (typeof this.mqtt.isConnected === 'function' && this.mqtt.isConnected()) {
+          console.log('Disconnecting previous MQTT client');
+          this.mqtt.disconnect();
         }
-        this.mqtt.unsubscribe(channel);
+      } catch (e) {
+        console.warn('Error disconnecting previous client:', e.message);
+      }
+      this.mqtt = null;
     }
 
-    /**
-     * Publish given payload into given channel
-     * @param channel
-     * @param payload
-     * @returns {boolean}
-     */
-    static send(channel = null, payload) {
-        console.log("Publish data to channel: ", channel, " <-- ", payload);
-        if (!this.mqtt || !this.mqtt.isConnected() || !channel || !payload) {
-            return;
-        }
+    // Generate unique client ID
+    const clientID = 'mqtt_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
 
-        this.mqtt.publish(channel, payload, this.QOS, this.RETAIN);
+    try {
+      // Use Paho.Client from paho-mqtt
+      this.mqtt = new Paho.Client(host, port, clientID);
+      this.mqtt.onConnectionLost = MQTTClientService.onConnectionLost;
+      this.mqtt.onMessageArrived = MQTTClientService.onMessageArrived;
+
+      this.mqtt.connect({
+        ...defaultConnectOptions,
+        userName: Constants.constants.BROKER_USERNAME,
+        password: Constants.constants.BROKER_PASSWORD,
+        onSuccess: MQTTClientService.onConnect,
+        onFailure: MQTTClientService.onConnectionLost,
+      });
+      console.log('MQTT connect initiated with ID', clientID);
+    } catch (err) {
+      console.error('Could not create MQTT client:', err);
+      clientState.isConnecting = false;
+    }
+  }
+
+  /**
+   * Subscribe to a single MQTT topic
+   */
+  static subscribeChannel(topic) {
+    if (!this.mqtt || !this.mqtt.isConnected()) return;
+    console.log('Subscribing to topic:', topic);
+    this.mqtt.subscribe(topic, { qos: this.QOS });
+  }
+
+  /**
+   * Unsubscribe from a single MQTT topic
+   */
+  static unsubscribeChannel(topic) {
+    if (!this.mqtt || !this.mqtt.isConnected()) return;
+    console.log('Unsubscribing from topic:', topic);
+    this.mqtt.unsubscribe(topic);
+  }
+
+  /**
+   * Publish a message to a topic
+   */
+  static send(topic, payload) {
+    if (!topic) {
+      console.error('Cannot send: topic undefined');
+      return false;
+    }
+    if (payload == null) {
+      console.error('Cannot send: payload undefined');
+      return false;
+    }
+    if (!this.mqtt || !this.mqtt.isConnected()) {
+      console.error('Cannot send: MQTT client not connected');
+      return false;
     }
 
-    /**
-     * Close the MQTT broker connection
-     */
-    static close() {
-        if (this.mqtt != null) {
-            if (this.mqtt.isConnected()) {
-                clearTimeout(this.connectionTimer);
-                this.mqtt.disconnect();
-            }
-        }
-        this.mqtt = null;
-        console.log("MQTT Broker connection is closed!")
+    try {
+      // Use Paho.Message
+      const message = new Paho.Message(typeof payload === 'string' ? payload : JSON.stringify(payload));
+      message.destinationName = topic;
+      message.qos = this.QOS;
+      message.retained = this.RETAIN;
+      this.mqtt.send(message);
+      console.log('Published to', topic, '<--', message.payloadString);
+      return true;
+    } catch (e) {
+      console.error('Error publishing message:', e);
+      return false;
+    }
+  }
+
+  /**
+   * Cleanly disconnect from the broker
+   */
+  static close() {
+    if (clientState.reconnectTimer) {
+      clearTimeout(clientState.reconnectTimer);
+      clientState.reconnectTimer = null;
+    }
+    if (clientState.isDisconnecting) return;
+    clientState.isDisconnecting = true;
+    if (this.mqtt && typeof this.mqtt.isConnected === 'function' && this.mqtt.isConnected()) {
+      this.mqtt.disconnect();
+      console.log('MQTT client disconnected');
+    }
+    this.mqtt = null;
+    clientState.isDisconnecting = false;
+    clientState.connectionAttempts = 0;
+    console.log('MQTT connection closed');
+  }
+
+  /**
+   * Subscribe to all application topics and broadcast discovery
+   */
+  static resubscribeToAllTopics() {
+    if (!this.mqtt || !this.mqtt.isConnected()) return;
+    console.log('Resubscribing to all MQTT topics');
+    const topicKeys = [
+      'DISCOVERY_TOPIC', 'DEADVERTISE_TOPIC', 'RESPONSE_TOPIC', 'OBSERVATION_TOPIC',
+      'DISCOVERY_ALL_RESPONSE_TOPIC', 'OBSERVATION_REQUEST_TOPIC',
+      'DELETE_REQUEST_TOPIC', 'DELETE_RESPONSE_TOPIC',
+    ];
+    topicKeys.forEach(key => {
+      const t = Constants.constants[key];
+      if (t) this.subscribeChannel(t);
+    });
+    // Send global discovery if configured
+    if (Constants.constants.DISCOVERY_ALL_TOPIC) {
+      this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+    }
+  }
+
+  /**
+   * MQTT connection established
+   */
+  static onConnect() {
+    clientState.isConnecting = false;
+    clientState.connectionAttempts = 0;
+    console.log('MQTT connection established');
+    MQTTClientService.resubscribeToAllTopics();
+    store.dispatch({ type: 'BROKER_CONNECTED' });
+  }
+
+  /**
+   * MQTT connection lost or failed to connect
+   */
+  static onConnectionLost(response) {
+    console.warn('MQTT connection lost:', response);
+    if (clientState.reconnectTimer) clearTimeout(clientState.reconnectTimer);
+    clientState.connectionAttempts += 1;
+
+    if (clientState.connectionAttempts > clientState.maxConnectionAttempts) {
+      console.error('Max reconnection attempts reached');
+      clientState.isConnecting = false;
+      clientState.connectionAttempts = 0;
+      return;
     }
 
-    /**
-     * Triggered when a message is published
-     */
-    static onMQTTMessageArrived(message) {
-        let topic = message.destinationName;
-        let payload = JSON.parse(message.payloadString);
+    const backoff = Math.min(10000 * Math.pow(1.5, clientState.connectionAttempts - 1), 60000);
+    console.log(`Reconnecting in ${backoff/1000}s (attempt ${clientState.connectionAttempts})`);
+    clientState.reconnectTimer = setTimeout(() => {
+      if (!clientState.isConnecting) MQTTClientService.connect();
+    }, backoff);
+    clientState.isConnecting = false;
+  }
 
-        // handle the message according to it's topic
-        switch (topic) {
-            case Constants.constants.DISCOVERY_TOPIC:
-                console.log("Sensor discovered: ", payload);
-                DeviceService.storeDevice(payload);
-                break;
-            case Constants.constants.DEADVERTISE_TOPIC:
-                // find the deadvertised device in react redux
-                for (let i = 0; i < store.getState().device.deviceList.length; i++) {
-                    let device = store.getState().device.deviceList[i];
-                    if (device.parentObjectId === payload.objectId ||
-                        device.objectId === payload.objectId) {
-                        console.log("Device de-advertised: ", device.name, " - ", device.objectId);
-                        // remove device and all it's observation from react-redux
-                        store.dispatch({type: "REMOVE_DEVICE", device: device});
-                        store.dispatch({type: "REMOVE_DEVICE_OBSERVATIONS", deviceId: device.objectId});
+  /**
+   * Handle incoming MQTT messages
+   */
+  static onMessageArrived(message) {
+    let payload;
+    try {
+      payload = JSON.parse(message.payloadString);
+    } catch (e) {
+      console.error('Failed to parse MQTT message payload:', e);
+      return;
+    }
+    const topic = message.destinationName;
 
-                        store.getState().response.responseList.forEach(response => {
-                            Object.keys(response.grouping).forEach(requestId => {
-                                Object.keys(response.grouping[requestId]).forEach(aggregationId => {
-                                    response.grouping[requestId][aggregationId].forEach(sensorId => {
-                                        if (device.objectId === sensorId) {
-                                            store.dispatch({
-                                                type: 'REMOVE_SENSOR_FROM_RESPONSE',
-                                                response: response,
-                                                sensorId: sensorId
-                                            });
+    switch (topic) {
+      case Constants.constants.DISCOVERY_TOPIC:
+      case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+        DeviceService.storeDevice(payload);
+        break;
 
-                                            if (response.grouping[requestId][aggregationId].length === 0) {
-                                                delete response.grouping[requestId][aggregationId];
-                                                if (Object.keys(response.grouping[requestId]).length === 0) {
-                                                    delete response.grouping[requestId];
-                                                    if (Object.keys(response.grouping).length === 0) {
-                                                        store.dispatch({type: "REMOVE_RESPONSE", response: response});
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    });
-                                });
-                            });
-                        });
-                    }
-                }
-                break;
-            case Constants.constants.RESPONSE_TOPIC:
-                // save response into react redux
-                AspectService.storeResponse(payload, store.getState().request.requestList);
-                break;
-            case Constants.constants.OBSERVATION_TOPIC:
-                // save observation into react redux
-                let requestList = store.getState().request.requestList;
-                let requestExists = false;
-
-                for (let request of requestList) {
-                    if (request.uuid === payload.requestId) {
-                        requestExists = true;
-                        break;
-                    }
-                }
-
-                if (!requestExists) {
-                    return;
-                }
-
-                payload.results = Math.round(payload.results * 100) / 100;
-                store.dispatch({type: "ADD_OBSERVATION", observation: payload})
-
-                requestList.forEach(request => {
-                    // check if the observation value exceeds the previously set threshold
-                    if (request.uuid === payload.requestId) {
-                        if (payload.results > request.threshold) {
-                            console.log("Threshold exceeded! Value: ",
-                                payload.results, ", Threshold: ", request.threshold);
-                            // create push notification if it exceeds
-                            PushNotification.localNotification({
-                                channelId: "threshold", // (required) channelId, if the channel doesn't exist, it will be created with options passed above (importance, vibration, sound). Once the channel is created, the channel will not be update. Make sure your channelId is different if you change these options. If you have created a custom channel, it will apply options of the channel.
-                                vibration: 300, // vibration length in milliseconds, ignored if vibrate=false, default: 1000
-                                actions: ["Ok", "Open app"], // (Android only) See the doc for notification actions to know more
-                                invokeApp: false,
-                                title: "Threshold exceeded!", // (optional)
-                                message: "Value: " + payload.results + ", Threshold: " + request.threshold, // (required)
-                            });
-                        }
-                    }
+      case Constants.constants.DEADVERTISE_TOPIC:
+        // Remove device and related observations/responses
+        store.getState().device.deviceList.forEach(device => {
+          if (device.objectId === payload.objectId || device.parentObjectId === payload.objectId) {
+            console.log('Removing deadvertised device:', device.objectId);
+            store.dispatch({ type: 'REMOVE_DEVICE', device });
+            store.dispatch({ type: 'REMOVE_DEVICE_OBSERVATIONS', deviceId: device.objectId });
+            // Clean up responses
+            store.getState().response.responseList.forEach(resp => {
+              Object.keys(resp.grouping).forEach(reqId => {
+                Object.keys(resp.grouping[reqId]).forEach(aggId => {
+                  resp.grouping[reqId][aggId] = resp.grouping[reqId][aggId]
+                    .filter(id => id !== device.objectId);
+                  if (resp.grouping[reqId][aggId].length === 0) delete resp.grouping[reqId][aggId];
                 });
-                break;
-            case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
-                DeviceService.storeDevice(payload);
-                break;
-            case Constants.constants.OBSERVATION_REQUEST_TOPIC:
-                if (!payload.hasOwnProperty("isExternal")) {
-                    payload.isExternal = true;
-                    store.dispatch({type: "ADD_REQUEST", request: payload});
-                }
+                if (Object.keys(resp.grouping[reqId]).length === 0) delete resp.grouping[reqId];
+              });
+              if (Object.keys(resp.grouping).length === 0) {
+                store.dispatch({ type: 'REMOVE_RESPONSE', response: resp });
+              }
+            });
+          }
+        });
+        break;
+
+      case Constants.constants.RESPONSE_TOPIC:
+        AspectService.storeResponse(payload, store.getState().request.requestList);
+        break;
+
+      case Constants.constants.OBSERVATION_TOPIC:
+        const requests = store.getState().request.requestList;
+        if (!requests.some(r => r.uuid === payload.requestId)) return;
+        payload.results = Math.round(payload.results * 100) / 100;
+        store.dispatch({ type: 'ADD_OBSERVATION', observation: payload });
+        // Notify if threshold exceeded
+        requests.forEach(r => {
+          if (r.uuid === payload.requestId && payload.results > r.threshold) {
+            console.log('Threshold exceeded for', r.uuid, payload.results);
+            PushNotification.localNotification({
+              channelId: 'threshold',
+              vibration: 300,
+              actions: ['Ok', 'Open app'],
+              invokeApp: false,
+              title: 'Threshold exceeded!',
+              message: `Value: ${payload.results}, Threshold: ${r.threshold}`,
+            });
+          }
+        });
+        break;
+
+      case Constants.constants.OBSERVATION_REQUEST_TOPIC:
+        if (!payload.isExternal) {
+          payload.isExternal = true;
+          store.dispatch({ type: 'ADD_REQUEST', request: payload });
         }
-    }
+        break;
 
-    /**
-     * Runs when a broker connection is lost with a failure
-     */
-    static onMQTTLost(res) {
-        if (this.mqtt !== null && this.mqtt.isConnected()) {
-            return;
-        }
+      case Constants.constants.DELETE_REQUEST_TOPIC:
+      case Constants.constants.DELETE_RESPONSE_TOPIC:
+        // Handle delete topics as needed
+        console.log('Delete topic message:', topic, payload);
+        break;
 
-        console.log('Connection to a broker is lost: ', JSON.stringify(res));
-        console.log('Trying to reconnect in 10 seconds ...');
-        this.connectionTimer = setTimeout(() => {
-            MQTTClientService.connect();
-        }, 10000)
+      default:
+        console.log('Unhandled MQTT topic:', topic, payload);
     }
-
-    /**
-     * Runs when the app successfully connected to a broker
-     * @param test
-     */
-    static onMQTTConnect(test) {
-        console.log('Connected to broker.');
-        this.subscribeChannel(Constants.constants.DISCOVERY_TOPIC);
-        this.subscribeChannel(Constants.constants.DEADVERTISE_TOPIC);
-        this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
-        this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
-        this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
-        this.subscribeChannel(Constants.constants.OBSERVATION_REQUEST_TOPIC);
-        this.send(Constants.constants.DISCOVERY_ALL_TOPIC, "{}");
-    }
+  }
 }
-

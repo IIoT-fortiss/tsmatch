@@ -1,0 +1,25 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/MuseoSans_300.otf",
+      "sha1": "73dfc5cce27c8d716e5c148db0d4d6c9b1f464b5"
+    },
+    {
+      "path": "assets/fonts/MuseoSans_300_Italic.otf",
+      "sha1": "fd3c0ee98254069807c80f630ad27fe733321636"
+    },
+    {
+      "path": "assets/fonts/MuseoSans_500.otf",
+      "sha1": "bd0ccc06565f4cc438421bd6f101456815925034"
+    },
+    {
+      "path": "assets/fonts/MuseoSans_700.otf",
+      "sha1": "68a9fdbae63e4802020ac1c5b82515c77bc5399d"
+    },
+    {
+      "path": "assets/fonts/MuseoSans_900.otf",
+      "sha1": "c000422eb523e43710b49951ebd235debd1790a9"
+    }
+  ]
+}
