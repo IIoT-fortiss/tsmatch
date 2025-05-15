@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Utility for detecting and logging sensor data spikes. 
  * Supports detection thresholds by sensor type, persistent spike tracking via AsyncStorage,

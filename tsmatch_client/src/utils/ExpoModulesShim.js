@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Provides a lightweight shim for Expo's EventEmitter to ensure compatibility
  * in projects that do not use the full Expo SDK. Prevents runtime errors when

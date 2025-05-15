@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: Custom React hook to manage persistent state using AsyncStorage with loading and error handling.
  */
 

@@ -4,7 +4,7 @@
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
- * @version 2.0
+ * @version 4.0
  * Description: Main/Home screen of the TSMatch app – redesigned for dynamic environment selection,
  * custom broker configuration, and improved user guidance.
  */

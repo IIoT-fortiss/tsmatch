@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: This service handles simulated data generation for active service requests,
  * including foreground/background collection, sensor registration, and observation persistence.
  */

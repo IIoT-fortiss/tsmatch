@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
+ * @version 4.0
  * This file contains some common utilities of measurement aspects
  */
 

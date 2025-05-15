@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  * 
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: Background monitoring service using react-native-background-actions and Notifee.
  *              Manages background task execution, sensor observation fetching, and persistent notifications.
  */

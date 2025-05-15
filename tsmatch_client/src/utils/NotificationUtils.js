@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Notification utility using Notifee for Android. Supports channel setup, 
  * persistent updates, silent refreshes, and user interaction tracking.

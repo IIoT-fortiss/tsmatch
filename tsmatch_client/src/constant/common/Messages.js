@@ -4,7 +4,7 @@
  * 
  * @author Erkan Karabulut – karabulut@fortiss.org
  * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.3
+ * @version 4.0
  * Description: Contains all UI text strings for supported languages.
  */
 

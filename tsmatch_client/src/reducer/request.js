@@ -1,7 +1,8 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
+ * @editor Ricardo da Costa Lima - "dacostalima@fortiss.org"
+ * @version 4.0
  * Service request related operations on react-redux storage
  */
 
@@ -18,21 +19,31 @@ const initialState = {
 const request = (state = initialState, action) => {
     switch (action.type) {
         case 'ADD_REQUEST':
-            state.requestList.push(action.request);
-            break;
+            // Create a new array with the new request added
+            return {
+                ...state,
+                requestList: [...state.requestList, action.request]
+            };
+            
         case 'REMOVE_REQUEST':
-            state.requestList.forEach(function (request) {
-                if (JSON.stringify(request) === JSON.stringify(action.request)) {
-                    state.requestList.splice(state.requestList.indexOf(request), 1);
-                }
-            });
-
-            break;
+            // Create a new array without the removed request
+            return {
+                ...state,
+                requestList: state.requestList.filter(request => 
+                    JSON.stringify(request) !== JSON.stringify(action.request)
+                )
+            };
+            
         case 'REMOVE_ALL_REQUESTS':
-            state.requestList = [];
+            // Return a new state with an empty array
+            return {
+                ...state,
+                requestList: []
+            };
+            
+        default:
+            return state;
     }
-
-    return {requestList: state.requestList};
 }
 
 export default request;

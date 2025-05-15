@@ -4,7 +4,7 @@
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Jorge de Lima Tostes – tostes@fortiss.org
- * @version 2.0
+ * @version 4.0
  * Description: Parses service request definitions from WSDL and OWL XML files.
  *              Supports multiple WSDL versions, structured OWL parsing, and input validation
  *              based on ontology configuration.
@@ -13,7 +13,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import * as config from '../config/ServiceRequestParserConfig';
 import uuid from 'react-native-uuid';
-import * as RNFS from "react-native-fs";
 
 let requestObject = {
     "featureOfInterest": "",
@@ -382,5 +381,133 @@ export default class ServiceRequestParser {
         } else {
             return inputs;
         }
+    }
+
+    /**
+     * Main method to parse service description files (OWL or WSDL)
+     * @param {string} fileContent - The content of the file to parse
+     * @param {string} fileName - The name of the file being parsed
+     * @returns {object} - An object containing success status and parsed data or error message
+     */
+    static parseServiceDescription(fileContent, fileName) {
+        try {
+            console.log('Parsing service description from file:', fileName);
+            
+            // Create parser with options to preserve case and attribute details
+            const parser = new XMLParser({
+                ignoreAttributes: false,
+                attributeNamePrefix: "_",
+                preserveOrder: true
+            });
+            
+            // Parse XML content
+            let parsedObject;
+            try {
+                parsedObject = parser.parse(fileContent);
+                console.log('XML parsing successful');
+            } catch (parseError) {
+                console.error('XML parsing error:', parseError);
+                return { 
+                    success: false, 
+                    message: `Failed to parse XML: ${parseError.message}` 
+                };
+            }
+            
+            // Extract basic information from the file content for debugging
+            console.log('Extracting features from parsed file...');
+            
+            // Simple content analysis to identify the file type and content
+            let serviceInfo = {
+                type: fileName.toLowerCase().endsWith('.owl') ? 'owl' : 'wsdl',
+                featureOfInterest: this.extractFeatureOfInterest(fileContent, parsedObject),
+                measurementType: this.extractMeasurementType(fileContent),
+                unitOfMeasurement: this.extractUnitOfMeasurement(fileContent)
+            };
+            
+            console.log('Extracted service info:', JSON.stringify(serviceInfo, null, 2));
+            
+            return {
+                success: true,
+                data: serviceInfo
+            };
+        } catch (error) {
+            console.error('Service description parsing error:', error);
+            return {
+                success: false,
+                message: error.message || 'Failed to parse service description'
+            };
+        }
+    }
+    
+    /**
+     * Extract the feature of interest from file content
+     * @param {string} content - Raw file content
+     * @param {object} parsedObj - Parsed XML object
+     * @returns {string} - Identified feature of interest
+     */
+    static extractFeatureOfInterest(content, parsedObj) {
+        const contentLower = content.toLowerCase();
+        
+        // Attempt to find feature of interest using pattern matching
+        if (contentLower.includes('temperature') || contentLower.includes('celsius') || 
+            contentLower.includes('°c') || contentLower.includes('thermometer')) {
+            return 'Temperature';
+        } else if (contentLower.includes('humidity') || contentLower.includes('moisture')) {
+            return 'Humidity';
+        } else if (contentLower.includes('pressure') || contentLower.includes('barometer')) {
+            return 'Pressure';
+        } else if (contentLower.includes('light') || contentLower.includes('illuminance') || 
+                  contentLower.includes('lux')) {
+            return 'Light';
+        } else if (contentLower.includes('motion') || contentLower.includes('movement')) {
+            return 'Motion';
+        } else if (contentLower.includes('occupancy') || contentLower.includes('presence')) {
+            return 'Occupancy';
+        } else if (contentLower.includes('co2') || contentLower.includes('carbon dioxide')) {
+            return 'CO2';
+        }
+        
+        // Default if no match found
+        return 'Unknown';
+    }
+    
+    /**
+     * Extract measurement type from file content
+     * @param {string} content - Raw file content
+     * @returns {string} - Identified measurement type
+     */
+    static extractMeasurementType(content) {
+        // For simplicity, use same logic as feature of interest
+        return this.extractFeatureOfInterest(content);
+    }
+    
+    /**
+     * Extract unit of measurement from file content
+     * @param {string} content - Raw file content
+     * @returns {string} - Identified unit of measurement
+     */
+    static extractUnitOfMeasurement(content) {
+        const contentLower = content.toLowerCase();
+        
+        if (contentLower.includes('celsius') || contentLower.includes('°c')) {
+            return 'Celsius';
+        } else if (contentLower.includes('fahrenheit') || contentLower.includes('°f')) {
+            return 'Fahrenheit';
+        } else if (contentLower.includes('percent') || contentLower.includes('%')) {
+            return '%';
+        } else if (contentLower.includes('pascal') || contentLower.includes('hpa') || 
+                  contentLower.includes('pa')) {
+            return 'hPa';
+        } else if (contentLower.includes('lux') || contentLower.includes('illuminance')) {
+            return 'lux';
+        } else if (contentLower.includes('ppm')) {
+            return 'ppm';
+        }
+        
+        return 'unit';
+    }
+    
+    static async wsdl2Parsing(version, parsedObject) {
+        // Implementation for WSDL2 parsing
     }
 }

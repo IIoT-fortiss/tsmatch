@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Provides a singleton utility for managing Android foreground services in React Native.
  * Ensures safe startup, shutdown, and notification updates with fallback shims when native

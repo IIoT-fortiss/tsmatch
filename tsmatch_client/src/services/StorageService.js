@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * 
  * Description: Persistent key-value storage with support for large data chunking.
  *              Automatically falls back to segmented storage when size exceeds SQLite limits.

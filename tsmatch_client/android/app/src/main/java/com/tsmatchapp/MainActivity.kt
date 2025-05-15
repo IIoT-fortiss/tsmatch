@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * MainActivity for the React Native Android application.
  * This class serves as the Android entry point for TSMatchApp.

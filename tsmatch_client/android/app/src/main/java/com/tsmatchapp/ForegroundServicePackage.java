@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2025 fortiss GmbH
  * @author Ricardo da Costa Lima – "dacostalima@fortiss.org"
- * @version 1.0
+ * @version 4.0
  * 
  * Description:
  * ReactPackage implementation that registers the ForegroundServiceModule 

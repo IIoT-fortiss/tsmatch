@@ -4,7 +4,7 @@
  *
  * @author  Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor  Erkan Karabulut – karabulut@fortiss.org
- * @version 2.0
+ * @version 4.0
  *
  * Description: Discover screen for listing and filtering sensors, showing details, and navigating to service creation.
  */

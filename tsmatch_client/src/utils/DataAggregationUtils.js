@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Utility functions for aggregating and smoothing sensor data.
  * Includes location-based aggregation and exponential smoothing for stability in real-time monitoring.

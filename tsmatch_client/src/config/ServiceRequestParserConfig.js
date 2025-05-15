@@ -4,7 +4,7 @@
  * 
  * @author Jorge de Lime Tostes – tostes@fortiss.org
  * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.3
+ * @version 4.0
  * Description: Defines the sensor ontology used in the app as a structured JSON object.
  */
 

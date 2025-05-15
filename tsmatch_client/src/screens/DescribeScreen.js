@@ -4,7 +4,7 @@
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
- * @version 2.0
+ * @version 4.0
  * Description: Result screen for sensor monitoring service requests, displaying matched and unmatched results.
  */
 
@@ -71,6 +71,7 @@ function Describe({ route, navigation }) {
   const requestList = useSelector(state => state.request.requestList);
   const responseList = useSelector(state => state.response.responseList);
   const observationList = useSelector(state => state.observation.observationList);
+  const pendingDeleteRequests = useSelector(state => state.request.pendingDeleteRequests || []);
 
   const deleteAspect = (requestId) => {
     observationList.forEach(obs => {
@@ -630,6 +631,9 @@ function Describe({ route, navigation }) {
     try {
       const fileContent = await RNFS.readFile(measurementState.pickedFileURI, 'utf8');
 
+      // Log the first part of the file for debugging
+      console.log('File content preview:', fileContent.substring(0, 300));
+
       const parseResult = ServiceRequestParser.parseServiceDescription(
         fileContent,
         measurementState.pickedFileName
@@ -639,14 +643,40 @@ function Describe({ route, navigation }) {
         throw new Error('Failed to parse service file: ' + (parseResult?.message || 'Unknown error'));
       }
 
+      let measurementType = request.featureOfInterest;
+      
+      if (fileContent.toLowerCase().includes('temperature') || 
+          fileContent.toLowerCase().includes('celsius') || 
+          fileContent.toLowerCase().includes('°c')) {
+        measurementType = 'Temperature';
+      } else if (fileContent.toLowerCase().includes('humidity')) {
+        measurementType = 'Humidity';
+      } else if (fileContent.toLowerCase().includes('pressure')) {
+        measurementType = 'Pressure';
+      } else if (fileContent.toLowerCase().includes('occupancy')) {
+        measurementType = 'Occupancy';
+      }
+      
+      if (measurementType && measurementType !== request.featureOfInterest) {
+        request.featureOfInterest = measurementType;
+        request.unitOfMeasurement = MeasurementUnitService.getUnitOfMeasurementByAspect(measurementType.toLowerCase());
+        
+        setMeasurementState(prev => ({
+          ...prev,
+          selectedMeasurementType: measurementType
+        }));
+      }
+
       const serviceRequest = {
         ...request,
         serviceDescription: parseResult.data,
         fileName: measurementState.pickedFileName,
+        isFileBasedRequest: true
       };
 
-      return true;
+      return serviceRequest;
     } catch (error) {
+      console.error('File processing error:', error);
       throw new Error('Error processing file: ' + (error.message || 'Unknown error'));
     }
   };
@@ -713,10 +743,10 @@ function Describe({ route, navigation }) {
 
   const submit = async () => {
     setHasSubmitted(false);
-
     toastQueueRef.current = [];
 
-    if (!measurementState.selectedMeasurementType) {
+    // Skip measurement type validation if importing from file
+    if (!measurementState.serviceRequestViaFile && !measurementState.selectedMeasurementType) {
       showSubmissionResult(false, 'Please select a measurement type');
       return;
     }
@@ -745,17 +775,25 @@ function Describe({ route, navigation }) {
       const request = {
         uuid: requestId,
         timestamp: Date.now(),
-        featureOfInterest: measurementState.selectedMeasurementType,
+        featureOfInterest: measurementState.selectedMeasurementType || 'Unknown',
         location: measurementState.areaOfInterest,
         threshold: measurementState.threshold,
-        unitOfMeasurement: MeasurementUnitService.getUnitOfMeasurementByAspect(measurementState.selectedMeasurementType),
+        unitOfMeasurement: measurementState.selectedMeasurementType ? 
+          MeasurementUnitService.getUnitOfMeasurementByAspect(measurementState.selectedMeasurementType) : 
+          'unit',
         deleted: false,
         status: 'pending',
       };
 
       let success = false;
+      let processedRequest = request;
+      
       if (measurementState.serviceRequestViaFile) {
-        success = await handleFileBasedRequest(request);
+        // For file-based requests, handleFileBasedRequest will return an enhanced request
+        processedRequest = await handleFileBasedRequest(request);
+        if (processedRequest) {
+          success = true;
+        }
       } else {
         try {
           success = await handleMqttRequest(request);
@@ -785,8 +823,12 @@ function Describe({ route, navigation }) {
       if (success) {
         store.dispatch({
           type: 'ADD_REQUEST',
-          request: request,
+          request: processedRequest, // Use the enhanced request with file data if applicable
         });
+
+        setTimeout(() => {
+          updateMonitoredAspectList();
+        }, 100);
 
         showSubmissionResult(true, 'Service request submitted successfully');
 
@@ -1115,6 +1157,17 @@ function Describe({ route, navigation }) {
                   {messages.deviceCount}: <Text style={styles.deviceCountNumber}>{deviceList.length}</Text>
                 </Text>
               </View>
+              {pendingDeleteRequests.length > 0 && (
+                <>
+                  <View style={styles.statusDivider} />
+                  <View style={styles.statusCardItem}>
+                    <Icon name="sync-off" size={16} color={COLORS.blue} style={styles.deviceCountIcon} />
+                    <Text style={styles.pendingDeleteText}>
+                      Pending deletes: <Text style={styles.pendingDeleteNumber}>{pendingDeleteRequests.length}</Text>
+                    </Text>
+                  </View>
+                </>
+              )}
             </View>
           </View>
 
@@ -1669,6 +1722,13 @@ const styles = EStyleSheet.create({
     color: COLORS.blue,
   },
   deviceCountNumber: {
+    fontWeight: 'bold',
+  },
+  pendingDeleteText: {
+    fontSize: 13,
+    color: COLORS.blue,
+  },
+  pendingDeleteNumber: {
     fontWeight: 'bold',
   },
   fabHelpButton: {

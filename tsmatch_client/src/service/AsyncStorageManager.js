@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: AsyncStorage manager for persisting sensor statistics and observations,
  * including min/max value tracking and complete data caching across app restarts.
  */

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Implements the Largest Triangle Three Buckets (LTTB) algorithm for downsampling
  * large time-series datasets while preserving visual characteristics.

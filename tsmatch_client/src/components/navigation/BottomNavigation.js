@@ -4,7 +4,7 @@
  * 
  * @author Erkan Karabulut – karabulut@fortiss.org
  * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.3
+ * @version 4.0
  * Description: Bottom navigation component UI and functionality with dynamic items and updated styling.
  */
 

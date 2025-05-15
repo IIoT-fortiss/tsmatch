@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  * 
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: SVG-based time series graph component using D3 and react-native-svg.
  */
 

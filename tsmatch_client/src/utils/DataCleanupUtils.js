@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Utility functions for cleaning up graph-related data from local storage.
  * Includes full purge of observation/graph data and orphaned chunk detection.

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: Service managing background sensor monitoring and persistent notifications,
  * including observation history tracking, state control, and system-wide notifications.
  */

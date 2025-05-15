@@ -4,7 +4,7 @@
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
- * @version 2.0
+ * @version 4.0
  * Description: Displays real-time and historical sensor data using graphs,
  * spikes detection, sorting, and interactive controls for monitoring requests.
  */

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  * Description: Manages persistent observation storage, timestamp validation, 
  *              min/max statistics, and in-memory caching for efficient retrieval.
  */

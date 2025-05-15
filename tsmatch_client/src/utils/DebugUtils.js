@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 1.0
+ * @version 4.0
  *
  * Utility functions for inspecting and resetting MQTT-related application settings
  * stored in AsyncStorage. Designed for debugging and troubleshooting purposes.

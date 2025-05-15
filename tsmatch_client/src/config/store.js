@@ -4,7 +4,7 @@
  *
  * @author Erkan Karabulut – karabulut@fortiss.org
  * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
- * @version 2.0
+ * @version 4.0
  * Description: Initializes and exports the Redux store using Redux Toolkit.
  */
 
