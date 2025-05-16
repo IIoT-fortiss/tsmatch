@@ -33,10 +33,10 @@ class Discover extends React.Component {
             thingName: null,
             location: null,
             unit: null,
-            source: null, // novo: armazena a fonte (ex: "tsmatchthing1" ou "tsmatchthing2")
+            source: null,
             brokerState: false,
             refreshing: false,
-            howToModalVisible: false, // state for how-to modal
+            howToModalVisible: false,
         };
     }
 
@@ -296,13 +296,13 @@ class Discover extends React.Component {
                         <Icon name="magnify" size={20} color={COLORS.blue} style={styles.searchIcon} />
                         <TextInput
                             value={this.state.searchValue}
-                            placeholder="Search"  // force placeholder text to "Search"
+                            placeholder="Search"
                             placeholderTextColor={COLORS.blue + '80'}
                             onChange={this.updateSearchText}
                             style={styles.searchBar}
                             autoCorrect={false}
                             autoCapitalize="none"
-                            clearTextOnFocus={true}  // clear text when the input gains focus
+                            clearTextOnFocus={true} 
                         />
                         {this.state.searchValue ? (
                             <TouchableOpacity
@@ -367,62 +367,75 @@ class Discover extends React.Component {
                                 onPress={() => this.setState({ howToModalVisible: false })}
                                 style={styles.modalCloseButton}
                             >
-                                <Icon name="close" size={24} color="#fff" />
+                                <Icon name="close" size={20} color="#fff" />
                             </TouchableOpacity>
                         </View>
                         <ScrollView
                             style={styles.howToModalContent}
                             contentContainerStyle={styles.howToModalContentContainer}
-                            showsVerticalScrollIndicator={true}
+                            showsVerticalScrollIndicator={false}
                         >
                             <Text style={styles.howToDescription}>
-                                The Discover screen allows you to view all available sensors in your environment.
+                                The Discover screen allows you to browse and interact with available sensors in your environment.
                             </Text>
+                            
                             <View style={styles.howToSectionCard}>
                                 <View style={styles.howToSectionHeader}>
-                                    <Icon name="magnify" size={24} color={COLORS.blue} />
-                                    <Text style={styles.howToSectionTitle}>Search Bar</Text>
+                                    <Icon name="magnify" size={22} color={COLORS.blue} />
+                                    <Text style={styles.howToSectionTitle}>Search Sensors</Text>
                                 </View>
                                 <Text style={styles.howToSectionText}>
-                                    Use the search bar to filter sensors by name or description. Type any keyword to find specific sensors.
+                                    Use the search bar at the top to filter sensors by name or description. Clear the search by tapping the X icon when it appears.
                                 </Text>
                             </View>
+                            
                             <View style={styles.howToSectionCard}>
                                 <View style={styles.howToSectionHeader}>
-                                    <Icon name="devices" size={24} color={COLORS.blue} />
-                                    <Text style={styles.howToSectionTitle}>Sensor List</Text>
+                                    <Icon name="information-outline" size={22} color={COLORS.blue} />
+                                    <Text style={styles.howToSectionTitle}>View Details</Text>
                                 </View>
                                 <Text style={styles.howToSectionText}>
-                                    Tap on any sensor to view detailed information. The list shows all detected sensors in your environment.
+                                    Tap on any sensor card or the "Details" button to see more information about the sensor, including its thing name, source, location, and unit.
                                 </Text>
                             </View>
+                            
                             <View style={styles.howToSectionCard}>
                                 <View style={styles.howToSectionHeader}>
-                                    <Icon name="refresh" size={24} color={COLORS.blue} />
-                                    <Text style={styles.howToSectionTitle}>Pull to Refresh</Text>
+                                    <Icon name="check-circle-outline" size={22} color={COLORS.blue} />
+                                    <Text style={styles.howToSectionTitle}>Select a Sensor</Text>
                                 </View>
                                 <Text style={styles.howToSectionText}>
-                                    Pull down on the list to refresh and retrieve the latest sensor data.
+                                    Press the "Select" button on any sensor card to use it for creating a new service request. This will take you to the Describe screen.
                                 </Text>
                             </View>
+                            
                             <View style={styles.howToSectionCard}>
                                 <View style={styles.howToSectionHeader}>
-                                    <Icon name="connection" size={24} color={COLORS.blue} />
+                                    <Icon name="refresh" size={22} color={COLORS.blue} />
+                                    <Text style={styles.howToSectionTitle}>Refresh Sensors</Text>
+                                </View>
+                                <Text style={styles.howToSectionText}>
+                                    Pull down on the sensor list to refresh and get the latest available sensors from the broker.
+                                </Text>
+                            </View>
+                            
+                            <View style={styles.howToSectionCard}>
+                                <View style={styles.howToSectionHeader}>
+                                    <Icon name="connection" size={22} color={COLORS.blue} />
                                     <Text style={styles.howToSectionTitle}>Connection Status</Text>
                                 </View>
                                 <Text style={styles.howToSectionText}>
-                                    The connection status indicator shows if you're connected to the broker. Green means you're connected, red means you're disconnected.
+                                    The status indicator at the top shows if you're connected to the MQTT broker. Green means connected, red means disconnected.
                                 </Text>
                             </View>
                         </ScrollView>
-                        <View style={styles.howToModalFooter}>
-                            <TouchableOpacity
-                                style={styles.howToModalActionButton}
-                                onPress={() => this.setState({ howToModalVisible: false })}
-                            >
-                                <Text style={styles.howToModalButtonText}>Got It</Text>
-                            </TouchableOpacity>
-                        </View>
+                        
+                        <TouchableOpacity
+                            style={styles.howToModalActionButton}
+                            onPress={() => this.setState({ howToModalVisible: false })}
+                        >
+                            <Text style={styles.howToModalButtonText}>Got It</Text>
+                        </TouchableOpacity>
                     </View>
                 </View>
             </Modal>
@@ -485,7 +498,7 @@ let styles = EStyleSheet.create({
     },
     header: { 
         backgroundColor: COLORS.blue,
-        marginHorizontal: -16, // Add negative margin to counteract the padding from FlatList's contentContainerStyle
+        marginHorizontal: -16,
         paddingTop: 24,
         paddingBottom: 24,
         borderBottomLeftRadius: 24, 
@@ -511,7 +524,6 @@ let styles = EStyleSheet.create({
     },
     searchContainer: {
         paddingTop: 16,
-        // Removed paddingHorizontal to maintain consistent padding with the rest of the content
     },
     searchBarWrapper: {
         flexDirection: "row",
@@ -554,39 +566,39 @@ let styles = EStyleSheet.create({
         borderWidth: 1,
         borderColor: COLORS.blue + '20',
         height: 36,
-        alignItems: 'center', // Garantir alinhamento vertical de todos os elementos
+        alignItems: 'center',
     },
     statusCardItem: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        flex: 1, // Cada item ocupa exatamente metade do espaço
+        flex: 1,
     },
     statusDivider: {
         width: 1,
         height: '60%',
         backgroundColor: COLORS.blue + '30',
-        alignSelf: 'center', // Centraliza o divisor verticalmente
+        alignSelf: 'center',
     },
     connectionStatusIndicator: {
-        width: 8, // reduzido de 10 para 8
-        height: 8, // reduzido de 10 para 8
+        width: 8,
+        height: 8,
         borderRadius: 4,
         marginRight: 6,
         borderWidth: 1,
         borderColor: 'rgba(0,0,0,0.1)',
     },
     connectionStatusText: {
-        fontSize: 13, // reduzido de 14 para 13
+        fontSize: 13,
         color: COLORS.blue,
         fontWeight: '500',
     },
     deviceCountIcon: {
         marginRight: 6,
-        fontSize: 14, // reduzido o tamanho do ícone
+        fontSize: 14,
     },
     deviceCountText: {
-        fontSize: 13, // reduzido de 14 para 13
+        fontSize: 13,
         color: COLORS.blue,
     },
     deviceCountNumber: {
@@ -596,7 +608,7 @@ let styles = EStyleSheet.create({
         flex: 1,
     },
     deviceListContent: {
-        paddingHorizontal: 16, // Add horizontal padding to match service selection screen
+        paddingHorizontal: 16,
         paddingBottom: 80,
     },
     deviceCard: {
@@ -705,7 +717,7 @@ let styles = EStyleSheet.create({
     },
     modalHeaderTitle: {
         fontSize: 18,
-        fontWeight: '600',
+        fontWeight: 'bold',
         color: '#ffffff',
         flex: 1,
         paddingRight: 10,
@@ -784,62 +796,52 @@ let styles = EStyleSheet.create({
     floatingHelpButton: null,
     howToHeaderTitle: {
         fontSize: 18,
-        fontWeight: '700',
+        fontWeight: 'bold',
         color: '#ffffff',
     },
     howToModalContent: {
-        flex: 1,
         maxHeight: 400,
     },
     howToModalContentContainer: {
-        padding: 24,
-        paddingBottom: 16,
+        padding: 16,
     },
     howToDescription: {
-        fontSize: 16,
+        fontSize: 15,
         color: '#2C3E50',
-        marginBottom: 22,
-        lineHeight: 24,
-        fontWeight: '400',
+        marginBottom: 16,
+        lineHeight: 22,
     },
     howToSectionCard: {
-        backgroundColor: COLORS.light_blue,
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 16,
+        backgroundColor: '#f5f7fa',
+        borderRadius: 10,
+        padding: 14,
+        marginBottom: 12,
         borderWidth: 1,
-        borderColor: COLORS.blue + '40',
+        borderColor: COLORS.blue + '20',
     },
     howToSectionHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 10,
+        marginBottom: 8,
     },
     howToSectionTitle: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontSize: 16,
+        fontWeight: '600',
         color: COLORS.blue,
-        marginLeft: 10,
+        marginLeft: 8,
     },
     howToSectionText: {
-        fontSize: 15,
+        fontSize: 14,
         color: '#2C3E50',
-        lineHeight: 22,
-        fontWeight: '400',
-    },
-    howToModalFooter: {
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        borderTopWidth: 1,
-        borderTopColor: COLORS.blue + '20',
-        backgroundColor: '#f5f7fa',
+        lineHeight: 20,
     },
     howToModalActionButton: {
         backgroundColor: COLORS.blue,
-        borderRadius: 8,
-        paddingVertical: 12,
+        padding: 14,
         alignItems: 'center',
-        width: '100%',
+        marginHorizontal: 16,
+        marginVertical: 16,
+        borderRadius: 8,
     },
     howToModalButtonText: {
         color: '#ffffff',
@@ -872,7 +874,7 @@ let styles = EStyleSheet.create({
     },
     howToModalContainer: {
         width: '90%',
-        maxHeight: '85%',
+        maxHeight: '80%',
         backgroundColor: '#ffffff',
         borderRadius: 16,
         overflow: 'hidden',

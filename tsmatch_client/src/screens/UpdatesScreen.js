@@ -18,7 +18,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  Alert,
   RefreshControl,
   Modal
 } from "react-native";
@@ -249,32 +248,32 @@ const UpdatesScreen = ({
                 onPress={() => setHowToModalVisible(false)}
                 style={styles.modalCloseButton}
               >
-                <Icon name="close" size={24} color="#fff" />
+                <Icon name="close" size={20} color="#fff" />
               </TouchableOpacity>
             </View>
             
             <ScrollView
               style={styles.howToModalContent}
               contentContainerStyle={styles.howToModalContentContainer}
-              showsVerticalScrollIndicator={true}
+              showsVerticalScrollIndicator={false}
             >
               <Text style={styles.howToDescription}>
-                The Monitor screen displays real-time data from your active sensor requests.
+                The Monitor screen displays real-time data from your active service requests.
               </Text>
               
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="sort" size={24} color={COLORS.blue} />
+                  <Icon name="sort" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Sorting Options</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Use the Sort button to organize sensors by last updated, newest, type, or alphabetical order.
+                  Use the Sort button to organize requests by last updated, newest, type, or alphabetical order.
                 </Text>
               </View>
               
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="eye" size={24} color={COLORS.blue} />
+                  <Icon name="eye" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Show/Hide Graphs</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
@@ -284,22 +283,31 @@ const UpdatesScreen = ({
               
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="chart-bell-curve" size={24} color={COLORS.blue} />
+                  <Icon name="chart-bell-curve" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Spikes Detection</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  View significant changes in sensor data by tapping on "View Spikes" for individual sensors or view all spikes across sensors.
+                  View significant changes in sensor data by tapping on "View Spikes" for individual requests or view all spikes across requests.
                 </Text>
               </View>
               
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="calendar-range" size={24} color={COLORS.blue} />
-                  <Text style={styles.howToSectionTitle}>Time Range
-                  </Text>
+                  <Icon name="calendar-range" size={22} color={COLORS.blue} />
+                  <Text style={styles.howToSectionTitle}>Time Range</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Select different time periods (day, week, month, or all) to view historical data for each sensor.
+                  Select different time periods (day, week, month, or all) to view historical data for each request.
+                </Text>
+              </View>
+              
+              <View style={styles.howToSectionCard}>
+                <View style={styles.howToSectionHeader}>
+                  <Icon name="delete-sweep" size={22} color={COLORS.blue} />
+                  <Text style={styles.howToSectionTitle}>Clear Data</Text>
+                </View>
+                <Text style={styles.howToSectionText}>
+                  Use the Clear All button to remove monitoring data when needed. This action cannot be undone.
                 </Text>
               </View>
             </ScrollView>
@@ -739,26 +747,26 @@ const styles = EStyleSheet.create({
     paddingBottom: 8,
     marginBottom: 0,
     maxHeight: 44,
-    paddingHorizontal: 0  // Keep this at 0 to allow full scrolling
+    paddingHorizontal: 0
   },
   controlsScrollContainer: { 
     paddingVertical: 4,
     paddingBottom: 8,
-    paddingHorizontal: 8,  // Reduced from 16 to 8 to make controls wider than main container
+    paddingHorizontal: 8,
   },
   controlButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#fff",
-    paddingHorizontal: 10,  // Increased horizontal padding
-    paddingVertical: 6,     // Increased vertical padding
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: "#e2e8f0",
-    marginHorizontal: 4,    // Increased margin
-    minWidth: 90,          // Increased minimum width
-    height: 36,            // Increased height
+    marginHorizontal: 4,
+    minWidth: 90,
+    height: 36,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -766,10 +774,10 @@ const styles = EStyleSheet.create({
     elevation: 1,
   },
   controlButtonText: { 
-    fontSize: 13,          // Increased font size
+    fontSize: 13,
     fontWeight: '500',
     color: COLORS.blue, 
-    marginLeft: 6,         // Increased spacing
+    marginLeft: 6,
     opacity: 1,
   },
   sortIcon: { marginLeft: 2 },
@@ -969,7 +977,7 @@ const styles = EStyleSheet.create({
   },
   howToModalContainer: {
     width: '90%',
-    maxHeight: '85%',
+    maxHeight: '80%',
     backgroundColor: '#ffffff',
     borderRadius: 16,
     overflow: 'hidden',
@@ -983,40 +991,37 @@ const styles = EStyleSheet.create({
     maxHeight: 400,
   },
   howToModalContentContainer: {
-    padding: 24,
-    paddingBottom: 16,
+    padding: 16,
   },
   howToDescription: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#2C3E50',
-    marginBottom: 22,
-    lineHeight: 24,
-    fontWeight: '400',
+    marginBottom: 16,
+    lineHeight: 22,
   },
   howToSectionCard: {
-    backgroundColor: COLORS.light_blue,
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: '#f5f7fa',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: COLORS.blue + '40',
+    borderColor: COLORS.blue + '20',
   },
   howToSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   howToSectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: COLORS.blue,
-    marginLeft: 10,
+    marginLeft: 8,
   },
   howToSectionText: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#2C3E50',
-    lineHeight: 22,
-    fontWeight: '400',
+    lineHeight: 20,
   },
   howToModalFooter: {
     paddingHorizontal: 16,
@@ -1039,7 +1044,7 @@ const styles = EStyleSheet.create({
   },
   howToHeaderTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: 'bold',
     color: '#ffffff',
     flex: 1,
     paddingRight: 10,

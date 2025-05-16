@@ -5,7 +5,7 @@
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
  * @version 4.0
- * Description: Main/Home screen of the TSMatch app – redesigned for dynamic environment selection,
+ * Description: Main/Home screen of the TSMatchApp – redesigned for dynamic environment selection,
  * custom broker configuration, and improved user guidance.
  */
 
@@ -726,7 +726,7 @@ const styles = EStyleSheet.create({
   },
   howToHeaderTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: 'bold',
     color: '#ffffff',
   },
   howToModalContentContainer: {
@@ -741,12 +741,12 @@ const styles = EStyleSheet.create({
     fontWeight: '400',
   },
   howToSectionCard: {
-    backgroundColor: COLORS.light_blue,
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: '#f5f7fa',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: COLORS.blue + '40',
+    borderColor: COLORS.blue + '20',
   },
   howToSectionHeader: {
     flexDirection: 'row',

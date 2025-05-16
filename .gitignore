@@ -1,3 +1,63 @@
+# OSX
+#
+.DS_Store
+
+# Xcode
+#
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+
+# Android/IntelliJ
+#
+build/
+.idea
+.gradle
+local.properties
+*.iml
+
+# node.js
+#
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# BUCK
+buck-out/
+\.buckd/
+*.keystore
+!debug.keystore
+
+# fastlane
+#
+# It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the
+# screenshots whenever they are needed.
+# For more information about the recommended setup visit:
+# https://docs.fastlane.tools/best-practices/source-control/
+
+*/fastlane/report.xml
+*/fastlane/Preview.html
+*/fastlane/screenshots
+
+# Bundle artifact
+*.jsbundle
+
+# CocoaPods
+/ios/Pods/
+
 .idea
 .eslintignore
 .eslintrc.json
@@ -10,6 +70,24 @@ package.json
 tsconfig.json
 tslint.json
 desktop.ini
+dataset/training/Fujitsu-RotaryBeaconLight.jsonld
+dataset/training/TestThing.jsonld
+dataset/training_sensors/array_TestThing.jsonld
+dataset/training_sensors/bool_TestThing.jsonld
+dataset/training_sensors/int_TestThing.jsonld
+dataset/training_sensors/num_TestThing.jsonld
+dataset/training_sensors/object_TestThing.jsonld
+dataset/training_sensors/OperationStatus_Fujitsu-RotaryBeaconLight.jsonld
+dataset/training_sensors/string_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training/Fujitsu-RotaryBeaconLight.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training/TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/array_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/bool_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/int_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/num_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/object_TestThing.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/OperationStatus_Fujitsu-RotaryBeaconLight.jsonld
+tsmatch_engine/semantic_matchmaking/dataset/training_sensors/string_TestThing.jsonld
 dataset/training/Fujitsu-RotaryBeaconLight.jsonld
 dataset/training/TestThing.jsonld
 dataset/training_sensors/array_TestThing.jsonld

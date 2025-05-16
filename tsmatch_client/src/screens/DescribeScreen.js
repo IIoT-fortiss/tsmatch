@@ -18,11 +18,8 @@ import {
   TouchableOpacity,
   ScrollView,
   Animated,
-  FlatList,
   Modal,
-  PermissionsAndroid,
   Image,
-  Alert,
 } from 'react-native';
 import { connect, useSelector } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -42,18 +39,12 @@ import * as RNFS from 'react-native-fs';
 // Import components from our new file
 import { 
   FileBrowser, 
-  ServiceListModal, 
   SearchablePicker, 
   CustomDropdown,
-  ModernCOLORS, 
-  Card, 
-  Button, 
-  ProgressSteps,
   FormInputGroup,
   StandardInputContainer,
   RequestItem,
   ToastNotification,
-  styles as componentStyles
 } from '../components/ServiceComponents';
 
 // ------------------------
@@ -203,7 +194,6 @@ function Describe({ route, navigation }) {
   }, [getMonitoredAspectList]);
 
   const [measurementState, setMeasurementState] = useState({
-    updateSchedule: messages.everyDay,
     areaOfInterest: messages.perRoom,
     threshold: '30',
     selectedMeasurementType: initialMeasurement || (device?.name) || (preSelectedDevice?.name) || null,
@@ -211,25 +201,10 @@ function Describe({ route, navigation }) {
     selectedMonitoringAspectDetail: 'environment',
     selectedDomain: 'buildingManagement',
     selectedDomainDetail: 'offices',
-    label: messages.temperature,
     monitoredAspectList: [],
     serviceRequestViaFile: false,
     pickedFileName: messages.fileNotSelected,
     pickedFileURI: null,
-    responseList: [],
-    requestQueue: [],
-    fileName: 'EnvironmentMonitoringService.owl',
-    fileList: [
-      { value: 'EnvironmentMonitoringService.owl', label: 'EnvironmentMonitoringService.owl' },
-      { value: 'MonitoringEnvironmentService_wsdl2.xml', label: 'MonitoringEnvironmentService_wsdl2.xml' },
-      { value: 'NewService.xml', label: 'NewService.xml' },
-    ],
-    serviceRequestHost: '10.0.5.213',
-    serviceRequestPort: '8000',
-    username: 'username',
-    password: 'password',
-    currentStep: 0,
-    fadeAnim: new Animated.Value(1),
   });
 
   const [isMounted, setIsMounted] = useState(false);
@@ -1008,13 +983,14 @@ function Describe({ route, navigation }) {
                 onPress={() => setHowToModalVisible(false)}
                 style={styles.modalCloseButton}
               >
-                <Icon name="close" size={24} color="#fff" />
+                <Icon name="close" size={20} color="#fff" />
               </TouchableOpacity>
             </View>
 
             <ScrollView
+              style={styles.howToModalContent}
               contentContainerStyle={styles.howToModalContentContainer}
-              showsVerticalScrollIndicator={true}
+              showsVerticalScrollIndicator={false}
             >
               <Text style={styles.howToDescription}>
                 Configure and submit monitoring requests—choose a sensor and area, set thresholds or import definitions, and track active requests.
@@ -1022,85 +998,65 @@ function Describe({ route, navigation }) {
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="thermometer" size={24} color={COLORS.blue} />
+                  <Icon name="thermometer" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Select Measurement Type</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Choose what you want to monitor (temperature, humidity, etc.) from the searchable dropdown. Active sensors are highlighted with a green indicator, allowing you to easily identify available sensors in your environment.
+                  Choose what you want to monitor (temperature, humidity, etc.) from the searchable dropdown  or the sensor list. Active sensors are highlighted with a green indicator.
                 </Text>
               </View>
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="map-marker-radius" size={24} color={COLORS.blue} />
+                  <Icon name="map-marker-radius" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Define Area of Interest</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Select the scope of your monitoring: per device (individual sensor), per room (all sensors in a room), per floor (building level), or per building (entire facility). This helps in organizing and filtering your sensor data by location.
+                  Select the scope of your monitoring: per device (individual sensor), per room, per floor, or per building (entire facility).
                 </Text>
               </View>
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="gauge" size={24} color={COLORS.blue} />
+                  <Icon name="gauge" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Set Threshold Value</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Enter a threshold value that will trigger alerts when exceeded. The unit of measurement will automatically update to match your selected sensor type (e.g., °C for temperature, % for humidity). This threshold determines when you'll receive notifications about important changes.
+                  Enter a threshold value that will trigger alerts when exceeded. The unit of measurement will automatically update to match your selected sensor type.
                 </Text>
               </View>
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="file-import" size={24} color={COLORS.blue} />
+                  <Icon name="file-import" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Import from File (Optional)</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  For advanced users: Check the "Import from File" box to upload service definitions from OWL, WSDL, or XML files. After checking the box, use the "Select File" button to browse your device for compatible service definition files. This feature allows for complex service configurations beyond the standard interface.
+                  For advanced users: Check the "Import from File" box to upload service definitions from OWL, WSDL, or XML files.
                 </Text>
               </View>
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="send" size={24} color={COLORS.blue} />
+                  <Icon name="send" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Submit Your Request</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  When all fields are properly configured, tap the "Submit Request" button to create your monitoring service. The app will send your request to the connected MQTT broker, which will then start collecting data according to your specifications. If offline, requests will be stored locally and sent when connection is restored.
+                  When all fields are properly configured, tap the "Submit Request" button to create your monitoring service.
                 </Text>
               </View>
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
-                  <Icon name="eye" size={24} color={COLORS.blue} />
+                  <Icon name="eye" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Active Service Requests</Text>
                 </View>
                 <Text style={styles.howToSectionText}>
-                  Below the form, you'll see a list of all your active monitoring requests. For each request, you can view details like the sensor type, location, and threshold value. To delete a request, simply tap the trash icon. You can also pull down to refresh the list or use the refresh button if new requests don't appear immediately.
-                </Text>
-              </View>
-
-              <View style={styles.howToSectionCard}>
-                <View style={styles.howToSectionHeader}>
-                  <Icon name="connection" size={24} color={COLORS.blue} />
-                  <Text style={styles.howToSectionTitle}>Connection Status</Text>
-                </View>
-                <Text style={styles.howToSectionText}>
-                  At the top of the screen, you'll see your connection status. A green indicator means you're connected to the MQTT broker and can send requests immediately. A red indicator means you're offline - requests will be saved locally and synchronized when connection is restored.
-                </Text>
-              </View>
-
-              <View style={styles.howToSectionCard}>
-                <View style={styles.howToSectionHeader}>
-                  <Icon name="alert-circle-outline" size={24} color={COLORS.blue} />
-                  <Text style={styles.howToSectionTitle}>Troubleshooting</Text>
-                </View>
-                <Text style={styles.howToSectionText}>
-                  If your requests aren't being processed, check your connection status first. Make sure you've selected a valid measurement type and provided a proper threshold value. For file imports, ensure your file is in a supported format (OWL, WSDL, or XML) and contains valid service definitions.
+                  Below the form, you'll see a list of all your active monitoring requests. To delete a request, tap the trash icon.
                 </Text>
               </View>
             </ScrollView>
-
+            
             <View style={styles.howToModalFooter}>
               <TouchableOpacity
                 style={styles.howToModalActionButton}
@@ -1244,7 +1200,7 @@ function Describe({ route, navigation }) {
                   {measurementState.serviceRequestViaFile && (
                     <>
                       <Text style={styles.fileImportNote}>
-                        Pick an OWL or WSDL file describing a service
+                        Pick an OWL, WSDL or XML file describing a service
                       </Text>
                       <View style={styles.fileSelector}>
                         <TouchableOpacity
@@ -1419,7 +1375,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#f5f5f5',
     marginTop: 0,
     position: 'relative',
-    zIndex: 1, // Lower z-index than form elements
+    zIndex: 1,
   },
   contentContainer: {
     padding: 16,
@@ -1750,46 +1706,46 @@ const styles = EStyleSheet.create({
   },
   howToHeaderTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: 'bold',
     color: '#ffffff',
     flex: 1,
     paddingRight: 10,
   },
+  howToModalContent: {
+    maxHeight: 400,
+  },
   howToModalContentContainer: {
-    padding: 24,
-    paddingBottom: 16,
+    padding: 16,
   },
   howToDescription: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#2C3E50',
-    marginBottom: 22,
-    lineHeight: 24,
-    fontWeight: '400',
+    marginBottom: 16,
+    lineHeight: 22,
   },
   howToSectionCard: {
-    backgroundColor: COLORS.light_blue,
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: '#f5f7fa',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: COLORS.blue + '40',
+    borderColor: COLORS.blue + '20',
   },
   howToSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   howToSectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: COLORS.blue,
-    marginLeft: 10,
+    marginLeft: 8,
   },
   howToSectionText: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#2C3E50',
-    lineHeight: 22,
-    fontWeight: '400',
+    lineHeight: 20,
   },
   howToModalFooter: {
     paddingHorizontal: 16,
@@ -1959,7 +1915,7 @@ const styles = EStyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 8,
-    zIndex: 50, // Lower than form elements
+    zIndex: 50,
   },
   bottomNavigation: {
     width: '100%',
@@ -1967,13 +1923,10 @@ const styles = EStyleSheet.create({
   formInputGroup: {
     marginBottom: 16,
     position: 'relative',
-    zIndex: 9999, // Extremely high z-index
   },
   searchPickerContainer: {
-    zIndex: 9999,
     position: 'relative', 
     overflow: 'visible',
-    marginBottom: 16,
   },
   searchablePickerDropdown: {
     position: 'absolute',
@@ -1986,12 +1939,19 @@ const styles = EStyleSheet.create({
     borderRadius: 8,
     marginTop: 4,
     maxHeight: 200,
-    zIndex: 99999,
-    elevation: 999,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
     borderStyle: 'solid',
+  },
+  // Active/inactive sensor input styles
+  activeSearchContainer: {
+    borderColor: '#22c55e',
+    borderWidth: 1.5,
+  },
+  inactiveSearchContainer: {
+    borderColor: '#94a3b8',
+    borderWidth: 1.5,
   },
 });

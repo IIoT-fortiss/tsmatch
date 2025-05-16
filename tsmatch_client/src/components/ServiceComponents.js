@@ -18,7 +18,6 @@ import {
   FlatList,
   Modal,
   PermissionsAndroid,
-  Image,
   ToastAndroid,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -54,26 +53,19 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
 
   // Check permissions when component mounts
   useEffect(() => {
-    // Only check permission if component is mounted
     if (isMountedRef.current) {
       checkPermission();
     }
-
-    // Return cleanup function
     return () => {
-      // No additional cleanup needed here
     };
   }, [checkPermission]);
 
-  // Critical error fix: Check and request storage permission
+  // Check and request storage permission
   const checkPermission = React.useCallback(async () => {
-    // Prevent executing if component unmounted
     if (!isMountedRef.current) {return;}
 
     try {
       const granted = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
-
-      // Only update state if component is still mounted
       if (isMountedRef.current) {
         setPermissionGranted(granted);
 
@@ -86,7 +78,6 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
   }, [requestStoragePermission]);
 
   const requestStoragePermission = React.useCallback(async () => {
-    // Prevent executing if component unmounted
     if (!isMountedRef.current) {return;}
 
     try {
@@ -101,7 +92,6 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
         }
       );
 
-      // Only update state if component is still mounted
       if (isMountedRef.current) {
         setPermissionGranted(granted === PermissionsAndroid.RESULTS.GRANTED);
       }
@@ -109,9 +99,7 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
     }
   }, []);
 
-  // Critical error fix: Safely handle null arrays and check if mounted
   const loadFiles = async (path) => {
-    // Prevent executing if component unmounted
     if (!isMountedRef.current) {
       return;
     }
@@ -134,7 +122,6 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
         return;
       }
 
-      // Critical fix: Safely read directory and handle potential nulls
       let result;
       try {
         result = await RNFS.readDir(path);
@@ -147,28 +134,23 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
         return;
       }
 
-      // Critical fix: Ensure we have a valid array even if result is null
       if (!result) {
         setFiles([]);
       } else {
-        // Extra safety check to ensure result is an array
         const safeResult = Array.isArray(result) ? result : [];
         setFiles(safeResult);
       }
     } catch (err) {
-      // Only update state if still mounted
       if (isMountedRef.current) {
         setFiles([]);
       }
     } finally {
-      // Only update loading state if component is still mounted
       if (isMountedRef.current) {
         setIsLoading(false);
       }
     }
   };
 
-  // Keep the nice UI but add error handling
   return (
     <Modal
       visible={true}
@@ -1167,7 +1149,7 @@ const styles = EStyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 16,
   },
   solidModalContainer: {
     backgroundColor: '#ffffff',
@@ -1175,8 +1157,8 @@ const styles = EStyleSheet.create({
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 15,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
     elevation: 24,
     width: '90%',
   },
@@ -1189,14 +1171,20 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   solidModalTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: 'bold',
     color: '#ffffff',
+    flex: 1,
+    paddingRight: 10,
   },
   solidModalCloseButton: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: 20,
     padding: 8,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   solidModalContent: {
     backgroundColor: '#ffffff',
@@ -1209,14 +1197,16 @@ const styles = EStyleSheet.create({
     paddingBottom: 0,
   },
   solidModalItem: {
-    backgroundColor: COLORS.light_blue,
-    borderRadius: 12,
+    backgroundColor: '#f5f7fa',
+    borderRadius: 10,
     padding: 12,
     marginBottom: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     elevation: 2,
+    borderWidth: 1,
+    borderColor: COLORS.blue + '20',
   },
   solidModalItemSelected: {
     backgroundColor: COLORS.light_blue,
