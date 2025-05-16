@@ -20,6 +20,7 @@ import {
   Animated,
   Modal,
   Image,
+  RefreshControl,
 } from 'react-native';
 import { connect, useSelector } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -222,6 +223,7 @@ function Describe({ route, navigation }) {
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
+  const [refreshing, setRefreshing] = useState(false);  // Add the missing state variable
 
   const toastTimeoutRef = useRef(null);
   const lastToastRef = useRef({ message: '', timestamp: 0 });
@@ -998,6 +1000,16 @@ function Describe({ route, navigation }) {
 
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
+                  <Icon name="cog" size={22} color={COLORS.blue} />
+                  <Text style={styles.howToSectionTitle}>Settings</Text>
+                </View>
+                <Text style={styles.howToSectionText}>
+                  Tap the settings icon in the status bar to access app configuration. Adjust background monitoring, notification preferences, and threshold alert settings.
+                </Text>
+              </View>
+
+              <View style={styles.howToSectionCard}>
+                <View style={styles.howToSectionHeader}>
                   <Icon name="thermometer" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Select Measurement Type</Text>
                 </View>
@@ -1071,6 +1083,24 @@ function Describe({ route, navigation }) {
     );
   };
 
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    
+    // Update connection status
+    checkMqttConnection();
+    
+    // Reset the sensor active cache to force recalculation
+    setSensorActiveCache({});
+    
+    // Refresh active requests list
+    updateMonitoredAspectList();
+    
+    // End refreshing after a short delay without showing the toast
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 1000);
+  }, [checkMqttConnection, updateMonitoredAspectList]);
+
   return (
     <>
       <SafeAreaView style={styles.container}>
@@ -1094,6 +1124,15 @@ function Describe({ route, navigation }) {
           style={styles.content}
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[COLORS.blue]}
+              progressViewOffset={20}
+              tintColor={COLORS.blue}
+            />
+          }
         >
           <View style={styles.statusCardContainer}>
             <View style={styles.statusCard}>
@@ -1124,6 +1163,13 @@ function Describe({ route, navigation }) {
                   </View>
                 </>
               )}
+              <View style={styles.statusDivider} />
+              <TouchableOpacity
+                style={[styles.statusCardItem, styles.settingsIconItem]}
+                onPress={() => navigation.navigate("Settings")}
+              >
+                <Icon name="cog" size={16} color={COLORS.blue} />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -1649,6 +1695,11 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
+  },
+  settingsIconItem: {
+    flex: 0.3, // Smaller flex ratio for a more compact icon
+    paddingHorizontal: 0, // Remove horizontal padding
+    justifyContent: 'center',
   },
   statusDivider: {
     width: 1,

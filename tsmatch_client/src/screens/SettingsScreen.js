@@ -23,6 +23,7 @@ import { connect } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import COLORS from '../theme/colors';
 import BackgroundMonitoringService from '../service/BackgroundMonitoringService';
+import ThresholdNotificationService from '../service/ThresholdNotificationService';
 
 class Settings extends React.Component {
   constructor(props) {
@@ -30,7 +31,8 @@ class Settings extends React.Component {
     
     this.state = {
       backgroundMonitoringEnabled: BackgroundMonitoringService.isEnabled(),
-      detailedNotificationsEnabled: BackgroundMonitoringService.isDetailedNotificationsEnabled()
+      detailedNotificationsEnabled: BackgroundMonitoringService.isDetailedNotificationsEnabled(),
+      thresholdNotificationsEnabled: true // Default to true
     };
     
     this.callbackId = null;
@@ -47,6 +49,16 @@ class Settings extends React.Component {
         detailedNotificationsEnabled: detailed
       });
     });
+
+    // Get current threshold notification settings
+    try {
+      const isEnabled = ThresholdNotificationService.settings?.enabled ?? true;
+      this.setState({
+        thresholdNotificationsEnabled: isEnabled
+      });
+    } catch (error) {
+      console.error('Error fetching threshold notification settings:', error);
+    }
   }
   
   componentWillUnmount() {
@@ -76,6 +88,21 @@ class Settings extends React.Component {
       // State will be updated through the listener
     } catch (error) {
       console.error('Error toggling detailed notifications:', error);
+    }
+  };
+
+  toggleThresholdNotifications = async () => {
+    try {
+      const newValue = !this.state.thresholdNotificationsEnabled;
+      await ThresholdNotificationService.setEnabled(newValue);
+      this.setState({ thresholdNotificationsEnabled: newValue });
+    } catch (error) {
+      console.error('Error toggling threshold notifications:', error);
+      Alert.alert(
+        'Notification Error',
+        'Could not toggle threshold notifications. Please try again.',
+        [{ text: 'OK' }]
+      );
     }
   };
 
@@ -143,6 +170,33 @@ class Settings extends React.Component {
                 />
               </View>
             )}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Alert Settings</Text>
+            
+            <View style={styles.settingItem}>
+              <View style={styles.settingInfo}>
+                <Icon
+                  name="bell-alert-outline"
+                  size={22}
+                  color={this.state.thresholdNotificationsEnabled ? COLORS.blue : "#64748b"}
+                  style={styles.settingIcon}
+                />
+                <View>
+                  <Text style={styles.settingTitle}>Threshold Notifications</Text>
+                  <Text style={styles.settingDescription}>
+                    Get alerted when sensor values exceed your set thresholds
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                value={this.state.thresholdNotificationsEnabled}
+                onValueChange={this.toggleThresholdNotifications}
+                trackColor={{ false: "#d1d5db", true: COLORS.blue + "80" }}
+                thumbColor={this.state.thresholdNotificationsEnabled ? COLORS.blue : "#f4f3f4"}
+              />
+            </View>
           </View>
         </ScrollView>
       </SafeAreaView>

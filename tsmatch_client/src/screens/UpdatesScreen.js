@@ -19,7 +19,8 @@ import {
   Image,
   ActivityIndicator,
   RefreshControl,
-  Modal
+  Modal,
+  FlatList
 } from "react-native";
 import { connect } from "react-redux";
 import BottomNavigation from "../components/navigation/BottomNavigation";
@@ -29,6 +30,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
 // Import custom hook
 import useObservations from "../hooks/useObservations";
+import ThresholdNotificationService from '../service/ThresholdNotificationService';
 
 // Import components
 import SensorCard from "../components/sensors/SensorCard";
@@ -69,6 +71,9 @@ const UpdatesScreen = ({
   const [clearError, setClearError] = useState(null);
   // Add state to track loading state during clear operation
   const [clearingData, setClearingData] = useState(false);
+  // Add state for threshold alerts modal
+  const [thresholdAlertsVisible, setThresholdAlertsVisible] = useState(false);
+  const [thresholdAlerts, setThresholdAlerts] = useState([]);
 
   // Replace the handleRefresh function with one that calls refreshData
   const handleRefresh = () => {
@@ -303,6 +308,26 @@ const UpdatesScreen = ({
               
               <View style={styles.howToSectionCard}>
                 <View style={styles.howToSectionHeader}>
+                  <Icon name="bell-alert" size={22} color={COLORS.blue} />
+                  <Text style={styles.howToSectionTitle}>Threshold Alerts</Text>
+                </View>
+                <Text style={styles.howToSectionText}>
+                  View threshold alerts when sensor values exceed your defined limits. Access alert history by tapping the "Threshold Alerts" button.
+                </Text>
+              </View>
+              
+              <View style={styles.howToSectionCard}>
+                <View style={styles.howToSectionHeader}>
+                  <Icon name="cog" size={22} color={COLORS.blue} />
+                  <Text style={styles.howToSectionTitle}>Settings</Text>
+                </View>
+                <Text style={styles.howToSectionText}>
+                  Tap the Settings button to configure background monitoring, notification preferences, and threshold alert settings for your service requests.
+                </Text>
+              </View>
+              
+              <View style={styles.howToSectionCard}>
+                <View style={styles.howToSectionHeader}>
                   <Icon name="delete-sweep" size={22} color={COLORS.blue} />
                   <Text style={styles.howToSectionTitle}>Clear Data</Text>
                 </View>
@@ -435,6 +460,72 @@ const UpdatesScreen = ({
     );
   };
 
+  // Function to view threshold alerts
+  const viewThresholdAlerts = () => {
+    const alerts = ThresholdNotificationService.getThresholdHistory();
+    setThresholdAlerts(alerts);
+    setThresholdAlertsVisible(true);
+  };
+
+  // Add this modal renderer function
+  const renderThresholdAlertsModal = () => (
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={thresholdAlertsVisible}
+      onRequestClose={() => setThresholdAlertsVisible(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Threshold Alerts</Text>
+            <TouchableOpacity
+              style={styles.modalCloseButton}
+              onPress={() => setThresholdAlertsVisible(false)}
+            >
+              <Icon name="close" size={20} color="#fff" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.modalBody}>
+            {thresholdAlerts.length > 0 ? (
+              <FlatList
+                data={thresholdAlerts.sort((a, b) => b.timestamp - a.timestamp)}
+                keyExtractor={(item, index) => `threshold-${index}`}
+                renderItem={({item}) => (
+                  <View style={styles.thresholdAlertItem}>
+                    <View style={styles.thresholdAlertHeader}>
+                      <Text style={styles.thresholdSensorType}>{item.sensorType}</Text>
+                      <Text style={styles.thresholdTimestamp}>
+                        {new Date(item.timestamp).toLocaleString()}
+                      </Text>
+                    </View>
+                    <Text style={styles.thresholdAlertValue}>
+                      Value: <Text style={styles.valueHighlight}>{item.value}</Text> exceeded threshold: {item.threshold}
+                    </Text>
+                    {item.location && (
+                      <Text style={styles.thresholdLocation}>Location: {item.location}</Text>
+                    )}
+                  </View>
+                )}
+              />
+            ) : (
+              <View style={styles.emptyThresholds}>
+                <Icon name="bell-off" size={48} color="#ccc" />
+                <Text style={styles.emptyThresholdsText}>No threshold alerts yet</Text>
+              </View>
+            )}
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setThresholdAlertsVisible(false)}
+            >
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -499,6 +590,15 @@ const UpdatesScreen = ({
         >
           <Icon name="chart-bell-curve" size={16} color={COLORS.blue} />
           <Text style={styles.controlButtonText}>View Spikes</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.controlButton}
+          onPress={viewThresholdAlerts}
+          activeOpacity={0.7}
+        >
+          <Icon name="bell-alert" size={16} color={COLORS.blue} />
+          <Text style={styles.controlButtonText}>Threshold Alerts</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -690,6 +790,9 @@ const UpdatesScreen = ({
       
       {/* Clear All Confirmation Modal */}
       {renderClearAllModal()}
+
+      {/* Threshold Alerts Modal */}
+      {renderThresholdAlertsModal()}
     </SafeAreaView>
   );
 };
@@ -1124,6 +1227,53 @@ const styles = EStyleSheet.create({
     color: '#ef4444',
     fontWeight: '500',
     flex: 1,
+  },
+  // New styles for threshold alerts
+  thresholdAlertItem: {
+    backgroundColor: '#FFF9C4',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF9800',
+  },
+  thresholdAlertHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  thresholdSensorType: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  thresholdTimestamp: {
+    fontSize: 12,
+    color: '#666',
+  },
+  thresholdAlertValue: {
+    fontSize: 15,
+    color: '#333',
+    marginBottom: 4,
+  },
+  valueHighlight: {
+    color: '#d32f2f',
+    fontWeight: '700',
+  },
+  thresholdLocation: {
+    fontSize: 14,
+    color: '#555',
+    fontStyle: 'italic',
+  },
+  emptyThresholds: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  emptyThresholdsText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 12,
   },
 });
 

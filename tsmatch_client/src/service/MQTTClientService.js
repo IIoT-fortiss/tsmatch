@@ -10,13 +10,12 @@
 
 import init from 'react_native_mqtt';
 import Paho from 'paho-mqtt';
-import uuid from 'react-native-uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from '../constant/constants';
 import store from '../config/store';
 import DeviceService from './DeviceService';
 import AspectService from './AspectService';
-import PushNotification from 'react-native-push-notification';
+import ThresholdNotificationService from './ThresholdNotificationService';
 
 // Initialize Paho MQTT storage
 init({
@@ -313,20 +312,13 @@ export default class MQTTClientService {
         if (!requests.some(r => r.uuid === payload.requestId)) return;
         payload.results = Math.round(payload.results * 100) / 100;
         store.dispatch({ type: 'ADD_OBSERVATION', observation: payload });
-        // Notify if threshold exceeded
-        requests.forEach(r => {
-          if (r.uuid === payload.requestId && payload.results > r.threshold) {
-            console.log('Threshold exceeded for', r.uuid, payload.results);
-            PushNotification.localNotification({
-              channelId: 'threshold',
-              vibration: 300,
-              actions: ['Ok', 'Open app'],
-              invokeApp: false,
-              title: 'Threshold exceeded!',
-              message: `Value: ${payload.results}, Threshold: ${r.threshold}`,
-            });
-          }
-        });
+        
+        // Find the matching request 
+        const matchingRequest = requests.find(r => r.uuid === payload.requestId);
+        if (matchingRequest) {
+          // Check threshold using the new service
+          ThresholdNotificationService.checkThreshold(payload, matchingRequest);
+        }
         break;
 
       case Constants.constants.OBSERVATION_REQUEST_TOPIC:

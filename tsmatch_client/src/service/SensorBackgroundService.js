@@ -11,6 +11,7 @@
 import BackgroundService from 'react-native-background-actions';
 import notifee, { AndroidImportance } from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import ThresholdNotificationService from './ThresholdNotificationService';
 
 // Configuration for the background task
 const backgroundOptions = {
@@ -69,6 +70,23 @@ const simpleBackgroundTask = async () => {
           try {
             console.log("Running background fetch...");
             await activeFetchFunction(true);
+            
+            // Check for threshold alerts in the background
+            if (activeStore && activeStore.getState) {
+              const state = activeStore.getState();
+              const observations = state.observation?.observationList || [];
+              const requests = state.request?.requestList || [];
+              
+              // Process recent observations for threshold alerts
+              for (const observation of observations) {
+                if (observation.timestamp > Date.now() - 300000) { // Only check last 5 minutes
+                  const request = requests.find(r => r.uuid === observation.requestId);
+                  if (request) {
+                    await ThresholdNotificationService.checkThreshold(observation, request);
+                  }
+                }
+              }
+            }
           } catch (fetchError) {
             console.error("Error calling fetch function:", fetchError);
           }
