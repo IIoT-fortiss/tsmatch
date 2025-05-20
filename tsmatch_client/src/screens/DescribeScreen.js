@@ -37,6 +37,17 @@ import _ from 'underscore';
 import ServiceRequestParser from '../service/ServiceRequestParser';
 import * as RNFS from 'react-native-fs';
 
+// Import memoized selectors - Fixed path
+import { 
+  selectMessages, 
+  selectDeviceList, 
+  selectRequestList, 
+  selectResponseList, 
+  selectPendingDeleteRequests,
+  selectRequestById 
+} from '../store/selectors/index';
+import { selectObservationList } from '../store/selectors/observationSelectors';
+
 // Import components from our new file
 import { 
   FileBrowser, 
@@ -58,12 +69,13 @@ function Describe({ route, navigation }) {
     device = null,
   } = route.params || {};
 
-  const messages = useSelector(state => state.language.messages);
-  const deviceList = useSelector(state => state.device.deviceList);
-  const requestList = useSelector(state => state.request.requestList);
-  const responseList = useSelector(state => state.response.responseList);
-  const observationList = useSelector(state => state.observation.observationList);
-  const pendingDeleteRequests = useSelector(state => state.request.pendingDeleteRequests || []);
+  // Use memoized selectors instead of direct state access
+  const messages = useSelector(selectMessages);
+  const deviceList = useSelector(selectDeviceList);
+  const requestList = useSelector(selectRequestList);
+  const responseList = useSelector(selectResponseList);
+  const observationList = useSelector(selectObservationList);
+  const pendingDeleteRequests = useSelector(selectPendingDeleteRequests);
 
   const deleteAspect = (requestId) => {
     observationList.forEach(obs => {
@@ -236,6 +248,32 @@ function Describe({ route, navigation }) {
 
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
+  const checkMqttConnection = React.useCallback(() => {
+    const isConnected = MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected();
+    setMqttConnectionStatus({
+      connected: isConnected,
+      lastChecked: new Date(),
+    });
+  }, []);
+
+  const domainTypes = React.useMemo(() => {
+    const map = new Map();
+    map.set('health', messages.health);
+    map.set('logistics', messages.logistics);
+    map.set('agriculture', messages.agriculture);
+    map.set('smartCity', messages.smartCity);
+    map.set('buildingManagement', messages.buildingManagement);
+    map.set('manufacturing', messages.manufacturing);
+    return map;
+  }, [messages]);
+
+  const monitoringAspectSentenceTypes = React.useMemo(() => {
+    const map = new Map();
+    map.set('objectsThings', messages.objects + '/' + messages.things);
+    map.set('places', messages.places);
+    return map;
+  }, [messages]);
+
   const showToast = React.useCallback((message, type = 'success', context = null) => {
     const now = Date.now();
     if (lastToastRef.current.message === message &&
@@ -290,54 +328,6 @@ function Describe({ route, navigation }) {
       }
     };
   }, []);
-
-  const checkMqttConnection = () => {
-    const isConnected = MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected();
-    setMqttConnectionStatus({
-      connected: isConnected,
-      lastChecked: new Date(),
-    });
-  };
-
-  const measurementTypes = React.useMemo(() => {
-    const map = new Map();
-    map.set('motion', messages.motion);
-    map.set('position', messages.position);
-    map.set('energy', messages.energy);
-    map.set('environment', messages.environment);
-    map.set('mass', messages.mass);
-    map.set('biosensor', messages.biosensor);
-    return map;
-  }, [messages]);
-
-  const domainTypes = React.useMemo(() => {
-    const map = new Map();
-    map.set('health', messages.health);
-    map.set('logistics', messages.logistics);
-    map.set('agriculture', messages.agriculture);
-    map.set('smartCity', messages.smartCity);
-    map.set('buildingManagement', messages.buildingManagement);
-    map.set('manufacturing', messages.manufacturing);
-    return map;
-  }, [messages]);
-
-  const monitoringAspectSentenceTypes = React.useMemo(() => {
-    const map = new Map();
-    map.set('objectsThings', messages.objects + '/' + messages.things);
-    map.set('places', messages.places);
-    return map;
-  }, [messages]);
-
-  useEffect(() => {
-    if (route.params?.initialMeasurement || route.params?.device?.name) {
-      const newMeasurement = route.params.initialMeasurement || route.params.device?.name;
-
-      setMeasurementState(prev => ({
-        ...prev,
-        selectedMeasurementType: newMeasurement,
-      }));
-    }
-  }, [route.params]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -416,7 +406,7 @@ function Describe({ route, navigation }) {
         }
       }
     };
-  }, [device?.name, handleObservationMessage, initialMeasurement, messages, updateMonitoredAspectList]);
+  }, [device?.name, handleObservationMessage, initialMeasurement, messages, updateMonitoredAspectList, checkMqttConnection]);
 
   const handleObservationMessage = React.useCallback((topic, message) => {
     try {
@@ -1338,11 +1328,11 @@ function Describe({ route, navigation }) {
 }
 
 const mapStateToProps = (state) => ({
-  messages: state.language.messages,
-  requestList: state.request.requestList,
-  responseList: state.response.responseList,
-  deviceList: state.device.deviceList,
-  observationList: state.observation.observationList,
+  messages: selectMessages(state),
+  requestList: selectRequestList(state),
+  responseList: selectResponseList(state),
+  deviceList: selectDeviceList(state),
+  observationList: selectObservationList(state),
 });
 
 const mapDispatchToProps = {};

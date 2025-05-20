@@ -1,7 +1,8 @@
 /**
  * Copyright (C) 2021 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
+ * @editor Ricardo da Costa Lima - "dacostalima@fortiss.org"
+ * @version 4.0
  * Sensor observations related operations on react-redux storage
  */
 
@@ -18,28 +19,27 @@ const initialState = {
 const observation = (state = initialState, action) => {
     switch (action.type) {
         case 'ADD_OBSERVATION':
-            state.observationList.push(action.observation);
-            break;
+            return {
+                ...state,
+                observationList: [...state.observationList, action.observation],
+            };
         case 'REMOVE_OBSERVATION':
-            state.observationList.forEach(function (observation) {
-                if (observation.objectId === action.objectId) {
-                    state.observationList.splice(state.observationList.indexOf(observation), 1);
-                }
-            });
-            break;
+            return {
+                ...state,
+                observationList: state.observationList.filter(
+                    observation => observation.objectId !== (action.objectId || (action.observation && action.observation.objectId))
+                ),
+            };
         case 'REMOVE_DEVICE_OBSERVATIONS':
-            let counter = 0;
-            while (counter < state.observationList.length) {
-                let observation = state.observationList[counter];
-                if (observation.sensorIds.includes(action.deviceId)) {
-                    state.observationList.splice(state.observationList.indexOf(observation), 1);
-                } else {
-                    counter++;
-                }
-            }
+            return {
+                ...state,
+                observationList: state.observationList.filter(
+                    observation => !observation.sensorIds.includes(action.deviceId)
+                ),
+            };
     }
 
-    return {observationList: state.observationList};
+    return state;
 }
 
 export default observation;

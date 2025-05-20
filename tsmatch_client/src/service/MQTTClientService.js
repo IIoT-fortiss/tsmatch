@@ -241,6 +241,37 @@ export default class MQTTClientService {
    */
   static onConnectionLost(response) {
     console.warn('MQTT connection lost:', response);
+    
+    // Handle socket errors specifically (error code 7)
+    if (response && response.errorCode === 7) {
+      console.log('Socket error detected - attempting recovery');
+      
+      // Force immediate cleanup of existing client
+      try {
+        if (MQTTClientService.mqtt) {
+          MQTTClientService.mqtt = null;
+        }
+      } catch (e) {
+        console.warn('Error cleaning up MQTT client:', e);
+      }
+      
+      // Use shorter reconnect time for socket errors
+      if (clientState.reconnectTimer) clearTimeout(clientState.reconnectTimer);
+      
+      const socketErrorBackoff = Math.min(5000 * Math.pow(1.2, clientState.connectionAttempts), 30000);
+      console.log(`Socket error - reconnecting in ${socketErrorBackoff/1000}s (attempt ${clientState.connectionAttempts + 1})`);
+      
+      clientState.reconnectTimer = setTimeout(() => {
+        clientState.isConnecting = false; // Reset connecting flag
+        MQTTClientService.connect();
+      }, socketErrorBackoff);
+      
+      clientState.isConnecting = false;
+      clientState.connectionAttempts += 1;
+      return;
+    }
+    
+    // Standard connection loss handling
     if (clientState.reconnectTimer) clearTimeout(clientState.reconnectTimer);
     clientState.connectionAttempts += 1;
 
