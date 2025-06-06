@@ -167,18 +167,24 @@ class AsyncStorageManager {
    */
   async clearAllStats() {
     try {
-      const allKeys = await AsyncStorage.getAllKeys();
-      const statsKeys = allKeys.filter(key => 
-        key.startsWith('sensor_stats_') || 
-        key.startsWith('observation_data_')
+      const keys = await AsyncStorage.getAllKeys();
+      
+      // Filter keys related to stats/observations
+      const statsKeys = keys.filter(key => 
+        key.includes('stats') || 
+        key.includes('observation') || 
+        key.includes('graph_') ||
+        key.includes('sensor_data')
       );
       
       if (statsKeys.length > 0) {
         await AsyncStorage.multiRemove(statsKeys);
-        console.log(`Cleared statistics for ${statsKeys.length} sensors`);
       }
+      
+      return true;
     } catch (error) {
       console.error('Error clearing all stats:', error);
+      throw error;
     }
   }
 
@@ -189,13 +195,158 @@ class AsyncStorageManager {
    */
   async getAllObservationKeys() {
     try {
-      const allKeys = await AsyncStorage.getAllKeys();
-      return allKeys
-        .filter(key => key.startsWith('observation_data_'))
-        .map(key => key.replace('observation_data_', ''));
+      const keys = await AsyncStorage.getAllKeys();
+      return keys.filter(key => 
+        key.includes('observation') || 
+        key.startsWith('OBSERVATION_')
+      );
     } catch (error) {
-      console.error('Error getting all observation keys:', error);
-      return [];
+      console.error('Error getting observation keys:', error);
+      throw error;
+    }
+  }
+
+  async getStorageStats() {
+    try {
+      // Add a small artificial delay to ensure we're not returning too quickly
+      // which could cause React to miss state updates
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      const keys = await AsyncStorage.getAllKeys();
+      
+      // Filter keys related to observations
+      const obsKeys = keys.filter(key => 
+        key.includes('observation') || 
+        key.includes('graph') || 
+        key.includes('sensor') ||
+        key.includes('spike') ||
+        key.includes('room_buffer') ||
+        key.includes('history') ||
+        key.startsWith('OBSERVATION_')
+      );
+      
+      let totalDataPoints = 0;
+      let oldestData = new Date();
+      let newestData = new Date(0);
+      let sensorTypes = new Set();
+      let totalStorageSize = 0;
+      
+      // Process keys to calculate statistics
+      for (let key of obsKeys) {
+        try {
+          const data = await AsyncStorage.getItem(key);
+          
+          if (data) {
+            totalStorageSize += data.length;
+            const parsed = JSON.parse(data);
+            
+            if (Array.isArray(parsed)) {
+              totalDataPoints += parsed.length;
+              
+              if (parsed.length > 0) {
+                if (parsed[0].timestamp) {
+                  const firstTimestamp = new Date(parsed[0].timestamp);
+                  const lastTimestamp = new Date(parsed[parsed.length - 1].timestamp);
+                  
+                  if (firstTimestamp < oldestData) oldestData = firstTimestamp;
+                  if (lastTimestamp > newestData) newestData = lastTimestamp;
+                }
+                
+                if (parsed[0].sensorType) {
+                  sensorTypes.add(parsed[0].sensorType);
+                }
+              }
+            } else if (parsed && typeof parsed === 'object') {
+              if (parsed.timestamps && Array.isArray(parsed.timestamps)) {
+                totalDataPoints += parsed.timestamps.length;
+                
+                if (parsed.timestamps.length > 0) {
+                  const firstTimestamp = new Date(parsed.timestamps[0]);
+                  const lastTimestamp = new Date(parsed.timestamps[parsed.timestamps.length - 1]);
+                  
+                  if (firstTimestamp < oldestData) oldestData = firstTimestamp;
+                  if (lastTimestamp > newestData) newestData = lastTimestamp;
+                }
+              }
+              
+              if (parsed.sensorType) {
+                sensorTypes.add(parsed.sensorType);
+              }
+            }
+          }
+        } catch (parseError) {
+          // Skip individual item parsing errors
+          console.warn(`Error parsing data for key ${key}:`, parseError);
+        }
+      }
+      
+      // Convert storage size to KB
+      const estimatedStorageKB = Math.round(totalStorageSize / 1024);
+      
+      return {
+        totalSensors: sensorTypes.size,
+        totalDataPoints,
+        oldestData: isNaN(oldestData.getTime()) ? new Date(0) : oldestData,
+        newestData: isNaN(newestData.getTime()) ? new Date() : newestData,
+        estimatedStorageKB
+      };
+    } catch (error) {
+      console.error('Error getting storage stats:', error);
+      throw error;
+    }
+  }
+
+  async deleteOlderThan(sensorKey, date) {
+    try {
+      const data = await AsyncStorage.getItem(sensorKey);
+      if (!data) return;
+      
+      const parsed = JSON.parse(data);
+      let modified = false;
+      
+      // Handle array format
+      if (Array.isArray(parsed)) {
+        const filtered = parsed.filter(item => {
+          if (!item.timestamp) return true;
+          return new Date(item.timestamp) >= date;
+        });
+        
+        if (filtered.length !== parsed.length) {
+          await AsyncStorage.setItem(sensorKey, JSON.stringify(filtered));
+          modified = true;
+        }
+      } 
+      // Handle object with timestamps array format
+      else if (parsed && parsed.timestamps && Array.isArray(parsed.timestamps)) {
+        const cutoffTime = date.getTime();
+        const newTimestamps = [];
+        const newValues = [];
+        
+        // Find the index where we should start keeping data
+        let startIdx = parsed.timestamps.findIndex(ts => new Date(ts).getTime() >= cutoffTime);
+        
+        if (startIdx === -1) {
+          // All data is older than the cutoff
+          startIdx = parsed.timestamps.length;
+        }
+        
+        if (startIdx > 0) {
+          // Keep only data after the cutoff
+          parsed.timestamps = parsed.timestamps.slice(startIdx);
+          
+          if (parsed.values && Array.isArray(parsed.values)) {
+            parsed.values = parsed.values.slice(startIdx);
+          }
+          
+          await AsyncStorage.setItem(sensorKey, JSON.stringify(parsed));
+          modified = true;
+        }
+      }
+      
+      return modified;
+    } catch (error) {
+      console.error(`Error deleting older data for ${sensorKey}:`, error);
+      throw error;
     }
   }
 }

@@ -4,7 +4,7 @@
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @version 4.0
- * Description: Reusable UI components for service monitoring and file browsing.
+ * Description: Collection of reusable UI components for service monitoring and file management.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -25,44 +25,50 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import COLORS from '../theme/colors';
 import * as RNFS from 'react-native-fs';
 
-// Add this helper function at the top level, before the FileBrowser component
+/**
+ * Validates file extensions against allowed types
+ * @param {string} filename - Name of file to validate
+ * @returns {boolean} True if file extension is supported
+ */
 const isValidFileType = (filename) => {
   const validExtensions = ['.owl', '.wsdl', '.xml'];
   return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
 };
 
-// Replace the FileBrowser component to prevent accessing files after unmounting
+/**
+ * File Browser Component
+ * Provides a modal interface for browsing and selecting files from device storage
+ * Includes permission handling and storage location selection
+ * 
+ * @param {Function} onFileSelect - Handler for file selection
+ * @param {Function} onCancel - Handler for modal dismissal
+ */
 export const FileBrowser = ({ onFileSelect, onCancel }) => {
+  // Component state management
   const [currentPath, setCurrentPath] = useState(null);
   const [files, setFiles] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showPicker, setShowPicker] = useState(true);
   const [permissionGranted, setPermissionGranted] = useState(false);
-  // Add a mounted ref to track if component is still mounted
   const isMountedRef = React.useRef(true);
 
-  // Set up cleanup when component unmounts
+  /**
+   * Lifecycle cleanup to prevent memory leaks
+   * Ensures state updates don't occur after unmounting
+   */
   useEffect(() => {
-    // Set mounted flag to true when component mounts
     isMountedRef.current = true;
-    // Clean up when component unmounts
     return () => {
       isMountedRef.current = false;
     };
   }, []);
 
-  // Check permissions when component mounts
-  useEffect(() => {
-    if (isMountedRef.current) {
-      checkPermission();
-    }
-    return () => {
-    };
-  }, [checkPermission]);
-
-  // Check and request storage permission
+  /**
+   * Storage permission management
+   * Handles checking and requesting necessary permissions
+   */
   const checkPermission = React.useCallback(async () => {
-    if (!isMountedRef.current) {return;}
+    if (!isMountedRef.current) return;
 
     try {
       const granted = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
@@ -99,10 +105,14 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
     }
   }, []);
 
+  /**
+   * Loads files from specified directory
+   * Handles error cases and updates state safely
+   * 
+   * @param {string} path - Directory path to load files from
+   */
   const loadFiles = async (path) => {
-    if (!isMountedRef.current) {
-      return;
-    }
+    if (!isMountedRef.current) return;
 
     if (!permissionGranted) {
       requestStoragePermission();
@@ -157,12 +167,14 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
       transparent={true}
       onRequestClose={onCancel}
     >
+      {/* Modal content structure */}
       <View style={{
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.5)',
         justifyContent: 'center',
         alignItems: 'center',
       }}>
+        {/* File browser container */}
         <View style={{
           width: '90%',
           height: 500,
@@ -170,15 +182,8 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
           borderRadius: 10,
           overflow: 'hidden',
         }}>
-          {/* Header */}
-          <View style={{
-            width: '100%',
-            padding: 15,
-            backgroundColor: COLORS.blue,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}>
+          {/* Modal header with title and close button */}
+          <View style={styles.modalHeader}>
             <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>
               {showPicker ? 'Select Storage Location' : 'Select a File'}
             </Text>
@@ -187,9 +192,10 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
             </TouchableOpacity>
           </View>
 
+          {/* Conditional rendering based on permissions and view state */}
           {!permissionGranted ? (
             // Permission request view
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+            <View style={styles.permissionView}>
               <Icon name="folder-lock" size={60} color={COLORS.blue} style={{ marginBottom: 20 }} />
               <Text style={{ fontSize: 18, color: COLORS.blue, textAlign: 'center', marginBottom: 20 }}>
                 Storage access permission is required to browse files
@@ -207,8 +213,8 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
               </TouchableOpacity>
             </View>
           ) : showPicker ? (
-            // Nice storage picker view
-            <View style={{ flex: 1, padding: 15 }}>
+            // Storage location picker view
+            <View style={styles.storagePickerView}>
               <Text style={{
                 fontSize: 18,
                 color: COLORS.blue,
@@ -323,8 +329,8 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
               </View>
             </View>
           ) : (
-            // File browser view with critical fixes for null arrays
-            <View style={{ flex: 1 }}>
+            // File browser view
+            <View style={styles.fileBrowserView}>
               {/* Current path display */}
               <View style={{
                 backgroundColor: '#f5f5f5',
@@ -494,7 +500,16 @@ export const FileBrowser = ({ onFileSelect, onCancel }) => {
   );
 };
 
-// Service List Modal component
+/**
+ * Service List Modal Component
+ * Displays available services with active/inactive status indicators
+ * 
+ * @param {boolean} visible - Controls modal visibility
+ * @param {Function} onClose - Handler for modal dismissal
+ * @param {Array} items - List of service items to display
+ * @param {Function} onSelect - Handler for service selection
+ * @param {Function} checkSensorActive - Function to check sensor status
+ */
 export const ServiceListModal = ({ visible, onClose, items = [], onSelect, checkSensorActive }) => {
   const sortedItems = items.sort((a, b) => a.label.localeCompare(b.label));
 
@@ -606,7 +621,17 @@ export const ServiceListModal = ({ visible, onClose, items = [], onSelect, check
   );
 };
 
-// Searchable Picker component
+/**
+ * Searchable Picker component
+ * Combines a text input and a modal list for selecting items
+ * Supports searching and highlights active/inactive status
+ * 
+ * @param {Array} items - List of items to display
+ * @param {string} placeholder - Placeholder text for the input
+ * @param {string} value - Selected value
+ * @param {Function} onValueChange - Handler for value change
+ * @param {Function} checkSensorActive - Function to check sensor status
+ */
 export const SearchablePicker = ({ items = [], placeholder, value, onValueChange, checkSensorActive }) => {
   // Initialize with empty string to avoid any default value
   const [query, setQuery] = useState('');
@@ -770,29 +795,35 @@ export const SearchablePicker = ({ items = [], placeholder, value, onValueChange
                   style={[
                     styles.searchResultItem,
                     isActive ? styles.activeSearchResultItem : styles.inactiveSearchResultItem,
-                    { backgroundColor: '#fff' },
+                    { backgroundColor: '#fff', borderLeftWidth: isActive ? 4 : 0, borderLeftColor: '#22c55e' }
                   ]}
                   onPress={() => handleSelect(item)}
                 >
                   <View style={styles.sensorItemWithStatus}>
-                    {/* Dot indicator */}
+                    {/* Make the indicator dot more visible */}
                     <View style={[
                       styles.statusDot,
                       isActive ? styles.statusDotActive : styles.statusDotInactive,
+                      { width: 10, height: 10 }  // Increase size slightly
                     ]} />
 
-                    <Text style={[styles.searchResultText, { color: COLORS.blue }]}>
+                    <Text style={[
+                      styles.searchResultText, 
+                      { color: COLORS.blue, fontWeight: isActive ? '600' : '400' }
+                    ]}>
                       {item.label}
                     </Text>
 
-                    {/* "ACTIVE" / "INACTIVE" badge */}
+                    {/* "ACTIVE" / "INACTIVE" badge - make it more visible */}
                     <View style={[
                       styles.badge,
                       isActive ? styles.badgeActive : styles.badgeInactive,
+                      { paddingHorizontal: 8, paddingVertical: 3 } // Slightly increase size
                     ]}>
                       <Text style={[
                         styles.badgeText,
                         isActive ? styles.badgeTextActive : styles.badgeTextInactive,
+                        { fontSize: 10 } // Ensure text is readable
                       ]}>
                         {isActive ? 'ACTIVE' : 'INACTIVE'}
                       </Text>
@@ -816,7 +847,16 @@ export const SearchablePicker = ({ items = [], placeholder, value, onValueChange
   );
 };
 
-// Custom Dropdown component
+/**
+ * Custom Dropdown component
+ * Renders a dropdown selector with a modal list of options
+ * Supports item selection and custom styling
+ * 
+ * @param {string} label - Label for the dropdown
+ * @param {string} value - Selected value
+ * @param {Array} options - List of options to display
+ * @param {Function} onSelect - Handler for item selection
+ */
 export const CustomDropdown = ({ label, value, options, onSelect }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -888,7 +928,10 @@ export const CustomDropdown = ({ label, value, options, onSelect }) => {
   );
 };
 
-// Modern color scheme
+/**
+ * Modern color scheme
+ * Defines a set of colors for consistent styling across the app
+ */
 export const ModernCOLORS = EStyleSheet.create({
   primary: '#2563eb',
   primaryLight: '#60a5fa',
@@ -973,19 +1016,58 @@ export const StandardInputContainer = ({ children, style }) => (
 );
 
 // Request item component
-export const RequestItem = ({ text, isExternal, onDelete }) => (
-  <View style={styles.requestItemContainer}>
-    <View style={styles.requestItemTextContainer}>
-      <Text style={styles.requestItemText}>{text}</Text>
-      {isExternal && (
-        <Text style={styles.requestItemExternal}>External</Text>
-      )}
+export const RequestItem = ({ text, isExternal, onDelete, status, wasEverActive }) => {
+  // Determine the actual display status based on wasEverActive flag
+  let displayStatus = status;
+  let statusIcon = 'clock-outline';
+  let statusColor = '#d97706';
+  
+  // If the request was previously active but now offline/pending, show as "Offline"
+  if (status !== 'active' && wasEverActive) {
+    displayStatus = 'offline';
+    statusIcon = 'wifi-off';
+    statusColor = '#dc2626';
+  } else if (status === 'pending') {
+    statusIcon = 'clock-outline';
+    statusColor = '#d97706';
+  }
+
+  // Determine badge styling based on display status
+  const badgeStyle = displayStatus === 'offline' ? styles.offlineBadge : styles.pendingBadge;
+  const textStyle = displayStatus === 'offline' ? styles.offlineBadgeText : styles.pendingBadgeText;
+  
+  return (
+    <View style={styles.aspectItem}>
+      <View style={styles.aspectItemContent}>
+        {isExternal && (
+          <View style={styles.externalBadge}>
+            <Text style={styles.externalBadgeText}>External</Text>
+          </View>
+        )}
+        
+        {status && status !== 'active' && (
+          <View style={[styles.statusBadge, badgeStyle]}>
+            <Icon 
+              name={statusIcon} 
+              size={10} 
+              color={statusColor} 
+              style={styles.statusBadgeIcon}
+            />
+            <Text style={[styles.statusBadgeText, textStyle]}>
+              {displayStatus === 'offline' ? 'Offline' : 'Pending'}
+            </Text>
+          </View>
+        )}
+        
+        <Text style={styles.aspectItemText} numberOfLines={2}>{text}</Text>
+      </View>
+      
+      <TouchableOpacity style={styles.deleteButton} onPress={onDelete}>
+        <Icon name="trash-can-outline" size={20} color="#ef4444" />
+      </TouchableOpacity>
     </View>
-    <TouchableOpacity onPress={onDelete} style={styles.requestItemDelete}>
-      <Icon name="delete-outline" size={24} color={ModernCOLORS.error} />
-    </TouchableOpacity>
-  </View>
-);
+  );
+};
 
 // Toast notification component
 export const ToastNotification = ({ visible, message, type, onDismiss }) => {
@@ -1062,6 +1144,31 @@ export const ToastNotification = ({ visible, message, type, onDismiss }) => {
         <Text style={styles.toastMessage}>{message}</Text>
       </View>
     </Animated.View>
+  );
+};
+
+/**
+ * Connection Banner component
+ * Displays network connection status and reconnecting state
+ * 
+ * @param {boolean} isConnected - Connection status
+ * @param {boolean} reconnecting - Reconnecting state
+ */
+export const ConnectionBanner = ({ isConnected, reconnecting }) => {
+  if (isConnected) return null;
+  
+  return (
+    <View style={styles.connectionBanner}>
+      <Icon 
+        name="access-point-network-off" 
+        size={16} 
+        color="#fff" 
+        style={styles.connectionBannerIcon} 
+      />
+      <Text style={styles.connectionBannerText}>
+        {reconnecting ? 'Broker disconnected - Reconnecting...' : 'Broker offline'}
+      </Text>
+    </View>
   );
 };
 
@@ -1362,9 +1469,13 @@ const styles = EStyleSheet.create({
   },
   statusDotActive: {
     backgroundColor: '#22c55e',
+    borderWidth: 1,
+    borderColor: '#16a34a'
   },
   statusDotInactive: {
-    backgroundColor: '#ccc',
+    backgroundColor: '#d1d5db',
+    borderWidth: 1,
+    borderColor: '#9ca3af'
   },
   badge: {
     paddingHorizontal: 6,
@@ -1373,18 +1484,19 @@ const styles = EStyleSheet.create({
     marginLeft: 'auto',
   },
   badgeActive: {
-    backgroundColor: 'rgba(34,197,94,0.15)',
-    borderColor: '#22c55e',
+    backgroundColor: '#dcfce7',
     borderWidth: 1,
+    borderColor: '#86efac' 
   },
   badgeInactive: {
-    backgroundColor: 'rgba(204,204,204,0.15)',
-    borderColor: '#aaa',
+    backgroundColor: '#f3f4f6',
     borderWidth: 1,
+    borderColor: '#e5e7eb'
   },
   badgeText: {
     fontSize: 10,
     fontWeight: '600',
+    color: '#666',
   },
   badgeTextActive: {
     color: '#22c55e',
@@ -1447,6 +1559,92 @@ const styles = EStyleSheet.create({
   requestItemDelete: {
     padding: 8,
     marginLeft: 8,
+  },
+
+  // Aspect item styles
+  aspectItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.blue + '20',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    marginVertical: 6,
+  },
+  aspectItemContent: {
+    flex: 1,
+    marginRight: 8,
+  },
+  aspectItemText: {
+    fontSize: 16,
+    color: COLORS.blue,
+    fontWeight: '600',
+    lineHeight: 22,
+  },
+  externalBadge: {
+    backgroundColor: '#e1f5fe',
+    borderRadius: 12,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    marginBottom: 4,
+  },
+  externalBadgeText: {
+    color: '#01579b',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 6,
+    alignSelf: 'flex-start',
+  },
+  statusBadgeIcon: {
+    marginRight: 4,
+  },
+  offlineBadge: {
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fee2e2',
+  },
+  pendingBadge: {
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fef3c7',
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.2,
+  },
+  offlineBadgeText: {
+    color: '#dc2626',
+  },
+  pendingBadgeText: {
+    color: '#d97706',
+  },
+  connectionBanner: {
+    backgroundColor: '#ef4444',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    marginBottom: 8,
+    borderRadius: 4,
+  },
+  connectionBannerIcon: {
+    marginRight: 6,
+  },
+  connectionBannerText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
 

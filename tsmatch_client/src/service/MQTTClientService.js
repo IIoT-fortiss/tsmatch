@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
- * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
  * @version 4.0
- * Description: Comprehensive MQTT broker interactions for React Native using Paho
+ * Description: Simple MQTT client service for React Native using Paho
  */
 
 import init from 'react_native_mqtt';
@@ -16,6 +15,8 @@ import store from '../config/store';
 import DeviceService from './DeviceService';
 import AspectService from './AspectService';
 import ThresholdNotificationService from './ThresholdNotificationService';
+import uuid from 'react-native-uuid';
+import * as DataAggregationUtils from '../utils/DataAggregationUtils';
 
 // Initialize Paho MQTT storage
 init({
@@ -26,157 +27,176 @@ init({
   sync: {},
 });
 
-const defaultConnectOptions = {
-  reconnect: false,
-  cleanSession: true,
-  mqttVersion: 3,
-  keepAliveInterval: 60,
-  timeout: 60,
-};
-
-const clientState = {
-  isConnecting: false,
-  isDisconnecting: false,
-  connectionAttempts: 0,
-  maxConnectionAttempts: 5,
-  reconnectTimer: null,
-};
-
 export default class MQTTClientService {
+  // Add these properties to track observations
+  static observationsByRequest = {};
+  static observationLogTimer = null;
+  
   static mqtt = null;
   static QOS = 2;
   static RETAIN = false;
+  static reconnectTimer = null;
+  static connectionTimer = null;
+
+  // Add this to the MQTTClientService class - we'll use this to track user-created requests
+  static userCreatedRequests = new Set();
+
+  // Add these properties to the class
+  static aggregationBuckets = {};
+  static aggregationTimer = null;
+  static AGGREGATION_INTERVAL = 10000; // 10 seconds
 
   /**
-   * Establish connection to MQTT broker
+   * Connect to MQTT broker
    */
   static connect() {
-    // Only attempt connection if valid configuration exists
-    if (!Constants.constants.BROKER_URL || !Constants.constants.BROKER_PORT) {
+    // If we already have a live client, bail—but first tell Redux we're connected
+    if (this.mqtt && this.mqtt.isConnected()) {
+      console.log('MQTTClientService: already connected, skipping new connect');
+      store.dispatch({ type: 'BROKER_CONNECTED' });    // ← Added this line to update Redux
+      return true;
+    }
+
+    // Clear any existing timers
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.connectionTimer) {
+      clearTimeout(this.connectionTimer);
+      this.connectionTimer = null;
+    }
+
+    // Get broker details
+    let host = Constants.constants.BROKER_URL;
+    let port = parseInt(Constants.constants.BROKER_PORT, 10);
+    
+    if (!host || !port) {
       console.log('MQTT connection skipped - no valid broker configuration');
       return false;
     }
 
-    if (clientState.isConnecting) {
-      console.log('MQTT connection already in progress');
-      return;
-    }
-    clientState.isConnecting = true;
-
-    // Sync constants from Redux store
-    const reduxConstants = store.getState().constants.constantsObject;
-    if (reduxConstants) {
-      const current = Constants.constants;
-      let updated = false;
-      Object.keys(reduxConstants).forEach(key => {
-        if (reduxConstants[key] !== current[key]) {
-          updated = true;
-        }
-      });
-      if (updated) Constants.updateConstants(reduxConstants);
-    }
-
-    const host = Constants.constants.BROKER_URL;
-    const port = parseInt(Constants.constants.BROKER_PORT, 10);
-    console.log('Connecting to MQTT broker at', host, port);
-    if (!host || isNaN(port)) {
-      console.error('Invalid MQTT broker URL or port');
-      clientState.isConnecting = false;
-      return;
-    }
-
-    // Reuse existing client if already connected
-    if (this.mqtt && this.mqtt.isConnected) {
-      try {
-        if (this.mqtt.isConnected()) {
-          console.log('Reusing existing MQTT connection');
-          this.resubscribeToAllTopics();
-          clientState.isConnecting = false;
-          clientState.connectionAttempts = 0;
-          return;
-        }
-      } catch {} // fall through to reconnect
-    }
-
-    // Clean up old client
-    if (this.mqtt) {
-      try {
-        if (typeof this.mqtt.isConnected === 'function' && this.mqtt.isConnected()) {
-          console.log('Disconnecting previous MQTT client');
-          this.mqtt.disconnect();
-        }
-      } catch (e) {
-        console.warn('Error disconnecting previous client:', e.message);
-      }
-      this.mqtt = null;
-    }
-
-    // Generate unique client ID
-    const clientID = 'mqtt_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
-
     try {
-      // Use Paho.Client from paho-mqtt
+      // Create client ID similar to the old version that works
+      let currentTime = +new Date();
+      let clientID = currentTime + uuid.v1();
+      clientID = clientID.slice(0, 23);
+      
+      // FIX: Use Paho.Client instead of Paho.MQTT.Client
       this.mqtt = new Paho.Client(host, port, clientID);
-      this.mqtt.onConnectionLost = MQTTClientService.onConnectionLost;
-      this.mqtt.onMessageArrived = MQTTClientService.onMessageArrived;
-
+      
+      // Set callbacks
+      this.mqtt.onConnectionLost = this.onMQTTLost;
+      this.mqtt.onMessageArrived = this.onMQTTMessageArrived;
+      
+      // Connect with options - USING PERSISTENT SESSION
       this.mqtt.connect({
-        ...defaultConnectOptions,
+        reconnect: true,      // Paho will handle reconnects automatically
+        cleanSession: false,  // Keep subscriptions alive across reconnects
+        mqttVersion: 3,
+        keepAliveInterval: 60,
+        timeout: 60,
         userName: Constants.constants.BROKER_USERNAME,
         password: Constants.constants.BROKER_PASSWORD,
-        onSuccess: MQTTClientService.onConnect,
-        onFailure: MQTTClientService.onConnectionLost,
+        onSuccess: this.onMQTTSuccess,
+        onFailure: this.onMQTTFailure
       });
-      console.log('MQTT connect initiated with ID', clientID);
+      
+      // Remove the premature subscription and message listener
+      // They will be added in onMQTTSuccess
+      
+      // Start the observation logging when connecting
+      this.startObservationLogging();
+      
+      // Start data aggregation
+      this.startDataAggregation();
+      
+      return true;
     } catch (err) {
       console.error('Could not create MQTT client:', err);
-      clientState.isConnecting = false;
+      return false;
     }
+  }
+  
+  /**
+   * Successfully connected to broker
+   */
+  static onMQTTSuccess = () => {
+    console.log('Connected to broker.');
+    store.dispatch({ type: 'BROKER_CONNECTED' });
+    
+    // Subscribe to all topics immediately after connection
+    this.subscribeChannel(Constants.constants.DISCOVERY_TOPIC);
+    this.subscribeChannel(Constants.constants.DEADVERTISE_TOPIC);
+    this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
+    this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
+    this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
+    this.subscribeChannel(Constants.constants.OBSERVATION_REQUEST_TOPIC);
+    
+    // Send discovery message immediately
+    this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+  };
+  
+  /**
+   * Connection lost handler - simplified to rely on Paho's reconnect
+   */
+  static onMQTTLost = (res) => {
+    console.log('MQTT lost:', res);
+    store.dispatch({ type: 'BROKER_DISCONNECTED' });
+    // Removed manual reconnect logic - let Paho handle it
+  };
+
+  /**
+   * Failed while connecting to broker - simplified
+   */
+  static onMQTTFailure = (res) => {
+    console.log('Connect failed:', res);
+    store.dispatch({ type: 'BROKER_DISCONNECTED' });
+    // Removed manual reconnect logic - let Paho handle it
+  }
+  
+  /**
+   * Subscribe to a channel
+   */
+  static subscribeChannel(channel = null) {
+    console.log('Subscribe to channel:', channel);
+    if (!this.mqtt || !this.mqtt.isConnected() || !channel) {
+      return;
+    }
+    this.mqtt.subscribe(channel, { qos: this.QOS });
   }
 
   /**
-   * Subscribe to a single MQTT topic
+   * Send message to topic
    */
-  static subscribeChannel(topic) {
-    if (!this.mqtt || !this.mqtt.isConnected()) return;
-    console.log('Subscribing to topic:', topic);
-    this.mqtt.subscribe(topic, { qos: this.QOS });
-  }
-
-  /**
-   * Unsubscribe from a single MQTT topic
-   */
-  static unsubscribeChannel(topic) {
-    if (!this.mqtt || !this.mqtt.isConnected()) return;
-    console.log('Unsubscribing from topic:', topic);
-    this.mqtt.unsubscribe(topic);
-  }
-
-  /**
-   * Publish a message to a topic
-   */
-  static send(topic, payload) {
-    if (!topic) {
-      console.error('Cannot send: topic undefined');
-      return false;
-    }
-    if (payload == null) {
-      console.error('Cannot send: payload undefined');
-      return false;
-    }
-    if (!this.mqtt || !this.mqtt.isConnected()) {
-      console.error('Cannot send: MQTT client not connected');
-      return false;
+  static send(channel = null, payload) {
+    console.log("Publish data to channel:", channel, " <-- ", payload);
+    
+    // Track user-created requests
+    if (channel === Constants.constants.OBSERVATION_REQUEST_TOPIC) {
+      try {
+        const payloadObj = typeof payload === 'string' ? JSON.parse(payload) : payload;
+        if (payloadObj && payloadObj.uuid) {
+          // Mark this as a user-created request
+          this.userCreatedRequests.add(payloadObj.uuid);
+          console.log("✓ Tracking your request:", payloadObj.uuid);
+        }
+      } catch (e) {
+        console.error('Error parsing request payload:', e);
+      }
     }
 
+    // Fix: Better check for payload - consider empty objects valid
+    if (!this.mqtt || !this.mqtt.isConnected() || !channel || payload === undefined || payload === null) {
+      return false;
+    }
+    
     try {
-      // Use Paho.Message
       const message = new Paho.Message(typeof payload === 'string' ? payload : JSON.stringify(payload));
-      message.destinationName = topic;
+      message.destinationName = channel;
       message.qos = this.QOS;
       message.retained = this.RETAIN;
       this.mqtt.send(message);
-      console.log('Published to', topic, '<--', message.payloadString);
       return true;
     } catch (e) {
       console.error('Error publishing message:', e);
@@ -185,188 +205,447 @@ export default class MQTTClientService {
   }
 
   /**
-   * Cleanly disconnect from the broker
+   * Close the connection
    */
   static close() {
-    if (clientState.reconnectTimer) {
-      clearTimeout(clientState.reconnectTimer);
-      clientState.reconnectTimer = null;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
     }
-    if (clientState.isDisconnecting) return;
-    clientState.isDisconnecting = true;
-    if (this.mqtt && typeof this.mqtt.isConnected === 'function' && this.mqtt.isConnected()) {
-      this.mqtt.disconnect();
-      console.log('MQTT client disconnected');
-    }
-    this.mqtt = null;
-    clientState.isDisconnecting = false;
-    clientState.connectionAttempts = 0;
-    console.log('MQTT connection closed');
-  }
-
-  /**
-   * Subscribe to all application topics and broadcast discovery
-   */
-  static resubscribeToAllTopics() {
-    if (!this.mqtt || !this.mqtt.isConnected()) return;
-    console.log('Resubscribing to all MQTT topics');
-    const topicKeys = [
-      'DISCOVERY_TOPIC', 'DEADVERTISE_TOPIC', 'RESPONSE_TOPIC', 'OBSERVATION_TOPIC',
-      'DISCOVERY_ALL_RESPONSE_TOPIC', 'OBSERVATION_REQUEST_TOPIC',
-      'DELETE_REQUEST_TOPIC', 'DELETE_RESPONSE_TOPIC',
-    ];
-    topicKeys.forEach(key => {
-      const t = Constants.constants[key];
-      if (t) this.subscribeChannel(t);
-    });
-    // Send global discovery if configured
-    if (Constants.constants.DISCOVERY_ALL_TOPIC) {
-      this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
-    }
-  }
-
-  /**
-   * MQTT connection established
-   */
-  static onConnect() {
-    clientState.isConnecting = false;
-    clientState.connectionAttempts = 0;
-    console.log('MQTT connection established');
-    MQTTClientService.resubscribeToAllTopics();
-    store.dispatch({ type: 'BROKER_CONNECTED' });
-  }
-
-  /**
-   * MQTT connection lost or failed to connect
-   */
-  static onConnectionLost(response) {
-    console.warn('MQTT connection lost:', response);
     
-    // Handle socket errors specifically (error code 7)
-    if (response && response.errorCode === 7) {
-      console.log('Socket error detected - attempting recovery');
-      
-      // Force immediate cleanup of existing client
+    if (this.connectionTimer) {
+      clearTimeout(this.connectionTimer);
+      this.connectionTimer = null;
+    }
+    
+    let wasConnected = false;
+    
+    if (this.mqtt) {
       try {
-        if (MQTTClientService.mqtt) {
-          MQTTClientService.mqtt = null;
+        if (this.mqtt.isConnected()) {
+          wasConnected = true;
+          this.mqtt.disconnect();
         }
       } catch (e) {
-        console.warn('Error cleaning up MQTT client:', e);
+        console.log('Error disconnecting client:', e);
       }
-      
-      // Use shorter reconnect time for socket errors
-      if (clientState.reconnectTimer) clearTimeout(clientState.reconnectTimer);
-      
-      const socketErrorBackoff = Math.min(5000 * Math.pow(1.2, clientState.connectionAttempts), 30000);
-      console.log(`Socket error - reconnecting in ${socketErrorBackoff/1000}s (attempt ${clientState.connectionAttempts + 1})`);
-      
-      clientState.reconnectTimer = setTimeout(() => {
-        clientState.isConnecting = false; // Reset connecting flag
-        MQTTClientService.connect();
-      }, socketErrorBackoff);
-      
-      clientState.isConnecting = false;
-      clientState.connectionAttempts += 1;
-      return;
     }
     
-    // Standard connection loss handling
-    if (clientState.reconnectTimer) clearTimeout(clientState.reconnectTimer);
-    clientState.connectionAttempts += 1;
-
-    if (clientState.connectionAttempts > clientState.maxConnectionAttempts) {
-      console.error('Max reconnection attempts reached');
-      clientState.isConnecting = false;
-      clientState.connectionAttempts = 0;
-      return;
+    // Fix: Log appropriate message based on previous state
+    this.mqtt = null;
+    console.log(wasConnected ? "MQTT Broker connection closed" : "MQTT client cleaned up");
+    
+    // Clean up the observation logging timer
+    if (this.observationLogTimer) {
+      clearInterval(this.observationLogTimer);
+      this.observationLogTimer = null;
+      this.observationsByRequest = {};
     }
-
-    const backoff = Math.min(10000 * Math.pow(1.5, clientState.connectionAttempts - 1), 60000);
-    console.log(`Reconnecting in ${backoff/1000}s (attempt ${clientState.connectionAttempts})`);
-    clientState.reconnectTimer = setTimeout(() => {
-      if (!clientState.isConnecting) MQTTClientService.connect();
-    }, backoff);
-    clientState.isConnecting = false;
+    
+    // Clean up the aggregation timer
+    if (this.aggregationTimer) {
+      clearInterval(this.aggregationTimer);
+      this.aggregationTimer = null;
+      this.aggregationBuckets = {};
+    }
+    
+    return true;
   }
 
   /**
-   * Handle incoming MQTT messages
+   * Message received handler
    */
-  static onMessageArrived(message) {
+  static onMQTTMessageArrived = (message) => {
+    let topic = message.destinationName;
+    
+    // Parse payload
     let payload;
     try {
       payload = JSON.parse(message.payloadString);
     } catch (e) {
-      console.error('Failed to parse MQTT message payload:', e);
-      return;
+      return; // Silent return for invalid payloads
     }
-    const topic = message.destinationName;
 
+    // Handle OBSERVATION_TOPIC differently
+    if (topic === Constants.constants.OBSERVATION_TOPIC) {
+      // Process value once
+      if (payload.value !== undefined) {
+        payload.value = Math.round(payload.value * 100) / 100;
+        payload.results = payload.value;
+      }
+      
+      // Add timestamp if missing
+      if (!payload.timestamp) {
+        payload.timestamp = Date.now();
+      }
+      
+      // Instead of dispatching to Redux immediately, collect for aggregation
+      if (payload.requestId) {
+        // Initialize bucket if needed
+        if (!this.aggregationBuckets[payload.requestId]) {
+          this.aggregationBuckets[payload.requestId] = [];
+        }
+        
+        // Add to collection bucket
+        this.aggregationBuckets[payload.requestId].push({...payload});
+        
+        // Limit bucket size to prevent memory issues (in case timer fails)
+        if (this.aggregationBuckets[payload.requestId].length > 100) {
+          this.aggregationBuckets[payload.requestId].shift();
+        }
+        
+        // For detailed logging, just track the raw observations
+        if (payload.requestId && this.userCreatedRequests.has(payload.requestId)) {
+          if (!this.observationsByRequest[payload.requestId]) {
+            this.observationsByRequest[payload.requestId] = [];
+          }
+          this.observationsByRequest[payload.requestId].push({...payload});
+          
+          // Limit to 100 observations for display purposes only
+          if (this.observationsByRequest[payload.requestId].length > 100) {
+            this.observationsByRequest[payload.requestId].shift();
+          }
+        }
+      }
+      
+      return; // Skip normal processing for observations
+    }
+    
+    // Only log non-observation messages, or log observation messages less frequently
+    if (topic !== Constants.constants.OBSERVATION_TOPIC) {
+      console.log("Received message on topic:", topic);
+    } else {
+      // Optional: For debugging, you might want to keep some limited observation logging
+      if (!this._observationLogCounter) this._observationLogCounter = 0;
+      this._observationLogCounter++;
+      
+      // Only log every 50th observation message
+      if (this._observationLogCounter % 250 === 0) {
+        console.log(`Received observation message (count: ${this._observationLogCounter})`);
+      }
+    }
+    
+    // Handle messages based on topic
     switch (topic) {
       case Constants.constants.DISCOVERY_TOPIC:
-      case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+        console.log("Sensor discovered:", payload);
         DeviceService.storeDevice(payload);
         break;
-
+        
+      case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+        console.log("Sensor discovered (all response):", payload);
+        DeviceService.storeDevice(payload);
+        break;
+        
       case Constants.constants.DEADVERTISE_TOPIC:
-        // Remove device and related observations/responses
+        // Handle device removal
         store.getState().device.deviceList.forEach(device => {
-          if (device.objectId === payload.objectId || device.parentObjectId === payload.objectId) {
-            console.log('Removing deadvertised device:', device.objectId);
+          if (device.objectId === payload.objectId || 
+              device.parentObjectId === payload.objectId) {
+            console.log("Device de-advertised:", device.name, "-", device.objectId);
             store.dispatch({ type: 'REMOVE_DEVICE', device });
-            store.dispatch({ type: 'REMOVE_DEVICE_OBSERVATIONS', deviceId: device.objectId });
-            // Clean up responses
-            store.getState().response.responseList.forEach(resp => {
-              Object.keys(resp.grouping).forEach(reqId => {
-                Object.keys(resp.grouping[reqId]).forEach(aggId => {
-                  resp.grouping[reqId][aggId] = resp.grouping[reqId][aggId]
-                    .filter(id => id !== device.objectId);
-                  if (resp.grouping[reqId][aggId].length === 0) delete resp.grouping[reqId][aggId];
-                });
-                if (Object.keys(resp.grouping[reqId]).length === 0) delete resp.grouping[reqId];
-              });
-              if (Object.keys(resp.grouping).length === 0) {
-                store.dispatch({ type: 'REMOVE_RESPONSE', response: resp });
-              }
-            });
           }
         });
         break;
-
+        
       case Constants.constants.RESPONSE_TOPIC:
         AspectService.storeResponse(payload, store.getState().request.requestList);
         break;
-
-      case Constants.constants.OBSERVATION_TOPIC:
-        const requests = store.getState().request.requestList;
-        if (!requests.some(r => r.uuid === payload.requestId)) return;
-        payload.results = Math.round(payload.results * 100) / 100;
-        store.dispatch({ type: 'ADD_OBSERVATION', observation: payload });
         
-        // Find the matching request 
-        const matchingRequest = requests.find(r => r.uuid === payload.requestId);
-        if (matchingRequest) {
-          // Check threshold using the new service
-          ThresholdNotificationService.checkThreshold(payload, matchingRequest);
+      case Constants.constants.OBSERVATION_TOPIC:
+        // NOTE: The sensor readings are in the "value" property, not "results"
+        // Make sure the value is properly passed along
+        if (payload.value !== undefined) {
+          // Round the value to 2 decimal places
+          payload.value = Math.round(payload.value * 100) / 100;
+          
+          // Also set results for backward compatibility with existing code
+          payload.results = payload.value;
+        }
+        
+        // Directly add observation to Redux store
+        store.dispatch({ 
+          type: 'ADD_OBSERVATION', 
+          observation: payload 
+        });
+        
+        // Store the observation in our collection by requestId
+        if (payload.requestId) {
+          // Initialize the array if it doesn't exist
+          if (!this.observationsByRequest[payload.requestId]) {
+            this.observationsByRequest[payload.requestId] = [];
+          }
+          
+          // Add the observation with timestamp if missing
+          if (!payload.timestamp) {
+            payload.timestamp = Date.now();
+          }
+          
+          // Store in our collection
+          this.observationsByRequest[payload.requestId].push({...payload});
+          
+          // Limit array size to prevent memory issues (keep last 1000)
+          if (this.observationsByRequest[payload.requestId].length > 1000) {
+            this.observationsByRequest[payload.requestId].shift();
+          }
+        }
+        
+        // Check threshold if available
+        if (ThresholdNotificationService) {
+          const request = store.getState().request.requestList.find(r => 
+            r.uuid === payload.requestId
+          );
+          if (request) {
+            ThresholdNotificationService.checkThreshold(payload, request);
+          }
+        }
+        
+        // Create a global counter to track when to log
+        if (!this._detailedLogCounter) this._detailedLogCounter = 0;
+        this._detailedLogCounter++;
+        
+        // Log full array every 10 seconds (approximately)
+        if (this._detailedLogCounter % 50 === 0) {
+          console.group('🔍 RAW MQTT DATA - ' + new Date().toLocaleTimeString());
+          console.log('==================================================');
+          console.log('Raw Observation Payload:');
+          console.log(JSON.stringify(payload, null, 2));
+          
+          // Also log state
+          const state = store.getState();
+          const requestList = state.request.requestList;
+          const matchingRequest = requestList.find(r => r.uuid === payload.requestId);
+          
+          console.log('Associated Request:');
+          console.log(matchingRequest ? 
+            JSON.stringify({
+              uuid: matchingRequest.uuid,
+              featureOfInterest: matchingRequest.featureOfInterest,
+              location: matchingRequest.location
+            }, null, 2) : 
+            'No matching request found'
+          );
+          
+          console.log('==================================================');
+          console.groupEnd();
         }
         break;
-
+        
       case Constants.constants.OBSERVATION_REQUEST_TOPIC:
-        if (!payload.isExternal) {
+        if (!payload.hasOwnProperty("isExternal")) {
           payload.isExternal = true;
           store.dispatch({ type: 'ADD_REQUEST', request: payload });
         }
         break;
-
-      case Constants.constants.DELETE_REQUEST_TOPIC:
-      case Constants.constants.DELETE_RESPONSE_TOPIC:
-        // Handle delete topics as needed
-        console.log('Delete topic message:', topic, payload);
-        break;
-
-      default:
-        console.log('Unhandled MQTT topic:', topic, payload);
     }
+    
+    // Only log raw MQTT data if it's from a user-created request
+    if (topic === Constants.constants.OBSERVATION_TOPIC && payload.requestId && 
+        this.userCreatedRequests.has(payload.requestId)) {
+      console.group('🔍 YOUR SENSOR DATA - ' + new Date().toLocaleTimeString());
+      console.log('==================================================');
+      console.log('Raw Observation Payload:');
+      console.log(JSON.stringify(payload, null, 2));
+      
+      console.log('==================================================');
+      console.groupEnd();
+    }
+  }
+  
+  /**
+   * Manually trigger discovery
+   */
+  static rediscoverSensors() {
+    if (!this.mqtt || !this.mqtt.isConnected()) {
+      this.connect();
+      return;
+    }
+    
+    console.log("Manually triggering sensor discovery");
+    this.send(Constants.constants.DISCOVERY_ALL_TOPIC, "{}");
+  }
+
+  /**
+   * Handle incoming MQTT message
+   */
+  static handleMessage(topic, message) {
+    // Log the raw message before any processing
+    if (topic === Constants.OBSERVATION_TOPIC) {
+      console.log("📡 RAW MQTT MESSAGE:", {
+        topic,
+        messageType: typeof message,
+        messageString: message.toString(),
+        messageLength: message.length
+      });
+      
+      // Try to parse as JSON if it's a string
+      if (typeof message === 'string' || message instanceof Buffer) {
+        try {
+          const jsonMessage = JSON.parse(message.toString());
+          console.log("📡 PARSED JSON:", jsonMessage);
+        } catch (e) {
+          console.log("📡 Not valid JSON:", e.message);
+        }
+      }
+    }
+    
+    try {
+      console.log(`MQTT raw message on topic ${topic}:`, message);
+      
+      // Try to parse the message as JSON
+      let jsonMessage = null;
+      try {
+        jsonMessage = JSON.parse(message);
+        console.log(`MQTT parsed JSON message on topic ${topic}:`, jsonMessage);
+      } catch (e) {
+        console.log(`MQTT message is not JSON on topic ${topic}:`, message);
+      }
+      
+      // Log full message details for observation topics
+      if (topic === Constants.OBSERVATION_TOPIC) {
+        console.log("⚠️ OBSERVATION received - full details:", {
+          raw: message,
+          parsed: jsonMessage,
+          timestamp: new Date().toISOString()
+        });
+      }
+      
+      // Inside the function that processes observation messages
+      console.log("🔍 Raw MQTT observation:", {
+        fullMessage: message,
+        stringValue: typeof message === 'string' ? message : JSON.stringify(message),
+        hasResults: message?.results !== undefined,
+        resultsType: typeof message?.results,
+        resultsValue: message?.results
+      });
+      
+      // When parsing the message to extract results:
+      // This should be somewhere in the code that processes the message before
+      // passing it to your observation hooks
+      const extractedResults = message?.results;
+      console.log("🔍 Extracted results:", {
+        value: extractedResults,
+        type: typeof extractedResults,
+        isValid: extractedResults !== undefined && extractedResults !== null
+      });
+      
+      // Continue with existing handling code...
+    } catch (err) {
+      console.error("Error handling MQTT message:", err);
+    }
+  }
+  
+  /**
+   * Start logging observations
+   */
+  static startObservationLogging() {
+    // Clear any existing timer
+    if (this.observationLogTimer) {
+      clearInterval(this.observationLogTimer);
+    }
+    
+    // Initialize the collection object
+    this.observationsByRequest = {};
+    
+    // Set up the timer to log every 10 seconds
+    this.observationLogTimer = setInterval(() => {
+      const requestIds = Object.keys(this.observationsByRequest);
+      
+      // Get the list of user's own requests
+      const userRequestIds = requestIds.filter(id => 
+        // 1. Show if it's explicitly marked as user-created
+        this.userCreatedRequests.has(id) || 
+        // 2. Or if it has a matching request with a featureOfInterest in the store
+        store.getState().request.requestList.some(r => 
+          r.uuid === id && r.featureOfInterest
+        )
+      );
+
+      if (userRequestIds.length > 0) {
+        console.group('📊 YOUR SENSOR DATA - ' + new Date().toLocaleTimeString());
+        console.log('==================================================');
+        
+        // Only show user's requests
+        userRequestIds.forEach(requestId => {
+          const observations = this.observationsByRequest[requestId];
+          const request = store.getState().request.requestList.find(r => r.uuid === requestId);
+          
+          console.group(`YOUR REQUEST: ${requestId.substring(0, 8)}... - ${request?.featureOfInterest || 'Humidity'}`);
+          console.log(`Total observations: ${observations.length}`);
+          console.log('Latest value:', observations[observations.length - 1]?.value);
+          console.log('All values:', observations.map(o => o.value));
+          
+          // Include timestamps in readable format
+          console.log('Timestamps:', observations.map(o => 
+            new Date(o.timestamp || Date.now()).toLocaleTimeString()
+          ).slice(-10)); // Only show last 10 timestamps to reduce clutter
+          console.groupEnd();
+        });
+        
+        console.log('==================================================');
+        console.groupEnd();
+      }
+    }, 10000);
+  }
+  
+  // Add this method to initialize aggregation
+  static startDataAggregation() {
+    // Clear any existing timer
+    if (this.aggregationTimer) {
+      clearInterval(this.aggregationTimer);
+    }
+    
+    // Initialize buckets
+    this.aggregationBuckets = {};
+    
+    // Process aggregated data every 10 seconds
+    this.aggregationTimer = setInterval(() => {
+      this.processAggregatedData();
+    }, this.AGGREGATION_INTERVAL);
+  }
+
+  // Add this method to process collected data
+  static processAggregatedData() {
+    // Process each request's data bucket
+    Object.keys(this.aggregationBuckets).forEach(requestId => {
+      const observations = this.aggregationBuckets[requestId];
+      if (!observations || observations.length === 0) return;
+      
+      // Find the request to get sensor type
+      const request = store.getState().request.requestList.find(r => r.uuid === requestId);
+      if (!request) return;
+      
+      // Get sensor type from the request
+      const sensorType = request.featureOfInterest || '';
+      
+      // Use the properly imported DataAggregationUtils
+      const aggregated = DataAggregationUtils.aggregateLocationData(
+        observations,
+        sensorType,
+        this.AGGREGATION_INTERVAL,
+        "sophisticated" // Use your sophisticated method
+      );
+      
+      // Add request ID to the aggregated result
+      aggregated.requestId = requestId;
+      
+      // Add original request properties needed for processing
+      if (request.location) aggregated.location = request.location;
+      if (request.featureOfInterest) aggregated.featureOfInterest = request.featureOfInterest;
+      
+      // Dispatch the aggregated observation
+      store.dispatch({ 
+        type: 'ADD_AGGREGATED_OBSERVATION', 
+        observation: aggregated 
+      });
+      
+      // Check threshold on the aggregated data
+      if (ThresholdNotificationService && request) {
+        ThresholdNotificationService.checkThreshold(aggregated, request);
+      }
+      
+      // Clear the bucket after processing
+      this.aggregationBuckets[requestId] = [];
+    });
   }
 }

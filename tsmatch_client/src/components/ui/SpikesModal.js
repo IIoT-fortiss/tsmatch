@@ -19,32 +19,59 @@ import {
 } from 'react-native';
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import COLORS from "../../theme/colors";
+import { formatDecimal } from '../../utils/FormatUtils';
 
+ /**
+ * SpikesModal Component
+ * Displays a modal showing significant changes (spikes) in sensor readings
+ * Supports both single sensor and global (all sensors) views
+ * 
+ * @param {boolean} visible - Controls modal visibility
+ * @param {Function} onClose - Handler for modal closure
+ * @param {Array} spikes - Array of spike data objects
+ * @param {boolean} loading - Loading state indicator
+ * @param {string} sensorType - Type of sensor being monitored
+ * @param {string} observationTitle - Title of the observation
+ * @param {boolean} isGlobalView - Flag for global view mode
+ * @param {Function} onClearSpikes - Handler for clearing spikes data
+ */
 const SpikesModal = ({
-  visible,
-  onClose,
-  spikes = [],
-  loading = false,
-  sensorType = '',
-  observationTitle = '',
-  isGlobalView = false,
-  onClearSpikes
+    visible,
+    onClose,
+    spikes = [],
+    loading = false,
+    sensorType = '',
+    observationTitle = '',
+    isGlobalView = false,
+    onClearSpikes
 }) => {
-  const title = isGlobalView 
-    ? 'All Sensor Spikes' 
-    : `${sensorType} Spikes`;
+    // Determine modal title based on view mode
+    const title = isGlobalView 
+        ? 'All Sensor Spikes' 
+        : `${sensorType} Spikes`;
 
-  const renderSpikeItem = ({ item, index }) => {
-    const date = new Date(item.timestamp);
-    const formattedDate = date.toLocaleDateString();
-    const formattedTime = date.toLocaleTimeString();
-    const changeValue = `${item.change}${item.unit}`;
-    const isRising = item.direction === 'rising';
-    const iconName = isRising ? 'arrow-up-bold' : 'arrow-down-bold';
-    const iconColor = isRising ? '#ef4444' : '#22c55e';
+    /**
+     * Renders an individual spike item
+     * Displays timestamp, direction, and magnitude of change
+     * 
+     * @param {Object} item - Spike data object
+     * @param {number} index - Item index in list
+     * @returns {JSX.Element} Rendered spike item
+     */
+    const renderSpikeItem = ({ item, index }) => {
+        // Format timestamp for display
+        const date = new Date(item.timestamp);
+        const formattedDate = date.toLocaleDateString();
+        const formattedTime = date.toLocaleTimeString();
+        
+        // Calculate display values
+        const changeValue = `${item.change}${item.unit}`;
+        const isRising = item.direction === 'rising';
+        const iconName = isRising ? 'arrow-up-bold' : 'arrow-down-bold';
+        const iconColor = isRising ? '#ef4444' : '#22c55e';
 
-    return (
-      <View style={styles.spikeItem}>
+        return (
+            <View style={styles.spikeItem}>
         {isGlobalView && item.observationTitle && (
           <Text style={styles.spikeSensorTitle}>{item.observationTitle}</Text>
         )}
@@ -64,7 +91,7 @@ const SpikesModal = ({
             Change: <Text style={styles.spikeChangeValue}>{changeValue}</Text> in {item.timeWindowMinutes} minutes
           </Text>
           <Text style={styles.spikeFromTo}>
-            From {item.previousValue}{item.unit} → {item.value}{item.unit}
+            From {formatDecimal(item.from)} to {formatDecimal(item.to)}
           </Text>
           {item.percentChange && (
             <Text style={styles.spikeChangePercent}>
@@ -73,22 +100,24 @@ const SpikesModal = ({
           )}
         </View>
       </View>
-    );
-  };
+        );
+    };
 
-  return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={[
-          styles.modalContent,
-          isGlobalView && styles.globalSpikesModalContent
-        ]}>
-          <View style={styles.modalHeader}>
+    return (
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="slide"
+            onRequestClose={onClose}
+        >
+            <View style={styles.modalOverlay}>
+                {/* Modal content container with conditional styling for global view */}
+                <View style={[
+                    styles.modalContent,
+                    isGlobalView && styles.globalSpikesModalContent
+                ]}>
+                    {/* Modal header with title and close button */}
+                    <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{title}</Text>
             <TouchableOpacity
               style={styles.modalCloseButton}
@@ -98,13 +127,16 @@ const SpikesModal = ({
             </TouchableOpacity>
           </View>
 
+          {/* Modal body with loading, empty, or spike list states */}
           <View style={styles.modalBody}>
             {loading ? (
+              // Loading state indicator
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color={COLORS.blue} />
                 <Text style={styles.loadingText}>Loading spikes data...</Text>
               </View>
             ) : spikes.length === 0 ? (
+              // Empty state message
               <View style={styles.emptyContainer}>
                 <Icon name="chart-bell-curve" size={40} color={COLORS.blue + "50"} />
                 <Text style={styles.emptyText}>
@@ -115,6 +147,7 @@ const SpikesModal = ({
                 </Text>
               </View>
             ) : (
+              // Spike list with virtualised scrolling
               <FlatList
                 data={spikes}
                 renderItem={renderSpikeItem}
@@ -125,6 +158,7 @@ const SpikesModal = ({
             )}
           </View>
 
+          {/* Modal footer with action buttons */}
           <View style={styles.modalFooter}>
             <TouchableOpacity
               style={[
@@ -156,6 +190,15 @@ const SpikesModal = ({
   );
 };
 
+/**
+ * Component styles
+ * Organised by modal sections:
+ * - Modal overlay and container
+ * - Header, body, and footer sections
+ * - Button styles and states
+ * - List items and content displays
+ * - Loading and empty states
+ */
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,

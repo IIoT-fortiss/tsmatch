@@ -22,8 +22,56 @@ const GRAPH_WIDTH = SVG_WIDTH - MARGIN.left - MARGIN.right;
 const GRAPH_HEIGHT = SVG_HEIGHT - MARGIN.top - MARGIN.bottom;
 const AXIS_COLOR = "#666";
 
+/**
+ * Memoised SVG graph component for rendering time series data
+ * @param {number[]} values - Array of numerical values to plot
+ * @param {string[]} timestamps - Array of ISO date strings corresponding to values
+ * @param {string} unit - Unit of measurement to display
+ */
 const GraphSvg = React.memo(({ values, timestamps, unit }) => {
-  if (!values || values.length < 2) {
+  /**
+   * Process and optimise graph data for rendering
+   * Includes data validation, sorting and downsampling for large datasets
+   */
+  const graphData = React.useMemo(() => {
+    if (!values || values.length < 2) {
+      return null;
+    }
+
+    try {
+      // Transform data into point objects with proper date conversion
+      const pts = values
+        .map((y, i) => ({ x: new Date(timestamps[i]), y }))
+        .filter(p => !isNaN(p.y));
+
+      if (pts.length < 2) return null;
+
+      // Ensure chronological order
+      pts.sort((a, b) => a.x - b.x);
+
+      // Optimise large datasets through downsampling
+      let processedPts = pts;
+      if (pts.length > 100) {
+        const step = Math.ceil(pts.length / 100);
+        processedPts = pts.filter((_, i) => i % step === 0);
+      }
+
+      // Calculate graph boundaries and data ranges
+      return {
+        points: processedPts,
+        xDomain: [processedPts[0].x, processedPts[processedPts.length - 1].x],
+        yValues: processedPts.map(p => p.y),
+        max: Math.max(...processedPts.map(p => p.y)),
+        min: Math.min(...processedPts.map(p => p.y))
+      };
+    } catch (e) {
+      console.error("Error processing graph data:", e);
+      return null;
+    }
+  }, [values, timestamps]); // Only recalculate when values or timestamps change
+
+  // Display loading state when insufficient data
+  if (!graphData) {
     return (
       <View style={{
         width: SVG_WIDTH,
@@ -43,38 +91,35 @@ const GraphSvg = React.memo(({ values, timestamps, unit }) => {
   }
 
   try {
-    const pts = values
-      .map((y,i) => ({ x: new Date(timestamps[i]), y }))
-      .filter(p => !isNaN(p.y));
+    const { points: pts, xDomain, yValues, max, min } = graphData;
 
-    if (pts.length < 2) throw new Error("Not enough valid points");
-
-    pts.sort((a,b)=>a.x - b.x);
-
+    // Configure D3 scales for x and y axes
     const xScale = scaleTime()
-      .domain([pts[0].x, pts[pts.length-1].x])
+      .domain(xDomain)
       .range([0, GRAPH_WIDTH]);
 
-    const ys = pts.map(p=>p.y);
-    const ymin = Math.min(...ys), ymax = Math.max(...ys);
-    const pad = Math.max((ymax - ymin)*0.1, 0.1);
-
+    // Add padding to y-axis for better visualisation
+    const pad = Math.max((max - min) * 0.1, 0.1);
     const yScale = scaleLinear()
-      .domain([ymin - pad, ymax + pad])
+      .domain([min - pad, max + pad])
       .range([GRAPH_HEIGHT, 0]);
 
+    // Configure line generator with smoothing
     const lineGen = line()
-      .x(d=>xScale(d.x))
-      .y(d=>yScale(d.y))
+      .x(d => xScale(d.x))
+      .y(d => yScale(d.y))
       .curve(curveCatmullRom.alpha(0.5));
 
+    // Generate SVG path from points
     const path = lineGen(pts);
 
+    // Calculate tick marks for axes
     const xTicks = xScale.ticks(3);
     const yTicks = yScale.ticks(5);
 
-    const max = Math.max(...ys), min = Math.min(...ys);
-    const maxP = pts[ys.indexOf(max)], minP = pts[ys.indexOf(min)];
+    // Find points for min/max indicators
+    const maxP = pts[yValues.indexOf(max)];
+    const minP = pts[yValues.indexOf(min)];
 
     return (
       <Svg width={SVG_WIDTH} height={SVG_HEIGHT} style={{ alignSelf: "center" }}>
@@ -88,7 +133,7 @@ const GraphSvg = React.memo(({ values, timestamps, unit }) => {
           rx={4}
         />
         <G x={MARGIN.left} y={MARGIN.top}>
-          {yTicks.map((t,i)=>(
+          {yTicks.map((t, i) => (
             <Line
               key={i}
               x1={0}
@@ -102,7 +147,7 @@ const GraphSvg = React.memo(({ values, timestamps, unit }) => {
           ))}
           <Path
             d={path}
-            stroke={COLORS.fortissBlue}
+            stroke={COLORS.blue}
             fill="none"
             strokeWidth={2}
             strokeLinecap="round"
@@ -139,33 +184,33 @@ const GraphSvg = React.memo(({ values, timestamps, unit }) => {
             y2={GRAPH_HEIGHT}
             stroke={AXIS_COLOR}
           />
-          {xTicks.map((d,i)=>(
+          {xTicks.map((d, i) => (
             <G key={i}>
               <Line
                 x1={xScale(d)}
                 y1={GRAPH_HEIGHT}
                 x2={xScale(d)}
-                y2={GRAPH_HEIGHT+5}
+                y2={GRAPH_HEIGHT + 5}
                 stroke={AXIS_COLOR}
               />
               <SvgText
                 x={xScale(d)}
-                y={GRAPH_HEIGHT+18}
+                y={GRAPH_HEIGHT + 18}
                 fontSize={10}
                 fill={AXIS_COLOR}
                 textAnchor="middle"
               >
-                {`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}
+                {`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`}
               </SvgText>
             </G>
           ))}
           <Line x1={0} y1={0} x2={0} y2={GRAPH_HEIGHT} stroke={AXIS_COLOR} />
-          {yTicks.map((v,i)=>(
+          {yTicks.map((v, i) => (
             <G key={i}>
-              <Line x1={-5} y1={yScale(v)} x2={0} y2={yScale(v)} stroke={AXIS_COLOR}/>
+              <Line x1={-5} y1={yScale(v)} x2={0} y2={yScale(v)} stroke={AXIS_COLOR} />
               <SvgText
                 x={-8}
-                y={yScale(v)+4}
+                y={yScale(v) + 4}
                 fontSize={10}
                 fill={AXIS_COLOR}
                 textAnchor="end"
@@ -194,6 +239,31 @@ const GraphSvg = React.memo(({ values, timestamps, unit }) => {
       </View>
     );
   }
+}, 
+/**
+ * Custom comparison function to optimise re-renders
+ * Implements smart diffing for large datasets
+ */
+(prevProps, nextProps) => {
+  // Deep comparison function to prevent unnecessary re-renders
+  if (prevProps.unit !== nextProps.unit) return false;
+  
+  // Only update if values/timestamps arrays have changed in length or content
+  if (prevProps.values?.length !== nextProps.values?.length) return false;
+  if (prevProps.timestamps?.length !== nextProps.timestamps?.length) return false;
+  
+  // For large datasets, we can do a less strict comparison
+  // by just checking the first, last, and a few random points
+  if (prevProps.values?.length > 10) {
+    // Check first, last and a few points in between
+    if (prevProps.values[0] !== nextProps.values[0]) return false;
+    if (prevProps.values[prevProps.values.length-1] !== nextProps.values[nextProps.values.length-1]) return false;
+    
+    // Aggregated data requires less frequent updates
+    if (nextProps.isAggregated) return true;
+  }
+  
+  return true;
 });
 
 export default GraphSvg;

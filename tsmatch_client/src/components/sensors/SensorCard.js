@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import TimeRangeSelector from '../ui/TimeRangeSelector';
 import COLORS from '../../theme/colors';
 import GraphSvg from '../graphs/GraphSvg';
+import { formatDecimal } from '../../utils/FormatUtils';
 
 // Helper function to format timestamps
 const formatTime = (timestamp) => {
@@ -22,6 +23,21 @@ const formatTime = (timestamp) => {
   return date.toLocaleString();
 };
 
+/**
+ * SensorCard Component
+ * Displays detailed sensor information including current readings, statistics,
+ * and an optional interactive graph view
+ * 
+ * @param {Object} observation - Sensor observation data
+ * @param {string} timeRange - Selected time range for graph display
+ * @param {boolean} isGraphVisible - Controls graph visibility
+ * @param {Function} onChangeTimeRange - Handler for time range changes
+ * @param {Function} onToggleGraph - Handler for toggling graph visibility
+ * @param {Function} onShowLocationDetails - Handler for showing sensor location
+ * @param {Function} onViewSpikes - Handler for viewing data spikes
+ * @param {Function} onShowAveragingInfo - Handler for showing averaging information
+ * @param {Object} graphData - Time series data for graph plotting
+ */
 const SensorCard = ({
   observation,
   timeRange,
@@ -35,18 +51,22 @@ const SensorCard = ({
 }) => {
   const unit = observation.unit || '';
 
-  // Make sure we have proper data in the format GraphSvg expects
+  /**
+   * Validates graph data to ensure it meets minimum requirements
+   * Checks for array validity, sufficient data points, and value integrity
+   * @returns {boolean} True if data is valid for graphing
+   */
   const validGraphData = React.useMemo(() => {
     if (!graphData || !Array.isArray(graphData.values) || !Array.isArray(graphData.timestamps)) {
       return false;
     }
 
-    // At least 2 valid data points required
+    // At least 2 valid data points required for meaningful visualisation
     if (graphData.values.length < 2 || graphData.timestamps.length < 2) {
       return false;
     }
 
-    // Check data validity - at least 2 points must be valid
+    // Ensure data integrity - count valid numerical points
     let validPoints = 0;
     for (let i = 0; i < graphData.values.length; i++) {
       const value = graphData.values[i];
@@ -87,7 +107,7 @@ const SensorCard = ({
           >
             <Icon name="calculator-variant" size={12} color={COLORS.blue} />
             <Text style={styles.aggregatedBadgeText}>
-              Averaged {observation.locationType}
+              Averaged room
             </Text>
             <Icon name="information-outline" size={11} color={COLORS.blue} style={{ marginLeft: 3 }} />
           </TouchableOpacity>
@@ -108,7 +128,7 @@ const SensorCard = ({
           />
           <Text style={styles.statLabel}>Current</Text>
           <Text style={styles.statValue}>
-            {observation.currently} {unit}
+            {formatDecimal(observation.currently)} {unit}
           </Text>
         </View>
 
@@ -118,7 +138,7 @@ const SensorCard = ({
           <Icon name="arrow-up-bold" size={24} color={COLORS.blue} />
           <Text style={styles.statLabel}>Maximum</Text>
           <Text style={styles.statValue}>
-            {observation.max} {unit}
+            {formatDecimal(observation.max)} {unit}
           </Text>
         </View>
 
@@ -128,51 +148,60 @@ const SensorCard = ({
           <Icon name="arrow-down-bold" size={24} color={COLORS.blue} />
           <Text style={styles.statLabel}>Minimum</Text>
           <Text style={styles.statValue}>
-            {observation.min} {unit}
+            {formatDecimal(observation.min)} {unit}
           </Text>
         </View>
       </View>
 
       {/* Enhanced range display for aggregated sensors */}
-      {observation.isAggregated && observation.sensorCount > 1 && (
+      {observation.isAggregated && observation.sensorCount > 0 && (
         <View style={styles.enhancedRangeContainer}>
           <View style={styles.rangeInfoHeader}>
-            <Icon name="devices" size={16} color={COLORS.blue} style={styles.rangeInfoIcon} />
+            <Icon 
+              name="devices" 
+              size={16} 
+              color={COLORS.blue}
+              style={styles.rangeInfoIcon} 
+            />
             <Text style={styles.enhancedRangeTitle}>
-              Current Readings Across {observation.sensorCount} Sensors
+              Current Readings {observation.sensorCount > 1 ? `Across ${observation.sensorCount} Sensors` : `From 1 Sensor`}
             </Text>
           </View>
-          <View style={styles.enhancedRangeValues}>
-            <View style={styles.enhancedRangeItem}>
-              <View style={styles.enhancedRangeBadge}>
-                <Icon name="thermometer-high" size={18} color="#ef4444" />
+          
+          {/* Only show comparison section when there are multiple sensors */}
+          {observation.sensorCount > 1 && (
+            <View style={styles.enhancedRangeValues}>
+              <View style={styles.enhancedRangeItem}>
+                <View style={styles.enhancedRangeBadge}>
+                  <Icon name="thermometer-high" size={18} color="#ef4444" />
+                </View>
+                <View>
+                  <Text style={styles.enhancedRangeLabel}>Highest Sensor</Text>
+                  <Text style={styles.enhancedRangeValue}>
+                    {observation.currentMax !== null && observation.currentMax !== undefined
+                      ? `${observation.currentMax}${unit}`
+                      : "N/A"}
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={styles.enhancedRangeLabel}>Highest Sensor</Text>
-                <Text style={styles.enhancedRangeValue}>
-                  {observation.currentMax !== null && observation.currentMax !== undefined
-                    ? `${observation.currentMax}${unit}`
-                    : "N/A"}
-                </Text>
+
+              <View style={styles.enhancedRangeDivider} />
+
+              <View style={styles.enhancedRangeItem}>
+                <View style={[styles.enhancedRangeBadge, styles.enhancedRangeBadgeLow]}>
+                  <Icon name="thermometer-low" size={18} color="#10b981" />
+                </View>
+                <View>
+                  <Text style={styles.enhancedRangeLabel}>Lowest Sensor</Text>
+                  <Text style={styles.enhancedRangeValue}>
+                    {observation.currentMin !== null && observation.currentMin !== undefined
+                      ? `${observation.currentMin}${unit}`
+                      : "N/A"}
+                  </Text>
+                </View>
               </View>
             </View>
-
-            <View style={styles.enhancedRangeDivider} />
-
-            <View style={styles.enhancedRangeItem}>
-              <View style={[styles.enhancedRangeBadge, styles.enhancedRangeBadgeLow]}>
-                <Icon name="thermometer-low" size={18} color="#10b981" />
-              </View>
-              <View>
-                <Text style={styles.enhancedRangeLabel}>Lowest Sensor</Text>
-                <Text style={styles.enhancedRangeValue}>
-                  {observation.currentMin !== null && observation.currentMin !== undefined
-                    ? `${observation.currentMin}${unit}`
-                    : "N/A"}
-                </Text>
-              </View>
-            </View>
-          </View>
+          )}
         </View>
       )}
 
@@ -359,24 +388,24 @@ const styles = EStyleSheet.create({
     marginBottom: 12,
     backgroundColor: "#f8fafc",
     borderRadius: 12,
-    padding: 12,
+    padding: 8, // Less padding for single sensor
     borderWidth: 1,
     borderColor: "#e2e8f0",
   },
   rangeInfoHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
-    justifyContent: "center"
+    justifyContent: "center",
+    marginBottom: 0, // No bottom margin for single sensor
   },
   rangeInfoIcon: {
-    marginRight: 6
+    marginRight: 10, // Increase space between icon and text
   },
   enhancedRangeTitle: {
     fontSize: 14,
     fontWeight: "600",
     color: COLORS.blue,
-    marginBottom: 8,
+    marginBottom: 0, // No bottom margin for single sensor
   },
   enhancedRangeValues: {
     flexDirection: "row",
@@ -544,6 +573,23 @@ const styles = EStyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     textAlign: 'center',
+  },
+  singleSensorMessage: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+    backgroundColor: '#f0f9ff',
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  singleSensorIcon: {
+    marginRight: 8,
+  },
+  singleSensorText: {
+    fontSize: 14,
+    color: '#0369a1',
+    fontWeight: '500',
   },
 });
 

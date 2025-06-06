@@ -5,15 +5,18 @@
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org
  * @originalAuthor Jorge de Lima Tostes – tostes@fortiss.org
  * @version 4.0
- * Description: Parses service request definitions from WSDL and OWL XML files.
- *              Supports multiple WSDL versions, structured OWL parsing, and input validation
- *              based on ontology configuration.
+ * Description: Service Request Parser for IoT sensor configuration
+ * Handles parsing and validation of WSDL and OWL service description files.
  */
 
 import { XMLParser } from 'fast-xml-parser';
 import * as config from '../config/ServiceRequestParserConfig';
 import uuid from 'react-native-uuid';
 
+/**
+ * Default request object template
+ * Provides base structure for service monitoring requests
+ */
 let requestObject = {
     "featureOfInterest": "",
     "unitOfMeasurement": "unit",
@@ -27,7 +30,19 @@ let requestObject = {
     "monitoringAspectDetail": ""
 };
 
+/**
+ * ServiceRequestParser Class
+ * Provides methods for parsing and validating service description files
+ * Supports multiple file formats and versioning schemes
+ */
 export default class ServiceRequestParser {
+    /**
+     * Processes service description files and extracts request information
+     * Supports OWL and WSDL (v1 and v2) formats
+     * 
+     * @param {Object} file - File object containing content and metadata
+     * @returns {Promise<Array|string>} Array of requests or error message
+     */
     static async getRequestsFromFile(file) {
         let parsedObject = file.content;
         let fileName = file.fileName;
@@ -72,6 +87,13 @@ export default class ServiceRequestParser {
         }
     }
 
+    /**
+     * Fetches and parses service description files from remote URLs
+     * Handles network errors and XML parsing failures
+     * 
+     * @param {string} url - Remote file location
+     * @returns {Promise<Object>} Parsed file content and metadata
+     */
     static async getFileFromURL(url) {
         let res;
         try {
@@ -97,6 +119,13 @@ export default class ServiceRequestParser {
         };
     }
 
+    /**
+     * Capitalises first letter of each word in a string
+     * Ensures consistent formatting of taxonomical terms
+     * 
+     * @param {string} str - Input string to format
+     * @returns {Promise<string>} Formatted string in title case
+     */
     static async titleCase(str) {
         let splitStr = str.toLowerCase().split(' ');
         for (let i = 0; i < splitStr.length; i++) {
@@ -105,6 +134,14 @@ export default class ServiceRequestParser {
         return splitStr.join(' ');
     }
 
+    /**
+     * Parses WSDL 1.x format service descriptions
+     * Extracts and validates service requirements against ontology
+     * 
+     * @param {string} version - WSDL version identifier
+     * @param {Object} parsedObject - Pre-parsed XML object
+     * @returns {Promise<Array|string>} Validated requests or error message
+     */
     static async wsdl1Parsing(version, parsedObject) {
         let prefix = '';
         let requests = [];
@@ -256,6 +293,13 @@ export default class ServiceRequestParser {
         }
     }
 
+    /**
+     * Parses OWL format service descriptions
+     * Validates semantic descriptions against configured ontology
+     * 
+     * @param {Object} parsedObject - Pre-parsed OWL object
+     * @returns {Promise<Array|string>} Validated requests or error message
+     */
     static async owlParsing(parsedObject) {
         // Parsing Process
         let xmlns = parsedObject[Object.keys(parsedObject)].$['xmlns'];
@@ -384,23 +428,25 @@ export default class ServiceRequestParser {
     }
 
     /**
-     * Main method to parse service description files (OWL or WSDL)
-     * @param {string} fileContent - The content of the file to parse
-     * @param {string} fileName - The name of the file being parsed
-     * @returns {object} - An object containing success status and parsed data or error message
+     * Main service description parser
+     * Handles multiple file formats and provides detailed error reporting
+     * 
+     * @param {string} fileContent - Raw file content
+     * @param {string} fileName - Name of file being processed
+     * @returns {Object} Parser results including success status and data
      */
     static parseServiceDescription(fileContent, fileName) {
         try {
             console.log('Parsing service description from file:', fileName);
             
-            // Create parser with options to preserve case and attribute details
+            // Configure XML parser with case preservation
             const parser = new XMLParser({
                 ignoreAttributes: false,
                 attributeNamePrefix: "_",
                 preserveOrder: true
             });
             
-            // Parse XML content
+            // Attempt XML parsing with error handling
             let parsedObject;
             try {
                 parsedObject = parser.parse(fileContent);
@@ -413,18 +459,16 @@ export default class ServiceRequestParser {
                 };
             }
             
-            // Extract basic information from the file content for debugging
+            // Extract and validate service features
             console.log('Extracting features from parsed file...');
             
-            // Simple content analysis to identify the file type and content
+            // Analyse content and determine service characteristics
             let serviceInfo = {
                 type: fileName.toLowerCase().endsWith('.owl') ? 'owl' : 'wsdl',
                 featureOfInterest: this.extractFeatureOfInterest(fileContent, parsedObject),
                 measurementType: this.extractMeasurementType(fileContent),
                 unitOfMeasurement: this.extractUnitOfMeasurement(fileContent)
             };
-            
-            console.log('Extracted service info:', JSON.stringify(serviceInfo, null, 2));
             
             return {
                 success: true,

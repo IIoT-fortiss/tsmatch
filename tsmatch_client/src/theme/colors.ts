@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2021–2025 fortiss GmbH
+ * Copyright (C) 2025 fortiss GmbH
  * SPDX-License-Identifier: MIT
  *
  * @author Ricardo da Costa Lima – dacostalima@fortiss.org

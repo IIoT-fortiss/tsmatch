@@ -49,3 +49,6 @@ Constants.constants = {
   CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
   version: "4.0.0",
 };
+
+// This topic is already set up in your MQTTClientService
+const observationTopic = Constants.constants.OBSERVATION_TOPIC; // "fortiss-org.TSMATCH.NDATA.OBSERVATION"

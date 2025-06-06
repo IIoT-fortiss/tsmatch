@@ -8,11 +8,11 @@
  * Description: Initializes and exports the Redux store using Redux Toolkit.
  */
 
-import { configureStore } from '@reduxjs/toolkit';
-import rootReducer from '../reducer';
+import { createStore, applyMiddleware } from 'redux';
+import reducers from '../reducer';
 
-const store = configureStore({
-  reducer: rootReducer,
-});
+// Create the store
+const store = createStore(reducers);
 
+// Export as default
 export default store;

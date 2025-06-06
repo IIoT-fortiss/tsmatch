@@ -15,19 +15,29 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import COLORS from '../../theme/colors';
 
 /**
- * @file Bottom navigation component
+ * Bottom Navigation Component
+ * Renders a customisable navigation bar at the bottom of the screen
+ * with support for icons, labels and route navigation
  */
 class BottomNavigation extends React.Component {
+    /**
+     * Initialises component state
+     * @param {Object} props - Component properties
+     */
     constructor(props) {
         super(props);
         this.state = {};
     }
 
+    /**
+     * Lifecycle method called after component mounting
+     * Reserved for future implementation
+     */
     componentDidMount() {
     }
 
     render() {
-        // Define navigation items with their routes, icons, and labels
+        // Define navigation items with their respective routes, icons, and labels
         const navItems = [
             { route: 'Home', icon: require("../../asset/image/home.png"), label: "Home" },
             { route: 'Discover', icon: require("../../asset/image/discover.png"), label: "Discover" },
@@ -38,6 +48,7 @@ class BottomNavigation extends React.Component {
         return (
             <View style={this.props.style}>
                 <View style={styles.bottomNavigation}>
+                    {/* Map through navigation items to create buttons */}
                     {navItems.map((item, index) => (
                         <View key={index} style={styles.navigationItem}>
                             <TouchableOpacity 
@@ -55,8 +66,12 @@ class BottomNavigation extends React.Component {
     }
 }
 
-// CSS styles
+/**
+ * Stylesheet configuration using EStyleSheet
+ * Defines appearance for navigation bar and its elements
+ */
 let styles = EStyleSheet.create({
+    // Container for the entire navigation bar
     bottomNavigation: {
         borderTopColor: 'black',
         flexDirection: 'row',
@@ -66,16 +81,19 @@ let styles = EStyleSheet.create({
         backgroundColor: '$primary',
         paddingVertical: "2rem",
     },
+    // Individual navigation item container
     navigationItem: {
         flexDirection: 'column',
         justifyContent: "center",
         alignItems: "center",
         flex: 1,
     },
+    // Touchable button styling
     navButton: {
         alignItems: 'center',
         padding: "2rem",
     },
+    // Navigation icon appearance
     navigationIcon: {
         backgroundColor: "white",
         width: "36rem",
@@ -83,20 +101,21 @@ let styles = EStyleSheet.create({
         borderRadius: "18rem",
         marginBottom: "2rem",
     },
+    // Navigation label text styling
     navigationLabel: {
         color: 'white',
         fontSize: '8rem',
         fontWeight: '500',
         marginTop: '0rem',
     },
-    
+    // Active state text styling
     activeText: {
         color: '#FFF',
         fontSize: 10,
         fontWeight: '600',
         marginTop: 2
     },
-    
+    // Inactive state text styling
     inactiveText: {
         color: '#e6e6e6',
         fontSize: 10,
@@ -106,15 +125,21 @@ let styles = EStyleSheet.create({
 });
 
 /**
- * map states to redux props
+ * Maps Redux state to component props
+ * @param {Object} state - Current Redux state
+ * @returns {Object} Props derived from state
  */
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
 });
 
+/**
+ * Maps Redux dispatch actions to props
+ * Currently empty but reserved for future implementations
+ */
 const mapDispatchToProps = {};
 
 /**
- * connect to react redux redux
+ * Connects component to Redux store and exports
  */
 export default connect(mapStateToProps, mapDispatchToProps)(BottomNavigation);

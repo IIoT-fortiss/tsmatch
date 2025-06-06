@@ -18,16 +18,14 @@ const initialState = {
 const response = (state = initialState, action) => {
     switch (action.type) {
         case 'ADD_RESPONSE':
-            let exists = false;
-            state.responseList.forEach(function (response) {
-                if (JSON.stringify(response) === JSON.stringify(action.response)) {
-                    exists = true;
-                }
-            });
-            if (!exists) {
-                state.responseList.push(action.response);
+            return {
+                ...state,
+                responseList: [
+                    ...state.responseList,
+                    // Make sure to create a new object, don't modify the action.response
+                    { ...action.response }
+                ]
             }
-            break;
         case 'REMOVE_RESPONSE':
             state.responseList.forEach(function (response) {
                 if (JSON.stringify(response) === JSON.stringify(action.response)) {
@@ -58,20 +56,26 @@ const response = (state = initialState, action) => {
             break;
 
         case 'REMOVE_REQUEST_FROM_RESPONSE':
-            state.responseList.forEach(response => {
-                if (response && response.grouping) {
-                    Object.keys(response.grouping).forEach(requestId => {
-                        if (requestId === action.requestId) {
-                            state.responseList.splice(state.responseList.indexOf(response), 1);
-                            delete response.grouping[requestId];
-                            if (Object.keys(response.grouping).length !== 0) {
-                                state.responseList.push(response);
-                            }
+            return {
+                responseList: state.responseList.map(response => {
+                    if (response && response.grouping && response.grouping[action.requestId]) {
+                        // Create a new response object with the updated grouping
+                        const newGrouping = { ...response.grouping };
+                        delete newGrouping[action.requestId];
+                        
+                        // Only keep this response if there are other groupings left
+                        if (Object.keys(newGrouping).length === 0) {
+                            return null; // This will be filtered out below
                         }
-                    })
-                }
-            })
-            break;
+                        
+                        return {
+                            ...response,
+                            grouping: newGrouping
+                        };
+                    }
+                    return response;
+                }).filter(Boolean) // Remove null values
+            };
     }
 
     return {responseList: state.responseList};

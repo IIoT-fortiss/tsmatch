@@ -9,8 +9,9 @@
 
 import MQTTClientService from './MQTTClientService';
 import Constants from '../constant/constants';
-import store from '../config/store';
+import { store } from '../store/configureStore';
 import * as RNFS from 'react-native-fs';
+import TenSecondAggregator from './TenSecondAggregator';
 
 /**
  * Handles file-based service requests
@@ -87,13 +88,23 @@ export const handleMqttRequest = async (request, additionalData = {}) => {
  * @param {Array} requestList - List of requests from the store
  * @returns {boolean} Success status
  */
-export const deleteRequest = (requestId, observationList, requestList) => {
-  // Remove associated observations
-  observationList.forEach(obs => {
-    if (obs.requestId === requestId) {
-      store.dispatch({ type: 'REMOVE_OBSERVATION', observation: obs });
+export const deleteRequest = (requestId) => {
+  console.log(`🗑️ Deleting request: ${requestId}`);
+  
+  // 1. Clean up TenSecondAggregator buffers
+  if (TenSecondAggregator && typeof TenSecondAggregator.cleanupRequest === 'function') {
+    TenSecondAggregator.cleanupRequest(requestId);
+  } else if (TenSecondAggregator) {
+    // Fallback if cleanupRequest doesn't exist
+    if (TenSecondAggregator.buffers && TenSecondAggregator.buffers[requestId]) {
+      clearTimeout(TenSecondAggregator.buffers[requestId].timer);
+      delete TenSecondAggregator.buffers[requestId];
+      console.log(`🧹 Manually cleaned up buffer for requestId: ${requestId}`);
     }
-  });
+  }
+  
+  // 2. Clean up observations from Redux
+  store.dispatch({ type: 'REMOVE_REQUEST_OBSERVATIONS', requestId });
   
   // Remove the request from responses and the main list
   store.dispatch({ type: 'REMOVE_REQUEST_FROM_RESPONSE', requestId });

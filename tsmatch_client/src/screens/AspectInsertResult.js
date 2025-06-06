@@ -22,71 +22,108 @@ import BottomNavigation from "../components/navigation/BottomNavigation";
 import COLORS from '../theme/colors';
 
 /**
- * Service requests' result page
+ * AspectInsertResult Component
+ * Displays the results of sensor monitoring service requests
+ * Shows successful matches and non-matched locations
+ * Provides navigation back to request creation
  */
 class AspectInsertResult extends React.Component {
+    /**
+     * Initialise component state
+     * Reserved for future state management needs
+     */
     constructor(props) {
         super(props);
         this.state = {};
     }
 
     render() {
-        // Result of the describe request is sent from the previous describe page
+        // Extract results from navigation parameters
         const params = this.props.route.params;
 
-        // Create a list containing describe request results
+        /**
+         * Process and format result data for display
+         * Creates hierarchical view of monitoring results
+         */
         let responseView = [];
         let incrementalResultKey = 1;
+
         if (params.resultList) {
             for (let result of params.resultList) {
+                // Arrays to hold formatted monitoring results
                 let monitoredAspect = [];
                 let nonMatchedLocation = [];
+
+                /**
+                 * Process successful monitoring results
+                 * Creates indented hierarchy for clear visual representation
+                 */
                 if (result.aspectInsertResult) {
-                    // create indentation
+                    // Add monitoring status and function
                     monitoredAspect.push(result.type + " " + this.props.messages.isMonitored);
                     monitoredAspect.push("\t" + result.function);
+                    
+                    // Add sensor details with double indentation
                     for (let sensor in result.sensors) {
                         monitoredAspect.push("\t\t" + result.sensors[sensor]);
                     }
                 } else {
+                    // Handle unsuccessful monitoring cases
                     monitoredAspect.push(result.type + " " + this.props.messages.isNotMonitored);
                     monitoredAspect.push("\t" + result.error);
                 }
 
+                /**
+                 * Process non-matched locations
+                 * Creates formatted list of locations where monitoring couldn't be established
+                 */
                 if (result.nonMatchedLocations && result.nonMatchedLocations.length > 0) {
                     nonMatchedLocation.push(this.props.messages.nonMatchedLocations);
                     result.nonMatchedLocations.forEach(location => {
-                        let locationText = "\t" + location.building.name + ": " + location.building.address + ", Floor: " +
-                            location.floor + ", Room: " + location.room;
+                        let locationText = "\t" + location.building.name + ": " + 
+                                         location.building.address + ", Floor: " +
+                                         location.floor + ", Room: " + location.room;
                         nonMatchedLocation.push(locationText);
                     });
                 }
 
+                // Create result view component with both monitoring results and non-matched locations
                 responseView.push(
                     <View key={incrementalResultKey}>
+                        {/* Result status header */}
                         <Text style={styles.successfulAspectMonitoring}>
-                            {result.aspectInsertResult ? this.props.messages.successfulAspectMonitoring :
-                                this.props.messages.unSuccessfulAspectMonitoring}
+                            {result.aspectInsertResult 
+                                ? this.props.messages.successfulAspectMonitoring 
+                                : this.props.messages.unSuccessfulAspectMonitoring}
                         </Text>
-                        <FlatList data={monitoredAspect}
-                                  keyExtractor={(item, index) => index.toString()}
-                                  renderItem={({item, index}) => (
-                                      <View style={styles.listView}>
-                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
-                                              {item}
-                                          </Text>
-                                      </View>)}/>
 
-                        <FlatList data={nonMatchedLocation}
-                                  keyExtractor={(item, index) => index.toString()}
-                                  renderItem={({item, index}) => (
-                                      <View style={styles.listView}>
-                                          <Text style={index === 0 ? styles.listHeader : styles.listContent}>
-                                              {item}
-                                          </Text>
-                                      </View>)}/>
+                        {/* Monitored aspects list */}
+                        <FlatList 
+                            data={monitoredAspect}
+                            keyExtractor={(item, index) => index.toString()}
+                            renderItem={({item, index}) => (
+                                <View style={styles.listView}>
+                                    <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                        {item}
+                                    </Text>
+                                </View>
+                            )}
+                        />
+
+                        {/* Non-matched locations list */}
+                        <FlatList 
+                            data={nonMatchedLocation}
+                            keyExtractor={(item, index) => index.toString()}
+                            renderItem={({item, index}) => (
+                                <View style={styles.listView}>
+                                    <Text style={index === 0 ? styles.listHeader : styles.listContent}>
+                                        {item}
+                                    </Text>
+                                </View>
+                            )}
+                        />
                     </View>
-                )
+                );
 
                 incrementalResultKey++;
             }
@@ -94,26 +131,44 @@ class AspectInsertResult extends React.Component {
 
         return (
             <SafeAreaView style={styles.container}>
+                {/* Screen title */}
                 <Text style={styles.describe}>
                     {this.props.messages.describe}
                 </Text>
+
+                {/* Results container */}
                 <View style={styles.resultsView}>
                     {responseView}
                 </View>
-                {
-                    <TouchableOpacity style={styles.tryAgainButton}
-                                      onPress={() => this.props.navigation.navigate('Describe')}>
-                        <Text style={styles.tryAgainButtonText}>{this.props.messages.ok}</Text>
-                    </TouchableOpacity>
-                }
+
+                {/* Navigation button */}
+                <TouchableOpacity 
+                    style={styles.tryAgainButton}
+                    onPress={() => this.props.navigation.navigate('Describe')}
+                >
+                    <Text style={styles.tryAgainButtonText}>
+                        {this.props.messages.ok}
+                    </Text>
+                </TouchableOpacity>
+
+                {/* Spacer for bottom navigation */}
                 <View style={{flex: 7}}/>
+                
+                {/* Bottom navigation component */}
                 <BottomNavigation navigation={this.props.navigation}/>
             </SafeAreaView>
         );
     }
 }
 
-// CSS Style
+/**
+ * Component styles
+ * Organised by screen sections:
+ * - Container and layout
+ * - Typography and text styles
+ * - List styling
+ * - Button appearance
+ */
 let styles = EStyleSheet.create({
     container: {
         flex: 10,
@@ -172,7 +227,10 @@ let styles = EStyleSheet.create({
     }
 });
 
-// Connect to react redux
+/**
+ * Redux connection configuration
+ * Maps language messages from global state
+ */
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
 });

@@ -2,10 +2,9 @@
  * Copyright (C) 2021–2025 fortiss GmbH
  * SPDX-License-Identifier: MIT
  *
- * @author  Ricardo da Costa Lima – dacostalima@fortiss.org
- * @originalAuthor  Erkan Karabulut – karabulut@fortiss.org
+ * @author Ricardo da Costa Lima – dacostalima@fortiss.org
+ * @originalAuthor Erkan Karabulut – karabulut@fortiss.org
  * @version 4.0
- *
  * Description: Discover screen for listing and filtering sensors, showing details, and navigating to service creation.
  */
 
@@ -22,26 +21,36 @@ import COLORS from '../theme/colors';
 import MQTTClientService from "../service/MQTTClientService";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
+/**
+ * Discover Component
+ * Main interface for discovering and interacting with available sensors
+ * Provides search, filtering, and detailed view capabilities
+ */
 class Discover extends React.Component {
+    /**
+     * Initialises component state and binds methods
+     * @param {Object} props - Component properties
+     */
     constructor(props) {
         super(props);
         this.state = {
-            deviceList: [],
-            searchValue: "",
-            mounted: false,
-            deviceDetailModalVisible: false,
-            thingName: null,
-            location: null,
-            unit: null,
-            source: null,
-            brokerState: false,
-            refreshing: false,
-            howToModalVisible: false,
+            deviceList: [],          // List of available devices
+            searchValue: "",         // Current search query
+            mounted: false,          // Component mount status
+            deviceDetailModalVisible: false,  // Controls detail modal visibility
+            thingName: null,         // Selected device thing name
+            location: null,          // Selected device location
+            unit: null,              // Selected device unit
+            source: null,            // Selected device source
+            brokerState: false,      // MQTT broker connection status
+            refreshing: false,       // Pull-to-refresh status
+            howToModalVisible: false // Help modal visibility
         };
     }
 
     /**
-     * Check if the mobile app is connected to the broker or not
+     * Monitors MQTT broker connection state
+     * Updates state and schedules periodic checks
      */
     checkBrokerState() {
         this.setState({ brokerState: MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected() });
@@ -51,7 +60,10 @@ class Discover extends React.Component {
     }
 
     /**
-     * Triggered when the search text is changed
+     * Handles search text updates
+     * Filters device list based on name or description matches
+     * 
+     * @param {Object} newSearchValue - Event object containing search text
      */
     updateSearchText = (newSearchValue) => {
         let text = newSearchValue.nativeEvent.text;
@@ -70,6 +82,10 @@ class Discover extends React.Component {
         }
     };
 
+    /**
+     * Lifecycle method for component initialisation
+     * Sets up Redux subscription and broker state monitoring
+     */
     componentDidMount() {
         this.setState({ deviceList: this.props.deviceList, mounted: true });
         // Subscribe to redux store changes
@@ -84,6 +100,10 @@ class Discover extends React.Component {
         }, 1000);
     }
 
+    /**
+     * Lifecycle method for cleanup
+     * Removes Redux subscription and clears timers
+     */
     componentWillUnmount() {
         // Unsubscribe from redux store subscription
         this.unsubscribe();
@@ -91,8 +111,8 @@ class Discover extends React.Component {
     }
 
     /**
-     * Triggered when a sensor is clicked – now also stores its source in the state
-     * @param device
+     * Shows detailed information modal for selected device
+     * @param {Object} device - Selected device object
      */
     showDeviceDetailModal(device) {
         this.setState({
@@ -105,8 +125,10 @@ class Discover extends React.Component {
     }
 
     /**
-     * Navigate to service selection with selected sensor
-     * @param device
+     * Navigates to service configuration with selected device
+     * Handles navigation errors gracefully
+     * 
+     * @param {Object} device - Selected device for configuration
      */
     selectDevice = (device) => {
       try {
@@ -125,7 +147,8 @@ class Discover extends React.Component {
     };
 
     /**
-     * Handles pull-to-refresh functionality
+     * Handles list refresh functionality
+     * Updates device list with latest data
      */
     handleRefresh = () => {
         this.setState({ refreshing: true });
@@ -138,11 +161,17 @@ class Discover extends React.Component {
     };
 
     /**
-     * Render a sensor item with icon, name, description and action buttons
-     * @param item: sensor item
-     * @returns {JSX.Element}
+     * Renders individual device list items
+     * Includes device type icon, details, and action buttons
+     * 
+     * @param {Object} item - Device data to render
+     * @returns {JSX.Element} Rendered device card
      */
     renderItem({ item }) {
+        /**
+         * Determines appropriate icon based on device type
+         * @returns {string} Icon name from MaterialCommunityIcons
+         */
         const getDeviceTypeIcon = () => {
             if (item.name.toLowerCase().includes('temperature')) {
                 return "thermometer";
@@ -206,7 +235,10 @@ class Discover extends React.Component {
     }
 
     /**
-     * Render the sensor detail modal, now including a row for the source (indicating a Raspberry Pi)
+     * Renders modal with detailed device information
+     * Includes thing name, source, location, and unit details
+     * 
+     * @returns {JSX.Element} Device details modal
      */
     renderDeviceDetailsModal() {
         return (
@@ -277,6 +309,12 @@ class Discover extends React.Component {
         );
     }
 
+    /**
+     * Renders list header with search and status components
+     * Includes connection status and device count
+     * 
+     * @returns {JSX.Element} List header component
+     */
     renderListHeader = () => {
         return (
             <>
@@ -351,6 +389,12 @@ class Discover extends React.Component {
         );
     };
 
+    /**
+     * Renders help modal with usage instructions
+     * Includes sections for search, details, selection, and refresh
+     * 
+     * @returns {JSX.Element} Help modal component
+     */
     renderHowToModal() {
         return (
             <Modal
@@ -442,6 +486,12 @@ class Discover extends React.Component {
         );
     }
 
+    /**
+     * Main render method
+     * Assembles complete screen with list, modals, and navigation
+     * 
+     * @returns {JSX.Element} Complete screen component
+     */
     render() {
         return (
             <SafeAreaView style={styles.container}>
@@ -475,11 +525,19 @@ class Discover extends React.Component {
     }
 }
 
+/**
+ * Redux state mapping
+ * Connects component to global state for messages and device list
+ */
 const mapStateToProps = (state) => ({
     messages: state.language.messages,
     deviceList: state.device.deviceList
 });
 
+/**
+ * Redux action mapping
+ * Provides device management actions to component
+ */
 const mapDispatchToProps = dispatch => (
     bindActionCreators({
         addDevice, removeDevice
@@ -488,6 +546,16 @@ const mapDispatchToProps = dispatch => (
 
 export default connect(mapStateToProps, mapDispatchToProps)(Discover);
 
+/**
+ * Component styles
+ * Organised by functional sections:
+ * - Container and layout
+ * - Header and search
+ * - Device cards and lists
+ * - Modal components
+ * - Status indicators
+ * - Help interface
+ */
 let styles = EStyleSheet.create({
     container: { 
         flex: 1, 

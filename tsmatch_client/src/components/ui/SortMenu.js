@@ -12,9 +12,24 @@ import { View, Text, TouchableOpacity, TouchableWithoutFeedback, StyleSheet } fr
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import COLORS from '../../theme/colors';
 
+/**
+ * SortMenu Component
+ * Renders a dropdown menu for sorting options with backdrop dismissal
+ * 
+ * @param {boolean} visible - Controls menu visibility
+ * @param {Object} position - Menu position coordinates and dimensions
+ * @param {string} currentSortMethod - Currently selected sorting method
+ * @param {Function} onSortSelect - Handler for sort option selection
+ * @param {Function} onClose - Handler for menu dismissal
+ */
 const SortMenu = ({ visible, position, currentSortMethod, onSortSelect, onClose }) => {
+  // Early return if menu should not be displayed
   if (!visible || !position) return null;
 
+  /**
+   * Available sorting options with labels and values
+   * Organised from most commonly used to least used
+   */
   const sortOptions = [
     { label: "Last Updated", value: "updated" },
     { label: "Newest First", value: "newest" },
@@ -22,7 +37,10 @@ const SortMenu = ({ visible, position, currentSortMethod, onSortSelect, onClose 
     { label: "Alphabetical", value: "alpha" }
   ];
 
-  // Calculate position styles
+  /**
+   * Calculate absolute positioning for the menu
+   * Positions the menu below the trigger element with proper spacing
+   */
   const menuPositionStyle = {
     position: 'absolute',
     top: position.y + position.height + 1,
@@ -34,11 +52,12 @@ const SortMenu = ({ visible, position, currentSortMethod, onSortSelect, onClose 
     <TouchableWithoutFeedback onPress={onClose}>
       <View style={styles.backdrop}>
         <View style={[styles.sortDropdownContainer, menuPositionStyle]}>
-          {/* Remove the arrow element that was here */}
           <View style={styles.sortMenu}>
+            {/* Map through sort options to create menu items */}
             {sortOptions.map((option, index) => {
               const isSelected = option.value === currentSortMethod;
               const isLast = index === sortOptions.length - 1;
+              
               return (
                 <TouchableOpacity
                   key={option.value}
@@ -55,6 +74,7 @@ const SortMenu = ({ visible, position, currentSortMethod, onSortSelect, onClose 
                   ]}>
                     {option.label}
                   </Text>
+                  {/* Display checkmark for selected option */}
                   {isSelected && (
                     <Icon name="check" size={16} color={COLORS.blue} style={styles.checkIcon} />
                   )}
@@ -68,7 +88,15 @@ const SortMenu = ({ visible, position, currentSortMethod, onSortSelect, onClose 
   );
 };
 
+/**
+ * Component styles
+ * Organised by layout hierarchy:
+ * - Backdrop and container positioning
+ * - Menu appearance and borders
+ * - Individual menu items and states
+ */
 const styles = StyleSheet.create({
+  // Full-screen touchable backdrop
   backdrop: {
     position: 'absolute',
     top: 0,
@@ -77,6 +105,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     zIndex: 999
   },
+  // Container with drop shadow
   sortDropdownContainer: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -84,7 +113,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-  // Remove the sortDropdownArrow style that was here
+  // Menu wrapper with borders and padding
   sortMenu: {
     backgroundColor: "#ffffff",
     borderRadius: 8,
@@ -93,8 +122,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e2e8f0",
     width: 170,
-    marginTop: 2  // Reduced from 8 to 2
+    marginTop: 2
   },
+  // Individual menu item styling
   sortMenuItem: {
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -104,16 +134,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center"
   },
+  // Remove bottom border from last item
   noBottomBorder: {
     borderBottomWidth: 0
   },
+  // Selected item highlighting
   sortMenuItemSelected: {
     backgroundColor: "#f1f5f9"
   },
+  // Menu text styling
   sortMenuText: {
     fontSize: 14,
     fontWeight: "500",
   },
+  // Checkmark icon positioning
   checkIcon: {
     marginLeft: 4
   }

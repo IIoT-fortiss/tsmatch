@@ -21,17 +21,23 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  */
 export const detectSpike = (currentData, historicalData, sensorType = "") => {
   // Need at least some historical data to detect spikes
-  if (!historicalData || historicalData.length < 5 || !currentData) return null;
-  
+  if (!historicalData || historicalData.length < 5 || !currentData) {
+    console.log('📈 Spike detection: insufficient data');
+    return null;
+  }
+
   // Get last 10 readings to establish baseline
   const recentReadings = historicalData
     .slice(-10)
-    .filter(reading => reading && reading.value !== null && reading.value !== undefined);
+    .filter(reading => reading && (reading.value !== null || reading.currently !== null));
   
-  if (recentReadings.length < 5) return null;
+  // Extract current value - check both properties
+  const currentValue = parseFloat(currentData.value || currentData.currently);
+  
+  // Use consistent property access for history items too
+  const values = recentReadings.map(r => parseFloat(r.value || r.currently));
   
   // Calculate average and standard deviation
-  const values = recentReadings.map(r => parseFloat(r.value));
   const sum = values.reduce((a, b) => a + b, 0);
   const avg = sum / values.length;
   
@@ -41,9 +47,8 @@ export const detectSpike = (currentData, historicalData, sensorType = "") => {
   const stdDev = Math.sqrt(avgSquareDiff);
   
   // Extract current value and most recent historical value
-  const currentValue = parseFloat(currentData.value);
   const mostRecentHistorical = recentReadings[recentReadings.length - 1];
-  const previousValue = parseFloat(mostRecentHistorical.value);
+  const previousValue = parseFloat(mostRecentHistorical.value || mostRecentHistorical.currently);
   
   // Determine thresholds based on sensor type
   let thresholdMultiplier = 2.0; // Default threshold: 2 standard deviations
