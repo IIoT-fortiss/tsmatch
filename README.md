@@ -1,17 +1,23 @@
-# TSMatch v3.0 - 2024
+# TSMatch Versions History
+
+- v5.0, improved client 2026 (under development)
+- v4.0, improved client, bug correction and usability, 2025
+- v3.0, improved client and integration of NLP, 2024
 
 TSMatch is a fortiss middleware that supports semantic matchmaking between IoT data sources (Things) and IoT services. The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs. This branch introduces enhancements and fixes for the TSMatch module.
+
+---
 
 # 1. How it Works: Components, Interfaces, Connections, Dependencies on External Software
 
 The main goal of TSMatch is to automate the data exchange between IoT data sources and services, while satisfying the service needs.
-For that, release v1 of TSMatch  follows a semantic similarity matchmaking approach. Release v2 of TSMatch considers a ML-based.
+For that, release v1 of TSMatch follows a semantic similarity matchmaking approach. Release v2 of TSMatch considers a ML-based approach.
 
 Following a client-server approach, TSMatch comprises a server-side, the TSMatch engine, and a TSMatch client.
 
-The [TSMatch Engine](./semantic_matchmaking): is composed of 2 main functional blocks and several interfaces:
+The [TSMatch Engine](./semantic_matchmaking) is composed of 2 main functional blocks and several interfaces:
 
-- [Semantic Matchmaking](./semantic_matchmaking): Performs  semantic matchmaking between IoT Things descriptions (stored on a database) and Ontologies. The result is a set of enriched data nodes, which are also stored in a database.
+- [Semantic Matchmaking](./semantic_matchmaking): Performs semantic matchmaking between IoT Things descriptions (stored on a database) and Ontologies. The result is a set of enriched data nodes, which are also stored in a database.
 - [Data aggregation](./data_aggregation): Sensor data aggregator.
 - [Ontology interface](./ontology_interface): Provides support for ontologies to be imported into TSMatch.
 - [Connectors](./connectors): Different connectors, e.g., Mosquitto to RabbitMQ; HTTP/REST, etc.
@@ -19,54 +25,191 @@ The [TSMatch Engine](./semantic_matchmaking): is composed of 2 main functional b
 
 The input and output of the matchmaking and data aggregation processes are stored on a local Neo4J database:
 
-- [Neo4j Graph DB](./graphdb), storing Things descriptions, service descriptions, ontologies, and new data nodes (aggregated Things based on a category, e.g., temperature measurement).
+- [Neo4j Graph DB](./graphdb): stores Things descriptions, service descriptions, ontologies, and new data nodes (aggregated Things based on a category, e.g., temperature measurement).
 
 The [TSMatch client](./tsmatch_client) provides you with the Android client (source and binary).
 
 Moreover, TSMatch relies on the following external components:
 
-- [An MQTT broker](./broker). TSMatch currently relies on an MQTT broker based on Mosquitto as message bus. The tsmatch client and engine interconnect to the MQTT broker.
-- [Thing discovery](./thing_discovery): IoT Thing discovery is supported via [Coaty](https://coaty.io)
+- [An MQTT broker](./broker): TSMatch currently relies on an MQTT broker based on Mosquitto as message bus. The TSMatch client and engine interconnect to the MQTT broker.
+- [Thing discovery](./thing_discovery): IoT Thing discovery is supported via [Coaty](https://coaty.io).
 - [Service Registry](./service_registry): Holds a set of service descriptions. Currently holds environment monitoring service specification examples based on OWL and WSDL, which the user can select via the TSMatch client.
 
 For the purpose of demonstration, you can also consider the following:
 
-- [IoT Things](./thing): An IoT Thing implementation using Raspberry Pi devices and physical sensors 
-
-
+- [IoT Things](./thing): An IoT Thing implementation using Raspberry Pi devices and physical sensors.
 - [Datasets](./dataset): All the datasets used in TSMatch:
--- [Ontologies](./ontology). We provide a copy of the FIESTA-IoT project which can be used to play with TSMatch.
--- [Testing](./testing), [Testing Cleaned](./testing_cleaned), [Training](./training), [Training Cleaned](./training_sensors),holding a collected set of IoT Things descriptions that have been used respectively as testing and training sets.
--- [word2vec](./word2vec), holding the wording that has been used to train the ML Word2Vec algorithm TSMatch relies upon.
-
-
+  - [Ontologies](./ontology): A copy of the FIESTA-IoT project which can be used to play with TSMatch.
+  - [Testing](./testing), [Testing Cleaned](./testing_cleaned), [Training](./training), [Training Cleaned](./training_sensors): collected sets of IoT Things descriptions used as testing and training sets.
+  - [word2vec](./word2vec): the word corpus used to train the ML Word2Vec algorithm TSMatch relies upon.
 
 <div align="center">
 <img src="./architecture.png" alt="TSMatch Architecture">
 </div>
 
-For a full technical description, please refer to the [documentation](./documentation) which contains the technical report that explains all components. A shorter presentation is also provided. In this folder, you also have a few scientific papers related with the TSMatch aspects and its validation.
+For a full technical description, please refer to the [documentation](./documentation) which contains the technical report explaining all components. A shorter presentation is also provided, along with several scientific papers related to TSMatch and its validation.
 
-# 5.How to Run TSMatch
+---
+
+# 2. How to Run TSMatch
 
 ## 2.1 Prerequisites
-Technology stack used for this project: 
 
+### Operating System
 
-* Operating System: Ubuntu
-* Software
-	* Python (stable version 3.12)
-	* Docker Alpine
-	* Node.js
+- **Ubuntu 20.04 or later** (recommended)
 
-* Dependencies
-	* Neo4j database
-	* Coaty framework
-* Additional Tools
-	* (Optional) Postman for Ontology Interface
-	* Connection to internal PR01 network
+---
+
+### System Dependencies
+
+Install the following before proceeding:
+
+```bash
+sudo apt-get update && sudo apt-get upgrade -y
+sudo apt-get install -y curl git wget unzip build-essential
+```
+
+---
+
+### Java JDK 17 (required for Android development)
+
+```bash
+sudo apt-get install -y openjdk-17-jdk
+java -version
+```
+
+> Set `JAVA_HOME` if not automatically configured:
+> ```bash
+> export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+> export PATH=$PATH:$JAVA_HOME/bin
+> ```
+> Add these lines to `~/.bashrc` and run `source ~/.bashrc`.
+
+---
+
+### Node.js (v18 or later recommended)
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+node -v
+npm -v
+```
+
+---
+
+### Python 3.12
+
+```bash
+sudo apt-get install -y python3.12 python3.12-venv python3-pip
+python3 --version
+```
+
+---
+
+### Docker & Docker Compose
+
+```bash
+# Install Docker
+sudo apt-get install -y docker.io
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Add your user to the docker group (avoids using sudo)
+sudo usermod -aG docker $USER
+newgrp docker
+
+# Verify
+docker --version
+docker compose version
+```
+
+---
+
+### Android Studio (for TSMatch Client development)
+
+1. Install via Snap:
+```bash
+sudo snap install android-studio --classic
+```
+
+2. Or install manually from https://developer.android.com/studio, then:
+```bash
+tar -xzf android-studio-*.tar.gz -C /opt/
+/opt/android-studio/bin/studio.sh
+```
+
+3. Set Android SDK environment variables (add to `~/.bashrc`):
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$PATH:$ANDROID_HOME/emulator
+export PATH=$PATH:$ANDROID_HOME/tools
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+source ~/.bashrc
+```
+
+4. Accept SDK licenses:
+```bash
+yes | sdkmanager --licenses
+```
+
+5. Install KVM for emulator acceleration (recommended):
+```bash
+sudo apt-get install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils
+sudo adduser $USER kvm
+# Log out and back in for this to take effect
+```
+
+6. Install required Android SDK components via Android Studio SDK Manager:
+   - **SDK Platform:** Android 10 (API 29) or higher
+   - **Build Tools:** 29.0.2 or later
+   - **NDK (Side by side)**
+   - **Android Emulator**
+   - **Android SDK Platform-Tools**
+
+---
+
+### React Native CLI (for building the TSMatch Android client from source)
+
+```bash
+npm install -g react-native-cli
+```
+
+> The project uses React Native. Do **not** open and run it as a plain Android project in Android Studio. Use the React Native CLI instead:
+> ```bash
+> cd tsmatch_client
+> npm install
+> npx react-native run-android
+> ```
+
+---
+
+### Additional Tools
+
+- **(Optional) Postman** – for testing the Ontology Interface REST API: https://www.postman.com/downloads/
+- **Connection to internal PR01 network** – required for accessing Neo4j and MQTT broker at the default IPs.
+
+---
+
+### Dependencies Summary
+
+| Dependency | Version | Purpose |
+|---|---|---|
+| Java JDK | 17 | Android build toolchain |
+| Node.js | 18+ | React Native / JS runtime |
+| Python | 3.12 | TSMatch engine scripts |
+| Docker | latest | Container orchestration |
+| Android Studio | latest | Android SDK & emulator |
+| React Native CLI | latest | Build & run Android client |
+| Neo4j | — | Graph database (external) |
+| Mosquitto (MQTT) | — | Message broker (external) |
+| Coaty | — | IoT Thing discovery (external) |
+
+---
 
 ## 2.2 Deploy TSMatch Engine
+
 Clone the repository:
 
 ```bash
@@ -74,115 +217,139 @@ git clone https://git.fortiss.org/iiot/iiot_lab/tsmatch.git
 cd tsmatch
 ```
 
+Set up environment variables — open the `.env` file with your editor of choice and configure it:
 
-
-Set up environment variables for each component of TSMatch .env environment file with your editor of choice and configure it: 
 ```bash
 nvim .env
 ```
 
+Currently the following default values are needed for the `.env` file:
 
-Currently the following default values are needed for the .env file: 
 ```bash
-NEO4J_HOST=10.0.33.39
+NEO4J_HOST=10.0.32.39
 NEO4J_PORT=7687
 NEO4J_DATABASE=neo4j
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=<password>
 
-BROKER_HOST=10.0.33.39
+BROKER_HOST=10.0.32.39
 BROKER_PORT=1883
 BROKER_USERNAME=<name>
 BROKER_PASSWORD=<password>
 ```
 
-Run the TSMatch Engine (server-side) locally, after ensuring that IP addresses in the various .env files correspond to the IP of your (wireless, local) type the following command:
-
+Run the TSMatch Engine (server-side) locally, after ensuring that IP addresses in the various `.env` files correspond to the IP of your (wireless, local) network:
 
 ```bash
 chmod +x start_tsmatch_locally.sh
 ./start_tsmatch_locally.sh
 ```
 
-[`start_tsmatch_locally.sh`](./start_tsmatch_locally.sh) file stops the currently running TSMatch components if there any, 
-and then restarts each container. In order to stop all of the containers, run the following script:
+[`start_tsmatch_locally.sh`](./start_tsmatch_locally.sh) stops any currently running TSMatch components and restarts each container. To stop all containers, run:
 
-```
+```bash
 chmod +x stop_tsmatch.sh
 ./stop_tsmatch.sh
 ```
 
-[`stop_tsmatch.sh`](stop_tsmatch.sh) scripts stops each of the TSMatch components if they are running.
+Check with the usual Docker commands that all required containers are running:
 
-Check with the usual docker commands that all required containers are adequately running.
+```bash
+docker ps
+```
 
-Initlally the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (include sensor, Thing, feature of interest description in the Neo4J database). The TSMatch client (app) will ask you to fill in some basic service request through the command line, after the service request is advertised. Upon receiving service request TSMatch does the following steps: 
+Initially the sensors are registered in MQTT and advertised via coaty.io (thing_discovery). The TSMatch component observes the registered sensors and stores the sensor data (including sensor, Thing, and feature of interest descriptions) in the Neo4J database. The TSMatch client (app) will ask you to fill in a basic service request; after the service request is advertised, TSMatch will:
 
-* receives the service request and stores it in the graphDB. 
-* Sensors are first selected based on the feature of interest specified by the user (e.g., temperature).
-* Sensors are grouped based upon an aggregation category defined by the user (e.g., per-room).
-* A new node (linked sensor descriptions) is stored in graphDB.
-* The average value of the linked sensors are then sent to the apk.
+- Receive the service request and store it in the graphDB.
+- Select sensors based on the feature of interest specified by the user (e.g., temperature).
+- Group sensors based on an aggregation category defined by the user (e.g., per-room).
+- Store a new node (linked sensor descriptions) in graphDB.
+- Send the average value of the linked sensors to the APK.
+
+---
 
 ## 2.3 Prepare the Database
 
-Verify database connection by using Neo4J desktop or web browser, enter default username and password and ensure that database is accessible:
+Verify the database connection via Neo4J Desktop or web browser — enter the default username and password and ensure the database is accessible:
 
-```bash
-10.0.33.39:7474
+```
+http://10.0.33.39:7474
 ```
 
-
-Import ontologies to TSMatch, send a POST request to port 8080 with either Postman or by following command
+Import ontologies to TSMatch by sending a PUT request to port 8080, either with Postman or via the following command:
 
 ```bash
-curl -X PUT -H "Content-Type: application/json" -d '{"data": "http://path/to/ontology.owl"}' http://10.0.33.39:8080/ontology
+curl -X PUT -H "Content-Type: application/json" \
+  -d '{"data": "http://path/to/ontology.owl"}' \
+  http://10.0.33.39:8080/ontology
 ```
 
+---
 
-## 2.4 Deploy RPI Things 
+## 2.4 Deploy RPI Things
 
-To play with TSMatch, you can use the synthetic Things that are stored in [IoT Things](./thing). Specifically, use the Raspberry PI based Thing, which generates values for Temperature (currently until 20C; you can adapt this). Thing has to be started separately via the start script in the thing/raspberr_pi directory.
+To play with TSMatch, use the synthetic Things stored in [IoT Things](./thing). Specifically, use the Raspberry Pi-based Thing, which generates temperature values (currently capped at 20°C; this can be adapted). The Thing must be started separately via the start script in the `thing/raspberry_pi` directory:
+
 ```bash
 chmod +x start_thing.sh
 ./start_thing.sh
 ```
 
+---
+
 ## 2.5 Run TSMatch Client
-There is currently an Android app that can be tested. The apk file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release)
 
-Requirements: 
+An Android APK is available for testing. The APK file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release).
 
-- Minimum SDK version of the app is 16. This means it supports Android 4.1 and above.
-- In case there is no file manager in the smart phone, install one from the google Play Store. Some popular ones: EZ File Explorer, File Manager.  
-- Installing unknown apps must be allowed on the smart phone, since the app is not in Play Store.
-The way to allow unknown apps on a smart phone changes according to android version. How to do it is explained [here](https://www.verizon.com/support/knowledge-base-222186/).
+**Requirements:**
 
-Installation:
+- Minimum SDK version: 16 (Android 4.1 and above).
+- A file manager app on the smartphone (e.g., EZ File Explorer, File Manager) if one is not pre-installed.
+- Installation of unknown apps must be allowed on the smartphone (the app is not on the Play Store). Instructions on how to enable this [are available here](https://www.verizon.com/support/knowledge-base-222186/).
 
-- Connect your phone to a computer with a USB cable and move the APK file into your smart phone, or download it diretly from the git.
-- With a file manager, move into the folder where the apk file is located.
+**Installation:**
 
+- Connect your phone to a computer with a USB cable and transfer the APK file, or download it directly from the git repository.
+- Use a file manager to navigate to the folder where the APK is located and install it.
+
+**Build from source (React Native):**
+
+```bash
+cd tsmatch_client
+npm install
+npx react-native run-android
+```
+
+> Make sure an emulator is running or a physical device is connected via USB with USB debugging enabled.
+
+---
 
 # 3. Interconnecting with the EFPF Data Spine: EFPF Connector
 
 Run with NPM:
+
 ```bash
 cd efpf_connector
-npm install 
+npm install
 npm run build
 npm run service
 ```
-Run with provided docker container runner script:
+
+Run with the provided Docker container runner script:
+
 ```bash
 cd efpf_connector
 chmod +x start_efpf_connector.sh
 ./start_efpf_connector.sh
 ```
 
-# 4. Contributing
-- feel free to contribute to the current release. Please consider the guidelines in CONTRIBUTING.md. 
+---
 
+# 4. Contributing
+
+Feel free to contribute to the current release. Please follow the guidelines in `CONTRIBUTING.md`.
+
+---
 
 # 5. License
 
@@ -190,23 +357,35 @@ Code and documentation copyright 2025 fortiss GmbH, under the MIT license.
 
 Documentation is licensed under CC.
 
+---
+
 # 6. Credits and Acknowledgements
 
-TSMatch has been partially supported via the Horizon Europe project EFPF Grant Agreement 825075 (2019-2023).
+TSMatch has been partially supported by the Horizon Europe project EFPF, Grant Agreement 825075 (2019–2023), and by the SemComIIoT project (2023-2026).
 
-TSMatch v1.0 team
+**TSMatch v1.0 team**
 - Nisrine Bnouhanna
 - Erkan Karabulut
 - Jorge de Lima Tostes
 - Rute C. Sofia
 
-TSMatch v2.0 team
+**TSMatch v2.0 team**
 - Erkan Karabulut
 - Tiago Rodrigues
 - Mitula Donga
 - Mert Sarac
 - Rute C. Sofia
 
-TSMatch v3.0 team
+**TSMatch v3.0 team**
 - Mehriniso Mangliyeva
 - Rute C. Sofia
+
+**TSMatch v4.0 team**
+- Ricardo Lima
+- Rute C. Sofia
+
+**TSMatch v5.0 team**
+- Guilherme Carmo
+- Rute C. Sofia
+
+
