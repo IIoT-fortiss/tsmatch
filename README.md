@@ -238,7 +238,7 @@ BROKER_USERNAME=<name>
 BROKER_PASSWORD=<password>
 ```
 
-Run the TSMatch Engine (server-side) locally, after ensuring that IP addresses in the various `.env` files correspond to the IP of your (wireless, local) network:
+Run the TSMatch Engine (server-side) locally, or access 10.0.32.29, after ensuring that IP addresses in the various `.env` files correspond to the IP of your (wireless, local) network:
 
 ```bash
 chmod +x start_tsmatch_locally.sh
@@ -268,20 +268,32 @@ Initially the sensors are registered in MQTT and advertised via coaty.io (thing_
 
 ---
 
-## 2.3 Prepare the Database
+## 2.3 Checking the Database
 
 Verify the database connection via Neo4J Desktop or web browser — enter the default username and password and ensure the database is accessible:
 
 ```
-http://10.0.33.39:7474
+http://10.0.32.39:7474
 ```
 
-Import ontologies to TSMatch by sending a PUT request to port 8080, either with Postman or via the following command:
+Check the status of things descriptions from the things in the lab, collected by coaty:
+```
+%%See all node labels
+MATCH (n) RETURN DISTINCT labels(n)
+
+%%See all nodes with relationships
+MATCH (n)-[r]->(m) RETURN n, r, m LIMIT 50
+
+%%Count nodes by type
+MATCH (n) RETURN labels(n), count(n)
+```
+
+IF required, import ontologies to TSMatch by sending a PUT request to port 8080, either with Postman or via the following command:
 
 ```bash
 curl -X PUT -H "Content-Type: application/json" \
   -d '{"data": "http://path/to/ontology.owl"}' \
-  http://10.0.33.39:8080/ontology
+  http://10.0.32.39:8080/ontology
 ```
 
 ---
@@ -316,7 +328,7 @@ An Android APK is available for testing. The APK file is located under [tsmatch_
 
 ```bash
 cd tsmatch_client
-npm install
+npm install (if this fails try npm install --legacy-peer-deps)
 npx react-native run-android
 ```
 
@@ -324,34 +336,14 @@ npx react-native run-android
 
 ---
 
-# 3. Interconnecting with the EFPF Data Spine: EFPF Connector
 
-Run with NPM:
-
-```bash
-cd efpf_connector
-npm install
-npm run build
-npm run service
-```
-
-Run with the provided Docker container runner script:
-
-```bash
-cd efpf_connector
-chmod +x start_efpf_connector.sh
-./start_efpf_connector.sh
-```
-
----
-
-# 4. Contributing
+# 3. Contributing
 
 Feel free to contribute to the current release. Please follow the guidelines in `CONTRIBUTING.md`.
 
 ---
 
-# 5. License
+# 4. License
 
 Code and documentation copyright 2025 fortiss GmbH, under the MIT license.
 
@@ -359,7 +351,7 @@ Documentation is licensed under CC.
 
 ---
 
-# 6. Credits and Acknowledgements
+# 5. Credits and Acknowledgements
 
 TSMatch has been partially supported by the Horizon Europe project EFPF, Grant Agreement 825075 (2019–2023), and by the SemComIIoT project (2023-2026).
 
@@ -381,11 +373,11 @@ TSMatch has been partially supported by the Horizon Europe project EFPF, Grant A
 - Rute C. Sofia
 
 **TSMatch v4.0 team**
-- Ricardo Lima
+- Ricardo Lima *RN ~0.65-0.66
 - Rute C. Sofia
 
 **TSMatch v5.0 team**
-- Guilherme Carmo
+- Guilherme Carmo RN ~0.83
 - Rute C. Sofia
 
 
