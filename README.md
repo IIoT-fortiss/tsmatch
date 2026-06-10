@@ -314,21 +314,38 @@ chmod +x start_thing.sh
 An Android APK is available for testing. The APK file is located under [tsmatch_client](./tsmatch_client/android/app/build/outputs/apk/release).
 
 **Requirements:**
-
 - Minimum SDK version: 16 (Android 4.1 and above).
 - A file manager app on the smartphone (e.g., EZ File Explorer, File Manager) if one is not pre-installed.
 - Installation of unknown apps must be allowed on the smartphone (the app is not on the Play Store). Instructions on how to enable this [are available here](https://www.verizon.com/support/knowledge-base-222186/).
 
-**Installation:**
+
+### Installation
 
 - Connect your phone to a computer with a USB cable and transfer the APK file, or download it directly from the git repository.
 - Use a file manager to navigate to the folder where the APK is located and install it.
 
-**Build from source (React Native):**
+#### Build from source (React Native)
+
+**Requirements to Install, v5.0**
+- Java 17
+- Gradle 8.9
+- Android Gradle Plugin 8.3.0
+- compileSdkVersion 36
+- targetSdkVersion 36
+- minSdkVersion 24 (required by RN 0.85)
+- AGP 8.6.0
+- Kotlin 2.1.0
+
+React Native:
+- react-native 0.85.3
+- Maven artifact changed from com.facebook.react:react-native:+ → com.facebook.react:react-android:0.85.3
 
 ```bash
 cd tsmatch_client
 npm install (if this fails try npm install --legacy-peer-deps)
+npm install react-native-screens@latest --legacy-peer-deps
+cd android && ./gradlew --stop && ./gradlew clean && cd ..
+npx react-native run-android --deviceId R58N41NGSNF
 npx react-native run-android
 ```
 
