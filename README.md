@@ -344,12 +344,14 @@ React Native:
 cd tsmatch_client
 npm install (if this fails try npm install --legacy-peer-deps)
 npm install react-native-screens@latest --legacy-peer-deps
+npm install mqtt --legacy-peer-deps
 cd android && ./gradlew --stop && ./gradlew clean && cd ..
 npx react-native run-android --deviceId R58N41NGSNF
 npx react-native run-android
 ```
 
-> Make sure an emulator is running or a physical device is connected via USB with USB debugging enabled.
+Check the adb devices, to see if your device is connected via USB, or consider an emulated device e.g., via Android Studio.
+
 
 ---
 
