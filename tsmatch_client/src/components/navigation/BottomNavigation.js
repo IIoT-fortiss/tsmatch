@@ -9,9 +9,8 @@
  */
 
 import React from 'react';
-import {View, Image, TouchableOpacity, Text} from 'react-native';
+import {View, Image, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {connect} from 'react-redux';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import COLORS from '../../theme/colors';
 
 /**
@@ -51,11 +50,13 @@ class BottomNavigation extends React.Component {
                     {/* Map through navigation items to create buttons */}
                     {navItems.map((item, index) => (
                         <View key={index} style={styles.navigationItem}>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 style={styles.navButton}
                                 onPress={() => this.props.navigation.navigate(item.route)}
                             >
-                                <Image source={item.icon} style={styles.navigationIcon}/>
+                                <View style={styles.navigationIconWrapper}>
+                                    <Image source={item.icon} style={styles.navigationIcon}/>
+                                </View>
                                 <Text style={styles.navigationLabel}>{item.label}</Text>
                             </TouchableOpacity>
                         </View>
@@ -70,7 +71,7 @@ class BottomNavigation extends React.Component {
  * Stylesheet configuration using EStyleSheet
  * Defines appearance for navigation bar and its elements
  */
-let styles = EStyleSheet.create({
+let styles = StyleSheet.create({
     // Container for the entire navigation bar
     bottomNavigation: {
         borderTopColor: 'black',
@@ -78,35 +79,44 @@ let styles = EStyleSheet.create({
         justifyContent: 'space-around',
         alignItems: 'center',
         borderTopWidth: 1,
-        backgroundColor: '$primary',
-        paddingVertical: "2rem",
+        backgroundColor: COLORS.blue,
+        paddingVertical: 6,
     },
     // Individual navigation item container
     navigationItem: {
         flexDirection: 'column',
-        justifyContent: "center",
-        alignItems: "center",
+        justifyContent: 'center',
+        alignItems: 'center',
         flex: 1,
     },
     // Touchable button styling
     navButton: {
         alignItems: 'center',
-        padding: "2rem",
+        padding: 4,
+    },
+    // Wrapper View carries the borderRadius — Image itself cannot
+    navigationIconWrapper: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: 'white',
+        overflow: 'hidden',
+        marginBottom: 2,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     // Navigation icon appearance
     navigationIcon: {
-        backgroundColor: "white",
-        width: "36rem",
-        height: "36rem",
-        borderRadius: "18rem",
-        marginBottom: "2rem",
+        width: 28,
+        height: 28,
+        resizeMode: 'contain',
     },
     // Navigation label text styling
     navigationLabel: {
         color: 'white',
-        fontSize: '8rem',
+        fontSize: 10,
         fontWeight: '500',
-        marginTop: '0rem',
+        marginTop: 0,
     },
     // Active state text styling
     activeText: {

@@ -10,10 +10,9 @@
  */
 
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, Modal, TextInput, Linking, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Modal, TextInput, Linking, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { connect } from 'react-redux';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import Constants from "../constant/constants";
 import COLORS from '../theme/colors';
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
@@ -63,6 +62,22 @@ class Home extends React.Component {
             name: 'Default Channel',
             importance: AndroidImportance.HIGH,
         });
+
+        // Auto-restore the last selected environment so MQTT connects on cold start
+        try {
+            const lastEnv = await AsyncStorage.getItem('lastSelectedEnvironment');
+            if (lastEnv) {
+                const stored = await AsyncStorage.getItem('brokerSettings_' + lastEnv);
+                if (stored) {
+                    Constants.updateConstants(JSON.parse(stored));
+                } else if (lastEnv === 'IIoTLab') {
+                    Constants.switchToIIoTLab();
+                }
+                MQTTClientService.connect();
+            }
+        } catch (e) {
+            console.log('Auto-connect on startup failed:', e);
+        }
     }
 
     /**
@@ -359,7 +374,9 @@ class Home extends React.Component {
                     onPress={() => Linking.openURL("https://www.fortiss.org")}
                     activeOpacity={1.0}
                 >
-                    <Image source={require('../asset/image/fortiss.png')} style={styles.fortissLogo} />
+                    <View style={styles.fortissLogoWrapper}>
+                        <Image source={require('../asset/image/fortiss.png')} style={styles.fortissLogo} />
+                    </View>
                 </TouchableOpacity>
                 
                 <View style={styles.cardContainer}>
@@ -483,7 +500,7 @@ class Home extends React.Component {
  * - Interactive elements
  * - Typography variants
  */
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#f5f5f5',
@@ -562,18 +579,21 @@ const styles = EStyleSheet.create({
     logoContainerPressed: {
         transform: [{ scale: 0.95 }],
     },
-    fortissLogo: {
-        width: 180,
-        height: 60,
-        resizeMode: 'contain',
+    fortissLogoWrapper: {
+        borderRadius: 16,
         backgroundColor: '#FFFFFF',
         padding: 12,
-        borderRadius: 16,
-        shadowColor: "#000",
+        overflow: 'hidden',
+        shadowColor: '#000',
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.2,
         shadowRadius: 6,
         elevation: 6,
+    },
+    fortissLogo: {
+        width: 180,
+        height: 60,
+        resizeMode: 'contain',
     },
     sectionTitle: {
         fontSize: 20,

@@ -49,7 +49,7 @@ export const handleFileBasedRequest = async (request, filePath, fileName) => {
  */
 export const handleMqttRequest = async (request, additionalData = {}) => {
   // Check if MQTT is connected
-  if (!MQTTClientService.mqtt || !MQTTClientService.mqtt.isConnected()) {
+  if (!MQTTClientService.mqtt || !MQTTClientService.mqtt.connected) {
     const err = new Error("Couldn't reach MQTT broker—please check your connection.");
     err.code = 'BROKER_UNAVAILABLE';
     throw err;
@@ -109,7 +109,7 @@ export const deleteRequest = (requestId) => {
   // Remove the request from responses and the main list
   store.dispatch({ type: 'REMOVE_REQUEST_FROM_RESPONSE', requestId });
   
-  const request = requestList.find(req => req.uuid === requestId);
+  const request = store.getState().request.requestList.find(req => req.uuid === requestId);
   if (request) {
     store.dispatch({
       type: 'REMOVE_REQUEST',
@@ -118,7 +118,7 @@ export const deleteRequest = (requestId) => {
   }
 
   // Try to notify the broker if online
-  if (MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected()) {
+  if (MQTTClientService.mqtt && MQTTClientService.mqtt.connected) {
     MQTTClientService.send(
       Constants.constants.DELETE_REQUEST_TOPIC,
       JSON.stringify({ requestId })
