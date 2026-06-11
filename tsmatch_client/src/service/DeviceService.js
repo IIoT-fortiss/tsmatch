@@ -57,6 +57,10 @@ export default class DeviceService {
      * @param payload
      */
     static storeDevice(payload) {
+        if (!payload || !payload.sensor) {
+            console.warn('[DeviceService] unexpected discovery payload shape:', JSON.stringify(payload)?.slice(0, 300));
+            return;
+        }
         // Define o campo source a partir do payload: se sensor.source existir, use-o, senão use sensor.thing_objectId
         const source = payload.sensor.source ? payload.sensor.source : payload.sensor.thing_objectId;
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # set ros network parameters
-echo "export ROS_MASTER_URI=http://10.0.33.39:11311" >> ~/.bashrc && \
+echo "export ROS_MASTER_URI=http://10.0.32.39:11311" >> ~/.bashrc && \
     echo "export ROS_HOSTNAME=10.0.33.47" >> ~/.bashrc && \
     echo "source /opt/ros/noetic/setup.bash" >> ~/.bashrc && \
     source ~/.bashrc

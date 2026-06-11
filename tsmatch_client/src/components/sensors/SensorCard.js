@@ -8,8 +8,7 @@
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import TimeRangeSelector from '../ui/TimeRangeSelector';
 import COLORS from '../../theme/colors';
@@ -274,7 +273,7 @@ const SensorCard = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
     borderRadius: 16,

@@ -31,6 +31,11 @@ export default class MQTTClientService {
   static aggregationBuckets = {};
   static aggregationTimer = null;
   static AGGREGATION_INTERVAL = 10000;
+  static detailedLogging = false;
+
+  static setDetailedLogging(enabled) {
+    this.detailedLogging = !!enabled;
+  }
 
   static connect() {
     if (this.mqtt && this.mqtt.connected) {
@@ -60,16 +65,20 @@ export default class MQTTClientService {
       const clientID = ('' + +new Date() + uuid.v1()).slice(0, 23);
       const brokerUrl = `ws://${host}:${port}/mqtt`;
 
-      this.mqtt = mqtt.connect(brokerUrl, {
+      const connectOpts = {
         clientId: clientID,
-        clean: false,
+        clean: true,
         reconnectPeriod: 10000,
         keepalive: 60,
         connectTimeout: 60000,
-        username: Constants.constants.BROKER_USERNAME,
-        password: Constants.constants.BROKER_PASSWORD,
         protocolVersion: 4,
-      });
+      };
+      if (Constants.constants.BROKER_USERNAME) {
+        connectOpts.username = Constants.constants.BROKER_USERNAME;
+        connectOpts.password = Constants.constants.BROKER_PASSWORD;
+      }
+
+      this.mqtt = mqtt.connect(brokerUrl, connectOpts);
 
       this.mqtt.on('connect', this.onMQTTSuccess);
       this.mqtt.on('close', this.onMQTTLost);
@@ -93,14 +102,27 @@ export default class MQTTClientService {
     console.log('Connected to broker.');
     store.dispatch({ type: 'BROKER_CONNECTED' });
 
-    this.subscribeChannel(Constants.constants.DISCOVERY_TOPIC);
-    this.subscribeChannel(Constants.constants.DEADVERTISE_TOPIC);
-    this.subscribeChannel(Constants.constants.RESPONSE_TOPIC);
-    this.subscribeChannel(Constants.constants.OBSERVATION_TOPIC);
-    this.subscribeChannel(Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC);
-    this.subscribeChannel(Constants.constants.OBSERVATION_REQUEST_TOPIC);
+    const topics = [
+      Constants.constants.DISCOVERY_TOPIC,
+      Constants.constants.DEADVERTISE_TOPIC,
+      Constants.constants.RESPONSE_TOPIC,
+      Constants.constants.OBSERVATION_TOPIC,
+      Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
+      Constants.constants.OBSERVATION_REQUEST_TOPIC,
+    ];
 
-    this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+    // Subscribe to all topics, then send discovery only after the last SUBACK
+    let confirmed = 0;
+    topics.forEach((topic) => {
+      if (!topic) { confirmed++; return; }
+      console.log('Subscribe to channel:', topic);
+      this.mqtt.subscribe(topic, { qos: this.QOS }, () => {
+        confirmed++;
+        if (confirmed === topics.length) {
+          this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+        }
+      });
+    });
   };
 
   static onMQTTLost = () => {
@@ -190,11 +212,13 @@ export default class MQTTClientService {
 
   static onMQTTMessageArrived = (message) => {
     const topic = message.destinationName;
+    console.log('[MQTT IN]', topic, message.payloadString?.slice(0, 200));
 
     let payload;
     try {
       payload = JSON.parse(message.payloadString);
     } catch (e) {
+      console.log('[MQTT] non-JSON on', topic);
       return;
     }
 
@@ -205,6 +229,16 @@ export default class MQTTClientService {
       }
       if (!payload.timestamp) {
         payload.timestamp = Date.now();
+      }
+
+      if (!payload.requestId) {
+        console.warn('[MQTT] observation dropped — no requestId. Keys:', Object.keys(payload).join(', '));
+        return;
+      }
+
+      const knownRequests = store.getState().request.requestList.map(r => r.uuid);
+      if (!knownRequests.includes(payload.requestId)) {
+        console.warn('[MQTT] observation requestId not in requestList:', payload.requestId, '| known:', knownRequests.join(', '));
       }
 
       if (payload.requestId) {
@@ -312,12 +346,19 @@ export default class MQTTClientService {
   }
 
   static processAggregatedData() {
+    const bucketKeys = Object.keys(this.aggregationBuckets);
+    if (bucketKeys.length > 0) {
+      console.log('[AGG] processing buckets:', bucketKeys.map(k => `${k.slice(0,8)}(${this.aggregationBuckets[k].length})`).join(', '));
+    }
     Object.keys(this.aggregationBuckets).forEach(requestId => {
       const observations = this.aggregationBuckets[requestId];
       if (!observations || observations.length === 0) return;
 
       const request = store.getState().request.requestList.find(r => r.uuid === requestId);
-      if (!request) return;
+      if (!request) {
+        console.warn('[AGG] no matching request for requestId:', requestId);
+        return;
+      }
 
       const sensorType = request.featureOfInterest || '';
       const aggregated = DataAggregationUtils.aggregateLocationData(
@@ -331,6 +372,7 @@ export default class MQTTClientService {
       if (request.location) aggregated.location = request.location;
       if (request.featureOfInterest) aggregated.featureOfInterest = request.featureOfInterest;
 
+      console.log('[AGG] dispatching observation:', requestId.slice(0,8), 'value:', aggregated.value, 'location:', aggregated.location);
       store.dispatch({ type: 'ADD_AGGREGATED_OBSERVATION', observation: aggregated });
 
       if (ThresholdNotificationService && request) {

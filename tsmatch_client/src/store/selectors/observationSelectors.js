@@ -7,10 +7,24 @@
  * Description: Redux selectors for observation data.
  */
 
-export const selectObservationList = (state) => state.observation?.observationList || [];
-export const selectLatestObservation = (state) => {
-  const list = state.observation?.observationList || [];
-  return list.length > 0 ? list[list.length - 1] : null;
-};
-export const selectObservationsByRequestId = (state, requestId) =>
-  (state.observation?.observationList || []).filter(o => o.requestId === requestId);
+import { createSelector } from 'reselect';
+
+const EMPTY_ARR = [];
+
+const _observationList = state => state.observation?.observationList;
+
+export const selectObservationList = createSelector(_observationList, list => list ?? EMPTY_ARR);
+
+export const selectLatestObservation = createSelector(
+  _observationList,
+  list => {
+    if (!list || list.length === 0) return null;
+    return list[list.length - 1];
+  },
+);
+
+export const selectObservationsByRequestId = createSelector(
+  _observationList,
+  (_, requestId) => requestId,
+  (list, requestId) => (list ?? EMPTY_ARR).filter(o => o.requestId === requestId),
+);

@@ -14,7 +14,7 @@ info:
     url: URL_to_license
   version: 1.0.0
 servers:
-  - url: 10.0.33.39:Port_to_OpenAPI
+  - url: 10.0.32.39:Port_to_OpenAPI
 components:
   schemas:
     mqttresponse:

@@ -49,6 +49,7 @@ export class SensorThingsController extends SensorSourceController {
 
         this._createObjects();
         this._observeDiscover();
+        this._observeDiscoveryAll();
 
         NodeUtils.logInfo(`${this._thing.name} ID: ${this._thing.objectId}`);
     }
@@ -120,11 +121,11 @@ export class SensorThingsController extends SensorSourceController {
             parentObjectId: this._thing.objectId,
             metadata: {
                 building: {
-                    name: "HT",
-                    address: "Mies-van-der-Rohe-Straße 6, 80807 München",
+                    name: "FOR",
+                    address: "Guerickestr 25, 80805 München",
                 },
-                floor: "15",
-                room: "1",
+                floor: "3",
+                room: "Labs",
             },
         };
 
@@ -142,6 +143,35 @@ export class SensorThingsController extends SensorSourceController {
         this._dataStore.set(sensor.objectId, sensor);
         this._sensorsArray.push(sensor);
         this.registerSensor(sensor, new MockSensorIo(), "channel", this.options.monitoringInterval);
+    }
+
+    /**
+     * Respond to on-demand discovery requests from the app so sensors appear
+     * without requiring a thing restart.
+     * @private
+     */
+    private _observeDiscoveryAll() {
+        this.communicationManager
+            .observeRaw(process.env.TOPIC_REQUEST_DISCOVERY_ALL)
+            .subscribe(() => {
+                this._sensorsArray.forEach(sensor => {
+                    const payload = {
+                        sensor: {
+                            name: sensor.name,
+                            objectId: sensor.objectId,
+                            thing_objectId: this._thing.objectId,
+                            thing_name: this._thing.name,
+                            source: this._thing.objectId,
+                            unitOfMeasurement_name: (sensor.unitOfMeasurement as any).name,
+                            description: sensor.description,
+                            parentObjectId: sensor.parentObjectId,
+                        },
+                        location: this._featureOfInterest.metadata,
+                    };
+                    this.communicationManager
+                        .publishRaw(process.env.TOPIC_RESPONSE_DISCOVERY_ALL, JSON.stringify(payload));
+                });
+            });
     }
 
     /**

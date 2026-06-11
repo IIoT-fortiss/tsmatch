@@ -10,9 +10,8 @@
 
 import React from 'react';
 import store from "../config/store";
-import { View, Text, SafeAreaView, TextInput, FlatList, TouchableOpacity, Modal, Image, Animated, ToastAndroid, ScrollView } from 'react-native';
+import { View, Text, SafeAreaView, TextInput, FlatList, TouchableOpacity, Modal, Image, Animated, ToastAndroid, ScrollView, StyleSheet } from 'react-native';
 import { connect } from 'react-redux';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../components/navigation/BottomNavigation";
 import DeviceService from "../service/DeviceService";
 import { bindActionCreators } from "redux";
@@ -53,7 +52,7 @@ class Discover extends React.Component {
      * Updates state and schedules periodic checks
      */
     checkBrokerState() {
-        this.setState({ brokerState: MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected() });
+        this.setState({ brokerState: MQTTClientService.mqtt && MQTTClientService.mqtt.connected });
         this.brokerStateTimer = setTimeout(() => {
             this.checkBrokerState();
         }, 1000);
@@ -152,12 +151,13 @@ class Discover extends React.Component {
      */
     handleRefresh = () => {
         this.setState({ refreshing: true });
+        MQTTClientService.rediscoverSensors();
         setTimeout(() => {
             this.setState({
                 deviceList: this.props.deviceList,
                 refreshing: false
             });
-        }, 1000);
+        }, 2000);
     };
 
     /**
@@ -556,7 +556,7 @@ export default connect(mapStateToProps, mapDispatchToProps)(Discover);
  * - Status indicators
  * - Help interface
  */
-let styles = EStyleSheet.create({
+let styles = StyleSheet.create({
     container: { 
         flex: 1, 
         backgroundColor: '#f5f5f5' 

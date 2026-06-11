@@ -58,13 +58,21 @@ export default class AspectService {
     static storeResponse(payload, requestList) {
 
         if (Object.keys(payload).length === 0) {
-            console.log("Empty response arrived: ", payload);
+            console.log('[ENGINE] empty response');
+            return;
+        }
+
+        console.log('[ENGINE] response:', JSON.stringify(payload).slice(0, 300));
+
+        if (!payload.result) {
+            console.warn('[ENGINE] matching failed:', payload.message);
             return;
         }
 
         if (payload.grouping) {
             for (let request of requestList) {
                 if (Object.keys(payload.grouping).includes(request.uuid)) {
+                    console.log('[ENGINE] matched request', request.uuid.slice(0,8), '→', JSON.stringify(payload.grouping[request.uuid]).slice(0, 200));
                     store.dispatch({type: "ADD_RESPONSE", response: payload})
                 }
             }

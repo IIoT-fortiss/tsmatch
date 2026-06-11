@@ -9,6 +9,8 @@
  */
 
 import React from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import BootSplash from 'react-native-bootsplash';
 import store from './store';
 import { Provider } from 'react-redux';
 import AppNavigation from '../config/navigation';
@@ -44,6 +46,8 @@ export default class App extends React.Component {
      * Handles error cases and service availability
      */
     componentDidMount() {
+        BootSplash.hide({ fade: true });
+
         // Initialise local storage synchronisation
         LocalStorageService.loadDataFromLocalStorage();
         store.subscribe(() => {
@@ -85,9 +89,11 @@ export default class App extends React.Component {
      */
     render() {
         return (
-            <Provider store={store}>
-                <AppNavigation />
-            </Provider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+                <Provider store={store}>
+                    <AppNavigation />
+                </Provider>
+            </GestureHandlerRootView>
         );
     }
 }

@@ -34,8 +34,7 @@ export const useBrokerConnection = () => {
     const check = () => {
       const connected = !!(
         MQTTClientService.mqtt &&
-        MQTTClientService.mqtt.isConnected &&
-        MQTTClientService.mqtt.isConnected()
+        MQTTClientService.mqtt.connected
       );
       setBrokerState(connected);
     };
@@ -271,7 +270,7 @@ export const useAspectDeletion = (requestList, observationList) => {
     });
 
     const deleteRequest = { requestId };
-    if (MQTTClientService.mqtt && MQTTClientService.mqtt.isConnected()) {
+    if (MQTTClientService.mqtt && MQTTClientService.mqtt.connected) {
       MQTTClientService.send(
         Constants.constants.DELETE_REQUEST_TOPIC,
         JSON.stringify(deleteRequest)
@@ -355,7 +354,7 @@ export const useServiceSubmission = (measurementState, setMeasurementState, upda
   }, [measurementState, setMeasurementState]);
 
   const handleMqttRequest = useCallback(async (request) => {
-    if (!MQTTClientService.mqtt || !MQTTClientService.mqtt.isConnected()) {
+    if (!MQTTClientService.mqtt || !MQTTClientService.mqtt.connected) {
       const err = new Error("Couldn't reach MQTT broker—please check your connection.");
       err.code = 'BROKER_UNAVAILABLE';
       throw err;

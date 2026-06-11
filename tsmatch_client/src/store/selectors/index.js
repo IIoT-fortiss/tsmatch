@@ -7,10 +7,25 @@
  * Description: Redux selectors for requests, responses, devices, and messages.
  */
 
-export const selectMessages = (state) => state.language?.messages || {};
-export const selectDeviceList = (state) => state.device?.deviceList || [];
-export const selectRequestList = (state) => state.request?.requestList || [];
-export const selectResponseList = (state) => state.response?.responseList || [];
-export const selectPendingDeleteRequests = (state) => state.request?.pendingDeleteList || [];
-export const selectRequestById = (state, id) =>
-  (state.request?.requestList || []).find(r => r.uuid === id) || null;
+import { createSelector } from 'reselect';
+
+const EMPTY_OBJ = {};
+const EMPTY_ARR = [];
+
+const _messages        = state => state.language?.messages;
+const _deviceList      = state => state.device?.deviceList;
+const _requestList     = state => state.request?.requestList;
+const _responseList    = state => state.response?.responseList;
+const _pendingDeleteList = state => state.request?.pendingDeleteList;
+
+export const selectMessages             = createSelector(_messages,         m => m ?? EMPTY_OBJ);
+export const selectDeviceList           = createSelector(_deviceList,       d => d ?? EMPTY_ARR);
+export const selectRequestList          = createSelector(_requestList,      r => r ?? EMPTY_ARR);
+export const selectResponseList         = createSelector(_responseList,     r => r ?? EMPTY_ARR);
+export const selectPendingDeleteRequests = createSelector(_pendingDeleteList, p => p ?? EMPTY_ARR);
+
+export const selectRequestById = createSelector(
+  _requestList,
+  (_, id) => id,
+  (list, id) => (list ?? EMPTY_ARR).find(r => r.uuid === id) ?? null,
+);

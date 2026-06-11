@@ -14,10 +14,10 @@ import {
     Text,
     SafeAreaView,
     TouchableOpacity,
-    FlatList
+    FlatList,
+    StyleSheet,
 } from 'react-native';
 import {connect} from 'react-redux';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import BottomNavigation from "../components/navigation/BottomNavigation";
 import COLORS from '../theme/colors';
 
@@ -169,7 +169,7 @@ class AspectInsertResult extends React.Component {
  * - List styling
  * - Button appearance
  */
-let styles = EStyleSheet.create({
+let styles = StyleSheet.create({
     container: {
         flex: 10,
         backgroundColor: "#FFF"

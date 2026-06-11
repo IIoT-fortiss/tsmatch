@@ -8,8 +8,7 @@
  */
 
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import EStyleSheet from "react-native-extended-stylesheet";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import COLORS from '../../theme/colors';
 
 /**
@@ -69,7 +68,7 @@ const TimeRangeSelector = ({ timeRange, onChangeTimeRange, observationKey }) => 
  * - Individual button states
  * - Text variations
  */
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   // Container for the entire selector
   timeRangeSelector: {
     marginVertical: 8,

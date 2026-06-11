@@ -24,10 +24,10 @@ export default class Constants {
 
   static switchToIIoTLab() {
     const iiotLabConfig = {
-      BROKER_URL: "10.0.00.00",
-      BROKER_PORT: 8080,
-      BROKER_USERNAME: "tsmatch",
-      BROKER_PASSWORD: "tsmatch",
+      BROKER_URL: "10.0.32.39",
+      BROKER_PORT: "9001",
+      BROKER_USERNAME: "tsmatchdemouser",
+      BROKER_PASSWORD: "tsmatchdemouser",
     };
     this.updateConstants(iiotLabConfig);
   }

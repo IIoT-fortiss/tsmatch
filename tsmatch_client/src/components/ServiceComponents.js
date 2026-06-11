@@ -19,8 +19,8 @@ import {
   Modal,
   PermissionsAndroid,
   ToastAndroid,
+  StyleSheet,
 } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import COLORS from '../theme/colors';
 import * as RNFS from 'react-native-fs';
@@ -932,7 +932,7 @@ export const CustomDropdown = ({ label, value, options, onSelect }) => {
  * Modern color scheme
  * Defines a set of colors for consistent styling across the app
  */
-export const ModernCOLORS = EStyleSheet.create({
+export const ModernCOLORS = StyleSheet.create({
   primary: '#2563eb',
   primaryLight: '#60a5fa',
   background: '#ffffff',
@@ -1173,7 +1173,7 @@ export const ConnectionBanner = ({ isConnected, reconnecting }) => {
 };
 
 // Component styles
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   // Dropdown and modal styles
   searchablePickerContainer: {
     flex: 1,

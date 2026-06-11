@@ -7,14 +7,12 @@
     <color name="fortiss_secondary_dark">#13294B</color>
     <color name="fortiss_secondary_light">#7FA2D5</color>
     <color name="background">#FFFFFF</color>
-
-    <!-- Mapped to fortiss palette -->
     <color name="colorPrimary">@color/fortiss_blue</color>
     <color name="colorPrimaryDark">@color/fortiss_secondary_dark</color>
     <color name="colorAccent">@color/fortiss_blue_60</color>
-
     <color name="primary">@color/fortiss_blue</color>
     <color name="primary_dark">@color/fortiss_secondary_dark</color>
     <color name="primary_light">@color/fortiss_blue_40</color>
     <color name="accent">@color/fortiss_blue_60</color>
+    <color name="bootsplash_background">#ffffff</color>
 </resources>

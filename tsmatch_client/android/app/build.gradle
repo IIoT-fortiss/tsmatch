@@ -1,9 +1,10 @@
-apply plugin: "com.android.application"
-apply plugin: "org.jetbrains.kotlin.android"
-apply plugin: "com.facebook.react"
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.facebook.react")
+}
 
 react {
-    // Automatically links native modules
     autolinkLibrariesWithApp()
 }
 
@@ -17,6 +18,11 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.tsmatchapp"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 
     defaultConfig {
         applicationId "com.tsmatchapp"
@@ -80,14 +86,17 @@ android {
         pickFirst '**/libfbjni.so'
     }
 
-    // Custom resource folders if needed
     sourceSets {
         main {
-            res.srcDirs = [
-                'src/main/res',
-                'src/main/res/drawable'
-            ]
+            res.srcDirs = ['src/main/res']
         }
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force "androidx.core:core:1.13.1"
+        force "androidx.transition:transition:1.5.0"
     }
 }
 

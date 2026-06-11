@@ -33,7 +33,6 @@ const initialState = {
       }
   
       case 'REMOVE_DEVICE': {
-        // Remove matching device from the list
         const updatedList = state.deviceList.filter(
           device =>
             !(device.objectId === action.device.objectId &&
@@ -43,7 +42,10 @@ const initialState = {
           deviceList: updatedList
         };
       }
-  
+
+      case 'RESET_DEVICES':
+        return { deviceList: [] };
+
       default:
         return state;
     }
