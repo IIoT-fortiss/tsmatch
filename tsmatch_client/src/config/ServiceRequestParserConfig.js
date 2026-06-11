@@ -1,45 +1,48 @@
 /**
- * Copyright (C) 2021 fortiss GmbH
- * @author Jorge de Lime Tostes – "tostes@fortiss.org"
- * @version 1.2
- * Sensor ontology as json object
+ * Copyright (C) 2021–2025 fortiss GmbH
+ * SPDX-License-Identifier: MIT
+ * 
+ * @author Jorge de Lime Tostes – tostes@fortiss.org
+ * @editor Ricardo da Costa Lima – dacostalima@fortiss.org
+ * @version 4.0
+ * Description: Defines the sensor ontology used in the app as a structured JSON object.
  */
 
-ontology = {
+const ontology = {
     'ontology': {
         'domain': {
             'health': [
                 'nursing home',
                 'hospital',
-                'private home'
+                'private home',
             ],
             'logistics': [
                 'warehouses',
-                'transport'
+                'transport',
             ],
             'agriculture': [
                 'irrigation',
                 'livestock',
-                'crop'
+                'crop',
             ],
             'cmart city': {
                 'mobility': [
                     'traffic',
-                    'parking'
+                    'parking',
                 ],
                 'others': [
                     'public buildings',
                     'green space',
                     'environment',
-                    'energy'
-                ]
+                    'energy',
+                ],
             },
             'building management': [
                 'hospitality',
                 'private home',
                 'offices',
-                'retail'
-            ]
+                'retail',
+            ],
         },
         'monitoring aspect': {
             'places': [
@@ -47,22 +50,22 @@ ontology = {
                 'retail',
                 'private home',
                 'hospitality',
-                "environment"
+                'environment',
             ],
             'objects': {
                 'transport': [
                     'public',
                     'private',
-                    'shared mobility'
+                    'shared mobility',
                 ],
                 'others': [
                     'goods',
                     'electrical devices',
                     'plant',
                     'human',
-                    'animal'
-                ]
-            }
+                    'animal',
+                ],
+            },
         },
         'measurement type': {
             'motion': [
@@ -71,14 +74,14 @@ ontology = {
                 'vibration',
                 'acceleration',
                 'occupancy',
-                'velocity'
+                'velocity',
             ],
             'position': [
                 'orientation',
                 'inclination',
                 'proximity',
                 'location',
-                'presence'
+                'presence',
             ],
             'environment': [
                 'temperature',
@@ -92,12 +95,12 @@ ontology = {
                 'magnetic field',
                 'emf',
                 'color',
-                'machine vision'
+                'machine vision',
             ],
             'energy': [
                 'consumption',
                 'production',
-                'storage capacity'
+                'storage capacity',
             ],
             'mass': [
                 'volume',
@@ -109,7 +112,7 @@ ontology = {
                 'moisture',
                 'strain',
                 'corrosion',
-                'electrical conductivity'
+                'electrical conductivity',
             ],
             'biosensor': {
                 'body': [
@@ -123,7 +126,7 @@ ontology = {
                     'joint torque',
                     'posture',
                     'skeletal muscles activity',
-                    'temperature'
+                    'temperature',
                 ],
                 'organ': [
                     'brain electrical activity',
@@ -131,7 +134,7 @@ ontology = {
                     'heart electrical activity',
                     'heart rate',
                     'respiratory flow',
-                    'imaging'
+                    'imaging',
                 ],
                 'tissue fluid': [
                     'glucose level',
@@ -141,11 +144,11 @@ ontology = {
                     'sodium and conductivity',
                     'blood vessel stiffness',
                     'microbial structure',
-                    'cell structure'
-                ]
-            }
-        }
-    }
+                    'cell structure',
+                ],
+            },
+        },
+    },
 };
 
-module.exports = ontology;
+export default ontology;

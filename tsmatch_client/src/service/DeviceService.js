@@ -1,7 +1,8 @@
 /**
- * Copyright (C) 2021 fortiss GmbH
+ * Copyright (C) 2021-2025 fortiss GmbH
  * @author Erkan Karabulut – "karabulut@fortiss.org"
- * @version 1.2
+ * @editor Ricardo da Costa Lima – "dacostalima@fortiss.org"
+ * @version 4.0
  * Includes device/sensor related common operations
  */
 
@@ -10,11 +11,8 @@ import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import store from "../config/store";
-import * as Colors from '../constant/string/Colors';
+import COLORS from '../theme/colors';
 
-/**
- * This class contains common utilities of devices/sensors' and related objects
- */
 export default class DeviceService {
     /**
      * Create an icon for specific sensors/devices
@@ -23,51 +21,56 @@ export default class DeviceService {
      */
     static getDeviceIconByType(name) {
         if (name.toLowerCase().includes("temperature")) {
-            return <Entypo color={Colors.blue} name="thermometer" size={50}/>;
+            return <Entypo color={COLORS.blue} name="thermometer" size={50} />;
         } else if (name.toLowerCase().includes("humidity")) {
-            return <Entypo color={Colors.blue} name="water" size={50}/>;
+            return <Entypo color={COLORS.blue} name="water" size={50} />;
         } else if (name.toLowerCase().includes("sound")) {
-            return <Entypo color={Colors.blue} name="sound" size={50}/>;
+            return <Entypo color={COLORS.blue} name="sound" size={50} />;
         } else if (name.toLowerCase().includes("co2")) {
-            return <Entypo color={Colors.blue} name="air" size={50}/>;
+            return <Entypo color={COLORS.blue} name="air" size={50} />;
         } else if (name.toLowerCase().includes("particulate")) {
-            return <MaterialCommunityIcons color={Colors.blue} name="air-filter" size={50}/>
+            return <MaterialCommunityIcons color={COLORS.blue} name="air-filter" size={50} />;
         } else if (name.toLowerCase().includes("occupancy")) {
-            return <Ionicons color={Colors.blue} name="people" size={50}/>
+            return <Ionicons color={COLORS.blue} name="people" size={50} />;
         } else {
-            return <Entypo name="help" size={50}/>;
+            return <Entypo name="help" size={50} />;
         }
     }
 
     /**
-     * Extract location string from a device object and formats it
+     * Extract location string from a device object and format it
      * @param device
      * @returns {string}
      */
     static getLocationTextFromDeviceDefinition(device) {
         let locationString = "";
-
         locationString += "Building: " + device.location.building.name + ": " + device.location.building.address;
         locationString += " Floor: " + device.location.floor;
         locationString += " Room: " + device.location.room;
-
         return locationString;
     }
 
     /**
-     * Store a given device into react redux storage
+     * Store a given device into redux storage.
+     * Uses payload.sensor.source if defined; otherwise, uses payload.sensor.thing_objectId as fallback.
+     * Verifica duplicatas com base em objectId e source.
      * @param payload
      */
     static storeDevice(payload) {
-        // check if the advertised device exists in react redux
-        for (let i = 0; i < store.getState().device.deviceList.length; i++) {
-            if (store.getState().device.deviceList[i].objectId === payload.sensor.objectId) {
-                return;
-            }
+        // Define o campo source a partir do payload: se sensor.source existir, use-o, senão use sensor.thing_objectId
+        const source = payload.sensor.source ? payload.sensor.source : payload.sensor.thing_objectId;
+
+        const currentDevices = store.getState().device.deviceList;
+        const exists = currentDevices.find(device =>
+            device.objectId === payload.sensor.objectId &&
+            device.source === source
+        );
+        if (exists) {
+            return;
         }
 
-        console.log("New sensor discovered: ", payload.sensor.name, " - ", payload.sensor.objectId);
-        // store device in react redux
+        console.log("New sensor discovered:", payload.sensor.name, "-", payload.sensor.objectId, "-", source);
+
         const device = {
             name: payload.sensor.name,
             thing: payload.sensor.thing_name,
@@ -75,9 +78,9 @@ export default class DeviceService {
             unit: payload.sensor.unitOfMeasurement_name,
             description: payload.sensor.description,
             objectId: payload.sensor.objectId,
-            parentObjectId: payload.sensor.thing_objectId
+            source: source
         };
 
-        store.dispatch({type: "ADD_DEVICE", device: device});
+        store.dispatch({ type: "ADD_DEVICE", device: device });
     }
 }

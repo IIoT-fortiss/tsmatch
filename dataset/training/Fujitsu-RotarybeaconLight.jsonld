@@ -1,33 +1,37 @@
 {
-    "security": [
-        "__auto_added_sc__"
-    ],
-    "id": "urn:com:fujitsu:iot:rotarybeaconlight",
-    "title": "Fujitsu-RotaryBeaconLight",
-    "@context": "https://www.w3.org/2019/wot/td/v1",
-    "securityDefinitions": {
-        "__auto_added_sc__": {
-            "scheme": "basic"
-        },
-        "nosec_sc": {
-            "scheme": "nosec"
-        }
-    },
-    "actions": {},
-    "properties": {
-        "OperationStatus": {
-            "type": "string",
-            "enum": [
-                "ON",
-                "OFF"
-            ],
-            "forms": [
-                {
-                    "href": "property/OperationStatus"
-                }
-            ]
-        }
-    },
-    "events": {},
-    "base": "http://192.168.11.10:8080/Things/urn%3Acom%3Afujitsu%3Aiot%3Arotarybeaconlight/"
+	"security": [
+		{
+			"scheme": "basic"
+		}
+	],
+	"@type": "Thing",
+	"name": "Fujitsu-RotaryBeaconLight",
+	"id": "urn:com:fujitsu:iot:rotarybeaconlight",
+	"@context": [
+		"http://www.w3.org/ns/td",
+		{
+			"iot": "http://iotschema.org/"
+		}
+	],
+	"actions": {},
+	"properties": {
+		"OperationStatus": {
+			"@type": "iot:OperationStatus",
+			"observable": false,
+			"type": "string",
+			"enum": [
+				"ON",
+				"OFF"
+			],
+			"forms": [
+				{
+					"mediaType": "text/plain",
+					"href": "Property/OperationStatus"
+				}
+			],
+			"writable": true
+		}
+	},
+	"events": {},
+	"base": "http://wot.f-ncs.ad.jp/Things/urn%3Acom%3Afujitsu%3Aiot%3Arotarybeaconlight/"
 }
