@@ -45,7 +45,7 @@ class ServiceRequestRepository(BaseRepository):
         """
         return self.run_query(
             'match (r:ServiceRequest)-[rel]-(s:Sensor) return r.uuid as request_id, rel.aggregation_id as '
-            'aggregation_id, s.objectId as sensor_id ', {}
+            'aggregation_id, s.objectId as sensor_id, rel.location as location', {}
         )
 
     def delete_service_request(self, request_id):
@@ -60,20 +60,22 @@ class ServiceRequestRepository(BaseRepository):
             }
         )
 
-    def match_service_request_to_sensor(self, request_id, aggregation_group, sensor_id):
+    def match_service_request_to_sensor(self, request_id, aggregation_group, sensor_id, location=None):
         """
         create an edge in the db between given service request and sensor
         :param request_id:
         :param aggregation_group
         :param sensor_id:
+        :param location: aggregation group location string
         :return:
         """
         return self.run_query(
             'match (r:ServiceRequest {uuid: $request_id}),'
             '(s:Sensor {objectId: $sensor_id}) ' +
-            'create (s)<-[rel:CONSUMES_DATA_FROM {aggregation_id: $aggregation_id}]-(r)', {
+            'create (s)<-[rel:CONSUMES_DATA_FROM {aggregation_id: $aggregation_id, location: $location}]-(r)', {
                 "request_id": request_id,
                 "sensor_id": sensor_id,
-                "aggregation_id": aggregation_group
+                "aggregation_id": aggregation_group,
+                "location": location
             }
         )

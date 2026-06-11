@@ -19,6 +19,7 @@ import * as DataAggregationUtils from '../utils/DataAggregationUtils';
 export default class MQTTClientService {
   static observationsByRequest = {};
   static observationLogTimer = null;
+  static lastResubmitTime = {};
 
   static mqtt = null;
   static QOS = 2;
@@ -107,6 +108,7 @@ export default class MQTTClientService {
       Constants.constants.DEADVERTISE_TOPIC,
       Constants.constants.RESPONSE_TOPIC,
       Constants.constants.OBSERVATION_TOPIC,
+      Constants.constants.RAW_OBSERVATION_TOPIC,
       Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
       Constants.constants.OBSERVATION_REQUEST_TOPIC,
     ];
@@ -258,6 +260,77 @@ export default class MQTTClientService {
           if (this.observationsByRequest[payload.requestId].length > 100) {
             this.observationsByRequest[payload.requestId].shift();
           }
+        }
+      }
+      return;
+    }
+
+    if (topic === Constants.constants.RAW_OBSERVATION_TOPIC) {
+      const sensorId = payload.sensorId;
+      const result = payload.result;
+      if (!sensorId || result === undefined) {
+        console.warn('[RAW OBS] dropped — missing sensorId or result');
+        return;
+      }
+      console.log('[RAW OBS] sensorId=', sensorId, 'result=', result);
+      // Map sensorId → requestId via stored engine responses
+      const responseList = store.getState().response.responseList;
+      let matched = false;
+      for (const response of responseList) {
+        if (!response.grouping) continue;
+        for (const [requestId, groups] of Object.entries(response.grouping)) {
+          for (const group of Object.values(groups)) {
+            if (group && group.sensor_list && group.sensor_list.includes(sensorId)) {
+              if (!this.aggregationBuckets[requestId]) {
+                this.aggregationBuckets[requestId] = [];
+              }
+              this.aggregationBuckets[requestId].push({
+                requestId,
+                value: result,
+                results: result,
+                deviceId: sensorId,
+                location: group.location || 'unknown',
+                timestamp: Date.now(),
+              });
+              console.log('[RAW OBS] routed sensorId=', sensorId, '→ requestId=', requestId.slice(0, 8));
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+        if (matched) break;
+      }
+      if (!matched) {
+        // Engine response not yet received — auto-resubmit requests that have no active grouping.
+        // Throttled per request to once every 60 seconds to avoid spamming.
+        const now = Date.now();
+        const state = store.getState();
+        const requestsNeedingResponse = (state.request.requestList || []).filter(r =>
+          !r.deleted && !r.isExternal &&
+          !(state.response.responseList || []).some(resp => resp.grouping && resp.grouping[r.uuid])
+        );
+        for (const req of requestsNeedingResponse) {
+          const lastTime = this.lastResubmitTime[req.uuid] || 0;
+          if (now - lastTime > 60000) {
+            this.lastResubmitTime[req.uuid] = now;
+            const loc = (req.location || '').split(' ').map((w, i) => i === 0 ? w : w.toLowerCase()).join('-');
+            const msg = {
+              QuantityKind: req.featureOfInterest,
+              featureOfInterest: req.featureOfInterest,
+              unitOfMeasurement: req.unitOfMeasurement,
+              threshold: req.threshold,
+              creatorId: Constants.constants.CREATOR_ID || 'anonymous',
+              location: loc,
+              uuid: req.uuid,
+              timestamp: req.timestamp,
+            };
+            this.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(msg));
+            console.log('[RAW OBS] auto-resubmit', req.uuid.slice(0, 8), '— waiting for engine response');
+          }
+        }
+        if (requestsNeedingResponse.length === 0) {
+          console.warn('[RAW OBS] sensorId=', sensorId, 'unmatched — all requests already have engine responses');
         }
       }
       return;

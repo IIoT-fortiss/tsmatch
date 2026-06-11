@@ -21,7 +21,6 @@ import BackgroundMonitoringService from '../service/BackgroundMonitoringService'
 import StorageService from '../services/StorageService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import store from '../config/store';
-import ThresholdNotificationService from '../service/ThresholdNotificationService';
 
 /**
  * Handles data logging for sensor observations
@@ -364,28 +363,11 @@ export default function useObservations(rawObservationList, requestList) {
           // Silent error handling for spike detection
         }
 
-        // Check for thresholds
-        if (request.threshold && parseFloat(request.threshold) < rawValue) {
-          // Create an observation object with the format expected by ThresholdNotificationService
-          const thresholdObservation = {
-            requestId: reqId,
-            sensorType: request.featureOfInterest,
-            location: loc,
-            results: rawValue,
-            currently: rawValue,
-            timestamp: timestamp,
-            // Add unique ID to avoid cooldown issues with similar locations
-            aggregationId: `${reqId}_${loc}_${Date.now()}`,
-          };
-          
-          // Check threshold and send notification if needed
-          ThresholdNotificationService.checkThreshold(thresholdObservation, request);
-        }
       });
     });
 
     // preserve & apply order + sorting
-    const { sortedList, newOrder } = maintainObservationOrder(observations, newList);
+    const { sortedList, newOrder } = maintainObservationOrder(newList);
     const finalList = sortMethodRef.current !== 'lastUpdated'
       ? sortListBy(sortMethodRef.current, sortedList)
       : sortedList;
@@ -412,39 +394,20 @@ export default function useObservations(rawObservationList, requestList) {
     // Save to persistent storage
     savePersistedData();
     updateSensorNotifications(finalList);
-  }, [rawObservationList, requestList, observations, validateSensorValue]);
+  }, [rawObservationList, requestList, validateSensorValue]);
 
-  const maintainObservationOrder = (currentList, newList) => {
-    // Create maps for quick lookup
-    const currentMap = {};
-    currentList.forEach(obs => {
-      currentMap[obs.key] = obs;
-    });
-    
+  const maintainObservationOrder = (newList) => {
+    const currentOrder = observationOrderRef.current;
+    const currentOrderSet = new Set(currentOrder);
+
     const newMap = {};
-    newList.forEach(obs => {
-      newMap[obs.key] = obs;
-    });
-    
-    // Get the current order from ref or derive from the current list
-    const currentOrder = observationOrderRef.current.length > 0 
-      ? [...observationOrderRef.current] 
-      : currentList.map(obs => obs.key);
-    
-    // Find keys that exist in both current and new lists
+    newList.forEach(obs => { newMap[obs.key] = obs; });
+
     const existingKeys = currentOrder.filter(key => newMap[key]);
-    
-    // Find keys that are only in the new list
-    const newKeys = newList
-      .map(obs => obs.key)
-      .filter(key => !currentMap[key]);
-    
-    // Combine existing keys (in their current order) with new keys
+    const newKeys = newList.map(obs => obs.key).filter(key => !currentOrderSet.has(key));
     const newOrder = [...existingKeys, ...newKeys];
-    
-    // Create the sorted list based on the new order
     const sortedList = newOrder.map(key => newMap[key]).filter(Boolean);
-    
+
     return { sortedList, newOrder };
   };
 

@@ -83,9 +83,25 @@ export default function StatusAndAspects({
     (observationList || []).filter(o => o && o.requestId).map(o => o.requestId)
   );
 
-  const totalRequests = monitoredAspects.length > 0
-    ? monitoredAspects.reduce((total, r) => total + (r && r.grouping ? Object.keys(r.grouping).length : 0), 0)
-    : activeObservationRequests.size;
+  // Request IDs already shown via engine responses
+  const responseMatchedIds = new Set(
+    monitoredAspects.flatMap(r => r && r.grouping ? Object.keys(r.grouping) : [])
+  );
+
+  // Observation-only requests (no engine response yet)
+  const observationOnlyIds = Array.from(activeObservationRequests).filter(
+    id => !responseMatchedIds.has(id)
+  );
+
+  // Requests submitted but with neither a response nor observations yet
+  const pendingRequests = (requestList || []).filter(
+    r => r && !r.deleted && !responseMatchedIds.has(r.uuid) && !activeObservationRequests.has(r.uuid)
+  );
+
+  const totalRequests =
+    monitoredAspects.reduce((t, r) => t + (r && r.grouping ? Object.keys(r.grouping).length : 0), 0) +
+    observationOnlyIds.length +
+    pendingRequests.length;
 
   return (
     <View style={styles.card}>
@@ -102,7 +118,7 @@ export default function StatusAndAspects({
         </TouchableOpacity>
       </View>
 
-      {monitoredAspects.length > 0 ? (
+      {totalRequests > 0 ? (
         <View style={styles.aspectsList}>
           {monitoredAspects.flatMap(response =>
             Object.keys(response.grouping).map(requestId => {
@@ -117,10 +133,7 @@ export default function StatusAndAspects({
               );
             })
           )}
-        </View>
-      ) : activeObservationRequests.size > 0 ? (
-        <View style={styles.aspectsList}>
-          {Array.from(activeObservationRequests).map((requestId, index) => {
+          {observationOnlyIds.map((requestId, index) => {
             const request = (requestList || []).find(r => r.uuid === requestId);
             const displayText = request
               ? `${request.featureOfInterest || 'Unknown'} (${requestId.substring(0, 8)}...)`
@@ -134,6 +147,14 @@ export default function StatusAndAspects({
               />
             );
           })}
+          {pendingRequests.map(request => (
+            <RequestItem
+              key={`pending-${request.uuid}`}
+              text={`${request.featureOfInterest || 'Unknown'} — ${request.location || ''} (pending)`}
+              isExternal={request.isExternal || false}
+              onDelete={() => onDeleteAspect(request.uuid)}
+            />
+          ))}
         </View>
       ) : (
         <View style={styles.emptyState}>

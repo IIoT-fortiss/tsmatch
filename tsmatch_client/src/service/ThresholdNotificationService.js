@@ -10,8 +10,8 @@
 
 import { showNotification } from '../utils/NotificationUtils';
 
-// Cooldown between notifications for the same request (ms)
-const NOTIFICATION_COOLDOWN_MS = 30000;
+// Cooldown between notifications for the same request (ms) — 5 minutes
+const NOTIFICATION_COOLDOWN_MS = 300000;
 
 class ThresholdNotificationService {
   constructor() {

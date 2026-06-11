@@ -28,17 +28,16 @@ class ServiceRequest:
             request_id = line["request_id"]
             aggregation_id = line["aggregation_id"]
             sensor_id = line["sensor_id"]
-            if request_id in self.request_matching:
-                if aggregation_id in self.request_matching[request_id]:
-                    if sensor_id not in self.request_matching[request_id][aggregation_id]:
-                        self.request_matching[request_id][aggregation_id].append(sensor_id)
-                else:
-                    self.request_matching[request_id][aggregation_id] = []
-                    self.request_matching[request_id][aggregation_id].append(sensor_id)
-            else:
+            location = line.get("location") or "unknown"
+            if request_id not in self.request_matching:
                 self.request_matching[request_id] = {}
-                self.request_matching[request_id][aggregation_id] = []
-                self.request_matching[request_id][aggregation_id].append(sensor_id)
+            if aggregation_id not in self.request_matching[request_id]:
+                self.request_matching[request_id][aggregation_id] = {
+                    "sensor_list": [],
+                    "location": location
+                }
+            if sensor_id not in self.request_matching[request_id][aggregation_id]["sensor_list"]:
+                self.request_matching[request_id][aggregation_id]["sensor_list"].append(sensor_id)
 
     def add_new_matching(self, request_id, matching_groups):
         """
@@ -49,7 +48,9 @@ class ServiceRequest:
         """
         self.request_matching[request_id] = matching_groups
         for aggregation_group in matching_groups:
-            sensor_list = matching_groups[aggregation_group]
+            sensor_list = matching_groups[aggregation_group]["sensor_list"]
+            location = matching_groups[aggregation_group].get("location")
             for sensor_id in sensor_list:
-                self.service_request_repository.match_service_request_to_sensor(request_id, aggregation_group,
-                                                                                sensor_id)
+                self.service_request_repository.match_service_request_to_sensor(
+                    request_id, aggregation_group, sensor_id, location
+                )

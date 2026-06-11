@@ -34,6 +34,22 @@ class SensorRepository(BaseRepository):
 
         return []
 
+    def get_sensors_by_name_containing(self, keyword):
+        """
+        Fallback: find sensors whose name or connected Thing's name contains the keyword.
+        Used when ontology-based matching returns 0 results.
+        :param keyword: e.g. "Temperature"
+        """
+        return self.run_query(
+            "match (s:Sensor) "
+            "optional match (s)--(t:Thing) "
+            "where toLower(coalesce(s.name, '')) contains toLower($keyword) "
+            "   or toLower(coalesce(t.name, '')) contains toLower($keyword) "
+            "   or toLower(coalesce(t.title, '')) contains toLower($keyword) "
+            "return s",
+            {"keyword": keyword}
+        )
+
     def get_all_sensors(self):
         """
         Get a list of all sensors

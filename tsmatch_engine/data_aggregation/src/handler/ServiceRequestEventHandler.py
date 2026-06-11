@@ -66,6 +66,19 @@ class ServiceRequestEventHandler:
                 sensor_list.append(node_to_json(sensor['s']))
 
             if len(sensor_list) == 0:
+                # Ontology matching found nothing — try name-based fallback
+                quantity_kind = service_request.get("QuantityKind") or service_request.get("featureOfInterest", "")
+                if quantity_kind:
+                    for sensor in self.sensor_repository.get_sensors_by_name_containing(quantity_kind):
+                        sensor_list.append(node_to_json(sensor['s']))
+                    if sensor_list:
+                        logging.warning(
+                            f"Ontology matching returned 0 sensors for '{quantity_kind}'; "
+                            f"name-based fallback found {len(sensor_list)} sensor(s). "
+                            "Run semantic_matchmaking to fix ontology links."
+                        )
+
+            if len(sensor_list) == 0:
                 # no matching sensors
                 logging.info("No sensor found with the given requirements")
                 mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
@@ -92,7 +105,18 @@ class ServiceRequestEventHandler:
                 self.service_request.add_new_matching(request_id=service_request['uuid'],
                                                       matching_groups=matching_groups)
         else:
-            logging.warning("There is already a service request with the given uuid!")
+            logging.warning("There is already a service request with the given uuid! Re-sending matching response.")
+            if service_request['uuid'] in self.service_request.request_matching:
+                matching_groups = self.service_request.request_matching[service_request['uuid']]
+                mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
+                    "result": True,
+                    "grouping": {service_request['uuid']: matching_groups}
+                }))
+            else:
+                mqtt_client.publish(os.getenv("TOPIC_RESPONSE"), json.dumps({
+                    "result": False,
+                    "message": "Request exists in DB but has no active sensor matching. Delete and resubmit."
+                }))
 
     def group_by_location(self, sensor_list, location):
         location_based_grouping = {}
@@ -100,15 +124,23 @@ class ServiceRequestEventHandler:
         aggregation_group_list = []
 
         for sensor in sensor_list:
-            raw_location = self.sensor_repository.get_sensor_location(sensor["objectId"])[0]
-            sensor_location = {
-                "room": raw_location["room"]["name"],
-                "floor": raw_location["floor"]["name"],
-                "building": {
-                    "name": raw_location["building"]["name"],
-                    "address": raw_location["building"]["address"]
+            location_result = self.sensor_repository.get_sensor_location(sensor["objectId"])
+            if location_result:
+                raw_location = location_result[0]
+                sensor_location = {
+                    "room": raw_location["room"]["name"],
+                    "floor": raw_location["floor"]["name"],
+                    "building": {
+                        "name": raw_location["building"]["name"],
+                        "address": raw_location["building"]["address"]
+                    }
                 }
-            }
+            else:
+                sensor_location = {
+                    "room": "Unknown",
+                    "floor": "Unknown",
+                    "building": {"name": "Unknown", "address": "unknown"}
+                }
             sensor["location"] = sensor_location
 
             if location == "Per-room":

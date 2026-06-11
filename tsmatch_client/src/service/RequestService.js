@@ -65,7 +65,7 @@ export const handleMqttRequest = async (request, additionalData = {}) => {
     unitOfMeasurement: request.unitOfMeasurement,
     threshold: request.threshold,
     creatorId: Constants.constants.CREATOR_ID || 'anonymous',
-    location: request.location.replace(' ', '-'), // Replace spaces with hyphens
+    location: request.location.split(' ').map((w, i) => i === 0 ? w : w.toLowerCase()).join('-'),
     uuid: request.uuid,
     timestamp: request.timestamp,
     ...additionalData
