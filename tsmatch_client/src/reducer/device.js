@@ -32,6 +32,16 @@ const initialState = {
         return state;
       }
   
+      case 'UPDATE_DEVICE': {
+        return {
+          deviceList: state.deviceList.map(device =>
+            device.objectId === action.objectId && device.source === action.source
+              ? { ...device, description: action.description }
+              : device
+          )
+        };
+      }
+
       case 'REMOVE_DEVICE': {
         const updatedList = state.deviceList.filter(
           device =>

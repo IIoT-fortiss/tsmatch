@@ -70,6 +70,9 @@ export default class DeviceService {
             device.source === source
         );
         if (exists) {
+            if (payload.sensor.description && exists.description !== payload.sensor.description) {
+                store.dispatch({ type: "UPDATE_DEVICE", objectId: payload.sensor.objectId, source, description: payload.sensor.description });
+            }
             return;
         }
 

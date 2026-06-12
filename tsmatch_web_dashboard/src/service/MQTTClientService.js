@@ -1,0 +1,498 @@
+/**
+ * Copyright (C) 2021–2025 fortiss GmbH
+ * SPDX-License-Identifier: MIT
+ * Web port of MQTTClientService.
+ * Changes from mobile version:
+ *  - react-native-uuid → crypto.randomUUID()
+ *  - store import: '../store/index.js'
+ *  - No AsyncStorage refs
+ *  - No ThresholdNotificationService
+ */
+
+import mqtt from 'mqtt';
+import Constants from '../constant/constants.js';
+import store from '../store/index.js';
+import DeviceService from './DeviceService.js';
+import AspectService from './AspectService.js';
+import * as DataAggregationUtils from '../utils/DataAggregationUtils.js';
+
+export default class MQTTClientService {
+  static observationsByRequest = {};
+  static observationLogTimer = null;
+  static lastResubmitTime = {};
+
+  static mqtt = null;
+  static QOS = 2;
+  static RETAIN = false;
+  static reconnectTimer = null;
+  static connectionTimer = null;
+
+  static userCreatedRequests = new Set();
+
+  static aggregationBuckets = {};
+  static aggregationTimer = null;
+  static AGGREGATION_INTERVAL = 10000;
+  static detailedLogging = false;
+
+  static setDetailedLogging(enabled) {
+    this.detailedLogging = !!enabled;
+  }
+
+  static connect() {
+    if (this.mqtt && this.mqtt.connected) {
+      console.log('MQTTClientService: already connected, skipping new connect');
+      store.dispatch({ type: 'BROKER_CONNECTED' });
+      return true;
+    }
+
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.connectionTimer) {
+      clearTimeout(this.connectionTimer);
+      this.connectionTimer = null;
+    }
+
+    const host = Constants.constants.BROKER_URL;
+    const port = parseInt(Constants.constants.BROKER_PORT, 10);
+
+    if (!host || !port) {
+      console.log('MQTT connection skipped - no valid broker configuration');
+      return false;
+    }
+
+    try {
+      const clientID = ('web-' + Date.now() + '-' + Math.random().toString(36).slice(2)).slice(0, 23);
+      const brokerUrl = `ws://${host}:${port}/mqtt`;
+
+      const connectOpts = {
+        clientId: clientID,
+        clean: true,
+        reconnectPeriod: 10000,
+        keepalive: 60,
+        connectTimeout: 60000,
+        protocolVersion: 4,
+      };
+
+      if (Constants.constants.BROKER_USERNAME) {
+        connectOpts.username = Constants.constants.BROKER_USERNAME;
+        connectOpts.password = Constants.constants.BROKER_PASSWORD;
+      }
+
+      this.mqtt = mqtt.connect(brokerUrl, connectOpts);
+
+      this.mqtt.on('connect', this.onMQTTSuccess);
+      this.mqtt.on('close', this.onMQTTLost);
+      this.mqtt.on('error', this.onMQTTFailure);
+      this.mqtt.on('message', (topic, payload) => {
+        const message = {
+          destinationName: topic,
+          payloadString: payload.toString(),
+        };
+        this.onMQTTMessageArrived(message);
+      });
+
+      this.startObservationLogging();
+      this.startDataAggregation();
+
+      return true;
+    } catch (err) {
+      console.error('Could not create MQTT client:', err);
+      return false;
+    }
+  }
+
+  static onMQTTSuccess = () => {
+    console.log('Connected to broker.');
+    store.dispatch({ type: 'BROKER_CONNECTED' });
+
+    const topics = [
+      Constants.constants.DISCOVERY_TOPIC,
+      Constants.constants.DEADVERTISE_TOPIC,
+      Constants.constants.RESPONSE_TOPIC,
+      Constants.constants.OBSERVATION_TOPIC,
+      Constants.constants.RAW_OBSERVATION_TOPIC,
+      Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
+      Constants.constants.OBSERVATION_REQUEST_TOPIC,
+    ];
+
+    let confirmed = 0;
+    topics.forEach((topic) => {
+      if (!topic) {
+        confirmed++;
+        return;
+      }
+      console.log('Subscribe to channel:', topic);
+      this.mqtt.subscribe(topic, { qos: this.QOS }, () => {
+        confirmed++;
+        if (confirmed === topics.length) {
+          this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+        }
+      });
+    });
+  };
+
+  static onMQTTLost = () => {
+    console.log('MQTT connection lost');
+    store.dispatch({ type: 'BROKER_DISCONNECTED' });
+  };
+
+  static onMQTTFailure = (err) => {
+    console.log('MQTT error:', err);
+    store.dispatch({ type: 'BROKER_DISCONNECTED' });
+  };
+
+  static subscribeChannel(channel = null) {
+    console.log('Subscribe to channel:', channel);
+    if (!this.mqtt || !this.mqtt.connected || !channel) {
+      return;
+    }
+    this.mqtt.subscribe(channel, { qos: this.QOS });
+  }
+
+  static send(channel = null, payload) {
+    console.log('Publish data to channel:', channel, '<--', typeof payload === 'string' ? payload.slice(0, 100) : payload);
+
+    if (channel === Constants.constants.OBSERVATION_REQUEST_TOPIC) {
+      try {
+        const payloadObj = typeof payload === 'string' ? JSON.parse(payload) : payload;
+        if (payloadObj && payloadObj.uuid) {
+          this.userCreatedRequests.add(payloadObj.uuid);
+          console.log('Tracking your request:', payloadObj.uuid);
+        }
+      } catch (e) {
+        console.error('Error parsing request payload:', e);
+      }
+    }
+
+    if (!this.mqtt || !this.mqtt.connected || !channel || payload === undefined || payload === null) {
+      return false;
+    }
+
+    try {
+      const msgStr = typeof payload === 'string' ? payload : JSON.stringify(payload);
+      this.mqtt.publish(channel, msgStr, { qos: this.QOS, retain: this.RETAIN });
+      return true;
+    } catch (e) {
+      console.error('Error publishing message:', e);
+      return false;
+    }
+  }
+
+  static close() {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.connectionTimer) {
+      clearTimeout(this.connectionTimer);
+      this.connectionTimer = null;
+    }
+
+    let wasConnected = false;
+    if (this.mqtt) {
+      try {
+        wasConnected = this.mqtt.connected;
+        this.mqtt.end(true);
+      } catch (e) {
+        console.log('Error disconnecting client:', e);
+      }
+    }
+
+    this.mqtt = null;
+    console.log(wasConnected ? 'MQTT Broker connection closed' : 'MQTT client cleaned up');
+
+    if (this.observationLogTimer) {
+      clearInterval(this.observationLogTimer);
+      this.observationLogTimer = null;
+      this.observationsByRequest = {};
+    }
+
+    if (this.aggregationTimer) {
+      clearInterval(this.aggregationTimer);
+      this.aggregationTimer = null;
+      this.aggregationBuckets = {};
+    }
+
+    return true;
+  }
+
+  static onMQTTMessageArrived = (message) => {
+    const topic = message.destinationName;
+    console.log('[MQTT IN]', topic, message.payloadString?.slice(0, 200));
+
+    let payload;
+    try {
+      payload = JSON.parse(message.payloadString);
+    } catch (e) {
+      console.log('[MQTT] non-JSON on', topic);
+      return;
+    }
+
+    if (topic === Constants.constants.OBSERVATION_TOPIC) {
+      if (payload.value !== undefined) {
+        payload.value = Math.round(payload.value * 100) / 100;
+        payload.results = payload.value;
+      } else {
+        // Engine may use 'results' or 'result' instead of 'value'
+        const fallback = payload.results ?? payload.result;
+        if (fallback !== undefined) {
+          const rv = parseFloat(fallback);
+          if (!isNaN(rv)) {
+            payload.value = Math.round(rv * 100) / 100;
+            payload.results = payload.value;
+          }
+        }
+      }
+      if (!payload.timestamp) {
+        payload.timestamp = Date.now();
+      }
+
+      if (!payload.requestId) {
+        console.warn('[MQTT] observation dropped — no requestId');
+        return;
+      }
+
+      const knownRequests = store.getState().request.requestList.map((r) => r.uuid);
+      if (!knownRequests.includes(payload.requestId)) {
+        console.warn('[MQTT] observation requestId not in requestList:', payload.requestId);
+      }
+
+      if (payload.requestId) {
+        if (!this.aggregationBuckets[payload.requestId]) {
+          this.aggregationBuckets[payload.requestId] = [];
+        }
+        this.aggregationBuckets[payload.requestId].push({ ...payload });
+        if (this.aggregationBuckets[payload.requestId].length > 100) {
+          this.aggregationBuckets[payload.requestId].shift();
+        }
+
+        if (this.userCreatedRequests.has(payload.requestId)) {
+          if (!this.observationsByRequest[payload.requestId]) {
+            this.observationsByRequest[payload.requestId] = [];
+          }
+          this.observationsByRequest[payload.requestId].push({ ...payload });
+          if (this.observationsByRequest[payload.requestId].length > 100) {
+            this.observationsByRequest[payload.requestId].shift();
+          }
+        }
+      }
+      return;
+    }
+
+    if (topic === Constants.constants.RAW_OBSERVATION_TOPIC) {
+      const sensorId = payload.sensorId;
+      const result = payload.result;
+      if (!sensorId || result === undefined) {
+        console.warn('[RAW OBS] dropped — missing sensorId or result');
+        return;
+      }
+      console.log('[RAW OBS] sensorId=', sensorId, 'result=', result);
+
+      const responseList = store.getState().response.responseList;
+      let matched = false;
+      for (const response of responseList) {
+        if (!response.grouping) continue;
+        for (const [requestId, groups] of Object.entries(response.grouping)) {
+          for (const group of Object.values(groups)) {
+            if (group && group.sensor_list && group.sensor_list.includes(sensorId)) {
+              if (!this.aggregationBuckets[requestId]) {
+                this.aggregationBuckets[requestId] = [];
+              }
+              this.aggregationBuckets[requestId].push({
+                requestId,
+                value: result,
+                results: result,
+                deviceId: sensorId,
+                location: group.location || 'unknown',
+                timestamp: Date.now(),
+              });
+              console.log('[RAW OBS] routed sensorId=', sensorId, '→ requestId=', requestId.slice(0, 8));
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+        if (matched) break;
+      }
+
+      if (!matched) {
+        const now = Date.now();
+        const state = store.getState();
+        const requestsNeedingResponse = (state.request.requestList || []).filter(
+          (r) =>
+            !r.deleted &&
+            !r.isExternal &&
+            !(state.response.responseList || []).some(
+              (resp) => resp.grouping && resp.grouping[r.uuid]
+            )
+        );
+        for (const req of requestsNeedingResponse) {
+          const lastTime = this.lastResubmitTime[req.uuid] || 0;
+          if (now - lastTime > 60000) {
+            this.lastResubmitTime[req.uuid] = now;
+            const loc = (req.location || '')
+              .split(' ')
+              .map((w, i) => (i === 0 ? w : w.toLowerCase()))
+              .join('-');
+            const msg = {
+              QuantityKind: req.featureOfInterest,
+              featureOfInterest: req.featureOfInterest,
+              unitOfMeasurement: req.unitOfMeasurement,
+              threshold: req.threshold,
+              creatorId: Constants.constants.CREATOR_ID || 'anonymous',
+              location: loc,
+              uuid: req.uuid,
+              timestamp: req.timestamp,
+            };
+            this.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(msg));
+            console.log('[RAW OBS] auto-resubmit', req.uuid.slice(0, 8));
+          }
+        }
+      }
+      return;
+    }
+
+    console.log('Received message on topic:', topic);
+
+    switch (topic) {
+      case Constants.constants.DISCOVERY_TOPIC:
+        console.log('Sensor discovered:', payload);
+        DeviceService.storeDevice(payload);
+        break;
+
+      case Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC:
+        console.log('Sensor discovered (all response):', payload);
+        DeviceService.storeDevice(payload);
+        break;
+
+      case Constants.constants.DEADVERTISE_TOPIC:
+        store.getState().device.deviceList.forEach((device) => {
+          if (
+            device.objectId === payload.objectId ||
+            device.parentObjectId === payload.objectId
+          ) {
+            console.log('Device de-advertised:', device.name, '-', device.objectId);
+            store.dispatch({ type: 'REMOVE_DEVICE', device });
+          }
+        });
+        break;
+
+      case Constants.constants.RESPONSE_TOPIC:
+        AspectService.storeResponse(payload, store.getState().request.requestList);
+        break;
+
+      case Constants.constants.OBSERVATION_REQUEST_TOPIC:
+        if (!Object.prototype.hasOwnProperty.call(payload, 'isExternal')) {
+          payload.isExternal = true;
+          store.dispatch({ type: 'ADD_REQUEST', request: payload });
+        }
+        break;
+
+      default:
+        break;
+    }
+  };
+
+  static rediscoverSensors() {
+    if (!this.mqtt || !this.mqtt.connected) {
+      this.connect();
+      return;
+    }
+    console.log('Manually triggering sensor discovery');
+    this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
+  }
+
+  static startObservationLogging() {
+    if (this.observationLogTimer) {
+      clearInterval(this.observationLogTimer);
+    }
+    this.observationsByRequest = {};
+
+    this.observationLogTimer = setInterval(() => {
+      const requestIds = Object.keys(this.observationsByRequest);
+      const userRequestIds = requestIds.filter(
+        (id) =>
+          this.userCreatedRequests.has(id) ||
+          store.getState().request.requestList.some((r) => r.uuid === id && r.featureOfInterest)
+      );
+
+      if (userRequestIds.length > 0) {
+        console.group('YOUR SENSOR DATA - ' + new Date().toLocaleTimeString());
+        userRequestIds.forEach((requestId) => {
+          const observations = this.observationsByRequest[requestId];
+          const request = store
+            .getState()
+            .request.requestList.find((r) => r.uuid === requestId);
+          console.group(
+            `REQUEST: ${requestId.substring(0, 8)}... - ${request?.featureOfInterest || 'Unknown'}`
+          );
+          console.log(
+            'Total:',
+            observations.length,
+            '| Latest:',
+            observations[observations.length - 1]?.value
+          );
+          console.groupEnd();
+        });
+        console.groupEnd();
+      }
+    }, 10000);
+  }
+
+  static startDataAggregation() {
+    if (this.aggregationTimer) {
+      clearInterval(this.aggregationTimer);
+    }
+    this.aggregationBuckets = {};
+    this.aggregationTimer = setInterval(() => {
+      this.processAggregatedData();
+    }, this.AGGREGATION_INTERVAL);
+  }
+
+  static processAggregatedData() {
+    const bucketKeys = Object.keys(this.aggregationBuckets);
+    if (bucketKeys.length > 0) {
+      console.log(
+        '[AGG] processing buckets:',
+        bucketKeys.map((k) => `${k.slice(0, 8)}(${this.aggregationBuckets[k].length})`).join(', ')
+      );
+    }
+    Object.keys(this.aggregationBuckets).forEach((requestId) => {
+      const observations = this.aggregationBuckets[requestId];
+      if (!observations || observations.length === 0) return;
+
+      const request = store.getState().request.requestList.find((r) => r.uuid === requestId);
+      if (!request) {
+        console.warn('[AGG] no matching request for requestId:', requestId);
+        return;
+      }
+
+      const sensorType = request.featureOfInterest || '';
+      const aggregated = DataAggregationUtils.aggregateLocationData(
+        observations,
+        sensorType,
+        this.AGGREGATION_INTERVAL,
+        'sophisticated'
+      );
+
+      aggregated.requestId = requestId;
+      if (request.location) aggregated.location = request.location;
+      if (request.featureOfInterest) aggregated.featureOfInterest = request.featureOfInterest;
+
+      console.log(
+        '[AGG] dispatching observation:',
+        requestId.slice(0, 8),
+        'value:',
+        aggregated.value,
+        'location:',
+        aggregated.location
+      );
+      store.dispatch({ type: 'ADD_AGGREGATED_OBSERVATION', observation: aggregated });
+
+      this.aggregationBuckets[requestId] = [];
+    });
+  }
+}

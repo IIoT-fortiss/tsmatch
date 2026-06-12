@@ -503,6 +503,7 @@ class Discover extends React.Component {
                             this.state.deviceList.length === 0 && { flex: 1 }
                         ]}
                         data={this.state.deviceList}
+                        extraData={this.state.deviceList}
                         renderItem={(item) => this.renderItem(item)}
                         keyExtractor={item => `${item.objectId}-${item.source}`}
                         ListHeaderComponent={this.renderListHeader}

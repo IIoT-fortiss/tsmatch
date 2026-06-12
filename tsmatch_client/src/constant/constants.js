@@ -48,7 +48,7 @@ Constants.constants = {
   DISCOVERY_ALL_TOPIC: "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL",
   DISCOVERY_ALL_RESPONSE_TOPIC: "fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL",
   CREATOR_ID: "FORTISS_IIOTLAB_MOBILE_APP",
-  version: "5.0.0",
+  version: "6.0.0",
 };
 
 // This topic is already set up in your MQTTClientService
