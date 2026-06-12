@@ -67,8 +67,6 @@ build_iot_thing:
 mirror_to_external:
   stage: mirror
   image: alpine:latest
-  tags:
-    - git-runner03-main
   variables:
     GIT_STRATEGY: clone
   before_script:
@@ -80,3 +78,4 @@ mirror_to_external:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       when: on_success
     - when: manual
+      allow_failure: true
