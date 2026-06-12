@@ -30,6 +30,8 @@ export default class MQTTClientService {
   static userCreatedRequests = new Set();
   static deletedRequestIds = new Set();
   static sensorFeatureMap = {};
+  static alertCooldowns = {}; // { [ruleId]: lastFiredAt }
+  static ALERT_COOLDOWN_MS = 60000; // min ms between repeated fires for the same rule
 
   static aggregationBuckets = {};
   static aggregationTimer = null;
@@ -578,15 +580,27 @@ export default class MQTTClientService {
   static evaluateAlertRules(requestId, value, featureOfInterest, location) {
     if (value === undefined || value === null || isNaN(value)) return;
     const rules = store.getState().alert?.rules || [];
+    const now = Date.now();
+
     for (const rule of rules) {
       if (rule.muted) continue;
-      const byRequest = rule.requestId && rule.requestId === requestId;
-      const byFeature =
-        !rule.requestId &&
-        rule.featureOfInterest &&
-        featureOfInterest &&
-        rule.featureOfInterest.toLowerCase() === featureOfInterest.toLowerCase();
-      if (!byRequest && !byFeature) continue;
+
+      // Cooldown: skip if this rule fired within the last minute
+      if (now - (this.alertCooldowns[rule.id] || 0) < this.ALERT_COOLDOWN_MS) continue;
+
+      // Feature must match (bidirectional substring, case-insensitive)
+      const ruleFeature = (rule.featureOfInterest || '').toLowerCase();
+      const obsFeature = (featureOfInterest || '').toLowerCase();
+      const featureMatch =
+        ruleFeature &&
+        obsFeature &&
+        (ruleFeature === obsFeature ||
+          obsFeature.includes(ruleFeature) ||
+          ruleFeature.includes(obsFeature));
+      if (!featureMatch) continue;
+
+      // If the rule was scoped to a specific request, that request must also match
+      if (rule.requestId && rule.requestId !== requestId) continue;
 
       const v = parseFloat(value);
       const t = parseFloat(rule.threshold);
@@ -596,6 +610,7 @@ export default class MQTTClientService {
       if (rule.condition === 'equal' && Math.abs(v - t) <= 0.5) fired = true;
 
       if (fired) {
+        this.alertCooldowns[rule.id] = now;
         store.dispatch({
           type: 'FIRE_ALERT',
           entry: {
@@ -608,11 +623,13 @@ export default class MQTTClientService {
             condition: rule.condition,
             severity: rule.severity,
             location: location || '',
-            firedAt: Date.now(),
+            firedAt: now,
             acknowledged: false,
           },
         });
-        console.warn(`[ALERT] ${rule.severity.toUpperCase()} — ${featureOfInterest} ${rule.condition} ${t} (got ${v})`);
+        console.warn(
+          `[ALERT] ${rule.severity.toUpperCase()} — ${featureOfInterest} ${rule.condition} ${t} (got ${v})`
+        );
       }
     }
   }

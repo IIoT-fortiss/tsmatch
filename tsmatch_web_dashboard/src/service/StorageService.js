@@ -36,6 +36,14 @@ class StorageService {
         // Also update the static constants object
         Object.assign(Constants.constants, data.constantsObject);
       }
+
+      if (data.alertRules || data.alertHistory) {
+        store.dispatch({
+          type: 'RESTORE_ALERT_STATE',
+          rules: data.alertRules || [],
+          history: data.alertHistory || [],
+        });
+      }
     } catch (err) {
       console.error('[StorageService] load error:', err);
     }
@@ -51,6 +59,8 @@ class StorageService {
         requestList: state.request.requestList || [],
         responseList: state.response.responseList || [],
         constantsObject: state.constants.constantsObject || {},
+        alertRules: state.alert?.rules || [],
+        alertHistory: state.alert?.history || [],
       };
       localStorage.setItem(STORE_KEY, JSON.stringify(data));
     } catch (err) {
