@@ -1,34 +1,19 @@
 # For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
 
-variables:
-  GIT_STRATEGY: none
-
-stages:
-  - build
-
 build_docker:
   stage: build
   image: docker:27
 
   variables:
     DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_DRIVER: overlay2
+    DOCKER_HOST: unix:///var/run/docker.sock
 
   tags:
     - git-runner03-main
 
-  services:
-    - name: docker:27-dind
-      alias: docker
-      command:
-        - "--host=tcp://0.0.0.0:2375"
-        - "--tls=false"
-        - "--add-host=git.fortiss.org:192.168.34.30"
+  services: []
 
   before_script:
-    - echo "192.168.34.30 git.fortiss.org" >> /etc/hosts
-    - docker info
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
   script:
