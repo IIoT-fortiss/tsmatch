@@ -76,7 +76,7 @@ mirror_to_external:
   script:
     - git clone --mirror https://oauth2:$REPO_ACCESS_TOKEN@git.fortiss.org/iiot/iiot_lab/tsmatch.git repo
     - cd repo
-    - git push --mirror https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git --force
+    - git push https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git "refs/heads/master:refs/heads/master" --force
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       when: on_success
