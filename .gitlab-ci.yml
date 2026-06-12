@@ -1,56 +1,31 @@
 # For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
+
 variables:
-  GIT_STRATEGY: none    # <-- global, applies to ALL jobs
-  
-# Define stages that contain groups of jobs. The stages are executed in the order given here
-# Jobs from the same stage run in parallel
+  GIT_STRATEGY: none
+
 stages:
   - build
-  # - test
-  - deploy
 
-# At the top level of the yml, you define jobs
-# It could have any name, except the reserved keywords
 build_docker:
-  image: docker:27        # LTS-style, stable and widely supported
+  stage: build
+  image: docker:27
+
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_DRIVER: overlay2
+
+  tags:
+    - bionic-group-runner-iiot
+
   services:
     - name: docker:27-dind
       alias: docker
       command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
 
-build_docker:
-  # stage is defined per-job and relies on stages (see above), which is defined globally.
-  # Use stage to define which stage a job runs in, and jobs of the same stage are executed in parallel
-  stage: build
-
-  # image is used to specify a Docker image to use for the job.
-  # docker:27 is the current stable Docker-in-Docker image
-  image: docker:27
-
-  # This is needed to make the docker image building work
-variables:
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_DRIVER: overlay2
-
-  # tags indicate in which runner it will run.
-  # You MUST use the bionic-group-runner-iiot for it, since it has privileged access rights
-  tags:
-    - bionic-group-runner-iiot
-
-  # This is needed only to build docker images
-  services:
-    - name: docker:27-dind
-      alias: docker
-
-  # Use before_script to define an array of commands that should run before each job, but after artifacts are restored.
   before_script:
-  - echo $CI_REGISTRY
-  - echo $CI_REGISTRY_USER
-  - echo $CI_REGISTRY_IMAGE
-  - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
-  # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
-  # A good practice is to have the scripts in files and call the files here
+    - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
+
   script:
     - docker build -t $CI_REGISTRY_IMAGE/rabbitmq-connector:latest -f ./connectors/rabbitmq_connector/Dockerfile ./connectors/rabbitmq_connector
     - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
@@ -64,21 +39,7 @@ variables:
     - docker push $CI_REGISTRY_IMAGE/thing-discovery:latest
     - docker push $CI_REGISTRY_IMAGE/data_aggregation:latest
     - docker push $CI_REGISTRY_IMAGE/semantic_matchmaking:latest
+    - docker push $CI_REGISTRY_IMAGE/ontology_interface:latest
     - docker push $CI_REGISTRY_IMAGE/graphdb:latest
     - docker push $CI_REGISTRY_IMAGE/broker:latest
     - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
-    - docker push $CI_REGISTRY_IMAGE/ontology_interface:latest
-
-    # run_images:
-    # stage: test
-    # image: $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
-    # script:
-    # - docker run -d -p 5001:5001 $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
-
-
-deploy_to_device:
-  stage: deploy
-  tags:
-    - bionic-group-runner-iiot
-  script:
-    - ping -c 4 10.0.32.1
