@@ -17,6 +17,7 @@ import DiscoverPage from './pages/DiscoverPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import MonitorPage from './pages/MonitorPage.jsx';
 import AskPage from './pages/AskPage.jsx';
+import AlertsPage from './pages/AlertsPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 
 function AppInner() {
@@ -61,6 +62,7 @@ function AppInner() {
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/monitor" element={<MonitorPage />} />
                 <Route path="/ask" element={<AskPage />} />
+                <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/about" element={<AboutPage />} />
               </Routes>
             </Layout>

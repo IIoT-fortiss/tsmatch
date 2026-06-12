@@ -569,8 +569,51 @@ export default class MQTTClientService {
         aggregated.location
       );
       store.dispatch({ type: 'ADD_AGGREGATED_OBSERVATION', observation: aggregated });
+      this.evaluateAlertRules(requestId, aggregated.value, request.featureOfInterest, aggregated.location);
 
       this.aggregationBuckets[requestId] = [];
     });
+  }
+
+  static evaluateAlertRules(requestId, value, featureOfInterest, location) {
+    if (value === undefined || value === null || isNaN(value)) return;
+    const rules = store.getState().alert?.rules || [];
+    for (const rule of rules) {
+      if (rule.muted) continue;
+      const byRequest = rule.requestId && rule.requestId === requestId;
+      const byFeature =
+        !rule.requestId &&
+        rule.featureOfInterest &&
+        featureOfInterest &&
+        rule.featureOfInterest.toLowerCase() === featureOfInterest.toLowerCase();
+      if (!byRequest && !byFeature) continue;
+
+      const v = parseFloat(value);
+      const t = parseFloat(rule.threshold);
+      let fired = false;
+      if (rule.condition === 'above' && v > t) fired = true;
+      if (rule.condition === 'below' && v < t) fired = true;
+      if (rule.condition === 'equal' && Math.abs(v - t) <= 0.5) fired = true;
+
+      if (fired) {
+        store.dispatch({
+          type: 'FIRE_ALERT',
+          entry: {
+            id: crypto.randomUUID(),
+            ruleId: rule.id,
+            requestId,
+            featureOfInterest: featureOfInterest || rule.featureOfInterest,
+            value: v,
+            threshold: t,
+            condition: rule.condition,
+            severity: rule.severity,
+            location: location || '',
+            firedAt: Date.now(),
+            acknowledged: false,
+          },
+        });
+        console.warn(`[ALERT] ${rule.severity.toUpperCase()} — ${featureOfInterest} ${rule.condition} ${t} (got ${v})`);
+      }
+    }
   }
 }

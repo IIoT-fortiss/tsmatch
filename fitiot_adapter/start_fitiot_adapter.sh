@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# Copyright (C) 2026 fortiss GmbH
+# @author Rute C. Sofia – sofia@fortiss.org
+# @version 1.0
+# Start FIT IoT-LAB adapter
+
+docker build . -t fitiot_adapter:1.0
+docker run --name fitiot_adapter -d --restart=always --env-file ./.env -t fitiot_adapter:1.0

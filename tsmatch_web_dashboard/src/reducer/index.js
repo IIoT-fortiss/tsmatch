@@ -12,6 +12,7 @@ import request from './request.js';
 import response from './response.js';
 import constants from './constants.js';
 import broker from './broker.js';
+import alert from './alert.js';
 
 const reducers = combineReducers({
   language,
@@ -21,6 +22,7 @@ const reducers = combineReducers({
   response,
   constants,
   broker,
+  alert,
 });
 
 export default reducers;

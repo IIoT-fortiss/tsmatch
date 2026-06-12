@@ -13,6 +13,7 @@ import {
   Wifi,
   WifiOff,
   MessageSquare,
+  Bell,
   Info,
 } from 'lucide-react';
 
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/services', label: 'Services', Icon: Settings2 },
   { to: '/monitor', label: 'Monitor', Icon: Activity },
   { to: '/ask', label: 'Do a Request', Icon: MessageSquare },
+  { to: '/alerts', label: 'Alerts', Icon: Bell },
   { to: '/about', label: 'About', Icon: Info },
 ];
 
@@ -31,11 +33,15 @@ const PAGE_TITLES = {
   '/services': 'Service Requests',
   '/monitor': 'Live Monitor',
   '/ask': 'Do a Request',
+  '/alerts': 'Alerts',
   '/about': 'About TSMatch',
 };
 
 export default function Layout({ children }) {
   const connected = useSelector((state) => state.broker.connected);
+  const unacknowledged = useSelector(
+    (state) => (state.alert?.history || []).filter((h) => !h.acknowledged).length
+  );
   const location = useLocation();
   const pageTitle = PAGE_TITLES[location.pathname] || 'TSMatch';
 
@@ -63,6 +69,9 @@ export default function Layout({ children }) {
             >
               <Icon size={18} />
               <span>{label}</span>
+              {to === '/alerts' && unacknowledged > 0 && (
+                <span className="sidebar-alert-badge">{unacknowledged}</span>
+              )}
             </NavLink>
           ))}
         </nav>
