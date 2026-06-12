@@ -16,6 +16,7 @@ build_docker:
   services:
     - name: docker:27-dind
       alias: docker
+      command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
 
 build_docker:
   # stage is defined per-job and relies on stages (see above), which is defined globally.
@@ -27,9 +28,10 @@ build_docker:
   image: docker:27
 
   # This is needed to make the docker image building work
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
+variables:
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_DRIVER: overlay2
 
   # tags indicate in which runner it will run.
   # You MUST use the bionic-group-runner-iiot for it, since it has privileged access rights
