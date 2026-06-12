@@ -12,7 +12,7 @@ stages:
 services:
     - name: docker:27-dind
       alias: docker
-  before_script:
+before_script:
     - until docker info; do echo "Waiting for dind..."; sleep 2; done
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
