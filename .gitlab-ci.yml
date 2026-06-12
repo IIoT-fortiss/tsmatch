@@ -2,46 +2,73 @@ stages:
   - build
   - mirror
 
-build_docker:
+.build_template: &build_template
   stage: build
   image: docker:27
-
   variables:
     DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375
-
+  tags:
+    - git-runner03-main
   services:
     - name: docker:27-dind
       alias: docker
-
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
+build_rabbitmq:
+  <<: *build_template
   script:
     - docker build -t $CI_REGISTRY_IMAGE/rabbitmq-connector:latest -f ./connectors/rabbitmq_connector/Dockerfile ./connectors/rabbitmq_connector
-    - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
-    - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
-    - docker build -t $CI_REGISTRY_IMAGE/semantic_matchmaking:latest -f ./tsmatch_engine/semantic_matchmaking/Dockerfile ./tsmatch_engine/semantic_matchmaking
-    - docker build -t $CI_REGISTRY_IMAGE/ontology_interface:latest -f ./esi/ontology_interface/Dockerfile ./esi/ontology_interface
-    - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
-    - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
-    - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/raspberry_pi/Dockerfile ./thing/raspberry_pi
     - docker push $CI_REGISTRY_IMAGE/rabbitmq-connector:latest
+
+build_thing_discovery:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
     - docker push $CI_REGISTRY_IMAGE/thing-discovery:latest
+
+build_data_aggregation:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
     - docker push $CI_REGISTRY_IMAGE/data_aggregation:latest
+
+build_semantic_matchmaking:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/semantic_matchmaking:latest -f ./tsmatch_engine/semantic_matchmaking/Dockerfile ./tsmatch_engine/semantic_matchmaking
     - docker push $CI_REGISTRY_IMAGE/semantic_matchmaking:latest
+
+build_ontology_interface:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/ontology_interface:latest -f ./esi/ontology_interface/Dockerfile ./esi/ontology_interface
     - docker push $CI_REGISTRY_IMAGE/ontology_interface:latest
+
+build_graphdb:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
     - docker push $CI_REGISTRY_IMAGE/graphdb:latest
+
+build_broker:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
     - docker push $CI_REGISTRY_IMAGE/broker:latest
+
+build_iot_thing:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/raspberry_pi/Dockerfile ./thing/raspberry_pi
     - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      when: on_success
-    - when: manual
 
 mirror_to_external:
   stage: mirror
   image: alpine/git
+  tags:
+    - git-runner03-main
   variables:
     GIT_STRATEGY: clone
   script:
