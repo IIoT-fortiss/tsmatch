@@ -250,8 +250,12 @@ export default class MQTTClientService {
       }
 
       if (!payload.requestId) {
-        console.warn('[MQTT] observation dropped — no requestId');
-        return;
+        const fallback = payload.uuid || payload.request_id || payload.requestUuid;
+        if (!fallback) {
+          console.warn('[MQTT] observation dropped — no requestId or uuid');
+          return;
+        }
+        payload.requestId = fallback;
       }
 
       const knownRequests = store.getState().request.requestList.map((r) => r.uuid);
@@ -464,10 +468,19 @@ export default class MQTTClientService {
       const observations = this.aggregationBuckets[requestId];
       if (!observations || observations.length === 0) return;
 
-      const request = store.getState().request.requestList.find((r) => r.uuid === requestId);
+      let request = store.getState().request.requestList.find((r) => r.uuid === requestId);
       if (!request) {
-        console.warn('[AGG] no matching request for requestId:', requestId);
-        return;
+        const sampleObs = observations[0];
+        request = {
+          uuid: requestId,
+          featureOfInterest: sampleObs.featureOfInterest || sampleObs.QuantityKind || 'Sensor',
+          location: sampleObs.location || '',
+          unitOfMeasurement: sampleObs.unitOfMeasurement || '',
+          isExternal: true,
+          timestamp: Date.now(),
+        };
+        store.dispatch({ type: 'ADD_REQUEST', request });
+        console.log('[AGG] auto-added external request:', requestId.slice(0, 8));
       }
 
       const sensorType = request.featureOfInterest || '';

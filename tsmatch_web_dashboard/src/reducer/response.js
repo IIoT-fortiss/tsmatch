@@ -41,7 +41,7 @@ const response = (state = initialState, action) => {
       };
 
     default:
-      return { responseList: state.responseList };
+      return state;
   }
 };
 
