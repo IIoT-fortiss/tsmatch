@@ -10,31 +10,38 @@ stages:
 # At the top level of the yml, you define jobs
 # It could have any name, except the reserved keywords
 build_docker:
+  image: docker:27        # LTS-style, stable and widely supported
+  services:
+    - name: docker:27-dind
+      alias: docker
+
+build_docker:
   # stage is defined per-job and relies on stages (see above), which is defined globally.
   # Use stage to define which stage a job runs in, and jobs of the same stage are executed in parallel
   stage: build
 
   # image is used to specify a Docker image to use for the job.
-  # The image called docker:19.03.12 is used to build docker images. Often called as Docker-in-docker
-  image: docker:19.03.12
+  # docker:27 is the current stable Docker-in-Docker image
+  image: docker:27
 
   # This is needed to make the docker image building work
   variables:
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
 
   # tags indicate in which runner it will run.
-  # You MUST use the bionic-group-runner-iiot for it, since it has priviledge accses rights
+  # You MUST use the bionic-group-runner-iiot for it, since it has privileged access rights
   tags:
     - bionic-group-runner-iiot
 
   # This is needed only to build docker images
   services:
-    - docker:19.03.12-dind
+    - name: docker:27-dind
+      alias: docker
 
   # Use before_script to define an array of commands that should run before each job, but after artifacts are restored.
   before_script:
-    - docker login -u D2_ACCESS_TOKEN -p $CI_ACCESS_TOKEN git.fortiss.org:5001
-
+    - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
   # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
   # A good practice is to have the scripts in files and call the files here
   script:
@@ -67,4 +74,4 @@ deploy_to_device:
   tags:
     - bionic-group-runner-iiot
   script:
-    - ping -c 4 10.0.33.1
+    - ping -c 4 10.0.32.1
