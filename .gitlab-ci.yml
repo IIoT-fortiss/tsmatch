@@ -1,70 +1,84 @@
-# For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
-
-# Define stages that contain groups of jobs. The stages are executed in the order given here
-# Jobs from the same stage run in parallel
 stages:
   - build
-  # - test
-  - deploy
+  - mirror
 
-# At the top level of the yml, you define jobs
-# It could have any name, except the reserved keywords
-build_docker:
-  # stage is defined per-job and relies on stages (see above), which is defined globally.
-  # Use stage to define which stage a job runs in, and jobs of the same stage are executed in parallel
+.build_template: &build_template
   stage: build
-
-  # image is used to specify a Docker image to use for the job.
-  # The image called docker:19.03.12 is used to build docker images. Often called as Docker-in-docker
-  image: docker:19.03.12
-
-  # This is needed to make the docker image building work
+  image: docker:27
   variables:
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
 
-  # tags indicate in which runner it will run.
-  # You MUST use the bionic-group-runner-iiot for it, since it has priviledge accses rights
-  tags:
-    - bionic-group-runner-iiot
+services:
+    - name: docker:27-dind
+      alias: docker
+before_script:
+    - until docker info; do echo "Waiting for dind..."; sleep 2; done
+    - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
-  # This is needed only to build docker images
-  services:
-    - docker:19.03.12-dind
-
-  # Use before_script to define an array of commands that should run before each job, but after artifacts are restored.
-  before_script:
-    - docker login -u D2_ACCESS_TOKEN -p $CI_ACCESS_TOKEN git.fortiss.org:5001
-
-  # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
-  # A good practice is to have the scripts in files and call the files here
+build_rabbitmq:
+  <<: *build_template
   script:
     - docker build -t $CI_REGISTRY_IMAGE/rabbitmq-connector:latest -f ./connectors/rabbitmq_connector/Dockerfile ./connectors/rabbitmq_connector
-    - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
-    - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
-    - docker build -t $CI_REGISTRY_IMAGE/semantic_matchmaking:latest -f ./tsmatch_engine/semantic_matchmaking/Dockerfile ./tsmatch_engine/semantic_matchmaking
-    - docker build -t $CI_REGISTRY_IMAGE/ontology_interface:latest -f ./esi/ontology_interface/Dockerfile ./esi/ontology_interface
-    - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
-    - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
-    - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/raspberry_pi/Dockerfile ./thing/raspberry_pi
     - docker push $CI_REGISTRY_IMAGE/rabbitmq-connector:latest
+
+build_thing_discovery:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
     - docker push $CI_REGISTRY_IMAGE/thing-discovery:latest
+
+build_data_aggregation:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
     - docker push $CI_REGISTRY_IMAGE/data_aggregation:latest
+
+build_semantic_matchmaking:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/semantic_matchmaking:latest -f ./tsmatch_engine/semantic_matchmaking/Dockerfile ./tsmatch_engine/semantic_matchmaking
     - docker push $CI_REGISTRY_IMAGE/semantic_matchmaking:latest
-    - docker push $CI_REGISTRY_IMAGE/graphdb:latest
-    - docker push $CI_REGISTRY_IMAGE/broker:latest
-    - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
+
+build_ontology_interface:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/ontology_interface:latest -f ./esi/ontology_interface/Dockerfile ./esi/ontology_interface
     - docker push $CI_REGISTRY_IMAGE/ontology_interface:latest
 
-    # run_images:
-    # stage: test
-    # image: $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
-    # script:
-    # - docker run -d -p 5001:5001 $CI_REGISTRY_IMAGE/rabbitmq_connector:latest
-
-
-deploy_to_device:
-  stage: deploy
-  tags:
-    - bionic-group-runner-iiot
+build_graphdb:
+  <<: *build_template
   script:
-    - ping -c 4 10.0.33.1
+    - docker build -t $CI_REGISTRY_IMAGE/graphdb:latest -f ./graphdb/Dockerfile ./graphdb
+    - docker push $CI_REGISTRY_IMAGE/graphdb:latest
+
+build_broker:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/broker:latest -f ./broker/Dockerfile ./broker
+    - docker push $CI_REGISTRY_IMAGE/broker:latest
+
+build_iot_thing:
+  <<: *build_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/iot_thing:latest -f ./thing/raspberry_pi/Dockerfile ./thing/raspberry_pi
+    - docker push $CI_REGISTRY_IMAGE/iot_thing:latest
+
+mirror_to_external:
+  stage: mirror
+  image: alpine:latest
+  needs: []
+  tags:
+    - git-runner03-main
+  variables:
+    GIT_STRATEGY: none
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache git
+  script:
+    - git clone --mirror https://oauth2:$REPO_ACCESS_TOKEN@git.fortiss.org/iiot/iiot_lab/tsmatch.git repo
+    - cd repo
+    - git push https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git "refs/heads/master:refs/heads/master" --force
+  rules:
+    - when: manual
+      allow_failure: true
