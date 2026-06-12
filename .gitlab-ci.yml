@@ -66,11 +66,13 @@ build_iot_thing:
 
 mirror_to_external:
   stage: mirror
-  image: alpine/git
+  image: alpine:latest
   tags:
     - git-runner03-main
   variables:
     GIT_STRATEGY: clone
+  before_script:
+    - apk add --no-cache git
   script:
     - git remote add external https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git
     - git push external --mirror
