@@ -8,9 +8,7 @@ stages:
   variables:
     DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375
-  tags:
-    - git-runner03-main
-  services:
+services:
     - name: docker:27-dind
       alias: docker
   before_script:
