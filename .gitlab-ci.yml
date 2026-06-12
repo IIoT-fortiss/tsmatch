@@ -74,7 +74,7 @@ mirror_to_external:
   before_script:
     - apk add --no-cache git
   script:
-    - git clone --mirror https://oauth2:$CI_ACCESS_TOKEN@git.fortiss.org/iiot/iiot_lab/tsmatch.git repo
+    - git clone --mirror https://oauth2:$REPO_ACCESS_TOKEN@git.fortiss.org/iiot/iiot_lab/tsmatch.git repo
     - cd repo
     - git push --mirror https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git --force
   rules:
