@@ -43,7 +43,10 @@ build_docker:
 
   # Use before_script to define an array of commands that should run before each job, but after artifacts are restored.
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
+  - echo $CI_REGISTRY
+  - echo $CI_REGISTRY_USER
+  - echo $CI_REGISTRY_IMAGE
+  - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
   # script is the only required keyword that a job needs. It’s a shell script that is executed by the runner.
   # A good practice is to have the scripts in files and call the files here
   script:
