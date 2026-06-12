@@ -1,5 +1,7 @@
 # For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
-
+variables:
+  GIT_STRATEGY: none    # <-- global, applies to ALL jobs
+  
 # Define stages that contain groups of jobs. The stages are executed in the order given here
 # Jobs from the same stage run in parallel
 stages:
