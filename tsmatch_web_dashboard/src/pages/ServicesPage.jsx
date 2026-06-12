@@ -138,7 +138,8 @@ export default function ServicesPage() {
   function deleteRequest(request) {
     setDeletingId(request.uuid);
 
-    // Send delete message if connected
+    MQTTClientService.markDeleted(request.uuid);
+
     if (Constants.constants.DELETE_REQUEST_TOPIC) {
       MQTTClientService.send(Constants.constants.DELETE_REQUEST_TOPIC, JSON.stringify({ uuid: request.uuid }));
     }

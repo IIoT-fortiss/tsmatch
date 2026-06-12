@@ -31,6 +31,16 @@ const request = (state = initialState, action) => {
     case 'REMOVE_ALL_REQUESTS':
       return { ...state, requestList: [] };
 
+    case 'UPDATE_REQUEST_FEATURE':
+      return {
+        ...state,
+        requestList: state.requestList.map((req) =>
+          req.uuid === action.requestId
+            ? { ...req, featureOfInterest: action.featureOfInterest }
+            : req
+        ),
+      };
+
     case 'UPDATE_REQUEST_STATUS':
       return {
         ...state,

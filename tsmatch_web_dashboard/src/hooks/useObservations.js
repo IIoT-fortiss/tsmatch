@@ -134,19 +134,9 @@ export default function useObservations(rawObservationList, requestList) {
   }, []);
 
   const processObservations = useCallback(() => {
-    if (!rawObservationList?.length) {
-      setLoading(false);
-      return;
-    }
-
-    const validObservations = rawObservationList.filter((obs) =>
+    const validObservations = (rawObservationList || []).filter((obs) =>
       requestList.some((req) => req.uuid === obs.requestId)
     );
-
-    if (validObservations.length === 0) {
-      setLoading(false);
-      return;
-    }
 
     const byReq = groupBy(validObservations, (o) => o.requestId || 'unknown');
     const newList = [];
@@ -255,6 +245,30 @@ export default function useObservations(rawObservationList, requestList) {
     });
 
     // Maintain stable ordering
+    // Placeholder cards for user requests that have no data yet
+    const requestsWithData = new Set(newList.map((n) => n.requestId));
+    requestList.forEach((req) => {
+      if (req.isExternal || requestsWithData.has(req.uuid)) return;
+      newList.push({
+        key: `${req.uuid}-waiting`,
+        title: req.featureOfInterest || 'Sensor',
+        fullLocation: req.location || '—',
+        sensorType: req.featureOfInterest || '',
+        requestId: req.uuid,
+        location: req.location || '—',
+        values: [], timestamps: [],
+        min: '—', max: '—',
+        currently: null, results: null,
+        currentMin: '—', currentMax: '—',
+        sensorCount: 0,
+        unit: deriveUnit(req.featureOfInterest, req.unitOfMeasurement),
+        isAggregated: false, isConnected: false,
+        lastUpdate: req.timestamp || Date.now(),
+        createdAt: req.timestamp || Date.now(),
+        isWaiting: true,
+      });
+    });
+
     const currentOrder = observationOrderRef.current;
     const currentOrderSet = new Set(currentOrder);
     const newMap = {};

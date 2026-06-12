@@ -12,6 +12,8 @@ import {
   Activity,
   Wifi,
   WifiOff,
+  MessageSquare,
+  Info,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -19,6 +21,8 @@ const NAV_ITEMS = [
   { to: '/discover', label: 'Discover', Icon: Search },
   { to: '/services', label: 'Services', Icon: Settings2 },
   { to: '/monitor', label: 'Monitor', Icon: Activity },
+  { to: '/ask', label: 'Do a Request', Icon: MessageSquare },
+  { to: '/about', label: 'About', Icon: Info },
 ];
 
 const PAGE_TITLES = {
@@ -26,6 +30,8 @@ const PAGE_TITLES = {
   '/discover': 'Discover Sensors',
   '/services': 'Service Requests',
   '/monitor': 'Live Monitor',
+  '/ask': 'Do a Request',
+  '/about': 'About TSMatch',
 };
 
 export default function Layout({ children }) {

@@ -28,11 +28,33 @@ export default class MQTTClientService {
   static connectionTimer = null;
 
   static userCreatedRequests = new Set();
+  static deletedRequestIds = new Set();
+  static sensorFeatureMap = {};
 
   static aggregationBuckets = {};
   static aggregationTimer = null;
   static AGGREGATION_INTERVAL = 10000;
   static detailedLogging = false;
+
+  static extractFeatureFromName(name) {
+    if (!name) return '';
+    const lower = name.toLowerCase();
+    if (lower.includes('temperature') || lower.includes('temp')) return 'Temperature';
+    if (lower.includes('humidity') || lower.includes('humid')) return 'Humidity';
+    if (lower.includes('co2') || lower.includes('carbon')) return 'CO2';
+    if (lower.includes('sound') || lower.includes('noise')) return 'Sound';
+    if (lower.includes('particulate') || lower.includes('dust') || lower.includes('pm')) return 'Particulate';
+    if (lower.includes('pressure')) return 'Pressure';
+    if (lower.includes('light') || lower.includes('lux')) return 'Light';
+    if (lower.includes('occupancy') || lower.includes('presence')) return 'Occupancy';
+    return '';
+  }
+
+  static markDeleted(uuid) {
+    this.deletedRequestIds.add(uuid);
+    delete this.aggregationBuckets[uuid];
+    this.userCreatedRequests.delete(uuid);
+  }
 
   static setDetailedLogging(enabled) {
     this.detailedLogging = !!enabled;
@@ -263,7 +285,7 @@ export default class MQTTClientService {
         console.warn('[MQTT] observation requestId not in requestList:', payload.requestId);
       }
 
-      if (payload.requestId) {
+      if (payload.requestId && !this.deletedRequestIds.has(payload.requestId)) {
         if (!this.aggregationBuckets[payload.requestId]) {
           this.aggregationBuckets[payload.requestId] = [];
         }
@@ -293,6 +315,8 @@ export default class MQTTClientService {
         return;
       }
       console.log('[RAW OBS] sensorId=', sensorId, 'result=', result);
+      const detectedFeature = this.extractFeatureFromName(payload.name);
+      if (detectedFeature) this.sensorFeatureMap[sensorId] = detectedFeature;
 
       const responseList = store.getState().response.responseList;
       let matched = false;
@@ -325,15 +349,16 @@ export default class MQTTClientService {
       if (!matched) {
         const now = Date.now();
         const state = store.getState();
-        const requestsNeedingResponse = (state.request.requestList || []).filter(
+        const unrespondedRequests = (state.request.requestList || []).filter(
           (r) =>
             !r.deleted &&
             !r.isExternal &&
+            !this.deletedRequestIds.has(r.uuid) &&
             !(state.response.responseList || []).some(
               (resp) => resp.grouping && resp.grouping[r.uuid]
             )
         );
-        for (const req of requestsNeedingResponse) {
+        for (const req of unrespondedRequests) {
           const lastTime = this.lastResubmitTime[req.uuid] || 0;
           if (now - lastTime > 60000) {
             this.lastResubmitTime[req.uuid] = now;
@@ -353,6 +378,28 @@ export default class MQTTClientService {
             };
             this.send(Constants.constants.OBSERVATION_REQUEST_TOPIC, JSON.stringify(msg));
             console.log('[RAW OBS] auto-resubmit', req.uuid.slice(0, 8));
+          }
+        }
+        const knownFeature = (this.sensorFeatureMap[sensorId] || '').toLowerCase();
+        if (knownFeature) {
+          const matchingReq = unrespondedRequests.find((r) => {
+            const f = (r.featureOfInterest || '').toLowerCase();
+            return f.includes(knownFeature) || knownFeature.includes(f);
+          });
+          if (matchingReq) {
+            if (!this.aggregationBuckets[matchingReq.uuid]) {
+              this.aggregationBuckets[matchingReq.uuid] = [];
+            }
+            this.aggregationBuckets[matchingReq.uuid].push({
+              requestId: matchingReq.uuid,
+              value: result,
+              results: result,
+              deviceId: sensorId,
+              location: matchingReq.location || 'unknown',
+              featureOfInterest: matchingReq.featureOfInterest,
+              timestamp: now,
+            });
+            console.log('[RAW OBS] feature-fallback', knownFeature, '→', matchingReq.uuid.slice(0, 8));
           }
         }
       }
@@ -469,18 +516,36 @@ export default class MQTTClientService {
       if (!observations || observations.length === 0) return;
 
       let request = store.getState().request.requestList.find((r) => r.uuid === requestId);
+
+      const resolveFeature = (obs) => {
+        const direct = obs.featureOfInterest || obs.QuantityKind;
+        if (direct && direct !== 'Sensor') return direct;
+        return (obs.sensor_list || []).map((id) => this.sensorFeatureMap[id]).find(Boolean) || '';
+      };
+
       if (!request) {
+        if (this.deletedRequestIds.has(requestId)) {
+          this.aggregationBuckets[requestId] = [];
+          return;
+        }
         const sampleObs = observations[0];
+        const feature = resolveFeature(sampleObs) || 'Sensor';
         request = {
           uuid: requestId,
-          featureOfInterest: sampleObs.featureOfInterest || sampleObs.QuantityKind || 'Sensor',
+          featureOfInterest: feature,
           location: sampleObs.location || '',
           unitOfMeasurement: sampleObs.unitOfMeasurement || '',
           isExternal: true,
           timestamp: Date.now(),
         };
         store.dispatch({ type: 'ADD_REQUEST', request });
-        console.log('[AGG] auto-added external request:', requestId.slice(0, 8));
+        console.log('[AGG] auto-added external request:', requestId.slice(0, 8), 'feature:', feature);
+      } else if (request.isExternal && (!request.featureOfInterest || request.featureOfInterest === 'Sensor')) {
+        const feature = resolveFeature(observations[0]);
+        if (feature) {
+          store.dispatch({ type: 'UPDATE_REQUEST_FEATURE', requestId, featureOfInterest: feature });
+          request = { ...request, featureOfInterest: feature };
+        }
       }
 
       const sensorType = request.featureOfInterest || '';

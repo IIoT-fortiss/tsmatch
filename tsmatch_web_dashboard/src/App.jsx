@@ -16,6 +16,8 @@ import HomePage from './pages/HomePage.jsx';
 import DiscoverPage from './pages/DiscoverPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import MonitorPage from './pages/MonitorPage.jsx';
+import AskPage from './pages/AskPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
 
 function AppInner() {
   useEffect(() => {
@@ -58,6 +60,8 @@ function AppInner() {
                 <Route path="/discover" element={<DiscoverPage />} />
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/monitor" element={<MonitorPage />} />
+                <Route path="/ask" element={<AskPage />} />
+                <Route path="/about" element={<AboutPage />} />
               </Routes>
             </Layout>
           }

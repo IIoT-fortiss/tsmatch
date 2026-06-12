@@ -14,6 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
+  Loader,
 } from 'lucide-react';
 import useObservations from '../hooks/useObservations.js';
 import SensorChart from '../components/SensorChart.jsx';
@@ -50,72 +51,91 @@ function SensorCard({ obs, visibleGraphs, toggleGraph, getVisibleDataPoints, tim
             <p className="sensor-card-location">{obs.fullLocation}</p>
           </div>
         </div>
-        <button
-          className="btn-icon"
-          onClick={() => toggleGraph(obs.key)}
-          title={isChartVisible ? 'Hide chart' : 'Show chart'}
-        >
-          <BarChart2 size={16} />
-          {isChartVisible ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-        </button>
+        {!obs.isWaiting && (
+          <button
+            className="btn-icon"
+            onClick={() => toggleGraph(obs.key)}
+            title={isChartVisible ? 'Hide chart' : 'Show chart'}
+          >
+            <BarChart2 size={16} />
+            {isChartVisible ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          </button>
+        )}
       </div>
 
-      {/* Current / Min / Max */}
-      <div className="sensor-stats">
-        <div className="sensor-stat sensor-stat--current">
-          <div className="sensor-stat-label">Current</div>
-          <div className="sensor-stat-value">
-            {typeof obs.currently === 'number' ? obs.currently.toFixed(2) : obs.currently}
-            <span className="sensor-stat-unit">{obs.unit}</span>
-          </div>
+      {obs.isWaiting ? (
+        <div className="sensor-waiting">
+          <Loader size={18} className="spin sensor-waiting-icon" />
+          <p className="sensor-waiting-text">Waiting for sensor data…</p>
+          <p className="sensor-waiting-note">The engine is searching for matching sensors.</p>
         </div>
-        <div className="sensor-stat sensor-stat--min">
-          <div className="sensor-stat-label">
-            <ArrowDown size={12} /> Min
+      ) : (
+        <>
+          {/* Current / Min / Max */}
+          <div className="sensor-stats">
+            <div className="sensor-stat sensor-stat--current">
+              <div className="sensor-stat-label">Current</div>
+              <div className="sensor-stat-value">
+                {typeof obs.currently === 'number' ? obs.currently.toFixed(2) : obs.currently}
+                <span className="sensor-stat-unit">{obs.unit}</span>
+              </div>
+            </div>
+            <div className="sensor-stat sensor-stat--min">
+              <div className="sensor-stat-label">
+                <ArrowDown size={12} /> Min
+              </div>
+              <div className="sensor-stat-value sensor-stat-value--small">
+                {obs.min}
+                <span className="sensor-stat-unit">{obs.unit}</span>
+              </div>
+            </div>
+            <div className="sensor-stat sensor-stat--max">
+              <div className="sensor-stat-label">
+                <ArrowUp size={12} /> Max
+              </div>
+              <div className="sensor-stat-value sensor-stat-value--small">
+                {obs.max}
+                <span className="sensor-stat-unit">{obs.unit}</span>
+              </div>
+            </div>
           </div>
-          <div className="sensor-stat-value sensor-stat-value--small">
-            {obs.min}
-            <span className="sensor-stat-unit">{obs.unit}</span>
-          </div>
-        </div>
-        <div className="sensor-stat sensor-stat--max">
-          <div className="sensor-stat-label">
-            <ArrowUp size={12} /> Max
-          </div>
-          <div className="sensor-stat-value sensor-stat-value--small">
-            {obs.max}
-            <span className="sensor-stat-unit">{obs.unit}</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Chart */}
-      {isChartVisible && (
-        <div className="sensor-chart-section">
-          <div className="time-range-selector">
-            {TIME_RANGE_OPTIONS.map(({ value, label }) => (
-              <button
-                key={value}
-                className={'time-range-btn' + (currentTimeRange === value ? ' time-range-btn--active' : '')}
-                onClick={() => changeTimeRange(obs.key, value)}
-              >
-                {label}
-              </button>
-            ))}
+          {/* Chart */}
+          {isChartVisible && (
+            <div className="sensor-chart-section">
+              <div className="sensor-chart-meta-row">
+                <span className="sensor-chart-feature-label">{obs.sensorType}</span>
+                <span className="sensor-chart-sensor-count">
+                  <Cpu size={11} />
+                  {obs.sensorCount} sensor{obs.sensorCount !== 1 ? 's' : ''}
+                </span>
+              </div>
+              <div className="time-range-selector">
+                {TIME_RANGE_OPTIONS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    className={'time-range-btn' + (currentTimeRange === value ? ' time-range-btn--active' : '')}
+                    onClick={() => changeTimeRange(obs.key, value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <SensorChart values={values} timestamps={timestamps} unit={obs.unit} />
+            </div>
+          )}
+
+          <div className="sensor-card-footer">
+            <span className="sensor-card-meta">
+              <Cpu size={11} />
+              {obs.sensorCount} sensor{obs.sensorCount !== 1 ? 's' : ''}
+            </span>
+            <span className="sensor-card-meta">
+              Updated {new Date(obs.lastUpdate).toLocaleTimeString()}
+            </span>
           </div>
-          <SensorChart values={values} timestamps={timestamps} unit={obs.unit} />
-        </div>
+        </>
       )}
-
-      <div className="sensor-card-footer">
-        <span className="sensor-card-meta">
-          <Cpu size={11} />
-          {obs.sensorCount} sensor{obs.sensorCount !== 1 ? 's' : ''}
-        </span>
-        <span className="sensor-card-meta">
-          Updated {new Date(obs.lastUpdate).toLocaleTimeString()}
-        </span>
-      </div>
     </div>
   );
 }
