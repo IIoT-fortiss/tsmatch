@@ -11,7 +11,7 @@ build_docker:
     DOCKER_HOST: tcp://docker:2375
 
   tags:
-    - git-runner03-main
+    - git-runner04-main
 
   services:
     - name: docker:27-dind
@@ -46,7 +46,7 @@ mirror_to_external:
   stage: mirror
   image: alpine/git
   tags:
-    - git-runner03-main
+    - git-runner04-main
   variables:
     GIT_STRATEGY: clone
   script:
