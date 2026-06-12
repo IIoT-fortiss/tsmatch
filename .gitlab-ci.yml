@@ -1,17 +1,17 @@
-# For the whole documentation, see https://docs.gitlab.com/ce/ci/yaml/README.html
-
 build_docker:
   stage: build
   image: docker:27
 
   variables:
     DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: unix:///var/run/docker.sock
+    DOCKER_HOST: tcp://docker:2375
 
   tags:
     - git-runner03-main
 
-  services: []
+  services:
+    - name: docker:27-dind
+      alias: docker
 
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
