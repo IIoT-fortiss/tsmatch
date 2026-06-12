@@ -16,7 +16,7 @@ build_docker:
     DOCKER_DRIVER: overlay2
 
   tags:
-    - bionic-group-runner-iiot
+    - git-runner03-main
 
   services:
     - name: docker:27-dind
