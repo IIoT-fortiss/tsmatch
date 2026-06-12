@@ -67,6 +67,7 @@ build_iot_thing:
 mirror_to_external:
   stage: mirror
   image: alpine:latest
+  needs: []    # ← run independently, don't wait for build stage
   variables:
     GIT_STRATEGY: clone
   before_script:
