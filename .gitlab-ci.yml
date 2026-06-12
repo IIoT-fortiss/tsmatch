@@ -68,9 +68,7 @@ mirror_to_external:
   stage: mirror
   image: alpine:latest
   needs: []
-  tags:
-    - git-runner03-main
-  variables:
+variables:
     GIT_STRATEGY: none
     GIT_DEPTH: 0
   before_script:
