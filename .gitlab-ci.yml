@@ -1,3 +1,19 @@
+stages:
+  - mirror
+  - build
+
+mirror_to_external:
+  stage: mirror
+  tags:
+    - git-runner03-main
+  variables:
+    GIT_STRATEGY: clone
+  script:
+    - git remote add external https://oauth2:$EXTERNAL_TOKEN@git.fortiss.org/iiot_external/tsmatch.git
+    - git push external --mirror
+  only:
+    - master
+
 build_docker:
   stage: build
   image: docker:27
