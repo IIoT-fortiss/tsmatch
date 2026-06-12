@@ -28,12 +28,6 @@ build_docker:
 
   before_script:
     - echo "192.168.34.30 git.fortiss.org" >> /etc/hosts
-    - DOCKER_IP=$(getent hosts docker | awk '{ print $1 }')
-    - echo "Docker IP is $DOCKER_IP"
-    - nc -zv $DOCKER_IP 2375 || echo "2375 closed"
-    - nc -zv $DOCKER_IP 2376 || echo "2376 closed"
-    - nc -zv $DOCKER_IP 2377 || echo "2377 closed"
-    - export DOCKER_HOST=tcp://$DOCKER_IP:2376
     - docker info
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
