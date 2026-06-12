@@ -18,7 +18,7 @@ build_docker:
   tags:
     - bionic-group-runner-iiot
 
-services:
+  services:
     - name: docker:27-dind
       alias: docker
       command:
@@ -26,10 +26,10 @@ services:
         - "--tls=false"
         - "--add-host=git.fortiss.org:192.168.34.30"
 
-before_script:
+  before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
-    
-script:
+
+  script:
     - docker build -t $CI_REGISTRY_IMAGE/rabbitmq-connector:latest -f ./connectors/rabbitmq_connector/Dockerfile ./connectors/rabbitmq_connector
     - docker build -t $CI_REGISTRY_IMAGE/thing-discovery:latest -f ./thing_discovery/Dockerfile ./thing_discovery
     - docker build -t $CI_REGISTRY_IMAGE/data_aggregation:latest -f ./tsmatch_engine/data_aggregation/Dockerfile ./tsmatch_engine/data_aggregation
