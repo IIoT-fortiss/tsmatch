@@ -26,7 +26,11 @@ build_docker:
         - "--tls=false"
         - "--add-host=git.fortiss.org:192.168.34.30"
 
-  before_script:
+ before_script:
+    - cat /etc/hosts
+    - ping -c 2 git.fortiss.org || echo "ping failed"
+    - nc -zv git.fortiss.org 5001 || echo "port 5001 unreachable"
+    - docker info
     - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
 
   script:
