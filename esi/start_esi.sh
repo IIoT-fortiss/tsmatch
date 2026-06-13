@@ -5,5 +5,5 @@
 # @version 1.0
 # stop esi module
 
-docker build . -t esi:1.0
+docker build --network host . -t esi:1.0
 docker run -p 3003:3003 -p 3004:3004 -d --restart=always --name esi esi:1.0

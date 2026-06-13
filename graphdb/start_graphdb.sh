@@ -12,8 +12,9 @@ docker run \
   --publish=7474:7474 --publish=7687:7687 \
   --volume=$HOME/neo4j/data:/data \
   --env NEO4J_AUTH=neo4j/tsmatchdemouser \
+  --env NEO4J_dbms_jvm_additional="-XX:-UseContainerSupport" \
   neo4j:4.4.2
 
 # activate apoc* libraries
-docker exec -it neo4j_graphdb bash -c 'mv labs/apoc* plugins/ && neo4j restart'
+docker exec -i neo4j_graphdb bash -c 'mv labs/apoc* plugins/ && neo4j restart'
 
