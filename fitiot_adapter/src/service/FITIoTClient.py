@@ -4,14 +4,22 @@ Copyright (C) 2026 fortiss GmbH
 @version 1.0
 REST API client for FIT IoT-LAB.
 Handles experiment lifecycle: submit, poll, query nodes, stop.
-API reference: https://api.iot-lab.info/api/v0/
+API reference: https://www.iot-lab.info/api/
 """
 
+import json
 import logging
 import time
 import requests
 
-IOTLAB_API = "https://api.iot-lab.info/api/v0"
+# Map simple arch names (from .env) to IoT-LAB archi:radio format
+_ARCHI_MAP = {
+    "m3": "m3:at86rf231",
+    "a8": "a8:at86rf231",
+    "a8-m3": "a8:at86rf231",
+}
+
+IOTLAB_API = "https://www.iot-lab.info/api"
 
 # How long (seconds) to wait between state polls when an experiment is booting
 _POLL_INTERVAL = 15
@@ -73,23 +81,27 @@ class FITIoTClient:
         Uses 'physical' (any-available) node selection so no specific node IDs
         are required.
         """
+        archi = _ARCHI_MAP.get(arch, f"{arch}:at86rf231")
         body = {
             "name": name,
             "duration": duration_minutes,
-            "type": "physical",
+            "type": "alias",
             "nodes": [
                 {
-                    "site": site,
-                    "archi": arch,
-                    "mobile": False,
+                    "alias": "1",
                     "nbnodes": num_nodes,
+                    "properties": {
+                        "archi": archi,
+                        "mobile": False,
+                        "site": site,
+                    },
                 }
             ],
         }
         try:
             r = self._session.post(
                 f"{IOTLAB_API}/experiments",
-                json=body,
+                files={"experiment": (None, json.dumps(body), "application/json")},
                 timeout=30,
             )
             r.raise_for_status()

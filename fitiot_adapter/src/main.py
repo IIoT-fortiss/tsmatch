@@ -34,6 +34,7 @@ from service.ExperimentManager import ExperimentManager
 from service.MQTTClient import MQTTClientService
 from handler.ObservationPublisher import ObservationPublisher
 from handler.ServiceRequestHandler import ServiceRequestHandler
+from util.IotlabAuth import read_iotlabrc
 
 
 def main():
@@ -41,6 +42,14 @@ def main():
     iotlab_user = os.getenv("IOTLAB_USER", "")
     iotlab_pass = os.getenv("IOTLAB_PASSWORD", "")
     site = os.getenv("IOTLAB_SITE", "grenoble")
+
+    # Fall back to ~/.iotlabrc if password not in env (preferred — keeps secrets out of .env)
+    if not iotlab_pass:
+        rc_user, rc_pass = read_iotlabrc()
+        if rc_pass:
+            iotlab_pass = rc_pass
+        if not iotlab_user and rc_user:
+            iotlab_user = rc_user
     arch = os.getenv("IOTLAB_NODE_ARCH", "m3")
     num_nodes = int(os.getenv("IOTLAB_NODE_COUNT", "5"))
     duration = int(os.getenv("IOTLAB_EXPERIMENT_DURATION", "120"))
@@ -48,11 +57,23 @@ def main():
     mode = os.getenv("IOTLAB_STREAMING_MODE", "continuous").strip().lower()
     serial_fmt = os.getenv("IOTLAB_SERIAL_FORMAT", "auto").strip().lower()
 
-    if not iotlab_user or not iotlab_pass:
+    ssh_key = os.getenv("IOTLAB_SSH_KEY", "").strip()
+
+    if not iotlab_user:
+        logging.error("IOTLAB_USER must be set in .env — exiting")
+        sys.exit(1)
+
+    if not iotlab_pass and not ssh_key:
         logging.error(
-            "IOTLAB_USER and IOTLAB_PASSWORD must be set in .env — exiting"
+            "Either IOTLAB_PASSWORD or IOTLAB_SSH_KEY must be set in .env — exiting"
         )
         sys.exit(1)
+
+    if not iotlab_pass:
+        logging.warning(
+            "[Main] IOTLAB_PASSWORD is empty — experiment submission via REST API "
+            "will fail. Set IOTLAB_PASSWORD if you need to submit new experiments."
+        )
 
     logging.info(
         f"[Main] FIT IoT-LAB adapter starting | site={site} arch={arch} "

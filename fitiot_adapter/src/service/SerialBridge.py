@@ -49,11 +49,13 @@ class SerialBridge:
         username: str,
         password: str | None = None,
         ssh_key_path: str | None = None,
+        ssh_key_passphrase: str | None = None,
     ):
         self._site = site
         self._username = username
         self._password = password
         self._ssh_key_path = ssh_key_path if ssh_key_path else None
+        self._ssh_key_passphrase = ssh_key_passphrase
         self._exp_id: int | None = None
         self._callbacks: list = []
         self._running = False
@@ -110,23 +112,65 @@ class SerialBridge:
         ssh = paramiko.SSHClient()
         ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
+        import os as _os
+        # Resolve key path: if it's a directory, scan for common key filenames.
+        key_file = self._ssh_key_path
+        if key_file and _os.path.isdir(key_file):
+            for name in ("id_ed25519", "id_rsa", "id_ecdsa", "id_dsa"):
+                candidate = _os.path.join(key_file, name)
+                if _os.path.isfile(candidate):
+                    key_file = candidate
+                    logging.info(f"[SerialBridge] Using SSH key: {candidate}")
+                    break
+            else:
+                key_file = None
+
         connect_kwargs: dict = {
             "hostname": host,
             "username": self._username,
             "timeout": 30,
+            "look_for_keys": True,
+            "allow_agent": True,
         }
-        if self._ssh_key_path:
-            connect_kwargs["key_filename"] = self._ssh_key_path
-        else:
+        if key_file:
+            connect_kwargs["key_filename"] = key_file
+            if self._ssh_key_passphrase:
+                connect_kwargs["passphrase"] = self._ssh_key_passphrase
+        elif self._password:
             connect_kwargs["password"] = self._password
 
         logging.info(f"[SerialBridge] Connecting to {host}…")
         ssh.connect(**connect_kwargs)
         logging.info(f"[SerialBridge] SSH connected to {host}")
 
-        transport = ssh.get_transport()
-        channel = transport.open_session()
-        channel.exec_command(f"serial_aggregator -i {self._exp_id}")
+        # Configure remote ~/.iotlabrc via iotlab-auth so serial_aggregator can
+        # authenticate.  Drain stdout+stderr before recv_exit_status() to avoid
+        # the paramiko buffer-deadlock (recv_exit_status blocks if stdout is
+        # full and unread).
+        if self._password:
+            try:
+                _si, _so, _se = ssh.exec_command(
+                    f"iotlab-auth -u {self._username} -p {self._password}"
+                )
+                out = _so.read().decode("utf-8", errors="replace").strip()
+                err = _se.read().decode("utf-8", errors="replace").strip()
+                code = _so.channel.recv_exit_status()
+                if code != 0:
+                    logging.warning(
+                        f"[SerialBridge] iotlab-auth exited {code}: {err or out}"
+                    )
+                else:
+                    logging.info("[SerialBridge] Remote ~/.iotlabrc configured via iotlab-auth")
+            except Exception as auth_e:
+                logging.warning(f"[SerialBridge] iotlab-auth error: {auth_e}")
+
+        # tail -f /dev/null keeps stdin open indefinitely; without this,
+        # serial_aggregator's input() call raises EOFError immediately when
+        # run non-interactively (paramiko exec_command, no TTY) and exits.
+        cmd = f"tail -f /dev/null | serial_aggregator -i {self._exp_id}"
+        logging.info(f"[SerialBridge] Launching: {cmd}")
+        _stdin, stdout, stderr = ssh.exec_command(cmd, timeout=None)
+        channel = stdout.channel
 
         buf = b""
         try:
@@ -141,6 +185,22 @@ class SerialBridge:
                         line = raw_line.decode("utf-8", errors="replace").strip()
                         self._dispatch(line)
                 elif channel.exit_status_ready():
+                    # Drain remaining stdout
+                    while channel.recv_ready():
+                        buf += channel.recv(8192)
+                    for raw_line in buf.split(b"\n"):
+                        line = raw_line.decode("utf-8", errors="replace").strip()
+                        if line:
+                            self._dispatch(line)
+                    # Log any stderr to help diagnose failures
+                    err = stderr.read().decode("utf-8", errors="replace").strip()
+                    exit_code = channel.recv_exit_status()
+                    if err:
+                        logging.error(f"[SerialBridge] serial_aggregator stderr: {err}")
+                    if exit_code != 0:
+                        logging.error(
+                            f"[SerialBridge] serial_aggregator exited with code {exit_code}"
+                        )
                     break
                 else:
                     time.sleep(0.05)

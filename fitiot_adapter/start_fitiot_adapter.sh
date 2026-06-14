@@ -6,4 +6,9 @@
 # Start FIT IoT-LAB adapter
 
 docker build . -t fitiot_adapter:1.0
-docker run --name fitiot_adapter -d --restart=always --env-file ./.env -t fitiot_adapter:1.0
+docker run --name fitiot_adapter -d --restart=always \
+  --network host \
+  --env-file ./.env \
+  -v "$HOME/.ssh:/root/.ssh:ro" \
+  -v "$HOME/.iotlabrc:/root/.iotlabrc:ro" \
+  -t fitiot_adapter:1.0

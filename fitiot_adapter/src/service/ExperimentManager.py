@@ -22,6 +22,7 @@ import time
 from service.FITIoTClient import FITIoTClient
 from service.SerialBridge import SerialBridge
 from handler.ObservationPublisher import ObservationPublisher
+from util.IotlabAuth import read_iotlabrc
 
 # Seconds between watchdog checks (bridge still alive? experiment still up?)
 _WATCHDOG_INTERVAL = 60
@@ -132,14 +133,24 @@ class ExperimentManager:
     def _start_bridge(self):
         """Must be called with self._lock held."""
         iotlab_user = os.getenv("IOTLAB_USER", "")
-        iotlab_pass = os.getenv("IOTLAB_PASSWORD")
+        iotlab_pass = os.getenv("IOTLAB_PASSWORD") or None
         ssh_key = os.getenv("IOTLAB_SSH_KEY") or None
+        ssh_passphrase = os.getenv("IOTLAB_SSH_PASSPHRASE") or None
+
+        # Fall back to ~/.iotlabrc (preferred: keeps password out of .env)
+        if not iotlab_pass:
+            rc_user, rc_pass = read_iotlabrc()
+            if rc_pass:
+                iotlab_pass = rc_pass
+            if not iotlab_user and rc_user:
+                iotlab_user = rc_user
 
         self._bridge = SerialBridge(
             site=self._site,
             username=iotlab_user,
             password=iotlab_pass,
             ssh_key_path=ssh_key,
+            ssh_key_passphrase=ssh_passphrase,
         )
 
         arch = self._arch
