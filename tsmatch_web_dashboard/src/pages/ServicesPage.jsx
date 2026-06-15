@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import Constants from '../constant/constants.js';
 import MQTTClientService from '../service/MQTTClientService.js';
-import { generateUUID } from '../utils/uuid.js';
+import { generateUUID } from '../utils/FormatUtils.js';
 
 const FEATURE_SUGGESTIONS = [
   'Temperature',

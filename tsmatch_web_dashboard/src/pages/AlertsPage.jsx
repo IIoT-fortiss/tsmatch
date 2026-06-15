@@ -3,7 +3,7 @@
  */
 
 import React, { useState } from 'react';
-import { generateUUID } from '../utils/uuid.js';
+import { generateUUID } from '../utils/FormatUtils.js';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   Bell,

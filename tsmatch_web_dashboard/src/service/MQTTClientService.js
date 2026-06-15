@@ -15,7 +15,7 @@ import store from '../store/index.js';
 import DeviceService from './DeviceService.js';
 import AspectService from './AspectService.js';
 import * as DataAggregationUtils from '../utils/DataAggregationUtils.js';
-import { generateUUID } from '../utils/uuid.js';
+import { generateUUID } from '../utils/FormatUtils.js';
 
 export default class MQTTClientService {
   static observationsByRequest = {};
