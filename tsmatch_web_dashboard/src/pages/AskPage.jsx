@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Constants from '../constant/constants.js';
 import MQTTClientService from '../service/MQTTClientService.js';
+import { generateUUID } from '../utils/uuid.js';
 
 const EXAMPLES = [
   'Temperature in lab room A',
@@ -147,7 +148,7 @@ export default function AskPage() {
       return;
     }
 
-    const uuid = crypto.randomUUID();
+    const uuid = generateUUID();
     const loc = (fields.location || '')
       .split(' ')
       .map((w, i) => (i === 0 ? w : w.toLowerCase()))

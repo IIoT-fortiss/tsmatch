@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Constants from '../constant/constants.js';
 import MQTTClientService from '../service/MQTTClientService.js';
+import { generateUUID } from '../utils/uuid.js';
 
 const FEATURE_SUGGESTIONS = [
   'Temperature',
@@ -87,7 +88,7 @@ export default function ServicesPage() {
       return;
     }
 
-    const uuid = crypto.randomUUID();
+    const uuid = generateUUID();
     const loc = (form.location || '')
       .split(' ')
       .map((w, i) => (i === 0 ? w : w.toLowerCase()))

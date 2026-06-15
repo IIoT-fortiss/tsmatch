@@ -3,6 +3,7 @@
  */
 
 import React, { useState } from 'react';
+import { generateUUID } from '../utils/uuid.js';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   Bell,
@@ -141,7 +142,7 @@ export default function AlertsPage() {
     dispatch({
       type: 'ADD_ALERT_RULE',
       rule: {
-        id: crypto.randomUUID(),
+        id: generateUUID(),
         featureOfInterest: form.feature,
         condition: form.condition,
         threshold: parseFloat(form.threshold),

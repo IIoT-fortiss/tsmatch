@@ -15,6 +15,7 @@ import store from '../store/index.js';
 import DeviceService from './DeviceService.js';
 import AspectService from './AspectService.js';
 import * as DataAggregationUtils from '../utils/DataAggregationUtils.js';
+import { generateUUID } from '../utils/uuid.js';
 
 export default class MQTTClientService {
   static observationsByRequest = {};
@@ -722,7 +723,7 @@ export default class MQTTClientService {
         store.dispatch({
           type: 'FIRE_ALERT',
           entry: {
-            id: crypto.randomUUID(),
+            id: generateUUID(),
             ruleId: rule.id,
             requestId,
             featureOfInterest: featureOfInterest || rule.featureOfInterest,

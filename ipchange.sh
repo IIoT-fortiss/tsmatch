@@ -52,9 +52,10 @@ echo ""
 #   esi/ontology_interface  (exposed on -p 3003/3004, bridge networking)
 # WoT Thing Descriptions are external-facing documents and need the real IP
 # for outside consumers (WoT clients, dashboards on other machines).
+# Excluded intentionally — thing/raspberry_pi/.env holds the BROKER IP (10.0.32.39),
+# not this machine's IP; replacing it would break things running on other hosts.
 ENV_FILES=(
   "$SCRIPT_DIR/esi/ontology_interface/.env"
-  "$SCRIPT_DIR/thing/raspberry_pi/.env"
   "$SCRIPT_DIR/fitiot_adapter/wot/m3-103.td.json"
   "$SCRIPT_DIR/fitiot_adapter/wot/m3-104.td.json"
   "$SCRIPT_DIR/fitiot_adapter/wot/m3-105.td.json"
