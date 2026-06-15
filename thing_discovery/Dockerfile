@@ -11,9 +11,12 @@ RUN apk update && \
 
 WORKDIR /opt/tsmatchengine
 
+COPY package.json package-lock.json ./
+
+RUN npm ci
+
 COPY . .
 
-RUN npm install && \
-    npm run build
+RUN npm run build
 
 CMD npm run service
