@@ -6,4 +6,7 @@
 # stop thing module
 
 docker build --network host . -t thing:1.0
-docker run --name thing -d --network host --restart=always --env-file ./.env -t thing:1.0
+docker run --name thing -d --network host --restart=always \
+    --device /dev/mem --device /dev/gpiomem \
+    --cap-add SYS_RAWIO \
+    --env-file ./.env -t thing:1.0

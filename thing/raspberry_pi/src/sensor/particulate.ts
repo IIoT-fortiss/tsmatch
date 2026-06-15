@@ -6,7 +6,7 @@
  */
 
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
-// spawn removed — synthetic mode
+import {spawn} from "child_process";
 
 /**
  * Describes the particulate sensor and runs the sensor driver to read observations
@@ -54,13 +54,20 @@ export class NovaParticulateSensor {
     }
 
     /**
-     * Run sensor driver to read observation data
-     * @returns sensor observation data
+     * Run sensor driver to read observation data (real hardware), or generate
+     * synthetic values when SYNTHETIC=true.
      * @private
      */
     private _listenSensorData() {
-        const tick = () => { this._value = 5 + Math.random() * 20; }; // 5–25 µg/m³
-        tick();
-        setInterval(tick, 5000);
+        if (process.env.SYNTHETIC === "true") {
+            const tick = () => { this._value = 5 + Math.random() * 20; };
+            tick();
+            setInterval(tick, 5000);
+            return;
+        }
+        const proc = spawn("python3", [__dirname + "/../../driver/nova_particulate_sensor.py"]);
+        proc.stdout.on("data", (data) => {
+            this._value = parseFloat(Buffer.from(data).toString());
+        });
     }
 }
