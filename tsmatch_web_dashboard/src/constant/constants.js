@@ -21,7 +21,7 @@ export default class Constants {
 
   static switchToIIoTLab() {
     const iiotLabConfig = {
-      BROKER_URL: '10.0.32.39',
+      BROKER_URL: import.meta.env.VITE_IIOTLAB_BROKER_URL || '10.0.32.39',
       BROKER_PORT: '9001',
       BROKER_USERNAME: 'tsmatchdemouser',
       BROKER_PASSWORD: 'tsmatchdemouser',
@@ -36,7 +36,7 @@ export default class Constants {
 
   static switchToFITIoT() {
     const fitIoTConfig = {
-      BROKER_URL: '192.168.178.54',
+      BROKER_URL: import.meta.env.VITE_FITIOT_BROKER_URL || '10.0.32.39',
       BROKER_PORT: '9001',
       BROKER_USERNAME: 'tsmatchdemouser',
       BROKER_PASSWORD: 'tsmatchdemouser',

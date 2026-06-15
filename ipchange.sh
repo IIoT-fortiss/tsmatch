@@ -17,9 +17,10 @@ if [ -z "$NEW_IP" ]; then
 fi
 
 # ── Auto-detect old IP from the canonical .env file ─────────────────────────
-# thing_discovery is the canonical source — BROKER_URL always holds the machine IP.
-CANON_ENV="$SCRIPT_DIR/thing_discovery/.env"
-OLD_IP=$(grep -oP '(?<=mqtt://)\d+\.\d+\.\d+\.\d+' "$CANON_ENV" 2>/dev/null | head -n1 || true)
+# esi/ontology_interface is the canonical source: it runs in Docker bridge mode
+# and always stores the real machine IP (not 127.0.0.1).
+CANON_ENV="$SCRIPT_DIR/esi/ontology_interface/.env"
+OLD_IP=$(grep -oP '(?<=NEO4J_HOST=)\d+\.\d+\.\d+\.\d+' "$CANON_ENV" 2>/dev/null | head -n1 || true)
 
 if [ -z "$OLD_IP" ]; then
   echo "Could not auto-detect old IP from $CANON_ENV"
@@ -44,16 +45,20 @@ if [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]]; then
 fi
 echo ""
 
-# ── .env files that carry the machine IP ────────────────────────────────────
-# Excludes: broker/.env (no IP), service_registry/.env and thing/robot/.env
-# (they point to a fixed external broker, not this machine).
+# ── Files that carry the machine IP ─────────────────────────────────────────
+# Services running with --network host use 127.0.0.1 and are excluded here:
+#   fitiot_adapter, data_aggregation, semantic_matchmaking, thing_discovery
+# Services in Docker bridge mode still need the real IP:
+#   esi/ontology_interface  (exposed on -p 3003/3004, bridge networking)
+# WoT Thing Descriptions are external-facing documents and need the real IP
+# for outside consumers (WoT clients, dashboards on other machines).
 ENV_FILES=(
-  "$SCRIPT_DIR/thing_discovery/.env"
-  "$SCRIPT_DIR/tsmatch_engine/semantic_matchmaking/.env"
-  "$SCRIPT_DIR/tsmatch_engine/data_aggregation/.env"
   "$SCRIPT_DIR/esi/ontology_interface/.env"
-  "$SCRIPT_DIR/fitiot_adapter/.env"
   "$SCRIPT_DIR/thing/raspberry_pi/.env"
+  "$SCRIPT_DIR/fitiot_adapter/wot/m3-103.td.json"
+  "$SCRIPT_DIR/fitiot_adapter/wot/m3-104.td.json"
+  "$SCRIPT_DIR/fitiot_adapter/wot/m3-105.td.json"
+  "$SCRIPT_DIR/fitiot_adapter/wot/m3-106.td.json"
 )
 
 # ── Apply replacements ───────────────────────────────────────────────────────

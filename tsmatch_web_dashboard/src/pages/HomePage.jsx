@@ -1,10 +1,13 @@
 /**
  * HomePage — broker connection panel.
  * Three presets:
- *   1. fortiss IIoT Lab  — remote lab broker (10.0.32.39:9001)
- *   2. FIT IoT-LAB       — local broker + fitiot_adapter (192.168.178.54:9001)
+ *   1. fortiss IIoT Lab  — remote lab broker (VITE_IIOTLAB_BROKER_URL:9001)
+ *   2. FIT IoT-LAB       — local broker + fitiot_adapter (VITE_FITIOT_BROKER_URL:9001)
  *   3. Custom Broker     — manual host / port / credentials
  */
+
+const IIOTLAB_HOST = import.meta.env.VITE_IIOTLAB_BROKER_URL || '10.0.32.39';
+const FITIOT_HOST  = import.meta.env.VITE_FITIOT_BROKER_URL  || '10.0.32.39';
 
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
@@ -157,7 +160,7 @@ export default function HomePage() {
           <div className="iiotlab-info">
             <div className="iiotlab-info-row">
               <span className="label">Host</span>
-              <span className="value">10.0.32.39</span>
+              <span className="value">{IIOTLAB_HOST}</span>
             </div>
             <div className="iiotlab-info-row">
               <span className="label">Port</span>
@@ -187,7 +190,7 @@ export default function HomePage() {
           <div className="iiotlab-info iiotlab-info--fitiot">
             <div className="iiotlab-info-row">
               <span className="label">Host</span>
-              <span className="value">192.168.178.54</span>
+              <span className="value">{FITIOT_HOST}</span>
             </div>
             <div className="iiotlab-info-row">
               <span className="label">Port</span>
