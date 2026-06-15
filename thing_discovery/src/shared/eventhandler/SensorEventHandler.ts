@@ -65,13 +65,12 @@ export class SensorEventHandler {
 
                     // add the new sensor
                     dbContext.callExtension("runQuery",
-                        `with apoc.convert.fromJsonMap($sensor) as sensorObject
-                        match (t:Thing {objectId: $thingObjectId})
+                        `match (t:Thing {objectId: $thingObjectId})
                         create (s:Sensor)<-[:ATTACHED_TO]-(t)
-                        set s=sensorObject
+                        set s=$sensor
                         return s`, {
                             thingObjectId: thingObject["objectId"],
-                            sensor: JSON.stringify(sensorObject)
+                            sensor: sensorObject
                         })
                         .then(r => {
                             if (r == false) {
@@ -85,14 +84,12 @@ export class SensorEventHandler {
             } else {
                 // insert IoT thing
                 dbContext.callExtension("runQuery",
-                    `with apoc.convert.fromJsonMap($thing) as thingObject,
-                    apoc.convert.fromJsonMap($sensor) as sensorObject
-                    create (s:Sensor)<-[:ATTACHED_TO]-(t:Thing)
-                    set s=sensorObject
-                    set t=thingObject
+                    `create (s:Sensor)<-[:ATTACHED_TO]-(t:Thing)
+                    set s=$sensor
+                    set t=$thing
                     return t`, {
-                        thing: JSON.stringify(thingObject),
-                        sensor: JSON.stringify(sensorObject)
+                        thing: thingObject,
+                        sensor: sensorObject
                     })
                     .then(r => {
                         if (r == false) {

@@ -22,10 +22,9 @@ export class RequestRepository {
         request["responseSent"] = false;
         request["isProcessed"] = false;
         return dbContext.callExtension("runQuery",
-            `with apoc.convert.fromJsonMap($request) as requestObject
-            create (r:Request)
-            set r=requestObject`, {
-                request: JSON.stringify(request)
+            `create (r:Request)
+            set r=$request`, {
+                request: request
             }
         );
     }
