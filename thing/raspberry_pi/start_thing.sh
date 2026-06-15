@@ -6,7 +6,10 @@
 # stop thing module
 
 docker build --network host . -t thing:1.0
+docker stop thing 2>/dev/null; docker rm thing 2>/dev/null
 docker run --name thing -d --network host --restart=always \
     --device /dev/mem --device /dev/gpiomem \
+    --device /dev/i2c-1 \
+    --device /dev/ttyUSB0 \
     --cap-add SYS_RAWIO \
     --env-file ./.env -t thing:1.0

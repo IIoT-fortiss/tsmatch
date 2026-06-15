@@ -9,7 +9,6 @@
 import {DbContext} from "@coaty/core/db";
 import {JSONUtil} from "../util/JSONUtil";
 import {ThingRepository} from "../repository/ThingRepository";
-import {Events} from "../../service/Events";
 
 export class SensorEventHandler {
     static working = false;
@@ -105,39 +104,17 @@ export class SensorEventHandler {
     }
 
     /**
-     * Runs when a sensor is deadvertised and deletes the sensor from db
+     * Runs when a sensor is deadvertised.
+     * Sensors and Things are intentionally kept in Neo4j so that INSTANCE_OF
+     * and AT_LOCATION links survive Thing restarts. Only a DEADVERTIZE MQTT
+     * message is published (done by SensorController, not here).
      * @param communicationManager
      * @param eventId
      * @param dbContext
      * @param sensor
      */
     public static sensorDeletedEventHandler(communicationManager, eventId, dbContext: DbContext, sensor) {
-        if (this.working == true) {
-            setTimeout(() => {
-                this.sensorDeletedEventHandler(communicationManager, eventId, dbContext, sensor);
-            }, 100);
-            return;
-        }
-
-        this.working = true;
-        let sensorObject = JSONUtil.linearize(sensor);
-        let thingObject = JSONUtil.linearize(sensor.thing);
-
-        // delete the sensor from db
-        ThingRepository.deleteSensorByObjectId(dbContext, sensorObject["objectId"]).then(result => {
-            console.log("Sensor is deleted: ", sensorObject["name"], " - ", sensorObject["objectId"]);
-            ThingRepository.getSensorByParentObjectId(dbContext, sensorObject["parentObjectId"]).then(sensorList => {
-                if (sensorList.length == 0) {
-                    // check if are there any other sensor attached to the thing, if not delete the thing as well
-                    ThingRepository.deleteThingByObjectId(dbContext, thingObject["objectId"]).then(result => {
-                        console.log("IoT Thing is deleted: ", thingObject["name"], " - ", thingObject["objectId"]);
-                        this.working = false;
-                        Events._advertiseDatabaseChange(communicationManager, eventId);
-                    });
-                } else {
-                    this.working = false;
-                }
-            })
-        });
+        const sensorObject = JSONUtil.linearize(sensor);
+        console.log("Sensor offline (kept in Neo4j): ", sensorObject["name"], " - ", sensorObject["objectId"]);
     }
 }
