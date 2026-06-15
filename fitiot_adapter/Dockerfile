@@ -8,4 +8,5 @@ RUN pip install -r requirements.txt
 
 COPY . /code/
 
+ENV PYTHONPATH=/code/src
 CMD python3 src/main.py
