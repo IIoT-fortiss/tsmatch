@@ -15,6 +15,12 @@ Wires together:
 import logging
 import sys
 import threading
+import warnings
+
+# Suppress TripleDES deprecation warnings from paramiko before it is imported.
+# paramiko 3.5 removes 3DES from the default cipher list; the warning is harmless
+# but noisy until the cryptography library (≥43) completes the move to .decrepit.
+warnings.filterwarnings("ignore", message=".*TripleDES.*")
 
 import dotenv
 
