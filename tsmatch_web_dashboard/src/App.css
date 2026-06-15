@@ -597,6 +597,158 @@ a {
 
 .broker-form { display: flex; flex-direction: column; }
 
+/* ── FIT IoT-LAB panel ────────────────────────────────────── */
+.card--fitiot {
+  border-color: #99f6e4;
+}
+
+.card-header-icon--teal { color: #0d9488; }
+
+.card-title--teal { color: #0d9488; }
+
+.iiotlab-info--fitiot {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.fitiot-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 1px solid #99f6e4;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  margin-bottom: 12px;
+}
+
+.fitiot-note code {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.btn-fitiot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  border: 1.5px solid #0d9488;
+  background: #0d9488;
+  color: #fff;
+}
+
+.btn-fitiot:hover:not(:disabled) {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+.btn-fitiot:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── Discovery Mode panel ─────────────────────────────────── */
+.discovery-mode-panel {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  background: var(--gray-50);
+}
+
+.discovery-mode-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.discovery-mode-icon { color: var(--blue); }
+
+.discovery-mode-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.discovery-mode-desc {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.discovery-mode-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.discovery-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  min-width: 180px;
+  text-align: left;
+}
+
+.discovery-mode-btn:hover { border-color: var(--blue); }
+
+.discovery-mode-btn--active {
+  border-color: var(--blue);
+  background: var(--light-blue);
+}
+
+.discovery-mode-btn strong {
+  font-size: 13px;
+  color: var(--gray-900);
+}
+
+.discovery-mode-sublabel {
+  font-size: 11px;
+  color: var(--gray-500);
+}
+
+/* ── About section (Home page footer) ────────────────────── */
+.about-section {
+  padding: 20px 0 8px;
+  border-top: 1px solid var(--gray-200);
+}
+
+.about-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-700);
+  margin-bottom: 8px;
+}
+
+.about-text {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+
+.about-version {
+  font-size: 11px;
+  color: var(--gray-400);
+  font-family: monospace;
+}
+
 /* ── About page ───────────────────────────────────────────── */
 .about-page { display: flex; flex-direction: column; gap: 24px; }
 

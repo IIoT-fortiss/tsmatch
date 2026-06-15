@@ -24,6 +24,7 @@ function AppInner() {
   useEffect(() => {
     // Restore persisted state
     StorageService.load();
+    MQTTClientService.loadDeletedIds();
 
     // Subscribe to save state on every store change
     const unsubscribe = store.subscribe(() => {

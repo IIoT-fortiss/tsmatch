@@ -32,6 +32,8 @@ logging.basicConfig(
 from service.FITIoTClient import FITIoTClient
 from service.ExperimentManager import ExperimentManager
 from service.MQTTClient import MQTTClientService
+from service.MDNSDiscovery import MDNSDiscovery
+from service.WoTTDPublisher import WoTTDPublisher
 from handler.ObservationPublisher import ObservationPublisher
 from handler.ServiceRequestHandler import ServiceRequestHandler
 from util.IotlabAuth import read_iotlabrc
@@ -54,7 +56,10 @@ def main():
     num_nodes = int(os.getenv("IOTLAB_NODE_COUNT", "5"))
     duration = int(os.getenv("IOTLAB_EXPERIMENT_DURATION", "120"))
     exp_name = os.getenv("IOTLAB_EXPERIMENT_NAME", "tsmatch-bridge")
+    exp_id_pin = os.getenv("IOTLAB_EXPERIMENT_ID", "").strip()
+    exp_id_pin = int(exp_id_pin) if exp_id_pin.isdigit() else None
     mode = os.getenv("IOTLAB_STREAMING_MODE", "continuous").strip().lower()
+    discovery_mode = os.getenv("DISCOVERY_MODE", "coaty").strip().lower()
     serial_fmt = os.getenv("IOTLAB_SERIAL_FORMAT", "auto").strip().lower()
 
     ssh_key = os.getenv("IOTLAB_SSH_KEY", "").strip()
@@ -77,8 +82,21 @@ def main():
 
     logging.info(
         f"[Main] FIT IoT-LAB adapter starting | site={site} arch={arch} "
-        f"nodes={num_nodes} mode={mode}"
+        f"nodes={num_nodes} mode={mode} discovery={discovery_mode}"
     )
+
+    # ── mDNS broker discovery (mdns mode only) ───────────────────────────────
+    mdns_broker_host: str | None = None
+    mdns_broker_port: int | None = None
+    if discovery_mode == "mdns":
+        logging.info("[Main] DISCOVERY_MODE=mdns — querying mDNS for MQTT broker…")
+        disc = MDNSDiscovery(timeout=5.0)
+        result = disc.find_broker()
+        if result:
+            mdns_broker_host, mdns_broker_port = result
+            logging.info(f"[Main] mDNS broker: {mdns_broker_host}:{mdns_broker_port}")
+        else:
+            logging.info("[Main] mDNS broker not found — falling back to .env BROKER_HOST")
 
     # ── build component graph ────────────────────────────────────────────────
     mqtt = MQTTClientService()
@@ -86,6 +104,7 @@ def main():
     publisher = ObservationPublisher(
         mqtt_client=mqtt,
         serial_format=serial_fmt,
+        discovery_mode=discovery_mode,
     )
 
     fitiot = FITIoTClient(username=iotlab_user, password=iotlab_pass)
@@ -99,6 +118,7 @@ def main():
         duration_minutes=duration,
         experiment_name=exp_name,
         streaming_mode=mode,
+        pinned_exp_id=exp_id_pin,
     )
 
     request_handler = ServiceRequestHandler(
@@ -107,8 +127,12 @@ def main():
         streaming_mode=mode,
     )
 
-    # wire handler into MQTT client
+    # wire handlers into MQTT client
     mqtt.request_handler = request_handler
+    mqtt.publisher = publisher
+
+    # wire request_handler into publisher so it can publish FIT-IoT aggregated observations
+    publisher.set_request_handler(request_handler)
 
     # ── start experiment (continuous mode) ───────────────────────────────────
     if mode == "continuous":
@@ -125,9 +149,27 @@ def main():
     # Start watchdog regardless of mode
     exp_manager.start_watchdog()
 
+    # ── publish WoT TDs after broker connects (mdns mode) ────────────────────
+    if discovery_mode == "mdns":
+        wot_publisher = WoTTDPublisher(mqtt)
+
+        def _publish_tds_on_connect():
+            import time as _time
+            # Wait for MQTT to connect before publishing retained messages
+            deadline = _time.monotonic() + 30
+            while not mqtt.is_connected and _time.monotonic() < deadline:
+                _time.sleep(0.2)
+            if mqtt.is_connected:
+                wot_publisher.publish_all()
+            else:
+                logging.error("[Main] Timed out waiting for MQTT — WoT TDs not published")
+
+        td_thread = threading.Thread(target=_publish_tds_on_connect, name="wot-td-pub", daemon=True)
+        td_thread.start()
+
     # ── connect to TSMatch broker (blocks) ───────────────────────────────────
     logging.info("[Main] Connecting to TSMatch MQTT broker…")
-    mqtt.connect()
+    mqtt.connect(host=mdns_broker_host, port=mdns_broker_port)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,9 @@
         "run-parallel": "^1.2.0",
         "neo4j-driver": "^4.3.1",
         "js-yaml": "^4.1.0",
-        "underscore": "^1.13.1"
+        "underscore": "^1.13.1",
+        "mqtt": "^4.3.7",
+        "bonjour-service": "^1.2.1"
     },
     "devDependencies": {
         "@types/node": "^13.9.0",

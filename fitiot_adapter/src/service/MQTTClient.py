@@ -31,13 +31,17 @@ class MQTTClientService:
         self._client.on_disconnect = self._on_disconnect
         self.is_connected = False
 
-        # Set externally by ExperimentManager before connect() is called
+        # Set externally before connect() is called
         self.request_handler: ServiceRequestHandler | None = None
+        self.publisher: ObservationPublisher | None = None
 
-    def connect(self):
-        """Connect to the broker and block in loop_forever()."""
-        host = os.getenv("BROKER_HOST")
-        port = int(os.getenv("BROKER_PORT", "1883"))
+    def connect(self, host: str | None = None, port: int | None = None):
+        """Connect to the broker and block in loop_forever().
+
+        host/port override .env values when supplied (e.g. from mDNS discovery).
+        """
+        host = host or os.getenv("BROKER_HOST")
+        port = port or int(os.getenv("BROKER_PORT", "1883"))
         if not host:
             logging.error("[MQTT] BROKER_HOST is not set")
             return
@@ -55,6 +59,13 @@ class MQTTClientService:
         else:
             logging.warning(f"[MQTT] Not connected — dropping message on {topic}")
 
+    def publish_retained(self, topic: str, data: str):
+        """Publish a retained message (used by WoTTDPublisher in mDNS mode)."""
+        if self.is_connected:
+            self._client.publish(topic, data, retain=True)
+        else:
+            logging.warning(f"[MQTT] Not connected — dropping retained message on {topic}")
+
     # ── paho callbacks ────────────────────────────────────────────────────────
 
     def _on_connect(self, client, userdata, flags, rc):
@@ -67,7 +78,9 @@ class MQTTClientService:
                                    "fortiss-org.TSMATCH.NDATA.SERVICE_REQUEST"))
         client.subscribe(os.getenv("TOPIC_DELETE_REQUEST",
                                    "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST"))
-        logging.info("[MQTT] Subscribed to SERVICE_REQUEST and DELETE_REQUEST")
+        client.subscribe(os.getenv("TOPIC_REQUEST_DISCOVERY_ALL",
+                                   "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL"))
+        logging.info("[MQTT] Subscribed to SERVICE_REQUEST, DELETE_REQUEST, REQUEST_DISCOVERY_ALL")
 
     def _on_message(self, client, userdata, msg):
         try:
@@ -81,6 +94,8 @@ class MQTTClientService:
                               "fortiss-org.TSMATCH.NDATA.SERVICE_REQUEST")
         del_topic = os.getenv("TOPIC_DELETE_REQUEST",
                                "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST")
+        disc_all_topic = os.getenv("TOPIC_REQUEST_DISCOVERY_ALL",
+                                    "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL")
 
         if topic == sr_topic:
             logging.info(f"[MQTT] SERVICE_REQUEST: {json.dumps(payload)[:120]}")
@@ -90,6 +105,10 @@ class MQTTClientService:
             logging.info(f"[MQTT] DELETE_REQUEST: {json.dumps(payload)[:120]}")
             if self.request_handler:
                 self.request_handler.delete_request_received(payload)
+        elif topic == disc_all_topic:
+            logging.info("[MQTT] REQUEST_DISCOVERY_ALL received — republishing registered sensors")
+            if self.publisher:
+                self.publisher.republish_all()
 
     def _on_disconnect(self, client, userdata, rc):
         self.is_connected = False

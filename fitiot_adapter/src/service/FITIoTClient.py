@@ -75,29 +75,43 @@ class FITIoTClient:
         site: str,
         arch: str,
         num_nodes: int,
+        node_ids: list[str] | None = None,
     ) -> int | None:
         """
         Submit a new experiment and return its id, or None on failure.
-        Uses 'physical' (any-available) node selection so no specific node IDs
-        are required.
+
+        node_ids: optional list of specific node short IDs like ['m3-103', 'm3-104'].
+        When given, uses physical (fixed) selection.  Otherwise picks any-available nodes.
         """
         archi = _ARCHI_MAP.get(arch, f"{arch}:at86rf231")
-        body = {
-            "name": name,
-            "duration": duration_minutes,
-            "type": "alias",
-            "nodes": [
-                {
-                    "alias": "1",
-                    "nbnodes": num_nodes,
-                    "properties": {
-                        "archi": archi,
-                        "mobile": False,
-                        "site": site,
-                    },
-                }
-            ],
-        }
+        if node_ids:
+            # Physical node selection: request specific nodes by network address
+            node_addresses = [f"{nid}.{site}.iot-lab.info" for nid in node_ids]
+            body = {
+                "name": name,
+                "duration": duration_minutes,
+                "type": "physical",
+                "nodes": node_addresses,
+            }
+            desc = f"{len(node_ids)} specific nodes@{site}"
+        else:
+            body = {
+                "name": name,
+                "duration": duration_minutes,
+                "type": "alias",
+                "nodes": [
+                    {
+                        "alias": "1",
+                        "nbnodes": num_nodes,
+                        "properties": {
+                            "archi": archi,
+                            "mobile": False,
+                            "site": site,
+                        },
+                    }
+                ],
+            }
+            desc = f"{num_nodes}×{arch}@{site}"
         try:
             r = self._session.post(
                 f"{IOTLAB_API}/experiments",
@@ -106,7 +120,7 @@ class FITIoTClient:
             )
             r.raise_for_status()
             exp_id = r.json().get("id")
-            logging.info(f"[FIT-IoT] Submitted experiment id={exp_id} ({num_nodes}×{arch}@{site}, {duration_minutes}min)")
+            logging.info(f"[FIT-IoT] Submitted experiment id={exp_id} ({desc}, {duration_minutes}min)")
             return exp_id
         except Exception as e:
             logging.error(f"[FIT-IoT] submit_experiment: {e}")

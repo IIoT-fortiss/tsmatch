@@ -152,6 +152,14 @@ class ServiceRequestEventHandler:
                         sensor_location["floor"]
             elif location == "Per-building":
                 group = sensor_location["building"]["address"]
+            elif location.lower().replace("-", "").replace(" ", "") in ("fitiot", "fitiotlab", "fitiotelab"):
+                # All sensors at the same FIT IoT-LAB site → one aggregation group per site.
+                # Use building name + address so grenoble and strasbourg remain distinct.
+                group = (
+                    sensor_location["building"]["name"]
+                    + " - "
+                    + sensor_location["building"]["address"]
+                )
             else:
                 group = sensor_location["building"]["address"] + " - " + \
                         sensor_location["floor"] + " - " + \

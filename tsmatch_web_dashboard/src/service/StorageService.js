@@ -32,9 +32,9 @@ class StorageService {
       }
 
       if (data.constantsObject && typeof data.constantsObject === 'object') {
-        store.dispatch({ type: 'UPDATE_CONSTANTS', constants: data.constantsObject });
-        // Also update the static constants object
-        Object.assign(Constants.constants, data.constantsObject);
+        const { version: _skip, ...restorable } = data.constantsObject;
+        store.dispatch({ type: 'UPDATE_CONSTANTS', constants: { ...Constants.constants, ...restorable } });
+        Object.assign(Constants.constants, restorable);
       }
 
       if (data.alertRules || data.alertHistory) {

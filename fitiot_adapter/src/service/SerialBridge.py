@@ -22,8 +22,9 @@ import time
 
 import paramiko
 
-# Seconds between reconnect attempts when the SSH session drops
-_RECONNECT_DELAY = 30
+# Seconds between reconnect attempts when the SSH session drops or exits cleanly.
+# IoT-LAB control-node serial proxy needs 30-60s to restart after a firmware flash.
+_RECONNECT_DELAY = 60
 
 
 class SerialBridge:
@@ -95,17 +96,18 @@ class SerialBridge:
     def _run_loop(self):
         """
         Outer loop that reconnects whenever the SSH session drops.
+        Always waits _RECONNECT_DELAY seconds between attempts to avoid
+        hammering the IoT-LAB one-shot serial proxy during node reboots.
         """
         while self._running:
             try:
                 self._connect_and_read()
             except Exception as e:
                 if self._running:
-                    logging.warning(
-                        f"[SerialBridge] Session error: {e}. "
-                        f"Reconnecting in {_RECONNECT_DELAY}s…"
-                    )
-                    time.sleep(_RECONNECT_DELAY)
+                    logging.warning(f"[SerialBridge] Session error: {e}")
+            if self._running:
+                logging.info(f"[SerialBridge] Reconnecting in {_RECONNECT_DELAY}s…")
+                time.sleep(_RECONNECT_DELAY)
 
     def _connect_and_read(self):
         host = f"{self._site}.iot-lab.info"
@@ -224,6 +226,7 @@ class SerialBridge:
         data = data.strip()
         if not node_id or not data:
             return
+        logging.debug(f"[SerialBridge] {node_id}: {data}")
         for cb in self._callbacks:
             try:
                 cb(node_id, data)

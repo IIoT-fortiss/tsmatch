@@ -19,6 +19,8 @@ import os
 import threading
 import time
 
+import paramiko
+
 from service.FITIoTClient import FITIoTClient
 from service.SerialBridge import SerialBridge
 from handler.ObservationPublisher import ObservationPublisher
@@ -44,6 +46,7 @@ class ExperimentManager:
         duration_minutes: int,
         experiment_name: str,
         streaming_mode: str,
+        pinned_exp_id: int | None = None,
     ):
         self._fitiot = fitiot_client
         self._publisher = publisher
@@ -53,6 +56,7 @@ class ExperimentManager:
         self._duration = duration_minutes
         self._exp_name = experiment_name
         self._mode = streaming_mode
+        self._pinned_exp_id = pinned_exp_id
 
         self._exp_id: int | None = None
         self._nodes: list[dict] = []
@@ -95,27 +99,37 @@ class ExperimentManager:
         self._teardown()
         self._publisher.reset()
 
-        # Try to reuse an already-running experiment
-        running = self._fitiot.get_running_experiments()
-        for exp in running:
-            if exp.get("name", "").startswith(self._exp_name):
-                self._exp_id = exp["id"]
-                logging.info(f"[ExpManager] Reusing running experiment id={self._exp_id}")
-                break
+        # Use pinned experiment ID if configured
+        just_submitted = False
+        if self._pinned_exp_id is not None:
+            self._exp_id = self._pinned_exp_id
+            logging.info(f"[ExpManager] Using pinned experiment id={self._exp_id}")
+        else:
+            # Try to reuse an already-running experiment
+            running = self._fitiot.get_running_experiments()
+            for exp in running:
+                if exp.get("name", "").startswith(self._exp_name):
+                    self._exp_id = exp["id"]
+                    logging.info(f"[ExpManager] Reusing running experiment id={self._exp_id}")
+                    break
 
         if self._exp_id is None:
-            # Submit a fresh experiment
+            # Submit a fresh experiment — nodes have no firmware
+            node_ids_str = os.getenv("IOTLAB_NODE_IDS", "").strip()
+            node_ids = [n.strip() for n in node_ids_str.split(",") if n.strip()] if node_ids_str else None
             exp_id = self._fitiot.submit_experiment(
                 name=self._exp_name,
                 duration_minutes=self._duration,
                 site=self._site,
                 arch=self._arch,
                 num_nodes=self._num_nodes,
+                node_ids=node_ids,
             )
             if exp_id is None:
                 logging.error("[ExpManager] Failed to submit experiment")
                 return
             self._exp_id = exp_id
+            just_submitted = True
 
         # Wait for Running state
         if not self._fitiot.wait_for_running(self._exp_id):
@@ -127,8 +141,94 @@ class ExperimentManager:
         self._nodes = self._fitiot.get_experiment_nodes(self._exp_id)
         logging.info(f"[ExpManager] Experiment {self._exp_id}: {len(self._nodes)} nodes")
 
+        # Pre-register all nodes so DISCOVERY is published immediately (Discover page populates).
+        self._publisher.pre_register_nodes(self._nodes, self._arch, self._site)
+
+        # Flash firmware only for newly-submitted experiments (fresh nodes have no firmware).
+        # Reused and pinned experiments already have firmware from a prior run.
+        if just_submitted:
+            self._flash_firmware(self._exp_id)
+        else:
+            logging.info(f"[ExpManager] Reusing experiment {self._exp_id} — skipping firmware flash")
+
         # Start serial bridge
         self._start_bridge()
+
+    def _flash_firmware(self, exp_id: int) -> bool:
+        """
+        Flash IOTLAB_FIRMWARE_PATH onto all experiment nodes via SSH.
+        Skipped (returns True) when IOTLAB_FIRMWARE_PATH is not set.
+        """
+        firmware_path = os.getenv("IOTLAB_FIRMWARE_PATH", "").strip()
+        if not firmware_path:
+            return True
+
+        iotlab_user = os.getenv("IOTLAB_USER", "")
+        iotlab_pass = os.getenv("IOTLAB_PASSWORD") or None
+        ssh_key = os.getenv("IOTLAB_SSH_KEY") or None
+        ssh_passphrase = os.getenv("IOTLAB_SSH_PASSPHRASE") or None
+
+        if not iotlab_pass:
+            rc_user, rc_pass = read_iotlabrc()
+            if rc_pass:
+                iotlab_pass = rc_pass
+            if not iotlab_user and rc_user:
+                iotlab_user = rc_user
+
+        host = f"{self._site}.iot-lab.info"
+        ssh = paramiko.SSHClient()
+        ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+        connect_kwargs: dict = {
+            "hostname": host,
+            "username": iotlab_user,
+            "timeout": 30,
+            "look_for_keys": True,
+            "allow_agent": True,
+        }
+        if ssh_key and os.path.exists(ssh_key):
+            connect_kwargs["key_filename"] = ssh_key
+            if ssh_passphrase:
+                connect_kwargs["passphrase"] = ssh_passphrase
+        elif iotlab_pass:
+            connect_kwargs["password"] = iotlab_pass
+
+        try:
+            logging.info(f"[ExpManager] Flashing firmware on experiment {exp_id} nodes…")
+            ssh.connect(**connect_kwargs)
+
+            if iotlab_pass:
+                _si, _so, _se = ssh.exec_command(
+                    f"iotlab-auth -u {iotlab_user} -p {iotlab_pass}"
+                )
+                _so.read()
+                _se.read()
+                _so.channel.recv_exit_status()
+
+            cmd = f"iotlab-node --flash {firmware_path} -i {exp_id}"
+            _si, _so, _se = ssh.exec_command(cmd)
+            out = _so.read().decode("utf-8", errors="replace").strip()
+            err = _se.read().decode("utf-8", errors="replace").strip()
+            code = _so.channel.recv_exit_status()
+
+            if code != 0:
+                logging.error(f"[ExpManager] Firmware flash failed (rc={code}): {err or out}")
+                return False
+
+            reboot_wait = int(os.getenv("IOTLAB_FIRMWARE_REBOOT_WAIT", "60"))
+            logging.info(
+                f"[ExpManager] Firmware flashed OK. Waiting {reboot_wait}s for nodes to reboot…"
+            )
+            time.sleep(reboot_wait)
+            return True
+        except Exception as e:
+            logging.error(f"[ExpManager] Firmware flash error: {e}")
+            return False
+        finally:
+            try:
+                ssh.close()
+            except Exception:
+                pass
 
     def _start_bridge(self):
         """Must be called with self._lock held."""

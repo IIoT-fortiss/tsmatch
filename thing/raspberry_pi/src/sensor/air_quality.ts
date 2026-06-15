@@ -6,7 +6,7 @@
  */
 
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
-import {spawn} from "child_process";
+// spawn removed — synthetic mode
 
 /**
  * Describes the Grove air quality sensor and runs the sensor driver to read observations
@@ -58,9 +58,9 @@ export class AirQualitySensor {
      * @private
      */
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/grove_air_quality_sensor.py", "0"]);
-        airQualitySensor.stdout.on("data", (data) => {
-            this._value = parseFloat(Buffer.from(data).toString());
-        });
+        // Synthetic: update value every 5 s instead of spawning hardware driver
+        const tick = () => { this._value = 350 + Math.random() * 150; };
+        tick();
+        setInterval(tick, 5000);
     }
 }

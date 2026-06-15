@@ -28,6 +28,21 @@ export default class Constants {
     };
     this.updateConstants(iiotLabConfig);
   }
+
+  static setDiscoveryMode(mode) {
+    this.constants.DISCOVERY_MODE = mode === 'mdns' ? 'mdns' : 'coaty';
+    store.dispatch({ type: 'UPDATE_CONSTANTS', constants: { ...this.constants } });
+  }
+
+  static switchToFITIoT() {
+    const fitIoTConfig = {
+      BROKER_URL: '192.168.178.54',
+      BROKER_PORT: '9001',
+      BROKER_USERNAME: 'tsmatchdemouser',
+      BROKER_PASSWORD: 'tsmatchdemouser',
+    };
+    this.updateConstants(fitIoTConfig);
+  }
 }
 
 Constants.constants = {
@@ -45,5 +60,6 @@ Constants.constants = {
   DISCOVERY_ALL_TOPIC: 'fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL',
   DISCOVERY_ALL_RESPONSE_TOPIC: 'fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL',
   CREATOR_ID: 'FORTISS_IIOTLAB_WEB_DASHBOARD',
+  DISCOVERY_MODE: 'coaty',
   version: '6.0.0',
 };

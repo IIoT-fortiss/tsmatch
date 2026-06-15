@@ -47,11 +47,24 @@ class ObservationPublisher:
     parses them, and publishes to TSMatch via the shared MQTT client.
     """
 
-    def __init__(self, mqtt_client, serial_format: str = "auto"):
+    def __init__(self, mqtt_client, serial_format: str = "auto", discovery_mode: str = "coaty"):
         self._mqtt = mqtt_client
         self._fmt = serial_format
+        self._discovery_mode = discovery_mode.lower()
         # Set of sensor objectIds already announced on DISCOVERY
         self._registered: set[str] = set()
+        # Optional: wired after construction to enable FIT-IoT aggregation
+        self._request_handler = None
+        # Buffer: feature → {sensor_id → latest_value} for aggregation
+        self._buffer: dict[str, dict[str, float]] = {}
+        # Timestamp (ms) of the first reading in the current aggregation cycle per feature
+        self._cycle_start_ms: dict[str, int] = {}
+        # How long (ms) to wait for all sensors before publishing with partial data
+        self._AGG_TIMEOUT_MS = 12_000
+
+    def set_request_handler(self, handler):
+        """Wire the ServiceRequestHandler so aggregation can query active FIT-IoT requests."""
+        self._request_handler = handler
 
     def on_serial_reading(self, node_id: str, data: str, arch: str, site: str):
         """
@@ -68,6 +81,7 @@ class ObservationPublisher:
             sensor_id = self._sensor_id(site, node_id, feature)
             self._ensure_registered(sensor_id, node_id, arch, site, feature)
             self._publish_observation(sensor_id, feature, value, now_ms)
+            self._try_aggregate(feature, sensor_id, value, site, now_ms)
 
     # ── private ───────────────────────────────────────────────────────────────
 
@@ -83,9 +97,21 @@ class ObservationPublisher:
         self, sensor_id: str, node_id: str, arch: str, site: str, feature: str
     ):
         """
-        Publish a DISCOVERY message for sensor_id the first time it is seen.
+        First-seen registration for a sensor.
+
+        - coaty mode: publishes a Coaty-format DISCOVERY message so that
+          thing_discovery (Coaty agent) picks it up and writes to Neo4j.
+        - mdns mode: Thing Discovery already received the WoT TD as a retained
+          MQTT message from WoTTDPublisher and will handle Neo4j writes itself.
+          Only the in-memory registry set is updated here.
         """
         if sensor_id in self._registered:
+            return
+
+        self._registered.add(sensor_id)
+
+        if self._discovery_mode == "mdns":
+            logging.info(f"[Publisher] Tracking {sensor_id} (mDNS mode — WoT TD already published)")
             return
 
         meta = FEATURE_MAP[feature]
@@ -114,7 +140,6 @@ class ObservationPublisher:
 
         topic = os.getenv("TOPIC_DISCOVERY", "fortiss-org.TSMATCH.NDATA.DISCOVERY")
         self._mqtt.publish(topic, json.dumps(payload))
-        self._registered.add(sensor_id)
         logging.info(f"[Publisher] Registered {sensor_id} on DISCOVERY")
 
     def _publish_observation(
@@ -133,6 +158,72 @@ class ObservationPublisher:
         self._mqtt.publish(topic, json.dumps(payload))
         logging.debug(f"[Publisher] {sensor_id} → {value} {meta['unit']}")
 
+    def _try_aggregate(self, feature: str, sensor_id: str, value: float, site: str, now_ms: int):
+        """
+        Publish a single aggregated OBSERVATION to TOPIC_OBSERVATION once enough
+        FIT IoT-LAB sensors for this feature have reported.
+
+        Publishes as soon as ALL registered sensors for the feature have contributed
+        to the current cycle, OR after _AGG_TIMEOUT_MS from the first reading in
+        the cycle (so a silent/offline node doesn't block the aggregate forever).
+        Only fires when there is an active service request with FIT-IoT location.
+        """
+        if self._request_handler is None:
+            return
+        active_uuids = self._request_handler.fitiot_requests_for_feature(feature)
+        if not active_uuids:
+            return
+
+        # Update the per-feature reading buffer and record start of this cycle
+        buf = self._buffer.setdefault(feature, {})
+        if feature not in self._cycle_start_ms:
+            self._cycle_start_ms[feature] = now_ms
+        buf[sensor_id] = value
+
+        # All registered sensors for this feature at this site
+        feature_lower = feature.lower()
+        site_prefix = f"urn:fitiot:{site}:"
+        all_sensors = sorted(
+            s for s in self._registered
+            if s.startswith(site_prefix) and s.endswith(f":{feature_lower}")
+        )
+
+        if not all_sensors:
+            return
+
+        all_reported = len(buf) >= len(all_sensors)
+        timeout_elapsed = (now_ms - self._cycle_start_ms[feature]) >= self._AGG_TIMEOUT_MS
+
+        if not all_reported and not timeout_elapsed:
+            return  # Still waiting for more sensors within the time window
+
+        sensors_with_data = sorted(buf.keys())
+        if not sensors_with_data:
+            return
+
+        mean_value = sum(buf[s] for s in sensors_with_data) / len(sensors_with_data)
+        location_str = f"FIT IoT-LAB - {site}, FR"
+        obs_topic = os.getenv("TOPIC_OBSERVATION", "fortiss-org.TSMATCH.NDATA.OBSERVATION")
+
+        for req_uuid in active_uuids:
+            payload = {
+                "requestId": req_uuid,
+                "value": mean_value,
+                "aggregationId": 0,
+                "sensor_list": sensors_with_data,
+                "sensorCount": len(sensors_with_data),
+                "location": location_str,
+            }
+            self._mqtt.publish(obs_topic, json.dumps(payload))
+            logging.info(
+                f"[Publisher] Aggregate OBSERVATION {req_uuid[:8]} "
+                f"{feature}={mean_value:.2f} from {len(sensors_with_data)}/{len(all_sensors)} sensors"
+            )
+
+        # Reset buffer and cycle timer for the next aggregation cycle
+        self._buffer[feature] = {}
+        del self._cycle_start_ms[feature]
+
     def forget_node(self, node_id: str, site: str):
         """
         Remove all sensor registrations for a node (called when experiment ends).
@@ -143,5 +234,83 @@ class ObservationPublisher:
         if to_remove:
             logging.info(f"[Publisher] Unregistered {len(to_remove)} sensor(s) for {node_id}")
 
+    def republish_all(self):
+        """
+        Re-publish DISCOVERY for every registered sensor on RESPONSE_DISCOVERY_ALL.
+        Called when the TSMatch dashboard sends a REQUEST_DISCOVERY_ALL broadcast
+        (e.g. on reconnect) so late-joining clients can see FIT IoT-LAB sensors.
+        """
+        if self._discovery_mode == "mdns" or not self._registered:
+            return
+
+        resp_topic = os.getenv(
+            "TOPIC_RESPONSE_DISCOVERY_ALL",
+            "fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL",
+        )
+
+        count = 0
+        for sensor_id in list(self._registered):
+            # sensor_id = "urn:fitiot:{site}:{node_id}:{feature_lower}"
+            try:
+                parts = sensor_id.split(":")
+                site = parts[2]
+                node_id = parts[3]
+                feature_lower = parts[4]
+            except IndexError:
+                continue
+
+            feature = feature_lower.capitalize()
+            if feature not in FEATURE_MAP:
+                continue
+
+            meta = FEATURE_MAP[feature]
+            thing_id = self._thing_id(site, node_id)
+            payload = {
+                "sensor": {
+                    "name": meta["sensor_name"],
+                    "objectId": sensor_id,
+                    "thing_objectId": thing_id,
+                    "thing_name": f"FIT IoT-LAB {site.upper()} {node_id}",
+                    "source": thing_id,
+                    "unitOfMeasurement_name": meta["unit_name"],
+                    "description": f"{meta['description']} on FIT IoT-LAB {node_id} at {site}",
+                    "parentObjectId": thing_id,
+                },
+                "location": {
+                    "building": {"name": "FIT IoT-LAB", "address": f"{site}, FR"},
+                    "floor": "testbed",
+                    "room": node_id,
+                },
+            }
+            self._mqtt.publish(resp_topic, json.dumps(payload))
+            count += 1
+
+        logging.info(f"[Publisher] Republished {count} sensor(s) on RESPONSE_DISCOVERY_ALL")
+
+    def pre_register_nodes(self, nodes: list, arch: str, site: str):
+        """
+        Publish DISCOVERY for every node in the experiment immediately,
+        without waiting for serial data.  Called by ExperimentManager after
+        the node list is known so the Discover page populates right away.
+        """
+        from util.FeatureDetector import features_for_arch
+        features = features_for_arch(arch)
+        count = 0
+        for node in nodes:
+            network_address = node.get("network_address", "")
+            node_id = network_address.split(".")[0] if network_address else ""
+            if not node_id:
+                continue
+            for feature in features:
+                if feature not in FEATURE_MAP:
+                    continue
+                sensor_id = self._sensor_id(site, node_id, feature)
+                self._ensure_registered(sensor_id, node_id, arch, site, feature)
+                count += 1
+        if count:
+            logging.info(f"[Publisher] Pre-registered {count} sensors from {len(nodes)} nodes")
+
     def reset(self):
         self._registered.clear()
+        self._buffer.clear()
+        self._cycle_start_ms.clear()

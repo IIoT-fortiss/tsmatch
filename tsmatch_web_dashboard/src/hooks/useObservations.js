@@ -219,6 +219,11 @@ export default function useObservations(rawObservationList, requestList) {
           }
         }
 
+        // Aggregated observations carry sensorCount from the aggregation engine.
+        // Use it when it exceeds the distinct-deviceId count (aggregated entries lack deviceId).
+        const reportedCount = readings.reduce((max, r) => Math.max(max, r.sensorCount || 0), 0);
+        if (reportedCount > sensorCount) sensorCount = reportedCount;
+
         newList.push({
           key,
           title: `${request.featureOfInterest}: ${loc.length > 20 ? loc.slice(0, 17) + '…' : loc}`,

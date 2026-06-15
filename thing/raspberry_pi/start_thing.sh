@@ -5,5 +5,5 @@
 # @version 1.0
 # stop thing module
 
-docker build . -t thing:1.0
-docker run --name thing -d --privileged --restart=always -t thing:1.0
+docker build --network host . -t thing:1.0
+docker run --name thing -d --network host --restart=always --env-file ./.env -t thing:1.0

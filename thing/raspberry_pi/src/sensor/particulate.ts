@@ -6,7 +6,7 @@
  */
 
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
-import {spawn} from "child_process";
+// spawn removed — synthetic mode
 
 /**
  * Describes the particulate sensor and runs the sensor driver to read observations
@@ -59,9 +59,8 @@ export class NovaParticulateSensor {
      * @private
      */
     private _listenSensorData() {
-        const airQualitySensor = spawn("python3", [__dirname + "/../../driver/nova_particulate_sensor.py"]);
-        airQualitySensor.stdout.on("data", (data) => {
-            this._value = parseFloat(Buffer.from(data).toString());
-        });
+        const tick = () => { this._value = 5 + Math.random() * 20; }; // 5–25 µg/m³
+        tick();
+        setInterval(tick, 5000);
     }
 }

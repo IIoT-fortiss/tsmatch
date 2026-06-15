@@ -26,7 +26,8 @@ export class Neo4jAdapter extends DbAdapterBase {
             neo4j.auth.basic(
                 connectionInfo.connectionOptions.NEO4J_USERNAME,
                 connectionInfo.connectionOptions.NEO4J_PASSWORD
-            )
+            ),
+            { encrypted: false }
         )
 
         this.registerExtension("initDatabase");

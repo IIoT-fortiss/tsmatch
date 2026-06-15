@@ -17,6 +17,12 @@ import os
 
 from util.FeatureDetector import feature_from_label, features_for_arch
 
+_FITIOT_LOCATIONS = frozenset(("fitiot", "fitiotlab", "fitiotlab", "fitiotelab"))
+
+
+def _is_fitiot_location(location: str) -> bool:
+    return location.lower().replace("-", "").replace(" ", "") in _FITIOT_LOCATIONS
+
 
 class ServiceRequestHandler:
     """
@@ -36,8 +42,8 @@ class ServiceRequestHandler:
         self._em = experiment_manager
         self._arch = arch
         self._mode = streaming_mode
-        # uuid → feature string, for requests we are serving from FIT-IoT
-        self._active: dict[str, str] = {}
+        # uuid → {feature, location, fitiot} for requests we are serving from FIT-IoT
+        self._active: dict[str, dict] = {}
         self._available_features = set(features_for_arch(arch))
 
     # ── MQTT message entry points ─────────────────────────────────────────────
@@ -57,10 +63,13 @@ class ServiceRequestHandler:
             )
             return
 
-        self._active[uuid] = feature
+        location = payload.get("location") or ""
+        fitiot = _is_fitiot_location(location)
+
+        self._active[uuid] = {"feature": feature, "location": location, "fitiot": fitiot}
         logging.info(
             f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
-            f"— FIT-IoT will serve this"
+            f"location='{location}' fitiot={fitiot} — FIT-IoT will serve this"
         )
 
         if self._mode == "on_demand":
@@ -69,9 +78,9 @@ class ServiceRequestHandler:
     def delete_request_received(self, payload: dict):
         uuid = payload.get("uuid") or payload.get("requestId")
         if uuid in self._active:
-            feature = self._active.pop(uuid)
+            info = self._active.pop(uuid)
             logging.info(
-                f"[SRHandler] Request {str(uuid)[:8]} for {feature} deleted"
+                f"[SRHandler] Request {str(uuid)[:8]} for {info['feature']} deleted"
             )
             if self._mode == "on_demand" and not self._active:
                 logging.info(
@@ -81,4 +90,12 @@ class ServiceRequestHandler:
                 self._em.stop_experiment()
 
     def active_features(self) -> set[str]:
-        return set(self._active.values())
+        return {v["feature"] for v in self._active.values()}
+
+    def fitiot_requests_for_feature(self, feature: str) -> list[str]:
+        """Return UUIDs of active requests that target this feature with FIT-IoT location."""
+        return [
+            uuid
+            for uuid, info in self._active.items()
+            if info["feature"] == feature and info["fitiot"]
+        ]

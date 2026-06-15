@@ -6,4 +6,4 @@
 # start data aggregation module
 
 docker build --network host . -t data_aggregation:1.0
-docker run --name data_aggregation -d --restart=always --env-file ./.env -t data_aggregation:1.0
+docker run --name data_aggregation -d --network host --restart=always --env-file ./.env -t data_aggregation:1.0

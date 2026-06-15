@@ -22,13 +22,14 @@ export default class MQTTClientService {
   static lastResubmitTime = {};
 
   static mqtt = null;
-  static QOS = 2;
+  static QOS = 1;   // QoS 2 is too heavy over WebSocket; 1 is sufficient
   static RETAIN = false;
   static reconnectTimer = null;
   static connectionTimer = null;
 
   static userCreatedRequests = new Set();
   static deletedRequestIds = new Set();
+  static DELETED_IDS_KEY = 'tsmatch_deleted_ids';
   static sensorFeatureMap = {};
   static alertCooldowns = {}; // { [ruleId]: lastFiredAt }
   static ALERT_COOLDOWN_MS = 60000; // min ms between repeated fires for the same rule
@@ -56,6 +57,16 @@ export default class MQTTClientService {
     this.deletedRequestIds.add(uuid);
     delete this.aggregationBuckets[uuid];
     this.userCreatedRequests.delete(uuid);
+    try {
+      localStorage.setItem(this.DELETED_IDS_KEY, JSON.stringify([...this.deletedRequestIds]));
+    } catch (_) {}
+  }
+
+  static loadDeletedIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(this.DELETED_IDS_KEY) || '[]');
+      arr.forEach((id) => this.deletedRequestIds.add(id));
+    } catch (_) {}
   }
 
   static setDetailedLogging(enabled) {
@@ -63,10 +74,20 @@ export default class MQTTClientService {
   }
 
   static connect() {
-    if (this.mqtt && this.mqtt.connected) {
-      console.log('MQTTClientService: already connected, skipping new connect');
-      store.dispatch({ type: 'BROKER_CONNECTED' });
-      return true;
+    if (this.mqtt) {
+      if (this.mqtt.connected) {
+        console.log('MQTTClientService: already connected, skipping new connect');
+        store.dispatch({ type: 'BROKER_CONNECTED' });
+        return true;
+      }
+      if (this.mqtt.reconnecting) {
+        // mqtt.js is already attempting reconnect — do not spawn a second client
+        console.log('MQTTClientService: reconnect in progress, skipping');
+        return true;
+      }
+      // Stale/dead client — end it before creating a fresh one
+      try { this.mqtt.end(true); } catch (_) {}
+      this.mqtt = null;
     }
 
     if (this.reconnectTimer) {
@@ -93,9 +114,9 @@ export default class MQTTClientService {
       const connectOpts = {
         clientId: clientID,
         clean: true,
-        reconnectPeriod: 10000,
-        keepalive: 60,
-        connectTimeout: 60000,
+        reconnectPeriod: 5000,  // retry faster after disconnect
+        keepalive: 30,          // 30 s PING keeps WebSocket alive through NAT timeouts
+        connectTimeout: 30000,
         protocolVersion: 4,
       };
 
@@ -104,12 +125,24 @@ export default class MQTTClientService {
         connectOpts.password = Constants.constants.BROKER_PASSWORD;
       }
 
-      this.mqtt = mqtt.connect(brokerUrl, connectOpts);
+      const instance = mqtt.connect(brokerUrl, connectOpts);
+      this.mqtt = instance;
 
-      this.mqtt.on('connect', this.onMQTTSuccess);
-      this.mqtt.on('close', this.onMQTTLost);
-      this.mqtt.on('error', this.onMQTTFailure);
-      this.mqtt.on('message', (topic, payload) => {
+      // Use closure + identity check so orphaned instances can't dispatch events
+      instance.on('connect', () => {
+        if (this.mqtt !== instance) return;
+        this.onMQTTSuccess();
+      });
+      instance.on('close', () => {
+        if (this.mqtt !== instance) return;
+        this.onMQTTLost();
+      });
+      instance.on('error', (err) => {
+        if (this.mqtt !== instance) return;
+        this.onMQTTFailure(err);
+      });
+      instance.on('message', (topic, payload) => {
+        if (this.mqtt !== instance) return;
         const message = {
           destinationName: topic,
           payloadString: payload.toString(),
@@ -140,6 +173,11 @@ export default class MQTTClientService {
       Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
       Constants.constants.OBSERVATION_REQUEST_TOPIC,
     ];
+
+    // mDNS mode: also subscribe to retained WoT Thing Descriptions
+    if (Constants.constants.DISCOVERY_MODE === 'mdns') {
+      topics.push('tsdiscovery/td/+');
+    }
 
     let confirmed = 0;
     topics.forEach((topic) => {
@@ -225,6 +263,7 @@ export default class MQTTClientService {
     }
 
     this.mqtt = null;
+    store.dispatch({ type: 'BROKER_DISCONNECTED' });
     console.log(wasConnected ? 'MQTT Broker connection closed' : 'MQTT client cleaned up');
 
     if (this.observationLogTimer) {
@@ -408,6 +447,40 @@ export default class MQTTClientService {
       return;
     }
 
+    // WoT TD (mDNS mode): parse and synthesise Coaty-style DISCOVERY payload
+    if (topic.startsWith('tsdiscovery/td/')) {
+      try {
+        const td = payload;
+        const thingId = td.id || topic.split('/').pop();
+        const thingName = td.title || thingId;
+        const properties = td.properties || {};
+        Object.entries(properties).forEach(([propKey, propDef]) => {
+          const sensorId = `${thingId}:${propKey}`;
+          DeviceService.storeDevice({
+            sensor: {
+              name:                   propDef.title || `${propKey} Sensor`,
+              objectId:               sensorId,
+              thing_objectId:         thingId,
+              thing_name:             thingName,
+              source:                 thingId,
+              unitOfMeasurement_name: propDef.unit || '',
+              description:            propDef.description || '',
+              parentObjectId:         thingId,
+            },
+            location: {
+              building: { name: 'FIT IoT-LAB', address: 'Grenoble, FR' },
+              floor: 'testbed',
+              room: thingId.split(':').pop(),
+            },
+          });
+          console.log('[mDNS TD] registered', sensorId);
+        });
+      } catch (e) {
+        console.error('[mDNS TD] parse error:', e);
+      }
+      return;
+    }
+
     console.log('Received message on topic:', topic);
 
     switch (topic) {
@@ -439,8 +512,10 @@ export default class MQTTClientService {
 
       case Constants.constants.OBSERVATION_REQUEST_TOPIC:
         if (!Object.prototype.hasOwnProperty.call(payload, 'isExternal')) {
-          payload.isExternal = true;
-          store.dispatch({ type: 'ADD_REQUEST', request: payload });
+          if (!payload.uuid || !this.deletedRequestIds.has(payload.uuid)) {
+            payload.isExternal = true;
+            store.dispatch({ type: 'ADD_REQUEST', request: payload });
+          }
         }
         break;
 
@@ -551,12 +626,45 @@ export default class MQTTClientService {
       }
 
       const sensorType = request.featureOfInterest || '';
+
+      // Filter bucket to only observations from sensors matching this request's featureOfInterest.
+      // The engine sends one OBSERVATION per sensor group (all types) under the same requestId;
+      // mixing units (°C, %, ppm, dB, µg/m³) in one average produces nonsense.
+      const relevantObs = observations.filter((obs) => {
+        const ids = obs.sensor_list || [];
+        if (ids.length === 0) return true;
+        const detected = this.sensorFeatureMap[ids[0]] || '';
+        if (!detected || !sensorType) return true;
+        const r = sensorType.toLowerCase();
+        const d = detected.toLowerCase();
+        return r.includes(d) || d.includes(r);
+      });
+      const toAggregate = relevantObs.length > 0 ? relevantObs : observations;
+
+      // Promote sensor_list[0] → deviceId so aggregateLocationData groups by sensor.
+      const toAggregateWithId = toAggregate.map((obs) => ({
+        ...obs,
+        deviceId: obs.deviceId || (obs.sensor_list && obs.sensor_list[0]) || undefined,
+      }));
+
       const aggregated = DataAggregationUtils.aggregateLocationData(
-        observations,
+        toAggregateWithId,
         sensorType,
         this.AGGREGATION_INTERVAL,
         'sophisticated'
       );
+
+      // aggregateLocationData counts deviceIds, but engine OBSERVATION messages carry
+      // sensor_list with all sensors in a group (deviceId is only sensor_list[0]).
+      // Union both sources to get the true sensor count.
+      const sensorIds = new Set();
+      toAggregateWithId.forEach(obs => {
+        if (obs.deviceId) sensorIds.add(obs.deviceId);
+        (obs.sensor_list || []).forEach(id => sensorIds.add(id));
+      });
+      if (sensorIds.size > (aggregated.sensorCount || 0)) {
+        aggregated.sensorCount = sensorIds.size;
+      }
 
       aggregated.requestId = requestId;
       if (request.location) aggregated.location = request.location;

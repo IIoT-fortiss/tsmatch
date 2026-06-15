@@ -15,6 +15,7 @@ import {agentInfo} from "./agent.info";
 import {FeatureOfInterestController} from "./FeatureOfInterestController";
 import {SensorController} from "./SensorController";
 import {BaseRepository} from "../shared/repository/BaseRepository";
+import {MDNSAgent} from "./MDNSAgent";
 
 
 const components: Components = {
@@ -58,19 +59,34 @@ const configuration: Configuration = mergeConfigurations(
 
 NodeUtils.handleProcessTermination();
 
-// Register database adapters before resolving a Coaty container so that
-// controllers can create database contexts on initialization.
+const discoveryMode = (process.env.DISCOVERY_MODE || "coaty").toLowerCase();
 
-BaseRepository.registerDBAdapter();
+if (discoveryMode === "mdns") {
+    // ── mDNS mode ────────────────────────────────────────────────────────────
+    // Skip the Coaty stack entirely. MDNSAgent advertises services via mDNS,
+    // subscribes to tsdiscovery/td/+ for WoT TDs, and writes directly to Neo4j.
+    NodeUtils.logInfo("DISCOVERY_MODE=mdns — starting MDNSAgent (Coaty stack disabled)");
+    const agent = new MDNSAgent();
+    agent.start();
+    process.on("SIGTERM", () => { agent.stop(); process.exit(0); });
+    process.on("SIGINT",  () => { agent.stop(); process.exit(0); });
+} else {
+    // ── Coaty mode (default) ─────────────────────────────────────────────────
+    NodeUtils.logInfo("DISCOVERY_MODE=coaty — starting Coaty agent");
 
-// First, initialize the database
-BaseRepository.initializeDatabase(configuration.databases)
-    .then(() => {
-        // Then, create the Coaty container with the specified components and
-        // autostart the communication manager.
-        const container = Container.resolve(components, configuration);
+    // Register database adapters before resolving a Coaty container so that
+    // controllers can create database contexts on initialization.
+    BaseRepository.registerDBAdapter();
 
-        // Log broker connection state changes (online/offline) to the console.
-        NodeUtils.logCommunicationState(container);
-    })
-    .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
+    // First, initialize the database
+    BaseRepository.initializeDatabase(configuration.databases)
+        .then(() => {
+            // Then, create the Coaty container with the specified components and
+            // autostart the communication manager.
+            const container = Container.resolve(components, configuration);
+
+            // Log broker connection state changes (online/offline) to the console.
+            NodeUtils.logCommunicationState(container);
+        })
+        .catch(error => NodeUtils.logError(error, "Failed to initialize database."));
+}

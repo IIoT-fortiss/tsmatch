@@ -233,7 +233,7 @@ export default function ServicesPage() {
                 name="location"
                 type="text"
                 className="form-input"
-                placeholder="e.g. Room 101, Floor 2"
+                placeholder="e.g. Per-floor, Per-building, FIT-IoT"
                 value={form.location}
                 onChange={handleChange}
               />

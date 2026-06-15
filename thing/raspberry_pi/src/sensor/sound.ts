@@ -6,7 +6,7 @@
  */
 
 import {ObservationTypes, Sensor, SensorEncodingTypes, SensorThingsTypes} from "@coaty/core/sensor-things";
-import {spawn} from "child_process";
+// spawn removed — synthetic mode
 
 /**
  * Describes the Grove sound/noise sensor and runs the sensor driver to read observations
@@ -53,9 +53,8 @@ export class SoundSensor {
     }
 
     private _listenSensorData() {
-        const soundSensor = spawn("python3", [__dirname + "/../../driver/grove_sound_sensor.py", "0"]);
-        soundSensor.stdout.on("data", (data) => {
-            this._value = parseFloat(Buffer.from(data).toString());
-        });
+        const tick = () => { this._value = 30 + Math.random() * 30; }; // 30–60 dB
+        tick();
+        setInterval(tick, 5000);
     }
 }

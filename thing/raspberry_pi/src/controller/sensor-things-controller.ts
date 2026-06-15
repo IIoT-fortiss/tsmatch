@@ -19,7 +19,13 @@ import {
     SensorThingsTypes,
     Thing,
 } from "@coaty/core/sensor-things";
-import * as dhtSensorDriver from "node-dht-sensor";
+// dhtSensorDriver replaced by synthetic random generator for non-Pi environments
+const dhtSensorDriver = {
+    read: (_type: number, _pin: number) => ({
+        humidity:    40 + Math.random() * 20,    // 40–60 %RH
+        temperature: 20 + Math.random() * 6,     // 20–26 °C
+    }),
+};
 import * as sensor_config from "../sensor";
 
 /**
