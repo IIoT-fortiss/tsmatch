@@ -71,19 +71,20 @@ def main():
     ssh_key = os.getenv("IOTLAB_SSH_KEY", "").strip()
 
     if not iotlab_user:
-        logging.error("IOTLAB_USER must be set in .env — exiting")
+        logging.error("IoT-LAB username not found — set IOTLAB_USER in .env or run 'iotlab-auth' to create ~/.iotlabrc")
         sys.exit(1)
 
     if not iotlab_pass and not ssh_key:
         logging.error(
-            "Either IOTLAB_PASSWORD or IOTLAB_SSH_KEY must be set in .env — exiting"
+            "IoT-LAB password not found — run 'iotlab-auth -u <user> -p <pass>' on this machine to create ~/.iotlabrc, "
+            "or set IOTLAB_SSH_KEY in .env for key-based SSH auth"
         )
         sys.exit(1)
 
     if not iotlab_pass:
         logging.warning(
-            "[Main] IOTLAB_PASSWORD is empty — experiment submission via REST API "
-            "will fail. Set IOTLAB_PASSWORD if you need to submit new experiments."
+            "[Main] No IoT-LAB password found in ~/.iotlabrc — experiment submission via REST API "
+            "will fail. Run 'iotlab-auth' on this machine to fix this."
         )
 
     logging.info(
