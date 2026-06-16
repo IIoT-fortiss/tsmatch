@@ -1496,6 +1496,41 @@ a {
   color: var(--blue);
 }
 
+/* ── Sensor list (aggregated view) ───────────────────────────── */
+.sensor-list-section {
+  padding: 6px 0 10px;
+}
+
+.sensor-list-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--gray-400);
+  margin-bottom: 5px;
+}
+
+.sensor-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sensor-list-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--gray-500);
+  padding: 2px 0;
+}
+
+.sensor-list-item svg {
+  color: var(--blue-60);
+  flex-shrink: 0;
+}
+
 .sensor-card-footer {
   display: flex;
   align-items: center;

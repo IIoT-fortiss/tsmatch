@@ -666,6 +666,7 @@ export default class MQTTClientService {
       if (sensorIds.size > (aggregated.sensorCount || 0)) {
         aggregated.sensorCount = sensorIds.size;
       }
+      aggregated.sensorIds = [...sensorIds];
 
       aggregated.requestId = requestId;
       if (request.location) aggregated.location = request.location;

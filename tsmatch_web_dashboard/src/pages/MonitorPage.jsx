@@ -38,6 +38,7 @@ function SensorCard({ obs, visibleGraphs, toggleGraph, getVisibleDataPoints, tim
   const isChartVisible = visibleGraphs[obs.key] !== false;
   const { values, timestamps } = getVisibleDataPoints(obs.key);
   const currentTimeRange = timeRanges[obs.key] || 'day';
+  const deviceList = useSelector((state) => state.device.deviceList);
 
   return (
     <div className="sensor-card">
@@ -110,6 +111,22 @@ function SensorCard({ obs, visibleGraphs, toggleGraph, getVisibleDataPoints, tim
                   {obs.sensorCount} sensor{obs.sensorCount !== 1 ? 's' : ''}
                 </span>
               </div>
+              {obs.sensorCount > 1 && obs.sensorIds && obs.sensorIds.length > 0 && (
+                <div className="sensor-list-section">
+                  <div className="sensor-list-label">Contributing sensors</div>
+                  <ul className="sensor-list">
+                    {obs.sensorIds.map((id) => {
+                      const device = deviceList.find((d) => d.objectId === id);
+                      return (
+                        <li key={id} className="sensor-list-item">
+                          <Cpu size={10} />
+                          {device ? device.name : `${id.slice(0, 12)}…`}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
               <div className="time-range-selector">
                 {TIME_RANGE_OPTIONS.map(({ value, label }) => (
                   <button

@@ -71,6 +71,35 @@ function deriveUnit(featureOfInterest, unitOfMeasurement) {
 }
 
 /**
+ * Format a location value (string or object) into a human-readable string.
+ * Returns '' when location is missing or "unknown".
+ */
+function formatLocation(loc) {
+  if (!loc || loc === 'unknown') return '';
+  if (typeof loc === 'object') {
+    const parts = [];
+    if (loc.room && loc.room !== 'Unknown') parts.push(loc.room);
+    if (loc.floor && loc.floor !== 'Unknown') parts.push(`Floor ${loc.floor}`);
+    if (loc.building && loc.building.name && loc.building.name !== 'Unknown') parts.push(loc.building.name);
+    return parts.join(', ') || JSON.stringify(loc);
+  }
+  return String(loc);
+}
+
+/**
+ * Parse the groupBy key back into a display-friendly location string.
+ * Keys are either plain strings or JSON.stringify'd objects.
+ */
+function parseLocKey(key) {
+  if (!key || key === 'unknown') return '';
+  try {
+    const parsed = JSON.parse(key);
+    if (parsed && typeof parsed === 'object') return formatLocation(parsed);
+  } catch (_) {}
+  return key !== 'unknown' ? key : '';
+}
+
+/**
  * Sort a list of observations.
  */
 function sortListBy(method, list) {
@@ -224,10 +253,26 @@ export default function useObservations(rawObservationList, requestList) {
         const reportedCount = readings.reduce((max, r) => Math.max(max, r.sensorCount || 0), 0);
         if (reportedCount > sensorCount) sensorCount = reportedCount;
 
+        // Collect all sensor IDs that contributed to this observation group
+        const sensorIdSet = new Set();
+        readings.forEach((r) => {
+          (r.sensorIds || []).forEach((id) => sensorIdSet.add(id));
+          (r.sensor_list || []).forEach((id) => sensorIdSet.add(id));
+          if (r.deviceId) sensorIdSet.add(r.deviceId);
+        });
+        const sensorIds = [...sensorIdSet];
+
+        // Resolve a human-readable location; fall back to the request's own location
+        const displayLoc = parseLocKey(loc) || (request.location && request.location !== 'unknown' ? request.location : '');
+        const titleLoc = displayLoc.length > 20 ? displayLoc.slice(0, 17) + '…' : displayLoc;
+        const title = titleLoc
+          ? `${request.featureOfInterest}: ${titleLoc}`
+          : (request.featureOfInterest || 'Sensor');
+
         newList.push({
           key,
-          title: `${request.featureOfInterest}: ${loc.length > 20 ? loc.slice(0, 17) + '…' : loc}`,
-          fullLocation: loc,
+          title,
+          fullLocation: displayLoc,
           sensorType: request.featureOfInterest,
           requestId: reqId,
           location: loc,
@@ -240,6 +285,7 @@ export default function useObservations(rawObservationList, requestList) {
           currentMin: currentMin !== null ? currentMin.toFixed(1) : '0.0',
           currentMax: currentMax !== null ? currentMax.toFixed(1) : '0.0',
           sensorCount: sensorCount || 1,
+          sensorIds,
           unit: deriveUnit(request.featureOfInterest, request.unitOfMeasurement),
           isAggregated: false,
           isConnected: true,
