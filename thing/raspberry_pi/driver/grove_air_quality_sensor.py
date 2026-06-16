@@ -23,10 +23,14 @@ class GroveSensor:
 Grove = GroveSensor
 
 def main():
-    sensorSoundSensor = GroveSensor(4)
-    print('Detecting ...')
+    if len(sys.argv) < 2:
+        print('Usage: {} adc_channel'.format(sys.argv[0]))
+        sys.exit(1)
+
+    sensor = GroveSensor(int(sys.argv[1]))
+    print('Detecting air quality...')
     while True:
-        print(format(sensorSoundSensor.sound))
+        print(format(sensor.sound))
         time.sleep(1)
         sys.stdout.flush()
 

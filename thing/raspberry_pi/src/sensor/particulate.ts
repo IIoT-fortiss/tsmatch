@@ -67,7 +67,14 @@ export class NovaParticulateSensor {
         }
         const proc = spawn("python3", [__dirname + "/../../driver/nova_particulate_sensor.py"]);
         proc.stdout.on("data", (data) => {
-            this._value = parseFloat(Buffer.from(data).toString());
+            const parsed = parseFloat(Buffer.from(data).toString());
+            if (!isNaN(parsed)) this._value = parsed;
+        });
+        proc.stderr.on("data", (data) => {
+            console.error("[Particulate driver]", Buffer.from(data).toString().trim());
+        });
+        proc.on("close", (code) => {
+            if (code !== 0) console.error("[Particulate driver] exited with code", code);
         });
     }
 }

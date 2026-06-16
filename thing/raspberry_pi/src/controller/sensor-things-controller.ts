@@ -20,13 +20,6 @@ import {
     Thing,
 } from "@coaty/core/sensor-things";
 
-const SYNTHETIC = process.env.SYNTHETIC === "true";
-
-// Real driver (node-dht-sensor) or synthetic fallback, selected at startup.
-const dhtSensorDriver: { read: (type: number, pin: number) => { humidity: number; temperature: number } } =
-    SYNTHETIC
-        ? { read: (_t, _p) => ({ humidity: 40 + Math.random() * 20, temperature: 20 + Math.random() * 6 }) }
-        : require("node-dht-sensor");
 import * as sensor_config from "../sensor";
 
 /**
@@ -38,6 +31,7 @@ export class SensorThingsController extends SensorSourceController {
     private _sensorsArray: Sensor[] = [];
     private _featureOfInterest: FeatureOfInterest;
 
+    private _dht22Sensor: sensor_config.DHT22Sensor;
     private _airQualitySensor: sensor_config.AirQualitySensor;
     private _soundSensor: sensor_config.SoundSensor;
     private _particulateSensor: sensor_config.NovaParticulateSensor;
@@ -50,6 +44,7 @@ export class SensorThingsController extends SensorSourceController {
     onCommunicationManagerStarting() {
         super.onCommunicationManagerStarting();
 
+        this._dht22Sensor = new sensor_config.DHT22Sensor();
         this._airQualitySensor = new sensor_config.AirQualitySensor();
         this._soundSensor = new sensor_config.SoundSensor();
         this._particulateSensor = new sensor_config.NovaParticulateSensor();
@@ -209,9 +204,9 @@ export class SensorThingsController extends SensorSourceController {
         const metricIndex = this._sensorsArray.findIndex(s => s.objectId === sensorId);
         switch (metricIndex) {
             case 0:
-                return dhtSensorDriver.read(22, 4).humidity;
+                return this._dht22Sensor.getHumidity();
             case 1:
-                return dhtSensorDriver.read(22, 4).temperature;
+                return this._dht22Sensor.getTemperature();
             case 2:
                 return this._airQualitySensor._getValue();
             case 3:
