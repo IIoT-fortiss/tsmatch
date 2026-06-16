@@ -1,0 +1,13 @@
+# Local environment — contains IoT-LAB username and broker credentials.
+# Copy env.example → .env and fill in values on each deployment machine.
+.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
+# SSH keys (never commit)
+*.pem
+*.key
+id_*

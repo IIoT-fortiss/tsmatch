@@ -1,0 +1,117 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "om2": "http://www.ontology-of-units-of-measure.org/resource/om-2/",
+      "saref": "https://saref.etsi.org/core/"
+    }
+  ],
+  "id": "urn:fitiot:grenoble:m3-106",
+  "@type": "Thing",
+  "title": "FIT IoT-LAB M3 Node m3-106 (Grenoble)",
+  "description": "RIOT OS sensor node on the FIT IoT-LAB Grenoble testbed. Equipped with an LPS331AP barometric pressure/temperature sensor and an ISL29020 ambient-light sensor. Readings are streamed via serial_aggregator through the TSMatch fitiot_adapter and published as RAW_OBSERVATION messages on the shared MQTT topic.",
+  "version": { "instance": "1.0.0" },
+  "created": "2026-06-14",
+  "modified": "2026-06-14",
+  "support": "https://www.iot-lab.info",
+  "links": [
+    { "rel": "collection", "href": "urn:fitiot:grenoble", "type": "application/td+json" }
+  ],
+  "securityDefinitions": {
+    "basic_sc": {
+      "scheme": "basic",
+      "in": "header",
+      "description": "MQTT broker credentials. Username and password required."
+    }
+  },
+  "security": "basic_sc",
+  "properties": {
+    "temperature": {
+      "@type": "om2:Temperature",
+      "title": "Temperature",
+      "description": "Ambient temperature measured by the LPS331AP sensor. Subscribe to the RAW_OBSERVATION topic and filter messages where sensorId == 'urn:fitiot:grenoble:m3-106:temperature'. Published every 5 seconds.",
+      "type": "object",
+      "properties": {
+        "sensorId": { "type": "string", "const": "urn:fitiot:grenoble:m3-106:temperature" },
+        "result":   { "type": "number", "description": "Temperature in degrees Celsius (e.g. -12.89)" },
+        "name":     { "type": "string" },
+        "phenomenonTime": { "type": "integer", "description": "Epoch timestamp in milliseconds" }
+      },
+      "required": ["sensorId", "result", "phenomenonTime"],
+      "unit": "°C",
+      "readOnly": true,
+      "observable": true,
+      "forms": [
+        {
+          "href": "mqtt://192.168.178.54:1883/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"]
+        },
+        {
+          "href": "ws://192.168.178.54:9001/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"],
+          "subprotocol": "mqtt"
+        }
+      ]
+    },
+    "pressure": {
+      "@type": "om2:Pressure",
+      "title": "Pressure",
+      "description": "Atmospheric pressure measured by the LPS331AP sensor. Subscribe to the RAW_OBSERVATION topic and filter messages where sensorId == 'urn:fitiot:grenoble:m3-106:pressure'. Published every 5 seconds.",
+      "type": "object",
+      "properties": {
+        "sensorId": { "type": "string", "const": "urn:fitiot:grenoble:m3-106:pressure" },
+        "result":   { "type": "number", "description": "Atmospheric pressure in hectopascals (e.g. 986.0)" },
+        "name":     { "type": "string" },
+        "phenomenonTime": { "type": "integer", "description": "Epoch timestamp in milliseconds" }
+      },
+      "required": ["sensorId", "result", "phenomenonTime"],
+      "unit": "hPa",
+      "readOnly": true,
+      "observable": true,
+      "forms": [
+        {
+          "href": "mqtt://192.168.178.54:1883/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"]
+        },
+        {
+          "href": "ws://192.168.178.54:9001/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"],
+          "subprotocol": "mqtt"
+        }
+      ]
+    },
+    "light": {
+      "@type": "om2:Illuminance",
+      "title": "Light",
+      "description": "Ambient illuminance measured by the ISL29020 sensor. Subscribe to the RAW_OBSERVATION topic and filter messages where sensorId == 'urn:fitiot:grenoble:m3-106:light'. Published every 5 seconds.",
+      "type": "object",
+      "properties": {
+        "sensorId": { "type": "string", "const": "urn:fitiot:grenoble:m3-106:light" },
+        "result":   { "type": "number", "description": "Illuminance in lux (0 when node is in a closed rack)" },
+        "name":     { "type": "string" },
+        "phenomenonTime": { "type": "integer", "description": "Epoch timestamp in milliseconds" }
+      },
+      "required": ["sensorId", "result", "phenomenonTime"],
+      "unit": "lux",
+      "readOnly": true,
+      "observable": true,
+      "forms": [
+        {
+          "href": "mqtt://192.168.178.54:1883/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"]
+        },
+        {
+          "href": "ws://192.168.178.54:9001/fortiss-org.TSMATCH.NDATA.RAW_OBSERVATION",
+          "contentType": "application/json",
+          "op": ["observeproperty"],
+          "subprotocol": "mqtt"
+        }
+      ]
+    }
+  }
+}

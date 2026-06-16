@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.py[cod]
+*.pyo
+*.pem
+*.key
+id_*
+.git
