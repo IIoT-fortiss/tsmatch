@@ -33,10 +33,9 @@ while True:
         humidity = dht.humidity
         if temperature is not None and humidity is not None:
             print("{:.2f} {:.2f}".format(temperature, humidity))
-        else:
-            print("0 0")
+            sys.stdout.flush()
     except RuntimeError as e:
+        # DHT22 frequently fails reads — log to stderr, emit nothing to stdout
+        # so the TypeScript side keeps its last known-good value instead of resetting to 0.
         sys.stderr.write("[DHT22] read error: {}\n".format(e))
-        print("0 0")
-    sys.stdout.flush()
     time.sleep(2)

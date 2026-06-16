@@ -28,22 +28,34 @@ export class DHT22Sensor {
             setInterval(tick, 5000);
             return;
         }
+
         const pin = process.env.DHT22_PIN || "4";
-        const proc = spawn("python3", [__dirname + "/../../driver/dht22_sensor.py", pin]);
-        proc.stdout.on("data", (data) => {
-            const parts = Buffer.from(data).toString().trim().split(/\s+/);
-            if (parts.length >= 2) {
-                const t = parseFloat(parts[0]);
-                const h = parseFloat(parts[1]);
-                if (!isNaN(t)) this._temperature = t;
-                if (!isNaN(h)) this._humidity = h;
-            }
-        });
-        proc.stderr.on("data", (data) => {
-            console.error("[DHT22 driver]", Buffer.from(data).toString().trim());
-        });
-        proc.on("close", (code) => {
-            if (code !== 0) console.error("[DHT22 driver] exited with code", code);
-        });
+        const scriptPath = __dirname + "/../../driver/dht22_sensor.py";
+
+        const start = () => {
+            const proc = spawn("python3", [scriptPath, pin]);
+            proc.stdout.on("data", (data) => {
+                const parts = Buffer.from(data).toString().trim().split(/\s+/);
+                if (parts.length >= 2) {
+                    const t = parseFloat(parts[0]);
+                    const h = parseFloat(parts[1]);
+                    // Only store valid non-zero readings; on error the script emits
+                    // nothing, so last good values are preserved automatically.
+                    if (!isNaN(t) && t !== 0) this._temperature = t;
+                    if (!isNaN(h) && h !== 0) this._humidity = h;
+                }
+            });
+            proc.stderr.on("data", (data) => {
+                console.error("[DHT22 driver]", Buffer.from(data).toString().trim());
+            });
+            proc.on("close", (code) => {
+                if (code !== 0) {
+                    console.error(`[DHT22 driver] exited with code ${code} — restarting in 5s`);
+                    setTimeout(start, 5000);
+                }
+            });
+        };
+
+        start();
     }
 }
