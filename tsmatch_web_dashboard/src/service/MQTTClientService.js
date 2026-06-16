@@ -655,13 +655,12 @@ export default class MQTTClientService {
         'sophisticated'
       );
 
-      // aggregateLocationData counts deviceIds, but engine OBSERVATION messages carry
-      // sensor_list with all sensors in a group (deviceId is only sensor_list[0]).
-      // Union both sources to get the true sensor count.
+      // Count only sensors that actually sent readings (have an explicit deviceId).
+      // sensor_list from engine observations lists matched sensors, not necessarily
+      // contributors — including it inflates the count when matching is broad.
       const sensorIds = new Set();
       toAggregateWithId.forEach(obs => {
         if (obs.deviceId) sensorIds.add(obs.deviceId);
-        (obs.sensor_list || []).forEach(id => sensorIds.add(id));
       });
       if (sensorIds.size > (aggregated.sensorCount || 0)) {
         aggregated.sensorCount = sensorIds.size;
