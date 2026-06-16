@@ -17,7 +17,7 @@ export default function getTemperatureSensorConfig(parentObjectId: string) {
         objectId: "0c0db791-2901-4995-803b-6a6a93410561",
         objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
         coreType: "CoatyObject",
-        description: `Sensor measuring temperature values`,
+        description: `DHT22 digital temperature sensor connected via GPIO pin 4 on the Raspberry Pi`,
         unitOfMeasurement: {
             name: "DegreeCelsius",
             symbol: "degC",

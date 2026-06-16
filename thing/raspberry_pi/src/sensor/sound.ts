@@ -28,7 +28,7 @@ export class SoundSensor {
             objectId: "908d9368-e4d4-48dd-bed9-00778c960927",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring sound intensity`,
+            description: `Grove Sound Sensor (analog microphone) connected to ADC channel 0 on the Grove Base Hat via I2C on the Raspberry Pi`,
             unitOfMeasurement: {
                 name: "Decibels",
                 symbol: "dB",

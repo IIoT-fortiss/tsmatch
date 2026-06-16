@@ -21,7 +21,7 @@ export default function getHumiditySensorConfig(parentObjectId: string) {
         objectId: "bd646abd-da05-4b4b-800f-945096ae1cda",
         objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
         coreType: "CoatyObject",
-        description: `Sensor measuring the relative humidity levels`,
+        description: `DHT22 digital humidity sensor connected via GPIO pin 4 on the Raspberry Pi`,
         unitOfMeasurement: {
             name: "percentage",
             symbol: "%",

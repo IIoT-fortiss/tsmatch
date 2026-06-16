@@ -28,7 +28,7 @@ export class AirQualitySensor {
             objectId: "78787fe1-e39e-4f23-b2ae-60d9aa857f9c",
             objectType: SensorThingsTypes.OBJECT_TYPE_SENSOR,
             coreType: "CoatyObject",
-            description: `Sensor measuring CO2 levels`,
+            description: `Grove Air Quality Sensor (analog) connected to ADC channel 0 on the Grove Base Hat via I2C on the Raspberry Pi`,
             unitOfMeasurement: {
                 name: "Parts per million",
                 symbol: "PPM",
