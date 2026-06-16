@@ -190,6 +190,12 @@ class ExperimentManager:
             connect_kwargs["key_filename"] = ssh_key
             if ssh_passphrase:
                 connect_kwargs["passphrase"] = ssh_passphrase
+        elif ssh_key:
+            logging.error(
+                f"[ExpManager] SSH key not found: {ssh_key} — "
+                "copy the key to this machine or update IOTLAB_SSH_KEY in .env"
+            )
+            return False
         elif iotlab_pass:
             connect_kwargs["password"] = iotlab_pass
 

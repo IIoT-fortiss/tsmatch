@@ -61,6 +61,9 @@ class ObservationPublisher:
         self._cycle_start_ms: dict[str, int] = {}
         # How long (ms) to wait for all sensors before publishing with partial data
         self._AGG_TIMEOUT_MS = 12_000
+        # Heartbeat: count readings received, log once per minute
+        self._reading_count: int = 0
+        self._last_heartbeat_ms: int = 0
 
     def set_request_handler(self, handler):
         """Wire the ServiceRequestHandler so aggregation can query active FIT-IoT requests."""
@@ -75,6 +78,17 @@ class ObservationPublisher:
             return
 
         now_ms = int(time.time() * 1000)
+        self._reading_count += 1
+        if now_ms - self._last_heartbeat_ms >= 60_000:
+            active_reqs = len(self._request_handler.active_requests()) if self._request_handler else 0
+            logging.info(
+                f"[Publisher] Heartbeat: {self._reading_count} readings in last minute, "
+                f"{len(self._registered)} sensors registered, "
+                f"{active_reqs} active FIT-IoT requests"
+            )
+            self._reading_count = 0
+            self._last_heartbeat_ms = now_ms
+
         for feature, value in readings.items():
             if feature not in FEATURE_MAP:
                 continue

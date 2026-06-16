@@ -89,6 +89,9 @@ class ServiceRequestHandler:
                 )
                 self._em.stop_experiment()
 
+    def active_requests(self) -> dict:
+        return self._active
+
     def active_features(self) -> set[str]:
         return {v["feature"] for v in self._active.values()}
 

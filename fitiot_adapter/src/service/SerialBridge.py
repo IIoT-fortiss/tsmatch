@@ -134,10 +134,16 @@ class SerialBridge:
             "look_for_keys": True,
             "allow_agent": True,
         }
-        if key_file:
+        if key_file and _os.path.exists(key_file):
             connect_kwargs["key_filename"] = key_file
             if self._ssh_key_passphrase:
                 connect_kwargs["passphrase"] = self._ssh_key_passphrase
+        elif key_file:
+            logging.error(
+                f"[SerialBridge] SSH key not found: {key_file} — "
+                "copy the key to this machine or update IOTLAB_SSH_KEY in .env"
+            )
+            raise FileNotFoundError(f"SSH key not found: {key_file}")
         elif self._password:
             connect_kwargs["password"] = self._password
 
