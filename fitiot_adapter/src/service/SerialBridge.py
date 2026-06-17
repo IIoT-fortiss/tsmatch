@@ -200,6 +200,9 @@ class SerialBridge:
         channel = stdout.channel
 
         buf = b""
+        _NO_DATA_WARN_S = 120  # warn if silent for this long
+        _last_data_t = time.monotonic()
+        _warned_no_data = False
         try:
             while self._running:
                 if channel.recv_ready():
@@ -207,6 +210,8 @@ class SerialBridge:
                     if not chunk:
                         break
                     buf += chunk
+                    _last_data_t = time.monotonic()
+                    _warned_no_data = False
                     while b"\n" in buf:
                         raw_line, buf = buf.split(b"\n", 1)
                         line = raw_line.decode("utf-8", errors="replace").strip()
@@ -230,6 +235,14 @@ class SerialBridge:
                         )
                     break
                 else:
+                    if not _warned_no_data and (time.monotonic() - _last_data_t) > _NO_DATA_WARN_S:
+                        logging.warning(
+                            f"[SerialBridge] No data from serial_aggregator for "
+                            f"{_NO_DATA_WARN_S}s — nodes may lack firmware. "
+                            "Flash with IOTLAB_FIRMWARE_PATH or force a new experiment "
+                            "by clearing IOTLAB_EXPERIMENT_ID in .env."
+                        )
+                        _warned_no_data = True
                     time.sleep(0.05)
         finally:
             channel.close()
