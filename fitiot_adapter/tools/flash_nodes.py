@@ -279,8 +279,9 @@ def main():
                         help="Experiment ID (default: use first Running experiment)")
     parser.add_argument("--site", default="grenoble",
                         help="IoT-LAB site (default: grenoble)")
-    parser.add_argument("--ssh-key", default=os.path.expanduser("~/.ssh/id_iotlab-exp"),
-                        help="SSH private key path (default: ~/.ssh/id_iotlab-exp)")
+    parser.add_argument("--ssh-key",
+                        default=os.path.expanduser(os.getenv("IOTLAB_SSH_KEY", "~/.ssh/id_iotlab-exp")),
+                        help="SSH private key path (default: $IOTLAB_SSH_KEY or ~/.ssh/id_iotlab-exp)")
     parser.add_argument("--skip-build", metavar="ELF_PATH",
                         help="Skip build and flash this pre-built .elf instead")
     args = parser.parse_args()

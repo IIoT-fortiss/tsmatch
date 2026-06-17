@@ -107,8 +107,8 @@ class SerialBridge:
                 logging.error(
                     f"[SerialBridge] {self._site}.iot-lab.info requires public-key auth. "
                     "Set IOTLAB_SSH_KEY in .env to your IoT-LAB SSH private key path "
-                    "(e.g. /root/.ssh/id_ed25519) and ensure the public key is registered "
-                    "in your IoT-LAB account settings. Stopping bridge."
+                    "and ensure the public key is registered in your IoT-LAB account settings. "
+                    "Stopping bridge."
                 )
                 self._running = False
                 return
@@ -125,8 +125,8 @@ class SerialBridge:
         ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
         import os as _os
-        # Resolve key path: if it's a directory, scan for common key filenames.
-        key_file = self._ssh_key_path
+        # Expand ~ and resolve key path; if it's a directory, scan for common key filenames.
+        key_file = _os.path.expanduser(self._ssh_key_path) if self._ssh_key_path else None
         if key_file and _os.path.isdir(key_file):
             for name in ("id_ed25519", "id_rsa", "id_ecdsa", "id_dsa"):
                 candidate = _os.path.join(key_file, name)
@@ -151,7 +151,7 @@ class SerialBridge:
         elif key_file:
             logging.error(
                 f"[SerialBridge] SSH key not found: {key_file} — "
-                "copy the key to this machine or update IOTLAB_SSH_KEY in .env"
+                f"update IOTLAB_SSH_KEY in .env (currently '{self._ssh_key_path}')"
             )
             raise FileNotFoundError(f"SSH key not found: {key_file}")
         elif self._password:

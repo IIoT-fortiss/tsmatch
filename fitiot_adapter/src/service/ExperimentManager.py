@@ -186,6 +186,8 @@ class ExperimentManager:
             "look_for_keys": True,
             "allow_agent": True,
         }
+        if ssh_key:
+            ssh_key = os.path.expanduser(ssh_key)
         if ssh_key and os.path.exists(ssh_key):
             connect_kwargs["key_filename"] = ssh_key
             if ssh_passphrase:
@@ -193,7 +195,7 @@ class ExperimentManager:
         elif ssh_key:
             logging.error(
                 f"[ExpManager] SSH key not found: {ssh_key} — "
-                "copy the key to this machine or update IOTLAB_SSH_KEY in .env"
+                f"update IOTLAB_SSH_KEY in .env (currently '{os.getenv('IOTLAB_SSH_KEY', '')}'"
             )
             return False
         elif iotlab_pass:
