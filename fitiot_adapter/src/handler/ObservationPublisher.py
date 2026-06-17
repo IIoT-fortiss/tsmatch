@@ -39,6 +39,7 @@ import os
 import time
 
 from util.FeatureDetector import FEATURE_MAP, features_for_arch, parse_serial_line
+import util.Neo4jWriter as Neo4jWriter
 
 
 class ObservationPublisher:
@@ -113,11 +114,10 @@ class ObservationPublisher:
         """
         First-seen registration for a sensor.
 
-        - coaty mode: publishes a Coaty-format DISCOVERY message so that
-          thing_discovery (Coaty agent) picks it up and writes to Neo4j.
-        - mdns mode: Thing Discovery already received the WoT TD as a retained
-          MQTT message from WoTTDPublisher and will handle Neo4j writes itself.
-          Only the in-memory registry set is updated here.
+        - coaty mode: publishes a DISCOVERY message (consumed by semantic_matchmaking
+          for ontology linking) and writes the Sensor/Thing/Location graph to Neo4j
+          directly so the engine can match service requests to FIT-IoT sensors.
+        - mdns mode: WoT TD already published; only the in-memory registry is updated.
         """
         if sensor_id in self._registered:
             return
@@ -155,6 +155,19 @@ class ObservationPublisher:
         topic = os.getenv("TOPIC_DISCOVERY", "fortiss-org.TSMATCH.NDATA.DISCOVERY")
         self._mqtt.publish(topic, json.dumps(payload))
         logging.info(f"[Publisher] Registered {sensor_id} on DISCOVERY")
+
+        Neo4jWriter.upsert_sensor(
+            sensor_id=sensor_id,
+            sensor_name=meta["sensor_name"],
+            thing_id=thing_id,
+            thing_name=f"FIT IoT-LAB {site.upper()} {node_id}",
+            unit_name=meta["unit_name"],
+            description=f"{meta['description']} on FIT IoT-LAB {node_id} at {site}",
+            building_name="FIT IoT-LAB",
+            building_address=f"{site}, FR",
+            floor_name="testbed",
+            room_name=node_id,
+        )
 
     def _publish_observation(
         self, sensor_id: str, feature: str, value: float, now_ms: int

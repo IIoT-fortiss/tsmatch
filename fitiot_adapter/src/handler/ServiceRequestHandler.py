@@ -67,10 +67,17 @@ class ServiceRequestHandler:
         fitiot = _is_fitiot_location(location)
 
         self._active[uuid] = {"feature": feature, "location": location, "fitiot": fitiot}
-        logging.info(
-            f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
-            f"location='{location}' fitiot={fitiot} — FIT-IoT will serve this"
-        )
+        if fitiot:
+            logging.info(
+                f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
+                f"location='{location}' — FIT-IoT aggregation active"
+            )
+        else:
+            logging.info(
+                f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
+                f"location='{location}' — publishing RAW_OBSERVATIONs only "
+                f"(set location='FIT-IoT' to enable aggregation)"
+            )
 
         if self._mode == "on_demand":
             self._em.ensure_experiment_running()
