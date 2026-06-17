@@ -102,6 +102,16 @@ class SerialBridge:
         while self._running:
             try:
                 self._connect_and_read()
+            except paramiko.BadAuthenticationType:
+                # Server rejected our auth method outright — retrying will never help.
+                logging.error(
+                    f"[SerialBridge] {self._site}.iot-lab.info requires public-key auth. "
+                    "Set IOTLAB_SSH_KEY in .env to your IoT-LAB SSH private key path "
+                    "(e.g. /root/.ssh/id_ed25519) and ensure the public key is registered "
+                    "in your IoT-LAB account settings. Stopping bridge."
+                )
+                self._running = False
+                return
             except Exception as e:
                 if self._running:
                     logging.warning(f"[SerialBridge] Session error: {e}")
