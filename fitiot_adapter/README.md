@@ -11,6 +11,7 @@ and `DISCOVERY` messages so the TSMatch engine handles them without modification
 - Docker installed on the deployment device
 - A FIT IoT-LAB account (register at [iot-lab.info](https://www.iot-lab.info))
 - Network access from 10.0.32.39 to `*.iot-lab.info` on port 22 and 443
+- An SSH key pair registered with your IoT-LAB account (see [SSH key setup](#ssh-key-setup) below)
 
 ## Configuration
 
@@ -20,7 +21,7 @@ Edit `.env` before building:
 |---|---|---|
 | `IOTLAB_USER` | IoT-LAB login (your email) | — |
 | `IOTLAB_PASSWORD` | IoT-LAB password | — |
-| `IOTLAB_SSH_KEY` | Path to SSH private key (optional) | — |
+| `IOTLAB_SSH_KEY` | Path to SSH private key for `<site>.iot-lab.info` | `~/.ssh/id_iotlab-exp` |
 | `IOTLAB_SITE` | IoT-LAB site: `grenoble`, `saclay`, `strasbourg`, `lille` … | `grenoble` |
 | `IOTLAB_NODE_ARCH` | Node architecture: `m3`, `a8-m3` | `m3` |
 | `IOTLAB_NODE_COUNT` | Number of nodes to reserve | `5` |
@@ -29,6 +30,35 @@ Edit `.env` before building:
 | `IOTLAB_FEATURES` | Comma-separated features to stream | `Temperature,Humidity,Pressure,Light` |
 | `IOTLAB_SERIAL_FORMAT` | Firmware output format: `json`, `riot_shell`, `csv`, `auto` | `auto` |
 | `BROKER_HOST` | TSMatch MQTT broker address | `10.0.32.39` |
+
+## SSH key setup
+
+IoT-LAB site frontends (`grenoble.iot-lab.info`, etc.) only accept public-key
+SSH authentication — password auth is disabled.
+
+**1. Generate a key** (skip if you already have one):
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_iotlab-exp -C "iotlab"
+```
+
+**2. Register the public key** in your IoT-LAB account:
+go to [www.iot-lab.info](https://www.iot-lab.info) → profile → SSH keys →
+paste the contents of `~/.ssh/id_iotlab-exp.pub`.
+
+**3. Set `IOTLAB_SSH_KEY`** in `.env`:
+
+```
+IOTLAB_SSH_KEY=~/.ssh/id_iotlab-exp
+```
+
+**4. If the key is passphrase-protected**, load it into `ssh-agent` before
+starting the adapter — the passphrase is never stored in `.env`:
+
+```bash
+ssh-add $IOTLAB_SSH_KEY
+./start_fitiot_adapter.sh
+```
 
 ## How to run
 

@@ -112,6 +112,15 @@ class SerialBridge:
                 )
                 self._running = False
                 return
+            except paramiko.PasswordRequiredException:
+                # Key is passphrase-protected and not available via agent — retrying will never help.
+                logging.error(
+                    "[SerialBridge] SSH key is passphrase-protected. "
+                    "Load it into ssh-agent before starting the adapter: "
+                    "ssh-add $IOTLAB_SSH_KEY. Stopping bridge."
+                )
+                self._running = False
+                return
             except Exception as e:
                 if self._running:
                     logging.warning(f"[SerialBridge] Session error: {e}")
