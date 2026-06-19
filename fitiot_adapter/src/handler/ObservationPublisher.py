@@ -60,8 +60,11 @@ class ObservationPublisher:
         self._buffer: dict[str, dict[str, float]] = {}
         # Timestamp (ms) of the first reading in the current aggregation cycle per feature
         self._cycle_start_ms: dict[str, int] = {}
-        # How long (ms) to wait for all sensors before publishing with partial data
-        self._AGG_TIMEOUT_MS = 12_000
+        # How long (ms) to wait for all sensors before publishing with partial data.
+        # Must be > firmware reporting interval so all nodes can contribute before
+        # timeout fires. Configurable via IOTLAB_AGG_TIMEOUT_S (default 60s).
+        _timeout_s = int(os.getenv("IOTLAB_AGG_TIMEOUT_S", "60"))
+        self._AGG_TIMEOUT_MS = _timeout_s * 1000
         # Heartbeat: count readings received, log once per minute
         self._reading_count: int = 0
         self._last_heartbeat_ms: int = 0
