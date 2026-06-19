@@ -211,6 +211,7 @@ class ObservationPublisher:
             building_address=f"{site}, FR",
             floor_name="testbed",
             room_name=node_id,
+            ontology_name=feature,
         )
 
     def _publish_observation(
