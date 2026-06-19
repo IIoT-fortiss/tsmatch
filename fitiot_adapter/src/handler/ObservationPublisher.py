@@ -82,10 +82,11 @@ class ObservationPublisher:
         self._reading_count += 1
         if now_ms - self._last_heartbeat_ms >= 60_000:
             active_reqs = len(self._request_handler.active_requests()) if self._request_handler else 0
+            fitiot_reqs = len([v for v in self._request_handler.active_requests().values() if v["fitiot"]]) if self._request_handler else 0
             logging.info(
                 f"[Publisher] Heartbeat: {self._reading_count} readings in last minute, "
                 f"{len(self._registered)} sensors registered, "
-                f"{active_reqs} active FIT-IoT requests"
+                f"{active_reqs} active requests ({fitiot_reqs} with FIT-IoT location)"
             )
             self._reading_count = 0
             self._last_heartbeat_ms = now_ms
