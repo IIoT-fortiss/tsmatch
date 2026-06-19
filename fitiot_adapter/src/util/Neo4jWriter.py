@@ -15,10 +15,13 @@ import logging
 import os
 
 _driver = None
+_disabled = False  # set True after first auth failure so we don't warn 20× per startup
 
 
 def _get_driver():
-    global _driver
+    global _driver, _disabled
+    if _disabled:
+        return None
     if _driver is not None:
         return _driver
     host = os.getenv("NEO4J_HOST")
@@ -95,6 +98,13 @@ def upsert_sensor(
         return True
     except Exception as exc:
         logging.warning(f"[Neo4jWriter] Failed to upsert {sensor_id}: {exc}")
+        if "Unauthorized" in str(exc) or "credentials" in str(exc):
+            global _disabled
+            _disabled = True
+            logging.warning(
+                "[Neo4jWriter] Auth failed — disabling Neo4j writes. "
+                "Set NEO4J_PASSWORD in .env or clear NEO4J_HOST to suppress this."
+            )
         return False
 
 
