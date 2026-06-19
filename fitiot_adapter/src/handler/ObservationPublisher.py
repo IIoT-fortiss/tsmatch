@@ -52,8 +52,11 @@ class ObservationPublisher:
         self._mqtt = mqtt_client
         self._fmt = serial_format
         self._discovery_mode = discovery_mode.lower()
-        # Set of sensor objectIds already announced on DISCOVERY
+        # Sensors registered in the current experiment (cleared on reset, used for agg sizing).
         self._registered: set[str] = set()
+        # Sensor objectIds for which DISCOVERY was ever published (never cleared — prevents
+        # duplicate DISCOVERY floods in the Discover page across bridge/experiment restarts).
+        self._published_oids: set[str] = set()
         # Optional: wired after construction to enable FIT-IoT aggregation
         self._request_handler = None
         # Buffer: feature → {sensor_id → latest_value} for aggregation
@@ -127,6 +130,15 @@ class ObservationPublisher:
             return
 
         self._registered.add(sensor_id)
+
+        # Only publish DISCOVERY once per objectId per process lifetime.
+        # _registered is cleared on each _start(), but _published_oids is not —
+        # this prevents the Discover page from accumulating duplicate sensors on
+        # every bridge/experiment restart.
+        if sensor_id in self._published_oids:
+            logging.debug(f"[Publisher] {sensor_id} already published — skipping DISCOVERY re-send")
+            return
+        self._published_oids.add(sensor_id)
 
         if self._discovery_mode == "mdns":
             logging.info(f"[Publisher] Tracking {sensor_id} (mDNS mode — WoT TD already published)")
@@ -231,6 +243,12 @@ class ObservationPublisher:
         sensors_with_data = sorted(buf.keys())
         if not sensors_with_data:
             return
+
+        trigger = "all_reported" if all_reported else f"timeout({self._AGG_TIMEOUT_MS // 1000}s)"
+        logging.info(
+            f"[Publisher] Aggregate {feature}: {len(sensors_with_data)}/{len(all_sensors)} sensors "
+            f"via {trigger} | registered={len(self._registered)} sensors_in_buf={sensors_with_data}"
+        )
 
         mean_value = sum(buf[s] for s in sensors_with_data) / len(sensors_with_data)
         location_str = f"FIT IoT-LAB - {site}, FR"
