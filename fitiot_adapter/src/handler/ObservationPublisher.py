@@ -135,25 +135,37 @@ class ObservationPublisher:
         self, sensor_id: str, node_id: str, arch: str, site: str, feature: str
     ):
         """
-        First-seen registration for a sensor.
+        Tracks a sensor for aggregation and, when appropriate, publishes DISCOVERY.
 
-        - coaty mode: publishes a DISCOVERY message (consumed by semantic_matchmaking
-          for ontology linking) and writes the Sensor/Thing/Location graph to Neo4j
-          directly so the engine can match service requests to FIT-IoT sensors.
-        - mdns mode: WoT TD already published; only the in-memory registry is updated.
+        Two independent concerns:
+          _registered    — sensors known to the aggregation engine this session.
+                           Always updated; cleared on experiment reset.
+          _published_oids — sensors for which DISCOVERY was sent to the broker.
+                           Never cleared; prevents duplicate Discover entries on
+                           restart. Only populated when the feature is actively
+                           requested (or no request handler exists).
+
+        This separation means:
+          - Unrequested features (e.g. Temperature when only Pressure is active)
+            are tracked internally for correct aggregation sizing but do NOT
+            appear in the Discover page.
+          - When a feature is later requested, the next reading for that feature
+            triggers DISCOVERY publication automatically.
         """
-        if sensor_id in self._registered:
-            return
-
         self._registered.add(sensor_id)
 
-        # Only publish DISCOVERY once per objectId per process lifetime.
-        # _registered is cleared on each _start(), but _published_oids is not —
-        # this prevents the Discover page from accumulating duplicate sensors on
-        # every bridge/experiment restart.
+        # Already published to Discover — nothing more to do.
         if sensor_id in self._published_oids:
-            logging.debug(f"[Publisher] {sensor_id} already published — skipping DISCOVERY re-send")
             return
+
+        # Only publish DISCOVERY for features that are actively requested.
+        # If no request handler is present, or no requests are active yet
+        # (continuous mode at startup), publish for all features.
+        if self._request_handler is not None:
+            active_features = self._request_handler.active_features()
+            if active_features and feature not in active_features:
+                return  # deferred: will publish when this feature is requested
+
         self._published_oids.add(sensor_id)
 
         if self._discovery_mode == "mdns":
@@ -256,14 +268,25 @@ class ObservationPublisher:
         if not all_reported and not timeout_elapsed:
             return  # Still waiting for more sensors within the time window
 
-        sensors_with_data = sorted(buf.keys())
+        # Only include sensor IDs that actually belong to this feature.
+        # Guards against any cross-feature buffer contamination and makes
+        # the published sensor_list unambiguously correct.
+        sensors_with_data = sorted(
+            sid for sid in buf if sid.endswith(f":{feature_lower}")
+        )
         if not sensors_with_data:
             return
 
         trigger = "all_reported" if all_reported else f"timeout({self._AGG_TIMEOUT_MS // 1000}s)"
+        spurious = [sid for sid in buf if not sid.endswith(f":{feature_lower}")]
+        if spurious:
+            logging.warning(
+                f"[Publisher] Dropped {len(spurious)} cross-feature ID(s) from {feature} buffer: "
+                f"{spurious}"
+            )
         logging.info(
             f"[Publisher] Aggregate {feature}: {len(sensors_with_data)}/{len(all_sensors)} sensors "
-            f"via {trigger} | registered={len(self._registered)} sensors_in_buf={sensors_with_data}"
+            f"via {trigger} | sensors_in_buf={sensors_with_data}"
         )
 
         mean_value = sum(buf[s] for s in sensors_with_data) / len(sensors_with_data)
@@ -313,8 +336,13 @@ class ObservationPublisher:
             "fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL",
         )
 
+        # Only republish sensors whose feature is actively requested (same gate as _ensure_registered).
+        active_features: set[str] = set()
+        if self._request_handler is not None:
+            active_features = self._request_handler.active_features()
+
         count = 0
-        for sensor_id in list(self._registered):
+        for sensor_id in list(self._published_oids):
             # sensor_id = "urn:fitiot:{site}:{node_id}:{feature_lower}"
             try:
                 parts = sensor_id.split(":")
@@ -326,6 +354,8 @@ class ObservationPublisher:
 
             feature = feature_lower.capitalize()
             if feature not in FEATURE_MAP:
+                continue
+            if active_features and feature not in active_features:
                 continue
 
             meta = FEATURE_MAP[feature]
