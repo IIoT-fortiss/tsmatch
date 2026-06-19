@@ -64,7 +64,9 @@ class ServiceRequestHandler:
             return
 
         location = payload.get("location") or ""
-        fitiot = _is_fitiot_location(location)
+        # Empty location = wildcard ("give me this from anywhere") — FIT-IoT responds.
+        # Only suppress aggregation when an explicit non-FIT-IoT location is given.
+        fitiot = _is_fitiot_location(location) or not location.strip()
 
         self._active[uuid] = {"feature": feature, "location": location, "fitiot": fitiot}
         if fitiot:
@@ -75,8 +77,7 @@ class ServiceRequestHandler:
         else:
             logging.info(
                 f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
-                f"location='{location}' — publishing RAW_OBSERVATIONs only "
-                f"(set location='FIT-IoT' to enable aggregation)"
+                f"location='{location}' — skipping FIT-IoT aggregation (explicit non-FIT-IoT location)"
             )
 
         if self._mode == "on_demand":
