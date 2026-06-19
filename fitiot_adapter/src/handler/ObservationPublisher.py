@@ -71,6 +71,8 @@ class ObservationPublisher:
         # Heartbeat: count readings received, log once per minute
         self._reading_count: int = 0
         self._last_heartbeat_ms: int = 0
+        # Timestamp of last received reading — used to detect bridge-disconnect gaps
+        self._last_reading_ms: int = 0
 
     def set_request_handler(self, handler):
         """Wire the ServiceRequestHandler so aggregation can query active FIT-IoT requests."""
@@ -85,6 +87,20 @@ class ObservationPublisher:
             return
 
         now_ms = int(time.time() * 1000)
+
+        # If readings were silent for longer than the aggregation window, any open
+        # cycles were started before a bridge disconnect and their timers are stale.
+        # Reset them so the first post-reconnect reading starts a clean cycle instead
+        # of immediately triggering a timeout with only 1 node in the buffer.
+        if self._last_reading_ms and (now_ms - self._last_reading_ms) > self._AGG_TIMEOUT_MS:
+            gap_s = (now_ms - self._last_reading_ms) // 1000
+            logging.info(
+                f"[Publisher] {gap_s}s gap in readings (bridge reconnect) — resetting stale cycles"
+            )
+            self._buffer.clear()
+            self._cycle_start_ms.clear()
+        self._last_reading_ms = now_ms
+
         self._reading_count += 1
         if now_ms - self._last_heartbeat_ms >= 60_000:
             active_reqs = len(self._request_handler.active_requests()) if self._request_handler else 0
@@ -341,9 +357,33 @@ class ObservationPublisher:
         Publish DISCOVERY for every node in the experiment immediately,
         without waiting for serial data.  Called by ExperimentManager after
         the node list is known so the Discover page populates right away.
+
+        Also evicts sensor IDs from _published_oids that belong to nodes NOT
+        in this experiment, so that if nodes change between experiments the
+        new node set gets fresh DISCOVERY messages (rather than being silently
+        skipped because the old IDs were already in _published_oids).
         """
         from util.FeatureDetector import features_for_arch
         features = features_for_arch(arch)
+
+        # Build the set of sensor IDs that belong to this experiment.
+        current_oids: set[str] = set()
+        for node in nodes:
+            network_address = node.get("network_address", "")
+            node_id = network_address.split(".")[0] if network_address else ""
+            if not node_id:
+                continue
+            for feature in features:
+                if feature in FEATURE_MAP:
+                    current_oids.add(self._sensor_id(site, node_id, feature))
+
+        # Evict IDs from _published_oids that are no longer part of this experiment
+        # so stale sensors from previous experiments can be re-sent on the next start.
+        stale = self._published_oids - current_oids
+        if stale:
+            self._published_oids -= stale
+            logging.info(f"[Publisher] Evicted {len(stale)} stale sensor(s) from published set")
+
         count = 0
         for node in nodes:
             network_address = node.get("network_address", "")
@@ -363,3 +403,4 @@ class ObservationPublisher:
         self._registered.clear()
         self._buffer.clear()
         self._cycle_start_ms.clear()
+        self._last_reading_ms = 0
