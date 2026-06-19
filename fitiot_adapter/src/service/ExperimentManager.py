@@ -253,12 +253,24 @@ class ExperimentManager:
             if not iotlab_user and rc_user:
                 iotlab_user = rc_user
 
+        def _on_dead_experiment():
+            logging.warning(
+                "[ExpManager] Serial proxies dead — stopping experiment and resubmitting…"
+            )
+            with self._lock:
+                old_id = self._exp_id
+                self._fitiot.stop_experiment(old_id)
+                self._exp_id = None
+                self._bridge = None
+                self._start()
+
         self._bridge = SerialBridge(
             site=self._site,
             username=iotlab_user,
             password=iotlab_pass,
             ssh_key_path=ssh_key,
             ssh_key_passphrase=ssh_passphrase,
+            dead_experiment_callback=_on_dead_experiment,
         )
 
         arch = self._arch

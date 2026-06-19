@@ -51,12 +51,14 @@ class SerialBridge:
         password: str | None = None,
         ssh_key_path: str | None = None,
         ssh_key_passphrase: str | None = None,
+        dead_experiment_callback=None,
     ):
         self._site = site
         self._username = username
         self._password = password
         self._ssh_key_path = ssh_key_path if ssh_key_path else None
         self._ssh_key_passphrase = ssh_key_passphrase
+        self._dead_experiment_cb = dead_experiment_callback
         self._exp_id: int | None = None
         self._callbacks: list = []
         self._running = False
@@ -121,6 +123,15 @@ class SerialBridge:
                 )
                 self._running = False
                 return
+            except RuntimeError as e:
+                if "dead state" in str(e):
+                    logging.error(f"[SerialBridge] {e}")
+                    self._running = False
+                    if self._dead_experiment_cb:
+                        self._dead_experiment_cb()
+                    return
+                if self._running:
+                    logging.warning(f"[SerialBridge] Session error: {e}")
             except Exception as e:
                 if self._running:
                     logging.warning(f"[SerialBridge] Session error: {e}")
@@ -203,6 +214,8 @@ class SerialBridge:
         _NO_DATA_WARN_S = 120  # warn if silent for this long
         _last_data_t = time.monotonic()
         _warned_no_data = False
+        _start_t = time.monotonic()
+        _startup_conn_errors = 0  # count stdout ConnectionRefused lines in startup window
         try:
             while self._running:
                 if channel.recv_ready():
@@ -215,6 +228,15 @@ class SerialBridge:
                     while b"\n" in buf:
                         raw_line, buf = buf.split(b"\n", 1)
                         line = raw_line.decode("utf-8", errors="replace").strip()
+                        # IoT-LAB serial_aggregator outputs node proxy errors on stdout as
+                        # "<ts>;<node>;ConnectionRefusedError(...)". Detect dead experiment.
+                        if "ConnectionRefusedError" in line and (time.monotonic() - _start_t) < 30:
+                            _startup_conn_errors += 1
+                            if _startup_conn_errors >= 2:
+                                raise RuntimeError(
+                                    "serial_aggregator: node serial proxies are refusing "
+                                    "connections — experiment nodes are in a dead state."
+                                )
                         self._dispatch(line)
                 elif channel.exit_status_ready():
                     # Drain remaining stdout
@@ -232,6 +254,16 @@ class SerialBridge:
                     if exit_code != 0:
                         logging.error(
                             f"[SerialBridge] serial_aggregator exited with code {exit_code}"
+                        )
+                    # If the aggregator exited within a few seconds with all nodes
+                    # refusing connections, the experiment's serial proxies are dead.
+                    # Signal the caller so ExperimentManager can resubmit.
+                    uptime = time.monotonic() - _start_t
+                    if uptime < 10 and err and "ConnectionRefused" in err:
+                        raise RuntimeError(
+                            f"serial_aggregator exited immediately — "
+                            "all node serial proxies refused connection. "
+                            "Experiment nodes are in a dead state."
                         )
                     break
                 else:
