@@ -13,15 +13,8 @@ are being satisfied by FIT-IoT sensors, but it never terminates the experiment.
 """
 
 import logging
-import os
 
 from util.FeatureDetector import feature_from_label, features_for_arch
-
-_FITIOT_LOCATIONS = frozenset(("fitiot", "fitiotlab", "fitiotlab", "fitiotelab"))
-
-
-def _is_fitiot_location(location: str) -> bool:
-    return location.lower().replace("-", "").replace(" ", "") in _FITIOT_LOCATIONS
 
 
 class ServiceRequestHandler:
@@ -42,7 +35,7 @@ class ServiceRequestHandler:
         self._em = experiment_manager
         self._arch = arch
         self._mode = streaming_mode
-        # uuid → {feature, location, fitiot} for requests we are serving from FIT-IoT
+        # uuid → {feature, location}
         self._active: dict[str, dict] = {}
         self._available_features = set(features_for_arch(arch))
 
@@ -64,21 +57,11 @@ class ServiceRequestHandler:
             return
 
         location = payload.get("location") or ""
-        # Empty location = wildcard ("give me this from anywhere") — FIT-IoT responds.
-        # Only suppress aggregation when an explicit non-FIT-IoT location is given.
-        fitiot = _is_fitiot_location(location) or not location.strip()
-
-        self._active[uuid] = {"feature": feature, "location": location, "fitiot": fitiot}
-        if fitiot:
-            logging.info(
-                f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
-                f"location='{location}' — FIT-IoT aggregation active"
-            )
-        else:
-            logging.info(
-                f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
-                f"location='{location}' — skipping FIT-IoT aggregation (explicit non-FIT-IoT location)"
-            )
+        self._active[uuid] = {"feature": feature, "location": location}
+        logging.info(
+            f"[SRHandler] New request {str(uuid)[:8]} for {feature} "
+            f"location='{location}'"
+        )
 
         if self._mode == "on_demand":
             self._em.ensure_experiment_running()
@@ -102,11 +85,3 @@ class ServiceRequestHandler:
 
     def active_features(self) -> set[str]:
         return {v["feature"] for v in self._active.values()}
-
-    def fitiot_requests_for_feature(self, feature: str) -> list[str]:
-        """Return UUIDs of active requests that target this feature with FIT-IoT location."""
-        return [
-            uuid
-            for uuid, info in self._active.items()
-            if info["feature"] == feature and info["fitiot"]
-        ]

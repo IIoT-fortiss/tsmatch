@@ -655,12 +655,12 @@ export default class MQTTClientService {
         'sophisticated'
       );
 
-      // Count only sensors that actually sent readings (have an explicit deviceId).
-      // sensor_list from engine observations lists matched sensors, not necessarily
-      // contributors — including it inflates the count when matching is broad.
+      // Collect all sensor IDs: from deviceId (individual RAW_OBSERVATIONs) and
+      // from sensor_list (engine-aggregated OBSERVATIONs listing all matched sensors).
       const sensorIds = new Set();
       toAggregateWithId.forEach(obs => {
         if (obs.deviceId) sensorIds.add(obs.deviceId);
+        (obs.sensor_list || []).forEach(id => sensorIds.add(id));
       });
       if (sensorIds.size > (aggregated.sensorCount || 0)) {
         aggregated.sensorCount = sensorIds.size;

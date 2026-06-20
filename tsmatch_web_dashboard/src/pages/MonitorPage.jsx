@@ -117,10 +117,13 @@ function SensorCard({ obs, visibleGraphs, toggleGraph, getVisibleDataPoints, tim
                   <ul className="sensor-list">
                     {obs.sensorIds.map((id) => {
                       const device = deviceList.find((d) => d.objectId === id);
+                      const label = device
+                        ? (device.thing || device.name)
+                        : id.split(':').filter(Boolean).slice(-2, -1)[0] || id.slice(0, 20);
                       return (
                         <li key={id} className="sensor-list-item">
                           <Cpu size={10} />
-                          {device ? device.name : `${id.slice(0, 12)}…`}
+                          {label}
                         </li>
                       );
                     })}

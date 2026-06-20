@@ -57,17 +57,8 @@ class ObservationPublisher:
         # Sensor objectIds for which DISCOVERY was ever published (never cleared — prevents
         # duplicate DISCOVERY floods in the Discover page across bridge/experiment restarts).
         self._published_oids: set[str] = set()
-        # Optional: wired after construction to enable FIT-IoT aggregation
+        # Optional: wired after construction to gate DISCOVERY on active features
         self._request_handler = None
-        # Buffer: feature → {sensor_id → latest_value} for aggregation
-        self._buffer: dict[str, dict[str, float]] = {}
-        # Timestamp (ms) of the first reading in the current aggregation cycle per feature
-        self._cycle_start_ms: dict[str, int] = {}
-        # How long (ms) to wait for all sensors before publishing with partial data.
-        # Must be > firmware reporting interval so all nodes can contribute before
-        # timeout fires. Configurable via IOTLAB_AGG_TIMEOUT_S (default 60s).
-        _timeout_s = int(os.getenv("IOTLAB_AGG_TIMEOUT_S", "60"))
-        self._AGG_TIMEOUT_MS = _timeout_s * 1000
         # Heartbeat: count readings received, log once per minute
         self._reading_count: int = 0
         self._last_heartbeat_ms: int = 0
@@ -88,27 +79,15 @@ class ObservationPublisher:
 
         now_ms = int(time.time() * 1000)
 
-        # If readings were silent for longer than the aggregation window, any open
-        # cycles were started before a bridge disconnect and their timers are stale.
-        # Reset them so the first post-reconnect reading starts a clean cycle instead
-        # of immediately triggering a timeout with only 1 node in the buffer.
-        if self._last_reading_ms and (now_ms - self._last_reading_ms) > self._AGG_TIMEOUT_MS:
-            gap_s = (now_ms - self._last_reading_ms) // 1000
-            logging.info(
-                f"[Publisher] {gap_s}s gap in readings (bridge reconnect) — resetting stale cycles"
-            )
-            self._buffer.clear()
-            self._cycle_start_ms.clear()
         self._last_reading_ms = now_ms
 
         self._reading_count += 1
         if now_ms - self._last_heartbeat_ms >= 60_000:
             active_reqs = len(self._request_handler.active_requests()) if self._request_handler else 0
-            fitiot_reqs = len([v for v in self._request_handler.active_requests().values() if v["fitiot"]]) if self._request_handler else 0
             logging.info(
                 f"[Publisher] Heartbeat: {self._reading_count} readings in last minute, "
                 f"{len(self._registered)} sensors registered, "
-                f"{active_reqs} active requests ({fitiot_reqs} with FIT-IoT location)"
+                f"{active_reqs} active requests"
             )
             self._reading_count = 0
             self._last_heartbeat_ms = now_ms
@@ -119,7 +98,6 @@ class ObservationPublisher:
             sensor_id = self._sensor_id(site, node_id, feature)
             self._ensure_registered(sensor_id, node_id, arch, site, feature)
             self._publish_observation(sensor_id, feature, value, now_ms)
-            self._try_aggregate(feature, sensor_id, value, site, now_ms)
 
     # ── private ───────────────────────────────────────────────────────────────
 
@@ -230,89 +208,6 @@ class ObservationPublisher:
         self._mqtt.publish(topic, json.dumps(payload))
         logging.debug(f"[Publisher] {sensor_id} → {value} {meta['unit']}")
 
-    def _try_aggregate(self, feature: str, sensor_id: str, value: float, site: str, now_ms: int):
-        """
-        Publish a single aggregated OBSERVATION to TOPIC_OBSERVATION once enough
-        FIT IoT-LAB sensors for this feature have reported.
-
-        Publishes as soon as ALL registered sensors for the feature have contributed
-        to the current cycle, OR after _AGG_TIMEOUT_MS from the first reading in
-        the cycle (so a silent/offline node doesn't block the aggregate forever).
-        Only fires when there is an active service request with FIT-IoT location.
-        """
-        if self._request_handler is None:
-            return
-        active_uuids = self._request_handler.fitiot_requests_for_feature(feature)
-        if not active_uuids:
-            return
-
-        # Update the per-feature reading buffer and record start of this cycle
-        buf = self._buffer.setdefault(feature, {})
-        if feature not in self._cycle_start_ms:
-            self._cycle_start_ms[feature] = now_ms
-        buf[sensor_id] = value
-
-        # All registered sensors for this feature at this site
-        feature_lower = feature.lower()
-        site_prefix = f"urn:fitiot:{site}:"
-        all_sensors = sorted(
-            s for s in self._registered
-            if s.startswith(site_prefix) and s.endswith(f":{feature_lower}")
-        )
-
-        if not all_sensors:
-            return
-
-        all_reported = len(buf) >= len(all_sensors)
-        timeout_elapsed = (now_ms - self._cycle_start_ms[feature]) >= self._AGG_TIMEOUT_MS
-
-        if not all_reported and not timeout_elapsed:
-            return  # Still waiting for more sensors within the time window
-
-        # Only include sensor IDs that actually belong to this feature.
-        # Guards against any cross-feature buffer contamination and makes
-        # the published sensor_list unambiguously correct.
-        sensors_with_data = sorted(
-            sid for sid in buf if sid.endswith(f":{feature_lower}")
-        )
-        if not sensors_with_data:
-            return
-
-        trigger = "all_reported" if all_reported else f"timeout({self._AGG_TIMEOUT_MS // 1000}s)"
-        spurious = [sid for sid in buf if not sid.endswith(f":{feature_lower}")]
-        if spurious:
-            logging.warning(
-                f"[Publisher] Dropped {len(spurious)} cross-feature ID(s) from {feature} buffer: "
-                f"{spurious}"
-            )
-        logging.info(
-            f"[Publisher] Aggregate {feature}: {len(sensors_with_data)}/{len(all_sensors)} sensors "
-            f"via {trigger} | sensors_in_buf={sensors_with_data}"
-        )
-
-        mean_value = sum(buf[s] for s in sensors_with_data) / len(sensors_with_data)
-        location_str = f"FIT IoT-LAB - {site}, FR"
-        obs_topic = os.getenv("TOPIC_OBSERVATION", "fortiss-org.TSMATCH.NDATA.OBSERVATION")
-
-        for req_uuid in active_uuids:
-            payload = {
-                "requestId": req_uuid,
-                "value": mean_value,
-                "aggregationId": 0,
-                "sensor_list": sensors_with_data,
-                "sensorCount": len(sensors_with_data),
-                "location": location_str,
-            }
-            self._mqtt.publish(obs_topic, json.dumps(payload))
-            logging.info(
-                f"[Publisher] Aggregate OBSERVATION {req_uuid[:8]} "
-                f"{feature}={mean_value:.2f} from {len(sensors_with_data)}/{len(all_sensors)} sensors"
-            )
-
-        # Reset buffer and cycle timer for the next aggregation cycle
-        self._buffer[feature] = {}
-        del self._cycle_start_ms[feature]
-
     def forget_node(self, node_id: str, site: str):
         """
         Remove all sensor registrations for a node (called when experiment ends).
@@ -414,6 +309,8 @@ class ObservationPublisher:
         if stale:
             self._published_oids -= stale
             logging.info(f"[Publisher] Evicted {len(stale)} stale sensor(s) from published set")
+            for sid in stale:
+                Neo4jWriter.delete_sensor(sid)
 
         count = 0
         for node in nodes:
@@ -432,6 +329,4 @@ class ObservationPublisher:
 
     def reset(self):
         self._registered.clear()
-        self._buffer.clear()
-        self._cycle_start_ms.clear()
         self._last_reading_ms = 0

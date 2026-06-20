@@ -118,6 +118,34 @@ def upsert_sensor(
         return False
 
 
+def delete_sensor(sensor_id: str) -> bool:
+    """
+    Remove a Sensor node and all its relationships from Neo4j.
+    Also deletes the owning Thing if it has no remaining sensors.
+    """
+    driver = _get_driver()
+    if driver is None:
+        return False
+    try:
+        with driver.session() as session:
+            session.run(
+                """
+                MATCH (s:Sensor {objectId: $sensor_id})
+                OPTIONAL MATCH (s)-[:ATTACHED_TO]->(t:Thing)
+                DETACH DELETE s
+                WITH t
+                WHERE t IS NOT NULL AND NOT EXISTS { MATCH (:Sensor)-[:ATTACHED_TO]->(t) }
+                DETACH DELETE t
+                """,
+                sensor_id=sensor_id,
+            )
+        logging.debug(f"[Neo4jWriter] Deleted {sensor_id}")
+        return True
+    except Exception as exc:
+        logging.warning(f"[Neo4jWriter] Failed to delete {sensor_id}: {exc}")
+        return False
+
+
 def close():
     global _driver
     if _driver:
