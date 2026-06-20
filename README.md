@@ -4,7 +4,8 @@
 
 | Version | Highlights | Year |
 |---------|-----------|------|
-| **v6.2.0** | FIT IoT-LAB location-aware aggregation, sensor pre-registration, specific node pinning | 2026 |
+| **v6.3.0** | Discover stale-sensor cleanup, Neo4j write decoupled from DISCOVERY gate, ontology leaf matching for QuantityKind, Monitor sensor list/count per chart | 2026 |
+| v6.2.0 | FIT IoT-LAB location-aware aggregation, sensor pre-registration, specific node pinning | 2026 |
 | v6.1.0 | mDNS/WoT TD discovery path, dual DISCOVERY_MODE, WoT Thing Descriptions for FIT IoT-LAB | 2026 |
 | v6.0.0 | Web Dashboard (React + Vite), FIT IoT-LAB adapter, real-time monitoring | 2026 |
 | v5.0 | React Native 0.85.3, New Architecture, Android API 36 | 2026 |
@@ -24,6 +25,8 @@ Following a client-server design, TSMatch:
 2. Receives service requests from clients (mobile app or web dashboard).
 3. Matches Things to requests using semantic similarity and ML approaches.
 4. Aggregates sensor data and delivers it to the requesting client in real time.
+
+**v6.3.0** fixes the Discover page accumulating stale sensors across adapter restarts. On startup, `pre_register_nodes` now queries Neo4j directly for all `urn:fitiot:<site>:*` sensors and deletes any not in the current experiment — so the Discover count always reflects live nodes. The Neo4j write in `_ensure_registered` was decoupled from the DISCOVERY gate: all sensor types (Temperature, Pressure, Light, Humidity) are now written to Neo4j unconditionally, allowing `data_aggregation` to match any QuantityKind request even before a DISCOVERY message is sent for that feature. The data aggregation engine gained ontology leaf matching: a request for `"temp"` is resolved to `"Temperature"` via case-insensitive substring search over the ontology hierarchy before the Neo4j sensor lookup. The Monitor page now shows a sensor count badge and an expandable sensor list per aggregated chart card.
 
 **v6.2.0** adds FIT IoT-LAB location-aware aggregation: service requests with `location = "FIT-IoT"` receive a single mean OBSERVATION aggregated across all active nodes, with a sensor count reflecting how many nodes contributed. Sensors are now pre-registered on the DISCOVERY topic as soon as an experiment reaches Running state, so the Discover page populates immediately without waiting for the first serial reading. A new `IOTLAB_NODE_IDS` variable lets operators pin experiments to specific, known-good nodes.
 
@@ -94,6 +97,8 @@ Triggered by: a DISCOVERY message on `TOPIC_DISCOVERY`, a manual matchmaking tri
 #### Data Aggregation (`tsmatch_engine/data_aggregation`)
 
 Aggregates sensor readings for matched Things and delivers data to the requesting client over MQTT.
+
+**Ontology leaf matching** (new in v6.3.0): before querying Neo4j for sensors, the engine resolves the raw QuantityKind value from the service request to the closest leaf node in the ontology hierarchy. Resolution priority: (1) exact case-insensitive match, (2) filter value is a substring of a leaf name (`"temp"` → `"Temperature"`), (3) leaf name is a substring of the filter value. Falls back to the raw string unchanged if no leaf matches. This means user-submitted abbreviations and synonyms are handled transparently without relying on word2vec at request time.
 
 ---
 
@@ -167,6 +172,10 @@ IoT-LAB REST API  ◄────────── FITIoTClient
 
 **Sensor pre-registration** (new in v6.2.0): as soon as an experiment reaches the `Running` state and the node list is known, the adapter publishes DISCOVERY messages for every node+feature combination. The Discover page in the web dashboard is populated immediately, without waiting for the first serial reading.
 
+**Startup Neo4j cleanup** (new in v6.3.0): on every call to `pre_register_nodes`, the adapter queries Neo4j for all `urn:fitiot:<site>:*` sensor nodes and deletes any that are not in the current experiment's node+feature set. This eliminates stale entries left by previous experiments across container restarts, so thing_discovery only returns live sensors when the dashboard sends `REQUEST_DISCOVERY_ALL`.
+
+**Unconditional Neo4j write** (new in v6.3.0): `_ensure_registered` writes sensor metadata to Neo4j as soon as a sensor is first seen, regardless of which features are currently requested. Previously, the write was gated behind the active-features check, which could prevent sensors from being registered if a different feature type was requested at startup time. DISCOVERY publication remains gated — only actively requested features appear in the Discover page.
+
 **W3C WoT Thing Descriptions** are generated in `fitiot_adapter/wot/` (one `.td.json` per node). In mDNS mode, these are published as retained MQTT messages on startup.
 
 **Operating modes:**
@@ -226,9 +235,12 @@ Browser-based IoT monitoring dashboard. Built with React 18 and Vite 5; connects
 | Page | Description |
 |---|---|
 | **Home** | Broker connection form; one-click IIoT Lab preset; live connection status |
-| **Discover** | Real-time grid of discovered sensors |
+| **Discover** | Real-time grid of discovered sensors; clears stale entries on every reconnect |
 | **Services** | Create/delete monitoring requests (Feature of Interest, location, unit, threshold) |
 | **Monitor** | Live sensor cards and Recharts line charts (1 h / 24 h / 7 d / All) |
+| **Alerts** | Define threshold rules (NL or manual), view fired alert history |
+
+**Monitor improvements** (new in v6.3.0): each aggregated chart card now shows a sensor count badge (`N sensors`) and an expandable sensor list. Individual sensors are labelled by their Thing name. When the dashboard reconnects or the Refresh button is pressed, the device list is reset before `REQUEST_DISCOVERY_ALL` is sent — preventing sensors from previous sessions accumulating in the Discover page.
 
 **FIT IoT-LAB monitoring:** on the Services page, set Location to `FIT-IoT` when creating a request for a feature measured by FIT IoT-LAB nodes (e.g. Temperature). The Monitor page will show a single card with the mean value across all active nodes and the number of sensors that contributed to the aggregate.
 
@@ -377,7 +389,10 @@ curl -X PUT -H "Content-Type: application/json" \
 | Issue | Fix |
 |---|---|
 | Web dashboard cannot connect to broker | Check broker is running with `--network host`; use port 9001 (WebSocket) |
-| No sensors in Discover page | Sensors are now pre-registered on startup. If Discover is still empty, check that the experiment reached Running: `docker logs fitiot_adapter \| grep "Pre-registered"` |
+| No sensors in Discover page | Sensors are pre-registered on startup. If Discover is empty, check that the experiment reached Running: `docker logs fitiot_adapter \| grep "Pre-registered"` |
+| Discover shows stale sensors after restart | v6.3.0: startup cleanup deletes them automatically. On older builds, press **Refresh** on the Discover page to reset the device list and re-trigger discovery. |
+| Discover sensor count keeps growing | Fixed in v6.3.0: `RESET_DEVICES` is dispatched on every reconnect and Refresh, clearing the Redux device list before `REQUEST_DISCOVERY_ALL` is sent. |
+| Humidity / feature X request returns no data | Check whether the firmware outputs that sensor type: `docker logs fitiot_adapter \| grep "Registered"`. If absent, the M3 hardware does not include that sensor chip (e.g. LPS331AP has Temperature + Pressure; SHT21, needed for Humidity, is not present on all M3 board variants). |
 | FIT-IoT Monitor card shows 1 sensor | Delete the request and re-create it with Location = `FIT-IoT` after the adapter restarts. The adapter must receive the new request UUID to start buffering. |
 | FIT-IoT aggregate not publishing | Check `docker logs fitiot_adapter \| grep "Aggregate"`. If absent, fewer than 1 node has reported within the 12-second window — verify the serial bridge is connected. |
 | Temperature shows –265°C | Re-flash firmware; LPS331AP requires the RIOT `lpsxxx` driver correction |
@@ -391,9 +406,20 @@ curl -X PUT -H "Content-Type: application/json" \
 
 ---
 
-## Demo Walkthrough
+## Demo
 
-See [`HowTos/tsmatch-demo-howto.md`](./HowTos/tsmatch-demo-howto.md) for a step-by-step demo guide covering Home → Discover → Describe → Updates with live sensor data from FIT IoT-LAB.
+A recorded walkthrough of the live system is available at [`demo/output/tsmatch_demo.mp4`](./demo/output/tsmatch_demo.mp4).
+
+The video covers:
+1. **Home** — connecting to the fortiss IIoT Lab broker over WebSocket
+2. **Discover** — pre-registered FIT IoT-LAB M3 sensors with search filter and detail modal
+3. **Services** — NL and manual request creation; `FIT-IoT` location for multi-node aggregation
+4. **Monitor** — live sensor cards, per-card sensor count + expandable sensor list, time-range charts
+5. **Alerts** — threshold rules and fired alert history
+
+To re-record: `cd demo && ./run_demo.sh` (dashboard and broker must be running; ffmpeg produces the MP4).
+
+See [`HowTos/tsmatch-demo-howto.md`](./HowTos/tsmatch-demo-howto.md) for a step-by-step written guide.
 
 ---
 
@@ -420,4 +446,4 @@ TSMatch has been partially supported by the Horizon Europe project EFPF (GA 8250
 | v3.0 | Mehriniso Mangliyeva, Rute C. Sofia |
 | v4.0 | Ricardo Lima, Rute C. Sofia |
 | v5.0 | Guilherme Carmo, Rute C. Sofia |
-| v6.0–6.2 | Rute C. Sofia |
+| v6.0–6.3 | Rute C. Sofia |
