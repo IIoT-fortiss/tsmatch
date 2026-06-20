@@ -55,10 +55,17 @@ class ServiceRequestEventHandler:
             # get aggregation points
             aggregation_points = self.ontology_repository.get_aggregation_points()
             filters = []
-            # find aggregation point values inside the request
+            # find aggregation point values inside the request, resolving to the
+            # closest ontology leaf node so abbreviations like "temp" → "Temperature"
             for ap in aggregation_points:
                 if ap['name'] in service_request:
-                    filters.append(service_request[ap['name']])
+                    raw = service_request[ap['name']]
+                    resolved = self._resolve_to_ontology_leaf(raw, ap['name'])
+                    if resolved != raw:
+                        logging.info(
+                            f"Resolved QuantityKind '{raw}' → '{resolved}' via ontology leaf matching"
+                        )
+                    filters.append(resolved)
 
             # find sensors with that are matched to given aggregation points
             sensor_list = []
@@ -117,6 +124,38 @@ class ServiceRequestEventHandler:
                     "result": False,
                     "message": "Request exists in DB but has no active sensor matching. Delete and resubmit."
                 }))
+
+    def _resolve_to_ontology_leaf(self, value: str, aggregation_point: str) -> str:
+        """
+        Resolve a raw QuantityKind value to the closest ontology leaf node name
+        under the given aggregation point, using case-insensitive substring matching.
+
+        Priority:
+          1. Exact match (case-insensitive): "temperature" → "Temperature"
+          2. Filter is substring of leaf name: "temp" → "Temperature"
+          3. Leaf name is substring of filter: "AmbientTemperature" ⊂ "ambient temperature sensor"
+        Falls back to the raw value unchanged if nothing matches.
+        """
+        try:
+            children = self.ontology_repository.get_leaf_children(aggregation_point)
+        except Exception:
+            return value
+
+        lower = value.lower().strip()
+
+        for child in children:
+            if child['name'].lower() == lower:
+                return child['name']
+
+        for child in children:
+            if lower in child['name'].lower():
+                return child['name']
+
+        for child in children:
+            if child['name'].lower() in lower:
+                return child['name']
+
+        return value
 
     def group_by_location(self, sensor_list, location):
         location_based_grouping = {}
