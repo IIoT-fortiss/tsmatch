@@ -303,14 +303,25 @@ class ObservationPublisher:
                 if feature in FEATURE_MAP:
                     current_oids.add(self._sensor_id(site, node_id, feature))
 
-        # Evict IDs from _published_oids that are no longer part of this experiment
-        # so stale sensors from previous experiments can be re-sent on the next start.
+        # Query Neo4j for ALL fitiot sensors at this site and delete any not in the
+        # current experiment. This runs every startup regardless of _published_oids state,
+        # so stale entries from previous container runs are cleaned up immediately.
+        site_prefix = f"urn:fitiot:{site}:"
+        existing_in_neo4j = Neo4jWriter.get_sensor_ids_by_prefix(site_prefix)
+        stale_in_neo4j = existing_in_neo4j - current_oids
+        if stale_in_neo4j:
+            logging.info(
+                f"[Publisher] Deleting {len(stale_in_neo4j)} stale sensor(s) from Neo4j (startup cleanup)"
+            )
+            for sid in stale_in_neo4j:
+                Neo4jWriter.delete_sensor(sid)
+                self._published_oids.discard(sid)
+
+        # Also evict from _published_oids for sensors that were removed mid-session.
         stale = self._published_oids - current_oids
         if stale:
             self._published_oids -= stale
             logging.info(f"[Publisher] Evicted {len(stale)} stale sensor(s) from published set")
-            for sid in stale:
-                Neo4jWriter.delete_sensor(sid)
 
         count = 0
         for node in nodes:

@@ -118,6 +118,23 @@ def upsert_sensor(
         return False
 
 
+def get_sensor_ids_by_prefix(prefix: str) -> set:
+    """Return objectIds of all Sensor nodes whose objectId starts with prefix."""
+    driver = _get_driver()
+    if driver is None:
+        return set()
+    try:
+        with driver.session() as session:
+            result = session.run(
+                "MATCH (s:Sensor) WHERE s.objectId STARTS WITH $prefix RETURN s.objectId AS oid",
+                prefix=prefix,
+            )
+            return {record["oid"] for record in result}
+    except Exception as exc:
+        logging.warning(f"[Neo4jWriter] get_sensor_ids_by_prefix failed: {exc}")
+        return set()
+
+
 def delete_sensor(sensor_id: str) -> bool:
     """
     Remove a Sensor node and all its relationships from Neo4j.
