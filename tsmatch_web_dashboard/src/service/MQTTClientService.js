@@ -190,6 +190,7 @@ export default class MQTTClientService {
       this.mqtt.subscribe(topic, { qos: this.QOS }, () => {
         confirmed++;
         if (confirmed === topics.length) {
+          store.dispatch({ type: 'RESET_DEVICES' });
           this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
         }
       });
@@ -530,6 +531,7 @@ export default class MQTTClientService {
       this.connect();
       return;
     }
+    store.dispatch({ type: 'RESET_DEVICES' });
     console.log('Manually triggering sensor discovery');
     this.send(Constants.constants.DISCOVERY_ALL_TOPIC, '{}');
   }
