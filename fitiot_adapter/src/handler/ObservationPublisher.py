@@ -57,6 +57,9 @@ class ObservationPublisher:
         # Sensor objectIds for which DISCOVERY was ever published (never cleared — prevents
         # duplicate DISCOVERY floods in the Discover page across bridge/experiment restarts).
         self._published_oids: set[str] = set()
+        # Sensor objectIds already written to Neo4j (never cleared — upsert is idempotent
+        # but we avoid repeating it on every serial reading for deferred features).
+        self._neo4j_written: set[str] = set()
         # Optional: wired after construction to gate DISCOVERY on active features
         self._request_handler = None
         # Heartbeat: count readings received, log once per minute
@@ -132,6 +135,28 @@ class ObservationPublisher:
         """
         self._registered.add(sensor_id)
 
+        meta = FEATURE_MAP[feature]
+        thing_id = self._thing_id(site, node_id)
+
+        # Always write to Neo4j so data_aggregation can find this sensor for any
+        # QuantityKind request — regardless of which features are currently active.
+        # _neo4j_written prevents re-upsert on every reading for deferred features.
+        if sensor_id not in self._neo4j_written and self._discovery_mode != "mdns":
+            Neo4jWriter.upsert_sensor(
+                sensor_id=sensor_id,
+                sensor_name=meta["sensor_name"],
+                thing_id=thing_id,
+                thing_name=f"FIT IoT-LAB {site.upper()} {node_id}",
+                unit_name=meta["unit_name"],
+                description=f"{meta['description']} on FIT IoT-LAB {node_id} at {site}",
+                building_name="FIT IoT-LAB",
+                building_address=f"{site}, FR",
+                floor_name="testbed",
+                room_name=node_id,
+                ontology_name=feature,
+            )
+            self._neo4j_written.add(sensor_id)
+
         # Already published to Discover — nothing more to do.
         if sensor_id in self._published_oids:
             return
@@ -142,16 +167,13 @@ class ObservationPublisher:
         if self._request_handler is not None:
             active_features = self._request_handler.active_features()
             if active_features and feature not in active_features:
-                return  # deferred: will publish when this feature is requested
+                return  # deferred: DISCOVERY will be sent when this feature is requested
 
         self._published_oids.add(sensor_id)
 
         if self._discovery_mode == "mdns":
             logging.info(f"[Publisher] Tracking {sensor_id} (mDNS mode — WoT TD already published)")
             return
-
-        meta = FEATURE_MAP[feature]
-        thing_id = self._thing_id(site, node_id)
 
         payload = {
             "sensor": {
@@ -177,20 +199,6 @@ class ObservationPublisher:
         topic = os.getenv("TOPIC_DISCOVERY", "fortiss-org.TSMATCH.NDATA.DISCOVERY")
         self._mqtt.publish(topic, json.dumps(payload))
         logging.info(f"[Publisher] Registered {sensor_id} on DISCOVERY")
-
-        Neo4jWriter.upsert_sensor(
-            sensor_id=sensor_id,
-            sensor_name=meta["sensor_name"],
-            thing_id=thing_id,
-            thing_name=f"FIT IoT-LAB {site.upper()} {node_id}",
-            unit_name=meta["unit_name"],
-            description=f"{meta['description']} on FIT IoT-LAB {node_id} at {site}",
-            building_name="FIT IoT-LAB",
-            building_address=f"{site}, FR",
-            floor_name="testbed",
-            room_name=node_id,
-            ontology_name=feature,
-        )
 
     def _publish_observation(
         self, sensor_id: str, feature: str, value: float, now_ms: int
