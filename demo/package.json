@@ -1,0 +1,11 @@
+{
+  "name": "tsmatch-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "record": "node record_demo.js"
+  },
+  "dependencies": {
+    "playwright": "^1.61.0"
+  }
+}
