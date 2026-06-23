@@ -13,7 +13,7 @@ stages:
       alias: docker
   before_script:
     - until docker info; do echo "Waiting for dind..."; sleep 2; done
-    - docker login -u $CI_REGISTRY_USER -p $CI_ACCESS_TOKEN $CI_REGISTRY
+    - docker login -u $CI_REGISTRY_USER -p  $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 build_rabbitmq:
   <<: *build_template
