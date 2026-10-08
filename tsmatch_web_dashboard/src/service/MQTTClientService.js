@@ -303,11 +303,41 @@ export default class MQTTClientService {
       return;
     }
 
-    // Mark sensor active from native Coaty channel observations
+    // Mark sensor active and route observations only to existing user-created requests
     if (isCoatyChannel) {
       const sensorId = payload?.object?.parentObjectId;
-      if (sensorId) {
+      const result = payload?.object?.result;
+      if (sensorId && result != null) {
         store.dispatch({ type: 'MARK_SENSOR_ACTIVE', sensorId, timestamp: Date.now() });
+
+        const detectedFeature = this.extractFeatureFromName(payload.object.name || '');
+        if (detectedFeature) this.sensorFeatureMap[sensorId] = detectedFeature;
+
+        if (detectedFeature) {
+          const userRequests = store.getState().request.requestList.filter(
+            (r) => !r.isExternal && !r.deleted && !this.deletedRequestIds.has(r.uuid)
+          );
+          const d = detectedFeature.toLowerCase();
+          for (const req of userRequests) {
+            const f = (req.featureOfInterest || '').toLowerCase();
+            if (!f.includes(d) && !d.includes(f)) continue;
+            if (!this.aggregationBuckets[req.uuid]) {
+              this.aggregationBuckets[req.uuid] = [];
+            }
+            this.aggregationBuckets[req.uuid].push({
+              requestId: req.uuid,
+              value: result,
+              results: result,
+              deviceId: sensorId,
+              featureOfInterest: detectedFeature,
+              location: req.location || '',
+              timestamp: payload.object.phenomenonTime || Date.now(),
+            });
+            if (this.aggregationBuckets[req.uuid].length > 100) {
+              this.aggregationBuckets[req.uuid].shift();
+            }
+          }
+        }
       }
       return;
     }

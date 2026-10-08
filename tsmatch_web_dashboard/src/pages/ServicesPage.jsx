@@ -278,6 +278,8 @@ export default function ServicesPage() {
     setTimeout(() => setDeletingId(null), 300);
   }
 
+  const userRequests = requestList.filter((req) => !req.isExternal);
+
   const filteredSuggestions = FEATURE_SUGGESTIONS.filter((s) =>
     s.toLowerCase().includes((form.featureOfInterest || '').toLowerCase())
   );
@@ -494,10 +496,10 @@ export default function ServicesPage() {
           <div className="card-header">
             <Activity size={20} className="card-header-icon" />
             <h2 className="card-title">Active Requests</h2>
-            <span className="count-badge">{requestList.length}</span>
+            <span className="count-badge">{userRequests.length}</span>
           </div>
 
-          {requestList.length === 0 ? (
+          {userRequests.length === 0 ? (
             <div className="empty-state-small">
               <Activity size={32} className="empty-state-icon" />
               <p>No active requests yet.</p>
@@ -505,7 +507,7 @@ export default function ServicesPage() {
             </div>
           ) : (
             <div className="request-list">
-              {requestList.map((req) => (
+              {userRequests.map((req) => (
                 <div
                   key={req.uuid}
                   className={'request-item' + (deletingId === req.uuid ? ' request-item--deleting' : '')}
@@ -524,7 +526,7 @@ export default function ServicesPage() {
                     </button>
                   </div>
                   <div className="request-item-meta">
-                    {req.location && (
+                    {req.location && typeof req.location === 'string' && (
                       <span className="request-meta-pill">
                         <MapPin size={11} />
                         {req.location}

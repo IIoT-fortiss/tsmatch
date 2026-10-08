@@ -51,6 +51,16 @@ export default function SensorChart({ values = [], timestamps = [], unit = '' })
     );
   }
 
+  const numericVals = data.map((d) => d.value).filter((v) => v !== null);
+  const minVal = numericVals.length ? Math.min(...numericVals) : 0;
+  const maxVal = numericVals.length ? Math.max(...numericVals) : 1;
+  const range = maxVal - minVal;
+  const pad = range < 0.01 ? 1 : range * 0.15;
+  const yDomain = [
+    parseFloat((minVal - pad).toFixed(2)),
+    parseFloat((maxVal + pad).toFixed(2)),
+  ];
+
   return (
     <div className="sensor-chart-container">
       <ResponsiveContainer width="100%" height={180}>
@@ -65,6 +75,7 @@ export default function SensorChart({ values = [], timestamps = [], unit = '' })
             minTickGap={30}
           />
           <YAxis
+            domain={yDomain}
             tick={{ fontSize: 11, fill: '#64748b' }}
             tickLine={false}
             axisLine={{ stroke: '#cbd5e1' }}

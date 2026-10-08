@@ -56,7 +56,7 @@ class StorageService {
     try {
       const state = store.getState();
       const data = {
-        requestList: state.request.requestList || [],
+        requestList: (state.request.requestList || []).filter((r) => !r.isExternal),
         responseList: state.response.responseList || [],
         constantsObject: state.constants.constantsObject || {},
         alertRules: state.alert?.rules || [],
