@@ -135,6 +135,10 @@ Stores IoT Thing descriptions in Neo4j and feeds the semantic matchmaking engine
 
 #### FIT IoT-LAB Adapter (`fitiot_adapter/`) — *new in v6.0.0*
 
+> **Important:** The `fitiot_adapter` module must be running for any FIT IoT-LAB functionality to work. It connects to a FIT IoT-LAB account (the shared fortiss account when running in the fortiss lab) where active experiments can be tracked and managed. Without it, no FIT IoT-LAB sensors will appear in Discover and no FIT-IoT observations will be delivered.
+>
+> **Replicating on your own machine?** The fortiss FIT IoT-LAB account is not accessible externally. You will need to register a personal account at [https://www.iot-lab.info](https://www.iot-lab.info), authenticate with `iotlab-auth -u <your-username>`, and update `fitiot_adapter/.env` with your own site and node configuration before starting the adapter.
+
 Bridges the [FIT IoT-LAB](https://www.iot-lab.info) remote testbed into TSMatch, giving access to real M3 sensor nodes without on-site hardware.
 
 **Architecture:**
@@ -270,7 +274,7 @@ Click **Connect to IIoT Lab** on the Home page. This fills in the broker address
 |------|-----------|
 | **Discover** | Browse all discovered sensors. Active sensors (pushing live Coaty data) show a green dot; inactive show red. Allow ~5 s after connecting for the discovery response to arrive. |
 | **Services** | Create a request for each sensor type you want to monitor. Select a Feature of Interest (Temperature, Humidity, CO₂, Sound, Particulate), an optional location, and an optional alert threshold. |
-| **Monitor** | Once a service request exists, the corresponding sensor card appears here with the current value, running min/max, and a time-series chart. For FIT IoT-LAB sensors, set Location to `FIT-IoT` when creating the request to receive the mean across all active nodes. |
+| **Monitor** | Once a service request exists, the corresponding sensor card appears here with the current value, running min/max, and a time-series chart. For FIT IoT-LAB sensors, set Location to `FIT-IoT` when creating the request to receive the mean across all active nodes. The `fitiot_adapter` must be running — it connects to a FIT IoT-LAB account (fortiss account in the lab; your own account if self-hosting) to manage the experiment. |
 
 ### 2.2 Connecting to Another Environment
 
@@ -315,6 +319,33 @@ docker ps              # verify
 ```
 
 **Deploy FIT IoT-LAB Adapter**
+
+> **Important:** The `fitiot_adapter` must be running at all times when using FIT IoT-LAB sensors. It connects to a FIT IoT-LAB account — active experiments, node reservations, and serial streams are all managed through this account.
+>
+> **Replicating on your own machine?** The fortiss FIT IoT-LAB account is not accessible externally. Register a personal account at [https://www.iot-lab.info](https://www.iot-lab.info), install the CLI with `pip install iotlabcli`, then run `iotlab-auth -u <your-username>` on the host to store credentials in `~/.iotlabrc`. Update `IOTLAB_USER`, `IOTLAB_SITE`, and `IOTLAB_NODE_IDS` in `fitiot_adapter/.env` to match your account and experiment before starting the adapter.
+
+**First time on a new fortiss lab machine**
+
+Before starting the adapter on any new machine inside the fortiss lab, you need to provision the shared account credentials and SSH key. Ask the IIoT lab team for the fortiss FIT IoT-LAB username, password, and SSH private key, then run:
+
+```bash
+# 1. Install the IoT-LAB CLI (provides iotlab-auth and related tools)
+pip install iotlabcli
+
+# 2. Store the FIT IoT-LAB credentials
+iotlab-auth -u <fortiss-iotlab-username> -p <fortiss-iotlab-password>
+# Creates ~/.iotlabrc — do not commit this file
+
+# 3. Install the SSH key used to reach the FIT IoT-LAB serial frontend
+mkdir -p ~/.ssh
+cp /path/to/provided/id_iotlab-exp ~/.ssh/id_iotlab-exp
+chmod 600 ~/.ssh/id_iotlab-exp
+
+# 4. Verify access
+ssh <fortiss-iotlab-username>@grenoble.iot-lab.info "echo connected"
+```
+
+Once access is confirmed, set `IOTLAB_USER=<fortiss-iotlab-username>` in `fitiot_adapter/.env` and proceed with the normal start sequence below.
 
 ```bash
 cd fitiot_adapter
