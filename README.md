@@ -16,7 +16,28 @@
 
 ---
 
-## Overview
+## Table of Contents
+
+1. [Overview](#1-overview)
+   - [1.1 Components](#11-components)
+2. [How to Use the TSMatch Dashboard](#2-how-to-use-the-tsmatch-dashboard)
+   - [2.1 In the fortiss Labs](#21-in-the-fortiss-labs)
+   - [2.2 Connecting to Another Environment](#22-connecting-to-another-environment)
+3. [How to Run TSMatch in Your Own Machine](#3-how-to-run-tsmatch-in-your-own-machine)
+4. [Testing the Components](#4-testing-the-components)
+   - [4.1 Test the Database](#41-test-the-database)
+   - [4.2 Test the Broker](#42-test-the-broker)
+   - [4.3 Test the Dashboard](#43-test-the-dashboard)
+5. [Quick Troubleshooting](#5-quick-troubleshooting)
+6. [Thing Discovery Modes](#6-thing-discovery-modes)
+7. [Demo](#7-demo)
+8. [Contributing](#8-contributing)
+9. [License](#9-license)
+10. [Credits and Acknowledgements](#10-credits-and-acknowledgements)
+
+---
+
+## 1. Overview
 
 TSMatch is a fortiss middleware that automates semantic matchmaking between IoT data sources (Things) and IoT services. Its main goal is to automate data exchange between IoT sources and services while satisfying the service requirements.
 
@@ -40,51 +61,27 @@ For a full technical description, refer to the [Documentation](./Documentation) 
 
 ---
 
-## Thing Discovery Modes
+### 1.1 Components
 
-TSMatch supports two discovery transports, selected at runtime via `DISCOVERY_MODE` in each component's `.env`. Both produce the same outcome: sensor descriptions stored in Neo4j and DISCOVERY messages on the MQTT bus for the semantic matchmaking engine.
+| Component | Directory | Description |
+|-----------|-----------|-------------|
+| **MQTT Broker** | `broker/` | Mosquitto broker; all system components communicate through it. Port 1883 (TCP), 9001 (WebSocket) |
+| **Neo4j Graph Database** | `graphdb/` | Stores Things, ontology nodes, service requests, and aggregated data |
+| **Thing Discovery** | `thing_discovery/` | Receives sensor advertisements (Coaty or mDNS/WoT), writes to Neo4j, triggers semantic matchmaking |
+| **Semantic Matchmaking** | `tsmatch_engine/semantic_matchmaking/` | Matches Thing Descriptions to ontology elements |
+| **Data Aggregation** | `tsmatch_engine/data_aggregation/` | Aggregates sensor readings for matched Things and delivers data to clients |
+| **FIT IoT-LAB Adapter** | `fitiot_adapter/` | Bridges the FIT IoT-LAB remote testbed into TSMatch |
+| **ESI** | `esi/` | HTTP REST and WebSocket interface to TSMatch for external applications |
+| **Web Dashboard** | `tsmatch_web_dashboard/` | Browser-based monitoring dashboard (React 18 + Vite 5, WebSocket MQTT) |
+| **Android Client** | `tsmatch_client/` | React Native mobile client |
+| **Service Registry** | `service_registry/` | Hosts service descriptions in OWL and WSDL |
+| **Connectors** | `connectors/` | npm package wrapping the TSMatch MQTT protocol |
 
-### DISCOVERY_MODE=coaty (default)
-
-```
-IoT Thing  ──Coaty/MQTT──►  thing_discovery  ──Neo4j──►  engine
-```
-
-Things advertise themselves using the [Coaty](https://coaty.io) framework. The `thing_discovery` Coaty agent receives sensor advertisements, stores Thing and Sensor nodes in Neo4j, and publishes DISCOVERY messages for the semantic matchmaking engine.
-
-Requires: Coaty-capable Things (e.g. Raspberry Pi thing, TSMatch connector).
-
-### DISCOVERY_MODE=mdns
-
-```
-thing_discovery  ──mDNS──►  _mqtt._tcp, _tsdiscovery._tcp
-                                        │
-IoT Thing  ─mDNS query──►  finds broker │
-           ─MQTT retain──►  tsdiscovery/td/<id>  ──►  thing_discovery  ──Neo4j──►  engine
-```
-
-1. `thing_discovery` advertises the MQTT broker as `_mqtt._tcp` and itself as `_tsdiscovery._tcp` via mDNS/DNS-SD. No new servers are required.
-2. An IoT Thing wakes up and queries mDNS for `_mqtt._tcp.local` to discover the broker address dynamically (falls back to `.env` if mDNS times out).
-3. The Thing connects to the discovered broker and publishes its W3C WoT Thing Description as a **retained** MQTT message on `tsdiscovery/td/<thing-id>`.
-4. `thing_discovery` subscribes to `tsdiscovery/td/+`, receives the TD (immediately, even if it started after the Thing), parses it, and upserts Thing + Sensor nodes in Neo4j.
-5. `thing_discovery` then publishes a DISCOVERY message on `TOPIC_DISCOVERY` so the semantic matchmaking engine picks up the new sensor without modification.
-
-Requires: W3C WoT Thing Descriptions in `fitiot_adapter/wot/*.td.json`. The FIT IoT-LAB adapter generates these automatically for each active node.
-
-**To switch modes** — set in both `fitiot_adapter/.env` and `thing_discovery/.env`:
-```
-DISCOVERY_MODE=mdns   # or coaty
-```
-
----
-
-## Components
-
-### TSMatch Engine
+#### TSMatch Engine
 
 The server-side matchmaking core. Located in [`tsmatch_engine/`](./tsmatch_engine).
 
-#### Semantic Matchmaking (`tsmatch_engine/semantic_matchmaking`)
+**Semantic Matchmaking (`tsmatch_engine/semantic_matchmaking`)**
 
 Matches IoT Thing Descriptions to IoT ontology elements using three interchangeable approaches:
 
@@ -94,15 +91,13 @@ Matches IoT Thing Descriptions to IoT ontology elements using three interchangea
 
 Triggered by: a DISCOVERY message on `TOPIC_DISCOVERY`, a manual matchmaking trigger, or a new ontology import.
 
-#### Data Aggregation (`tsmatch_engine/data_aggregation`)
+**Data Aggregation (`tsmatch_engine/data_aggregation`)**
 
 Aggregates sensor readings for matched Things and delivers data to the requesting client over MQTT.
 
-**Ontology leaf matching** (new in v6.3.0): before querying Neo4j for sensors, the engine resolves the raw QuantityKind value from the service request to the closest leaf node in the ontology hierarchy. Resolution priority: (1) exact case-insensitive match, (2) filter value is a substring of a leaf name (`"temp"` → `"Temperature"`), (3) leaf name is a substring of the filter value. Falls back to the raw string unchanged if no leaf matches. This means user-submitted abbreviations and synonyms are handled transparently without relying on word2vec at request time.
+**Ontology leaf matching** (new in v6.3.0): before querying Neo4j for sensors, the engine resolves the raw QuantityKind value from the service request to the closest leaf node in the ontology hierarchy. Resolution priority: (1) exact case-insensitive match, (2) filter value is a substring of a leaf name (`"temp"` → `"Temperature"`), (3) leaf name is a substring of the filter value. Falls back to the raw string unchanged if no leaf matches.
 
----
-
-### MQTT Broker (`broker/`)
+#### MQTT Broker (`broker/`)
 
 A [Mosquitto](https://mosquitto.org/) broker (Alpine Linux, Docker). All components communicate exclusively through MQTT topics.
 
@@ -120,11 +115,7 @@ Runs with `--network host` so that containers and host processes all reach the s
 | `TOPIC_RESPONSE_DISCOVERY_ALL` | `fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL` |
 | `TOPIC_WOT_TD` *(mDNS mode)* | `tsdiscovery/td/<thing-id>` |
 
-Port 1883 — MQTT (TCP). Port 9001 — MQTT over WebSocket (browser clients).
-
----
-
-### Neo4j Graph Database (`graphdb/`)
+#### Neo4j Graph Database (`graphdb/`)
 
 A containerized [Neo4j](https://neo4j.com/) instance that is the single source of truth for all TSMatch state:
 
@@ -135,18 +126,14 @@ A containerized [Neo4j](https://neo4j.com/) instance that is the single source o
 
 Access the Neo4j browser at `http://<host>:7474`.
 
----
+#### Thing Discovery (`thing_discovery/`)
 
-### Thing Discovery (`thing_discovery/`)
-
-Stores IoT Thing descriptions in Neo4j and feeds the semantic matchmaking engine via DISCOVERY messages. Supports two modes (see [Thing Discovery Modes](#thing-discovery-modes) above).
+Stores IoT Thing descriptions in Neo4j and feeds the semantic matchmaking engine via DISCOVERY messages. Supports two modes (see [Thing Discovery Modes](#6-thing-discovery-modes) below).
 
 - **Coaty mode** (default): TypeScript Coaty agent using `ThingSensorObservationObserverController`.
 - **mDNS mode**: Lightweight Node.js agent; no Coaty stack; direct MQTT + Neo4j.
 
----
-
-### FIT IoT-LAB Adapter (`fitiot_adapter/`) — *new in v6.0.0*
+#### FIT IoT-LAB Adapter (`fitiot_adapter/`) — *new in v6.0.0*
 
 Bridges the [FIT IoT-LAB](https://www.iot-lab.info) remote testbed into TSMatch, giving access to real M3 sensor nodes without on-site hardware.
 
@@ -168,13 +155,13 @@ IoT-LAB REST API  ◄────────── FITIoTClient
                                  └─ (FIT-IoT req) ──MQTT──►     OBSERVATION (mean of N nodes)
 ```
 
-**FIT IoT-LAB aggregation** (new in v6.2.0): when a service request arrives with `location = "FIT-IoT"`, the adapter buffers individual node readings and publishes a single aggregated OBSERVATION (mean value) to `TOPIC_OBSERVATION` — the same topic the data aggregation engine uses. The dashboard Monitor page receives this and displays one card with the mean temperature and the node count. A 12-second cycle timeout ensures that a silent or offline node does not block the aggregate indefinitely.
+**FIT IoT-LAB aggregation** (new in v6.2.0): when a service request arrives with `location = "FIT-IoT"`, the adapter buffers individual node readings and publishes a single aggregated OBSERVATION (mean value) to `TOPIC_OBSERVATION`. A 12-second cycle timeout ensures that a silent or offline node does not block the aggregate indefinitely.
 
-**Sensor pre-registration** (new in v6.2.0): as soon as an experiment reaches the `Running` state and the node list is known, the adapter publishes DISCOVERY messages for every node+feature combination. The Discover page in the web dashboard is populated immediately, without waiting for the first serial reading.
+**Sensor pre-registration** (new in v6.2.0): as soon as an experiment reaches the `Running` state, the adapter publishes DISCOVERY messages for every node+feature combination so the Discover page populates immediately.
 
-**Startup Neo4j cleanup** (new in v6.3.0): on every call to `pre_register_nodes`, the adapter queries Neo4j for all `urn:fitiot:<site>:*` sensor nodes and deletes any that are not in the current experiment's node+feature set. This eliminates stale entries left by previous experiments across container restarts, so thing_discovery only returns live sensors when the dashboard sends `REQUEST_DISCOVERY_ALL`.
+**Startup Neo4j cleanup** (new in v6.3.0): on every call to `pre_register_nodes`, the adapter queries Neo4j for all `urn:fitiot:<site>:*` sensor nodes and deletes any not in the current experiment's node+feature set.
 
-**Unconditional Neo4j write** (new in v6.3.0): `_ensure_registered` writes sensor metadata to Neo4j as soon as a sensor is first seen, regardless of which features are currently requested. Previously, the write was gated behind the active-features check, which could prevent sensors from being registered if a different feature type was requested at startup time. DISCOVERY publication remains gated — only actively requested features appear in the Discover page.
+**Unconditional Neo4j write** (new in v6.3.0): `_ensure_registered` writes sensor metadata to Neo4j as soon as a sensor is first seen, regardless of which features are currently requested.
 
 **W3C WoT Thing Descriptions** are generated in `fitiot_adapter/wot/` (one `.td.json` per node). In mDNS mode, these are published as retained MQTT messages on startup.
 
@@ -209,9 +196,7 @@ IoT-LAB credentials are read from `~/.iotlabrc` (written by `iotlab-auth`). Neve
 - After firmware flash, the adapter waits `IOTLAB_FIRMWARE_REBOOT_WAIT` seconds (default 120) before starting the serial bridge.
 - m3-107 on grenoble is currently silent (firmware boots but produces no serial output). Exclude it from `IOTLAB_NODE_IDS`.
 
----
-
-### External Service Interface — ESI (`esi/`)
+#### External Service Interface — ESI (`esi/`)
 
 HTTP REST and WebSocket interfaces to TSMatch for external applications.
 
@@ -224,31 +209,21 @@ curl -X PUT -H "Content-Type: application/json" \
   http://<host>:8080/ontology
 ```
 
----
-
-### TSMatch Web Dashboard (`tsmatch_web_dashboard/`) — *new in v6.0.0*
+#### TSMatch Web Dashboard (`tsmatch_web_dashboard/`) — *new in v6.0.0*
 
 Browser-based IoT monitoring dashboard. Built with React 18 and Vite 5; connects to the MQTT broker over WebSocket (port 9001).
-
-**Pages:**
 
 | Page | Description |
 |---|---|
 | **Home** | Broker connection form; one-click IIoT Lab preset; live connection status |
-| **Discover** | Real-time grid of discovered sensors; clears stale entries on every reconnect |
+| **Discover** | Real-time grid of discovered sensors; active sensors show a green dot, inactive red |
 | **Services** | Create/delete monitoring requests (Feature of Interest, location, unit, threshold) |
 | **Monitor** | Live sensor cards and Recharts line charts (1 h / 24 h / 7 d / All) |
 | **Alerts** | Define threshold rules (NL or manual), view fired alert history |
 
-**Monitor improvements** (new in v6.3.0): each aggregated chart card now shows a sensor count badge (`N sensors`) and an expandable sensor list. Individual sensors are labelled by their Thing name. When the dashboard reconnects or the Refresh button is pressed, the device list is reset before `REQUEST_DISCOVERY_ALL` is sent — preventing sensors from previous sessions accumulating in the Discover page.
-
-**FIT IoT-LAB monitoring:** on the Services page, set Location to `FIT-IoT` when creating a request for a feature measured by FIT IoT-LAB nodes (e.g. Temperature). The Monitor page will show a single card with the mean value across all active nodes and the number of sensors that contributed to the aggregate.
-
 Broker settings are persisted in `localStorage`.
 
----
-
-### TSMatch Android Client (`tsmatch_client/`)
+#### TSMatch Android Client (`tsmatch_client/`)
 
 React Native application (v5.0: RN 0.85.3, New Architecture):
 
@@ -259,17 +234,13 @@ React Native application (v5.0: RN 0.85.3, New Architecture):
 
 A pre-built APK is in `tsmatch_client/android/app/build/outputs/apk/release`.
 
----
-
-### Service Registry (`service_registry/`)
+#### Service Registry (`service_registry/`)
 
 Lightweight HTTP server hosting service descriptions in OWL and WSDL formats.
 
----
+#### Connectors (`connectors/`)
 
-### Connectors (`connectors/`)
-
-#### TSMatch Connector (`connectors/tsmatch_connector/`)
+**TSMatch Connector (`connectors/tsmatch_connector/`)**
 
 npm package (`tsmatch-connector`) wrapping the TSMatch MQTT protocol:
 
@@ -285,9 +256,38 @@ connector.serviceRequest(requestDescription, responseCallback, observationCallba
 
 ---
 
-## How to Run TSMatch
+## 2. How to Use the TSMatch Dashboard
 
-### Prerequisites
+The TSMatch Web Dashboard connects to the MQTT broker over WebSocket and provides four main pages: **Home** (connection), **Discover** (sensor overview), **Services** (create monitoring requests), and **Monitor** (live charts). Monitor only shows cards for requests you create in Services — sensors are not tracked automatically until you request them.
+
+### 2.1 In the fortiss Labs
+
+Open `http://localhost:4173` in a browser on the lab network and click **Connect to IIoT Lab** on the Home page. This fills in the broker address and credentials automatically and establishes the connection.
+
+| Page | What to do |
+|------|-----------|
+| **Discover** | Browse all discovered sensors. Active sensors (pushing live Coaty data) show a green dot; inactive show red. Allow ~5 s after connecting for the discovery response to arrive. |
+| **Services** | Create a request for each sensor type you want to monitor. Select a Feature of Interest (Temperature, Humidity, CO₂, Sound, Particulate), an optional location, and an optional alert threshold. |
+| **Monitor** | Once a service request exists, the corresponding sensor card appears here with the current value, running min/max, and a time-series chart. For FIT IoT-LAB sensors, set Location to `FIT-IoT` when creating the request to receive the mean across all active nodes. |
+
+### 2.2 Connecting to Another Environment
+
+Fill in the broker form on the Home page manually:
+
+| Field | Example |
+|-------|---------|
+| Host | `10.0.32.39` |
+| Port (WebSocket) | `9001` |
+| Username | `tsmatchdemouser` |
+| Password | `tsmatchdemouser` |
+
+The dashboard connects over **MQTT over WebSocket** (`ws://host:port/mqtt`). Settings are persisted in `localStorage` and restored on the next visit.
+
+---
+
+## 3. How to Run TSMatch in Your Own Machine
+
+**Prerequisites**
 
 | Dependency | Version | Purpose |
 |---|---|---|
@@ -296,7 +296,7 @@ connector.serviceRequest(requestDescription, responseCallback, observationCallba
 | Python | 3.12 | TSMatch engine scripts |
 | Java JDK | 17 | Android build toolchain |
 
-### Deploy TSMatch Engine
+**Deploy TSMatch Engine**
 
 ```bash
 git clone https://git.fortiss.org/iiot/iiot_lab/tsmatch.git
@@ -312,7 +312,7 @@ This starts: broker → graphdb → thing_discovery → semantic_matchmaking →
 docker ps              # verify
 ```
 
-### Deploy FIT IoT-LAB Adapter
+**Deploy FIT IoT-LAB Adapter**
 
 ```bash
 cd fitiot_adapter
@@ -329,7 +329,7 @@ docker logs -f fitiot_adapter
 
 IoT-LAB credentials must be in `~/.iotlabrc` (run `iotlab-auth -u <user> -p <password>` on the host).
 
-### Flash FIT IoT-LAB Firmware
+**Flash FIT IoT-LAB Firmware**
 
 ```bash
 # Flash pre-built ELF onto experiment nodes (skip-build uses existing binary)
@@ -343,7 +343,7 @@ python3 fitiot_adapter/tools/flash_nodes.py --exp-id <ID>
 
 Wait 40–60 seconds after flashing for the serial proxy to restart.
 
-### Run TSMatch Web Dashboard
+**Run TSMatch Web Dashboard**
 
 ```bash
 cd tsmatch_web_dashboard
@@ -353,13 +353,20 @@ npm run dev       # http://localhost:5173
 
 On the **Home** page: enter broker address `192.168.178.54`, port `9001` (WebSocket), credentials `tsmatchdemouser / tsmatchdemouser`, and click Connect.
 
+Managed scripts (for background operation):
+
+```bash
+bash start_dashboard.sh   # builds and starts on port 4173; writes PID to .dashboard.pid
+bash stop_dashboard.sh    # kills the server and removes the PID file
+```
+
 ---
 
-## Checking the Database
+## 4. Testing the Components
 
-```
-http://<host>:7474
-```
+### 4.1 Test the Database
+
+Access the Neo4j browser at `http://<host>:7474` to inspect the graph state.
 
 Useful Cypher queries:
 
@@ -382,9 +389,54 @@ curl -X PUT -H "Content-Type: application/json" \
   http://<host>:8080/ontology
 ```
 
+Verify that the engine is writing aggregated observations to the database by checking the OBSERVATION topic (the engine publishes results there after each aggregation cycle):
+
+```bash
+mosquitto_sub -h 10.0.32.39 -p 1883 \
+  -u tsmatchdemouser -P tsmatchdemouser \
+  -t 'fortiss-org.TSMATCH.NDATA.OBSERVATION' -v
+```
+
+### 4.2 Test the Broker
+
+Verify that raw sensor data is reaching the broker from the Raspberry Pi nodes:
+
+```bash
+mosquitto_sub -h 10.0.32.39 -p 1883 \
+  -u tsmatchdemouser -P tsmatchdemouser \
+  -t 'coaty/3/coaty.demonstrator2/+/+' -v
+```
+
+You should see a Coaty channel message every ~5 seconds for each active sensor (CO₂, Sound, Nova particulate, Temperature, Humidity).
+
+To verify general broker connectivity:
+
+```bash
+mosquitto_pub -h 10.0.32.39 -p 1883 \
+  -u tsmatchdemouser -P tsmatchdemouser \
+  -t 'test/ping' -m 'hello'
+```
+
+To verify the WebSocket port (used by the browser dashboard):
+
+```bash
+mosquitto_sub -h 10.0.32.39 -p 9001 \
+  -u tsmatchdemouser -P tsmatchdemouser \
+  --protocol-version mqttv311 \
+  -t 'test/ping' -v
+```
+
+### 4.3 Test the Dashboard
+
+1. Run `bash start_dashboard.sh` and confirm it prints `Dashboard started (PID …)`.
+2. Open `http://localhost:4173` in a browser.
+3. On the Home page, click **Connect to IIoT Lab** — the status indicator should turn green within a few seconds.
+4. Navigate to **Discover** — sensor cards should appear after the discovery response arrives (allow ~5 s).
+5. Open the browser DevTools console and check for `[MQTT IN]` and `[DISCOVERY]` log lines to confirm messages are being received.
+
 ---
 
-## Quick Troubleshooting
+## 5. Quick Troubleshooting
 
 | Issue | Fix |
 |---|---|
@@ -392,21 +444,63 @@ curl -X PUT -H "Content-Type: application/json" \
 | No sensors in Discover page | Sensors are pre-registered on startup. If Discover is empty, check that the experiment reached Running: `docker logs fitiot_adapter \| grep "Pre-registered"` |
 | Discover shows stale sensors after restart | v6.3.0: startup cleanup deletes them automatically. On older builds, press **Refresh** on the Discover page to reset the device list and re-trigger discovery. |
 | Discover sensor count keeps growing | Fixed in v6.3.0: `RESET_DEVICES` is dispatched on every reconnect and Refresh, clearing the Redux device list before `REQUEST_DISCOVERY_ALL` is sent. |
-| Humidity / feature X request returns no data | Check whether the firmware outputs that sensor type: `docker logs fitiot_adapter \| grep "Registered"`. If absent, the M3 hardware does not include that sensor chip (e.g. LPS331AP has Temperature + Pressure; SHT21, needed for Humidity, is not present on all M3 board variants). |
-| FIT-IoT Monitor card shows 1 sensor | Delete the request and re-create it with Location = `FIT-IoT` after the adapter restarts. The adapter must receive the new request UUID to start buffering. |
+| Dashboard won't stop | If `stop_dashboard.sh` reports "not running" but the page is still accessible, the PID file is stale. Run `pkill -f "vite preview"`. |
+| Services page crashes on load | Corrupted data in `localStorage`. Open the browser DevTools console and run `localStorage.clear()`, then reload. |
+| Monitor shows no cards | Monitor only shows cards for requests created via Services. Go to Services and create requests for the sensors you want to monitor. |
+| Temperature / Humidity show 0 | The DHT22 sensor returns `result: 0` when it cannot read (CRC error or disconnected cable). Check that the sensor is physically connected to the Raspberry Pi GPIO header. |
+| Humidity / feature X request returns no data | Check whether the firmware outputs that sensor type: `docker logs fitiot_adapter \| grep "Registered"`. If absent, the M3 hardware does not include that sensor chip. |
+| FIT-IoT Monitor card shows 1 sensor | Delete the request and re-create it with Location = `FIT-IoT` after the adapter restarts. |
 | FIT-IoT aggregate not publishing | Check `docker logs fitiot_adapter \| grep "Aggregate"`. If absent, fewer than 1 node has reported within the 12-second window — verify the serial bridge is connected. |
-| Temperature shows –265°C | Re-flash firmware; LPS331AP requires the RIOT `lpsxxx` driver correction |
-| serial_aggregator exits immediately | Ensure `tail -f /dev/null \|` prefix is in the SSH command (already fixed in SerialBridge.py) |
-| Nodes 95–102 connection refused | Set `IOTLAB_NODE_IDS=m3-103,m3-104,m3-105,m3-106` in `.env` and stop/restart the adapter so it submits a new experiment |
-| Serial proxy stuck after container restart | Wait 60 seconds (the enforced reconnect delay) before checking again. If still failing, stop the experiment via the IoT-LAB portal and let the adapter submit a fresh one. |
-| Node silent (no serial output after flash) | m3-107 on grenoble is known to boot but produce no serial output. Exclude it from `IOTLAB_NODE_IDS`. |
-| mDNS discovery not working | Ensure both thing_discovery and fitiot_adapter use `--network host` |
-| mDNS broker not found | Falls back to `BROKER_HOST` in `.env` — check that value is correct |
-| App not connecting | Check broker; run `adb reverse tcp:8081 tcp:8081` if Metro not tunnelled |
+| Temperature shows –265°C | Re-flash firmware; LPS331AP requires the RIOT `lpsxxx` driver correction. |
+| serial_aggregator exits immediately | Ensure `tail -f /dev/null \|` prefix is in the SSH command (already fixed in SerialBridge.py). |
+| Nodes 95–102 connection refused | Set `IOTLAB_NODE_IDS=m3-103,m3-104,m3-105,m3-106` in `.env` and restart the adapter. |
+| Serial proxy stuck after container restart | Wait 60 seconds (enforced reconnect delay). If still failing, stop the experiment via the IoT-LAB portal and let the adapter submit a fresh one. |
+| Node silent after flash | m3-107 on grenoble boots but produces no serial output. Exclude it from `IOTLAB_NODE_IDS`. |
+| mDNS discovery not working | Ensure both thing_discovery and fitiot_adapter use `--network host`. |
+| mDNS broker not found | Falls back to `BROKER_HOST` in `.env` — check that value is correct. |
+| App not connecting | Check broker; run `adb reverse tcp:8081 tcp:8081` if Metro not tunnelled. |
 
 ---
 
-## Demo
+## 6. Thing Discovery Modes
+
+TSMatch supports two discovery transports, selected at runtime via `DISCOVERY_MODE` in each component's `.env`. Both produce the same outcome: sensor descriptions stored in Neo4j and DISCOVERY messages on the MQTT bus for the semantic matchmaking engine.
+
+### DISCOVERY_MODE=coaty (default)
+
+```
+IoT Thing  ──Coaty/MQTT──►  thing_discovery  ──Neo4j──►  engine
+```
+
+Things advertise themselves using the [Coaty](https://coaty.io) framework. The `thing_discovery` Coaty agent receives sensor advertisements, stores Thing and Sensor nodes in Neo4j, and publishes DISCOVERY messages for the semantic matchmaking engine.
+
+Requires: Coaty-capable Things (e.g. Raspberry Pi thing, TSMatch connector).
+
+### DISCOVERY_MODE=mdns
+
+```
+thing_discovery  ──mDNS──►  _mqtt._tcp, _tsdiscovery._tcp
+                                        │
+IoT Thing  ─mDNS query──►  finds broker │
+           ─MQTT retain──►  tsdiscovery/td/<id>  ──►  thing_discovery  ──Neo4j──►  engine
+```
+
+1. `thing_discovery` advertises the MQTT broker as `_mqtt._tcp` and itself as `_tsdiscovery._tcp` via mDNS/DNS-SD.
+2. An IoT Thing wakes up and queries mDNS for `_mqtt._tcp.local` to discover the broker address dynamically (falls back to `.env` if mDNS times out).
+3. The Thing connects to the discovered broker and publishes its W3C WoT Thing Description as a **retained** MQTT message on `tsdiscovery/td/<thing-id>`.
+4. `thing_discovery` subscribes to `tsdiscovery/td/+`, receives the TD, parses it, and upserts Thing + Sensor nodes in Neo4j.
+5. `thing_discovery` then publishes a DISCOVERY message on `TOPIC_DISCOVERY` so the semantic matchmaking engine picks up the new sensor without modification.
+
+Requires: W3C WoT Thing Descriptions in `fitiot_adapter/wot/*.td.json`. The FIT IoT-LAB adapter generates these automatically for each active node.
+
+**To switch modes** — set in both `fitiot_adapter/.env` and `thing_discovery/.env`:
+```
+DISCOVERY_MODE=mdns   # or coaty
+```
+
+---
+
+## 7. Demo
 
 A recorded walkthrough of the live system is available at [`demo/output/tsmatch_demo.mp4`](./demo/output/tsmatch_demo.mp4).
 
@@ -423,19 +517,19 @@ See [`HowTos/tsmatch-demo-howto.md`](./HowTos/tsmatch-demo-howto.md) for a step-
 
 ---
 
-## Contributing
+## 8. Contributing
 
 Please follow the guidelines in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
-## License
+## 9. License
 
 Code and documentation copyright 2025–2026 fortiss GmbH, MIT License. Documentation licensed under CC.
 
 ---
 
-## Credits and Acknowledgements
+## 10. Credits and Acknowledgements
 
 TSMatch has been partially supported by the Horizon Europe project EFPF (GA 825075, 2019–2023) and by the SemComIIoT project (2023–2026).
 
