@@ -262,7 +262,9 @@ The TSMatch Web Dashboard connects to the MQTT broker over WebSocket and provide
 
 ### 2.1 In the fortiss Labs
 
-Open `http://localhost:4173` in a browser on the lab network and click **Connect to IIoT Lab** on the Home page. This fills in the broker address and credentials automatically and establishes the connection.
+Open `http://10.0.32.39:5178` in a browser. You must be connected to the fortiss internal network. If you prefer to use a local browser instead, see [Section 3](#3-how-to-run-tsmatch-in-your-own-machine) for installation instructions.
+
+Click **Connect to IIoT Lab** on the Home page. This fills in the broker address and credentials automatically and establishes the connection.
 
 | Page | What to do |
 |------|-----------|
@@ -274,12 +276,12 @@ Open `http://localhost:4173` in a browser on the lab network and click **Connect
 
 Fill in the broker form on the Home page manually:
 
-| Field | Example |
-|-------|---------|
-| Host | `10.0.32.39` |
+| Field | Value |
+|-------|-------|
+| Host | your IP |
 | Port (WebSocket) | `9001` |
-| Username | `tsmatchdemouser` |
-| Password | `tsmatchdemouser` |
+| Username | your username |
+| Password | your password |
 
 The dashboard connects over **MQTT over WebSocket** (`ws://host:port/mqtt`). Settings are persisted in `localStorage` and restored on the next visit.
 
