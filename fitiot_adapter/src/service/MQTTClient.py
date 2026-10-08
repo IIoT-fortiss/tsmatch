@@ -81,6 +81,10 @@ class MQTTClientService:
         client.subscribe(os.getenv("TOPIC_REQUEST_DISCOVERY_ALL",
                                    "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL"))
         logging.info("[MQTT] Subscribed to SERVICE_REQUEST, DELETE_REQUEST, REQUEST_DISCOVERY_ALL")
+        # Re-announce all known sensors on (re)connect so a dashboard that is
+        # already connected gets the sensor list without having to ask again.
+        if self.publisher:
+            self.publisher.republish_all()
 
     def _on_message(self, client, userdata, msg):
         try:

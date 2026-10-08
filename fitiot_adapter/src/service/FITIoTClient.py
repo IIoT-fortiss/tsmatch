@@ -126,7 +126,7 @@ class FITIoTClient:
             logging.error(f"[FIT-IoT] submit_experiment: {e}")
             return None
 
-    def wait_for_running(self, exp_id: int, timeout: int = 600) -> bool:
+    def wait_for_running(self, exp_id: int, timeout: int = 300) -> bool:
         """
         Poll experiment state until 'Running' or until timeout (seconds).
         Returns True when running, False on error or timeout.

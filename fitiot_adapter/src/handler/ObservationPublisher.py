@@ -67,6 +67,8 @@ class ObservationPublisher:
         self._last_heartbeat_ms: int = 0
         # Timestamp of last received reading — used to detect bridge-disconnect gaps
         self._last_reading_ms: int = 0
+        # Diagnostic: log first N raw serial lines at INFO to verify data format
+        self._diag_lines_remaining: int = 10
 
     def set_request_handler(self, handler):
         """Wire the ServiceRequestHandler so aggregation can query active FIT-IoT requests."""
@@ -76,6 +78,10 @@ class ObservationPublisher:
         """
         Entry point called by SerialBridge for every received line.
         """
+        if self._diag_lines_remaining > 0:
+            logging.info(f"[Publisher] Serial data from {node_id}: {data[:120]!r}")
+            self._diag_lines_remaining -= 1
+
         readings = parse_serial_line(data, self._fmt)
         if not readings:
             return

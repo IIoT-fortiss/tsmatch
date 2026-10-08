@@ -28,6 +28,8 @@ from util.IotlabAuth import read_iotlabrc
 
 # Seconds between watchdog checks (bridge still alive? experiment still up?)
 _WATCHDOG_INTERVAL = 60
+# Milliseconds of no serial data before we suspect the experiment has ended
+_STALE_THRESHOLD_MS = 15 * 60 * 1000
 
 
 class ExperimentManager:
@@ -63,6 +65,7 @@ class ExperimentManager:
         self._bridge: SerialBridge | None = None
         self._lock = threading.Lock()
         self._stopping = False
+        self._start_ms: int = 0
 
     # ── public API ────────────────────────────────────────────────────────────
 
@@ -105,12 +108,20 @@ class ExperimentManager:
             self._exp_id = self._pinned_exp_id
             logging.info(f"[ExpManager] Using pinned experiment id={self._exp_id}")
         else:
-            # Try to reuse an already-running experiment
-            running = self._fitiot.get_running_experiments()
-            for exp in running:
-                if exp.get("name", "").startswith(self._exp_name):
-                    self._exp_id = exp["id"]
-                    logging.info(f"[ExpManager] Reusing running experiment id={self._exp_id}")
+            # Prefer a Running experiment; fall back to Waiting (avoid duplicate submissions)
+            for state_list in (
+                self._fitiot.get_running_experiments(),
+                self._fitiot.get_waiting_experiments(),
+            ):
+                for exp in state_list:
+                    if exp.get("name", "").startswith(self._exp_name):
+                        self._exp_id = exp["id"]
+                        logging.info(
+                            f"[ExpManager] Reusing experiment id={self._exp_id} "
+                            f"(state={exp.get('state', '?')})"
+                        )
+                        break
+                if self._exp_id is not None:
                     break
 
         if self._exp_id is None:
@@ -131,9 +142,12 @@ class ExperimentManager:
             self._exp_id = exp_id
             just_submitted = True
 
-        # Wait for Running state
+        # Wait for Running state; cancel if stuck so it won't be reused next cycle
         if not self._fitiot.wait_for_running(self._exp_id):
-            logging.error(f"[ExpManager] Experiment {self._exp_id} never reached Running")
+            logging.error(
+                f"[ExpManager] Experiment {self._exp_id} never reached Running — cancelling"
+            )
+            self._fitiot.stop_experiment(self._exp_id)
             self._exp_id = None
             return
 
@@ -144,15 +158,19 @@ class ExperimentManager:
         # Pre-register all nodes so DISCOVERY is published immediately (Discover page populates).
         self._publisher.pre_register_nodes(self._nodes, self._arch, self._site)
 
-        # Flash firmware only for newly-submitted experiments (fresh nodes have no firmware).
-        # Reused and pinned experiments already have firmware from a prior run.
-        if just_submitted:
-            self._flash_firmware(self._exp_id)
-        else:
-            logging.info(f"[ExpManager] Reusing experiment {self._exp_id} — skipping firmware flash")
+        # Proactively re-broadcast to RESPONSE_DISCOVERY_ALL so any dashboard that
+        # connected and sent REQUEST_DISCOVERY_ALL before pre_register_nodes() ran
+        # (and received 0 responses) can still pick up all sensors immediately.
+        self._publisher.republish_all()
+
+        # Always flash when IOTLAB_FIRMWARE_PATH is set.
+        # Skipping on reuse is unsafe: the adapter may have crashed before a previous
+        # flash completed, or the experiment may have been created externally.
+        self._flash_firmware(self._exp_id)
 
         # Start serial bridge
         self._start_bridge()
+        self._start_ms = int(time.time() * 1000)
 
     def _flash_firmware(self, exp_id: int) -> bool:
         """
@@ -223,6 +241,7 @@ class ExperimentManager:
                 logging.error(f"[ExpManager] Firmware flash failed (rc={code}): {err or out}")
                 return False
 
+            logging.info(f"[ExpManager] Firmware flash output: {(out or err)[:200]}")
             reboot_wait = int(os.getenv("IOTLAB_FIRMWARE_REBOOT_WAIT", "60"))
             logging.info(
                 f"[ExpManager] Firmware flashed OK. Waiting {reboot_wait}s for nodes to reboot…"
@@ -307,3 +326,28 @@ class ExperimentManager:
                 elif not bridge_ok and self._mode == "continuous":
                     logging.warning("[ExpManager] No active experiment — restarting…")
                     self._start()
+                elif bridge_ok and self._exp_id and self._start_ms > 0:
+                    # Detect when the IoT-LAB experiment ended externally (e.g. wall-time
+                    # expired, replaced by a new submission).  After 15 min of silence,
+                    # ask the API: if the experiment is gone, drop our reference and
+                    # restart so _start() rediscovers the new experiment by name.
+                    now_ms = int(time.time() * 1000)
+                    last_r = self._publisher._last_reading_ms
+                    data_age_ms = (now_ms - last_r) if last_r > 0 else (now_ms - self._start_ms)
+                    if data_age_ms > _STALE_THRESHOLD_MS:
+                        running_ids = {e["id"] for e in self._fitiot.get_running_experiments()}
+                        if self._exp_id not in running_ids:
+                            logging.warning(
+                                f"[ExpManager] Experiment {self._exp_id} has ended; "
+                                f"no data for {data_age_ms // 60000}min — "
+                                "restarting to find new experiment."
+                            )
+                            self._bridge.stop()
+                            self._bridge = None
+                            self._exp_id = None
+                            self._start()
+                        else:
+                            logging.info(
+                                f"[ExpManager] No data for {data_age_ms // 60000}min "
+                                "but experiment still running — bridge will reconnect."
+                            )

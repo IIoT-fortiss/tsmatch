@@ -211,7 +211,8 @@ class SerialBridge:
         channel = stdout.channel
 
         buf = b""
-        _NO_DATA_WARN_S = 120  # warn if silent for this long
+        _NO_DATA_WARN_S = 120   # warn if silent for this long
+        _NO_DATA_RESTART_S = 300  # exit loop so watchdog reconnects bridge
         _last_data_t = time.monotonic()
         _warned_no_data = False
         _start_t = time.monotonic()
@@ -267,7 +268,8 @@ class SerialBridge:
                         )
                     break
                 else:
-                    if not _warned_no_data and (time.monotonic() - _last_data_t) > _NO_DATA_WARN_S:
+                    silent_s = time.monotonic() - _last_data_t
+                    if not _warned_no_data and silent_s > _NO_DATA_WARN_S:
                         logging.warning(
                             f"[SerialBridge] No data from serial_aggregator for "
                             f"{_NO_DATA_WARN_S}s — nodes may lack firmware. "
@@ -275,6 +277,12 @@ class SerialBridge:
                             "by clearing IOTLAB_EXPERIMENT_ID in .env."
                         )
                         _warned_no_data = True
+                    if silent_s > _NO_DATA_RESTART_S:
+                        logging.warning(
+                            f"[SerialBridge] Still no data after {_NO_DATA_RESTART_S}s — "
+                            "exiting session so watchdog can reconnect the bridge."
+                        )
+                        break
                     time.sleep(0.05)
         finally:
             channel.close()
