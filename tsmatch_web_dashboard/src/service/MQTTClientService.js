@@ -173,6 +173,9 @@ export default class MQTTClientService {
       Constants.constants.RAW_OBSERVATION_TOPIC,
       Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
       Constants.constants.OBSERVATION_REQUEST_TOPIC,
+      // Native Coaty channel observations — used to detect active sensors
+      // Must use +/+ (full levels) — CHN:+ is invalid MQTT wildcard syntax
+      `coaty/3/${Constants.constants.COATY_NAMESPACE}/+/+`,
     ];
 
     // mDNS mode: also subscribe to retained WoT Thing Descriptions
@@ -285,13 +288,27 @@ export default class MQTTClientService {
 
   static onMQTTMessageArrived = (message) => {
     const topic = message.destinationName;
-    console.log('[MQTT IN]', topic, message.payloadString?.slice(0, 200));
+
+    // Coaty native channel observations — suppress noisy per-message logging
+    const isCoatyChannel = topic.startsWith('coaty/') && topic.includes('/CHN:');
+    if (!isCoatyChannel) {
+      console.log('[MQTT IN]', topic, message.payloadString?.slice(0, 200));
+    }
 
     let payload;
     try {
       payload = JSON.parse(message.payloadString);
     } catch (e) {
       console.log('[MQTT] non-JSON on', topic);
+      return;
+    }
+
+    // Mark sensor active from native Coaty channel observations
+    if (isCoatyChannel) {
+      const sensorId = payload?.object?.parentObjectId;
+      if (sensorId) {
+        store.dispatch({ type: 'MARK_SENSOR_ACTIVE', sensorId, timestamp: Date.now() });
+      }
       return;
     }
 
@@ -357,6 +374,7 @@ export default class MQTTClientService {
         console.warn('[RAW OBS] dropped — missing sensorId or result');
         return;
       }
+      store.dispatch({ type: 'MARK_SENSOR_ACTIVE', sensorId, timestamp: Date.now() });
       console.log('[RAW OBS] sensorId=', sensorId, 'result=', result);
       const detectedFeature = this.extractFeatureFromName(payload.name);
       if (detectedFeature) this.sensorFeatureMap[sensorId] = detectedFeature;

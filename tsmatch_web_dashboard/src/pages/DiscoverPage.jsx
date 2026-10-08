@@ -2,7 +2,7 @@
  * DiscoverPage — live sensor list from MQTT discovery, searchable.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -102,12 +102,26 @@ function DeviceDetailModal({ device, onClose, onSelect }) {
 
 export default function DiscoverPage() {
   const deviceList = useSelector((state) => state.device.deviceList);
+  const activeSensors = useSelector((state) => state.device.activeSensors);
   const connected = useSelector((state) => state.broker.connected);
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const ACTIVE_THRESHOLD_MS = 120000; // 2 minutes
+
+  function isSensorActive(device) {
+    const lastSeen = activeSensors[device.objectId];
+    return lastSeen !== undefined && (now - lastSeen) < ACTIVE_THRESHOLD_MS;
+  }
 
   const filtered = deviceList.filter((d) => {
     if (!search) return true;
@@ -193,11 +207,18 @@ export default function DiscoverPage() {
         <div className="device-grid">
           {filtered.map((device) => {
             const locationText = DeviceService.getLocationTextFromDeviceDefinition(device);
+            const active = isSensorActive(device);
             return (
               <div key={`${device.objectId}-${device.source}`} className="device-card">
                 <div className="device-card-main" onClick={() => setSelectedDevice(device)}>
-                  <div className="device-card-icon">
-                    {getDeviceIcon(device.name)}
+                  <div className="device-card-icon-wrapper">
+                    <div className="device-card-icon">
+                      {getDeviceIcon(device.name)}
+                    </div>
+                    <span
+                      className={`device-status-dot ${active ? 'device-status-dot--active' : 'device-status-dot--inactive'}`}
+                      title={active ? 'Active — sending data' : 'Inactive — no recent data'}
+                    />
                   </div>
                   <div className="device-card-info">
                     <h3 className="device-card-name">{device.name}</h3>

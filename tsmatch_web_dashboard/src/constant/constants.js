@@ -61,5 +61,6 @@ Constants.constants = {
   DISCOVERY_ALL_RESPONSE_TOPIC: 'fortiss-org.TSMATCH.NDATA.RESPONSE_DISCOVERY_ALL',
   CREATOR_ID: 'FORTISS_IIOTLAB_WEB_DASHBOARD',
   DISCOVERY_MODE: 'coaty',
+  COATY_NAMESPACE: 'coaty.demonstrator2',
   version: '6.0.0',
 };

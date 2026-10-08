@@ -30,7 +30,7 @@ npm run build
 
 # ── Start preview server in background ───────────────────────────────────────
 echo "$(date -u): Starting dashboard on port $PORT..."
-nohup npx vite preview --port "$PORT" --host 0.0.0.0 > "$LOG_FILE" 2>&1 &
+nohup node node_modules/.bin/vite preview --port "$PORT" --host 0.0.0.0 > "$LOG_FILE" 2>&1 &
 echo $! > "$PID_FILE"
 
 sleep 1

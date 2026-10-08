@@ -13,7 +13,13 @@ PID=$(cat "$PID_FILE")
 
 if kill -0 "$PID" 2>/dev/null; then
   echo "$(date -u): Stopping dashboard (PID $PID)..."
-  kill "$PID"
+  # Kill the whole process group so vite's child processes (esbuild) also die
+  PGID=$(ps -o pgid= -p "$PID" 2>/dev/null | tr -d ' ')
+  if [ -n "$PGID" ] && [ "$PGID" != "0" ]; then
+    kill -- -"$PGID" 2>/dev/null || kill "$PID"
+  else
+    kill "$PID"
+  fi
   # Wait up to 5 s for clean exit, then force-kill
   for i in 1 2 3 4 5; do
     sleep 1

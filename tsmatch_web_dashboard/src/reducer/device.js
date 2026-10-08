@@ -6,6 +6,7 @@
 
 const initialState = {
   deviceList: [],
+  activeSensors: {}, // { [sensorId]: lastSeenAt (ms timestamp) }
 };
 
 const device = (state = initialState, action) => {
@@ -17,13 +18,14 @@ const device = (state = initialState, action) => {
           d.source === action.device.source
       );
       if (!exists) {
-        return { deviceList: [...state.deviceList, action.device] };
+        return { ...state, deviceList: [...state.deviceList, action.device] };
       }
       return state;
     }
 
     case 'UPDATE_DEVICE': {
       return {
+        ...state,
         deviceList: state.deviceList.map((d) =>
           d.objectId === action.objectId && d.source === action.source
             ? { ...d, description: action.description }
@@ -34,6 +36,7 @@ const device = (state = initialState, action) => {
 
     case 'REMOVE_DEVICE': {
       return {
+        ...state,
         deviceList: state.deviceList.filter(
           (d) =>
             !(
@@ -44,8 +47,17 @@ const device = (state = initialState, action) => {
       };
     }
 
+    case 'MARK_SENSOR_ACTIVE':
+      return {
+        ...state,
+        activeSensors: {
+          ...state.activeSensors,
+          [action.sensorId]: action.timestamp,
+        },
+      };
+
     case 'RESET_DEVICES':
-      return { deviceList: [] };
+      return { ...state, deviceList: [] };
 
     default:
       return state;

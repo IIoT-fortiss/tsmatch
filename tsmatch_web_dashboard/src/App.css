@@ -1075,6 +1075,11 @@ a {
   cursor: pointer;
 }
 
+.device-card-icon-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .device-card-icon {
   width: 44px;
   height: 44px;
@@ -1084,7 +1089,26 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+}
+
+.device-status-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.device-status-dot--active {
+  background: var(--green);
+  box-shadow: 0 0 0 2px rgba(16,185,129,0.25);
+}
+
+.device-status-dot--inactive {
+  background: var(--red);
+  box-shadow: 0 0 0 2px rgba(239,68,68,0.2);
 }
 
 .device-card-info { flex: 1; min-width: 0; }
