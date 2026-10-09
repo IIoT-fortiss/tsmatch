@@ -162,7 +162,9 @@ function SensorCard({ obs, visibleGraphs, toggleGraph, getVisibleDataPoints, tim
 
 export default function MonitorPage() {
   const observationList = useSelector((state) => state.observation.observationList);
-  const requestList = useSelector((state) => state.request.requestList);
+  const requestList = useSelector((state) =>
+    state.request.requestList.filter((req) => !req.isExternal)
+  );
 
   const {
     observations,
