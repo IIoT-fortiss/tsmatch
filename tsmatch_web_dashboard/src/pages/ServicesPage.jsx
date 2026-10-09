@@ -218,10 +218,7 @@ export default function ServicesPage() {
     }
 
     const uuid = generateUUID();
-    const loc = (form.location || '')
-      .split(' ')
-      .map((w, i) => (i === 0 ? w : w.toLowerCase()))
-      .join('-');
+    const loc = form.location || '';
 
     const request = {
       uuid,
