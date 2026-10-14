@@ -202,13 +202,14 @@ class SerialBridge:
             except Exception as auth_e:
                 logging.warning(f"[SerialBridge] iotlab-auth error: {auth_e}")
 
-        # tail -f /dev/null keeps stdin open indefinitely; without this,
-        # serial_aggregator's input() call raises EOFError immediately when
-        # run non-interactively (paramiko exec_command, no TTY) and exits.
-        cmd = f"tail -f /dev/null | serial_aggregator -i {self._exp_id}"
+        # Allocate a PTY so serial_aggregator's internal input() call gets a
+        # real terminal rather than an immediately-closed stdin pipe.
+        # This is the paramiko equivalent of: ssh -tt host 'serial_aggregator -i N'
+        cmd = f"serial_aggregator -i {self._exp_id}"
         logging.info(f"[SerialBridge] Launching: {cmd}")
-        _stdin, stdout, stderr = ssh.exec_command(cmd, timeout=None)
-        channel = stdout.channel
+        channel = ssh.get_transport().open_session()
+        channel.get_pty(term="vt100", width=220, height=50)
+        channel.exec_command(cmd)
 
         buf = b""
         _NO_DATA_WARN_S = 120   # warn if silent for this long
@@ -228,7 +229,8 @@ class SerialBridge:
                     _warned_no_data = False
                     while b"\n" in buf:
                         raw_line, buf = buf.split(b"\n", 1)
-                        line = raw_line.decode("utf-8", errors="replace").strip()
+                        # PTY line endings are \r\n — strip both.
+                        line = raw_line.decode("utf-8", errors="replace").strip("\r\n ")
                         # IoT-LAB serial_aggregator outputs node proxy errors on stdout as
                         # "<ts>;<node>;ConnectionRefusedError(...)". Detect dead experiment.
                         if "ConnectionRefusedError" in line and (time.monotonic() - _start_t) < 30:
@@ -247,11 +249,8 @@ class SerialBridge:
                         line = raw_line.decode("utf-8", errors="replace").strip()
                         if line:
                             self._dispatch(line)
-                    # Log any stderr to help diagnose failures
-                    err = stderr.read().decode("utf-8", errors="replace").strip()
+                    # With a PTY stderr is merged into the main channel; just check the exit code.
                     exit_code = channel.recv_exit_status()
-                    if err:
-                        logging.error(f"[SerialBridge] serial_aggregator stderr: {err}")
                     if exit_code != 0:
                         logging.error(
                             f"[SerialBridge] serial_aggregator exited with code {exit_code}"
@@ -260,11 +259,11 @@ class SerialBridge:
                     # refusing connections, the experiment's serial proxies are dead.
                     # Signal the caller so ExperimentManager can resubmit.
                     uptime = time.monotonic() - _start_t
-                    if uptime < 10 and err and "ConnectionRefused" in err:
+                    if uptime < 10 and exit_code != 0:
                         raise RuntimeError(
-                            f"serial_aggregator exited immediately — "
-                            "all node serial proxies refused connection. "
-                            "Experiment nodes are in a dead state."
+                            f"serial_aggregator exited immediately (code {exit_code}) — "
+                            "node serial proxies may be refusing connections. "
+                            "Experiment nodes may be in a dead state."
                         )
                     break
                 else:
