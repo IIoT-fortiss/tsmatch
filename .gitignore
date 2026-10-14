@@ -16,3 +16,4 @@ tsmatch_client/android/local.properties
 .env
 .env.*
 .DS_Store
+fitiot_adapter/.env
