@@ -326,14 +326,14 @@ docker ps              # verify
 
 **First time on a new fortiss lab machine**
 
-Before starting the adapter on any new machine inside the fortiss lab, you need to provision the shared account credentials and SSH key. Ask the IIoT lab team for the fortiss FIT IoT-LAB username, password, and SSH private key, then run:
+Before starting the adapter on any new machine inside the fortiss lab, you need to provision the shared account credentials and SSH key. The fortiss FIT IoT-LAB account is **`csofia`**. Ask the IIoT lab team for the password and SSH private key, then run:
 
 ```bash
 # 1. Install the IoT-LAB CLI (provides iotlab-auth and related tools)
 pip install iotlabcli
 
-# 2. Store the FIT IoT-LAB credentials
-iotlab-auth -u <fortiss-iotlab-username> -p <fortiss-iotlab-password>
+# 2. Store the FIT IoT-LAB credentials (fortiss account: csofia)
+iotlab-auth -u csofia -p <password>
 # Creates ~/.iotlabrc — do not commit this file
 
 # 3. Install the SSH key used to reach the FIT IoT-LAB serial frontend
@@ -342,10 +342,10 @@ cp /path/to/provided/id_iotlab-exp ~/.ssh/id_iotlab-exp
 chmod 600 ~/.ssh/id_iotlab-exp
 
 # 4. Verify access
-ssh <fortiss-iotlab-username>@grenoble.iot-lab.info "echo connected"
+ssh csofia@grenoble.iot-lab.info "echo connected"
 ```
 
-Once access is confirmed, set `IOTLAB_USER=<fortiss-iotlab-username>` in `fitiot_adapter/.env` and proceed with the normal start sequence below.
+Once access is confirmed, set `IOTLAB_USER=csofia` in `fitiot_adapter/.env` and proceed with the normal start sequence below.
 
 ```bash
 cd fitiot_adapter
@@ -474,7 +474,8 @@ mosquitto_sub -h 10.0.32.39 -p 9001 \
 | Issue | Fix |
 |---|---|
 | Web dashboard cannot connect to broker | Check broker is running with `--network host`; use port 9001 (WebSocket) |
-| No sensors in Discover page | Sensors are pre-registered on startup. If Discover is empty, check that the experiment reached Running: `docker logs fitiot_adapter \| grep "Pre-registered"` |
+| No sensors in Discover page | Sensors are pre-registered on startup. If Discover is empty, check that the experiment reached Running: `docker logs fitiot_adapter \| grep "Pre-registered"`. If the dashboard just reconnected, sensors reappear within a few seconds once the adapter re-broadcasts them — press **Refresh** if they don't. |
+| FIT IoT-LAB sensors in Discover but all red | Nodes are registered but not sending serial data. The adapter auto-reconnects the serial bridge after 5 minutes of silence. Check experiment status in the IoT-LAB portal; if nodes are Running you can also restart the adapter. |
 | Discover shows stale sensors after restart | v6.3.0: startup cleanup deletes them automatically. On older builds, press **Refresh** on the Discover page to reset the device list and re-trigger discovery. |
 | Discover sensor count keeps growing | Fixed in v6.3.0: `RESET_DEVICES` is dispatched on every reconnect and Refresh, clearing the Redux device list before `REQUEST_DISCOVERY_ALL` is sent. |
 | Dashboard won't stop | If `stop_dashboard.sh` reports "not running" but the page is still accessible, the PID file is stale. Run `pkill -f "vite preview"`. |

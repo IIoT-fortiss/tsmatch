@@ -162,6 +162,24 @@ class ServiceRequestEventHandler:
         aggregation_id = 0
         aggregation_group_list = []
 
+        loc_norm = location.lower().replace("-", "").replace(" ", "")
+        is_site_group = loc_norm in ("fitiot", "fitiotlab", "fitiotelab")
+        is_granular_group = location in ("Per-room", "Per-floor", "Per-building", "Per-device")
+
+        # If the location names a specific node (e.g. "FIT-IoT m3-13" or "FIT-IoT-m3-13"),
+        # extract the node identifier after stripping the site prefix so we can filter
+        # sensors to only those physically at that node.
+        node_filter = None
+        if not is_granular_group and not is_site_group:
+            stripped = location
+            for prefix in ("FIT-IoT-LAB", "FIT-IoT", "FIT IoT-LAB", "FIT IoT"):
+                if stripped.lower().startswith(prefix.lower()):
+                    stripped = stripped[len(prefix):].strip(" -_,")
+                    break
+            if stripped:
+                node_filter = stripped.lower()
+                logging.info(f"Location '{location}' → node filter '{node_filter}'")
+
         for sensor in sensor_list:
             location_result = self.sensor_repository.get_sensor_location(sensor["objectId"])
             if location_result:
@@ -182,6 +200,14 @@ class ServiceRequestEventHandler:
                 }
             sensor["location"] = sensor_location
 
+            # Filter: skip sensors not at the requested node
+            if node_filter:
+                room_lower = sensor_location["room"].lower()
+                obj_lower = sensor.get("objectId", "").lower()
+                if not (node_filter in room_lower or room_lower in node_filter
+                        or node_filter in obj_lower):
+                    continue
+
             if location == "Per-room":
                 group = sensor_location["building"]["address"] + " - " + \
                         sensor_location["floor"] + " - " + \
@@ -191,9 +217,8 @@ class ServiceRequestEventHandler:
                         sensor_location["floor"]
             elif location == "Per-building":
                 group = sensor_location["building"]["address"]
-            elif location.lower().replace("-", "").replace(" ", "") in ("fitiot", "fitiotlab", "fitiotelab"):
-                # All sensors at the same FIT IoT-LAB site → one aggregation group per site.
-                # Use building name + address so grenoble and strasbourg remain distinct.
+            elif is_site_group:
+                # All sensors at the same FIT IoT-LAB site → one group per site.
                 group = (
                     sensor_location["building"]["name"]
                     + " - "
