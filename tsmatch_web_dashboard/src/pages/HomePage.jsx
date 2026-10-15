@@ -11,11 +11,9 @@ const FITIOT_HOST  = import.meta.env.VITE_FITIOT_BROKER_URL  || '10.0.32.39';
 
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { Wifi, WifiOff, Zap, Cpu, Settings, ChevronRight, Info, AlertCircle, Radio, Activity, CheckCircle, Clock } from 'lucide-react';
+import { Wifi, WifiOff, Zap, Cpu, ChevronRight, Info, AlertCircle, Radio, Activity, CheckCircle, Clock } from 'lucide-react';
 import Constants from '../constant/constants.js';
 import MQTTClientService from '../service/MQTTClientService.js';
-
-const LS_KEY = 'tsmatch_last_broker';
 
 export default function HomePage() {
   const connected     = useSelector((state) => state.broker.connected);
@@ -24,48 +22,11 @@ export default function HomePage() {
   const deviceList    = useSelector((state) => state.device.deviceList);
   const activeSensors = useSelector((state) => state.device.activeSensors);
 
-  const [form, setForm] = useState({
-    BROKER_URL: '', BROKER_PORT: '', BROKER_USERNAME: '', BROKER_PASSWORD: '',
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [connecting, setConnecting]     = useState(null); // 'iiotlab' | 'fitiot' | 'custom' | null
-  const [feedback, setFeedback]         = useState(null);
+  const [connecting, setConnecting] = useState(null); // 'iiotlab' | 'fitiot' | null
+  const [feedback, setFeedback]     = useState(null);
   const [discoveryMode, setDiscoveryMode] = useState(
     () => constantsObj?.DISCOVERY_MODE || Constants.constants.DISCOVERY_MODE || 'coaty'
   );
-
-  // Load saved settings on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setForm({
-          BROKER_URL:      parsed.BROKER_URL      || '',
-          BROKER_PORT:     parsed.BROKER_PORT      || '',
-          BROKER_USERNAME: parsed.BROKER_USERNAME  || '',
-          BROKER_PASSWORD: parsed.BROKER_PASSWORD  || '',
-        });
-      }
-    } catch (_) { /* ignore */ }
-  }, []);
-
-  // Sync when Redux constants change (e.g. StorageService.load on startup)
-  useEffect(() => {
-    if (constantsObj?.BROKER_URL) {
-      setForm((prev) => ({
-        BROKER_URL:      constantsObj.BROKER_URL      || prev.BROKER_URL,
-        BROKER_PORT:     constantsObj.BROKER_PORT      || prev.BROKER_PORT,
-        BROKER_USERNAME: constantsObj.BROKER_USERNAME  || prev.BROKER_USERNAME,
-        BROKER_PASSWORD: constantsObj.BROKER_PASSWORD  || prev.BROKER_PASSWORD,
-      }));
-    }
-  }, [constantsObj]);
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
 
   // ── preset: fortiss IIoT Lab ─────────────────────────────────────────────
   function connectIIoTLab() {
@@ -86,22 +47,6 @@ export default function HomePage() {
     MQTTClientService.sendFitIoTStartOnConnect = true;
     MQTTClientService.connect();
     setTimeout(() => setConnecting(null), 2000);
-  }
-
-  // ── custom broker ────────────────────────────────────────────────────────
-  function connectCustom(e) {
-    e.preventDefault();
-    if (!form.BROKER_URL || !form.BROKER_PORT) {
-      setFeedback({ type: 'error', msg: 'URL and Port are required.' });
-      return;
-    }
-    MQTTClientService.close();
-    Constants.updateConstants(form);
-    try { localStorage.setItem(LS_KEY, JSON.stringify(form)); } catch (_) { /* ignore */ }
-    setConnecting('custom');
-    setFeedback(null);
-    MQTTClientService.connect();
-    setTimeout(() => setConnecting(null), 1000);
   }
 
   function disconnect() {
@@ -263,60 +208,6 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* ── Panel 3: Custom Broker ── */}
-        <div className="card">
-          <div className="card-header">
-            <Settings size={20} className="card-header-icon" />
-            <h2 className="card-title">Custom Broker</h2>
-          </div>
-          <form onSubmit={connectCustom} className="broker-form">
-            <div className="form-group">
-              <label htmlFor="BROKER_URL" className="form-label">Broker URL</label>
-              <input
-                id="BROKER_URL" name="BROKER_URL" type="text"
-                className="form-input" placeholder="e.g. 192.168.1.100"
-                value={form.BROKER_URL} onChange={handleChange}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="BROKER_PORT" className="form-label">Port (WebSocket)</label>
-              <input
-                id="BROKER_PORT" name="BROKER_PORT" type="number"
-                className="form-input" placeholder="e.g. 9001"
-                value={form.BROKER_PORT} onChange={handleChange}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="BROKER_USERNAME" className="form-label">Username (optional)</label>
-              <input
-                id="BROKER_USERNAME" name="BROKER_USERNAME" type="text"
-                className="form-input" placeholder="Username"
-                value={form.BROKER_USERNAME} onChange={handleChange}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="BROKER_PASSWORD" className="form-label">Password (optional)</label>
-              <div className="input-with-toggle">
-                <input
-                  id="BROKER_PASSWORD" name="BROKER_PASSWORD"
-                  type={showPassword ? 'text' : 'password'}
-                  className="form-input" placeholder="Password"
-                  value={form.BROKER_PASSWORD} onChange={handleChange}
-                />
-                <button
-                  type="button" className="input-toggle-btn"
-                  onClick={() => setShowPassword((s) => !s)}
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </div>
-            <button type="submit" className="btn btn-primary btn-full" disabled={connecting !== null}>
-              {connecting === 'custom' ? 'Connecting…' : 'Connect'}
-              <ChevronRight size={16} />
-            </button>
-          </form>
-        </div>
 
       </div>
 
