@@ -282,6 +282,8 @@ class ExperimentManager:
             with self._lock:
                 old_id = self._exp_id
                 self._fitiot.stop_experiment(old_id)
+                if old_id:
+                    self._failed_exp_ids.add(old_id)
                 self._exp_id = None
                 self._bridge = None
                 self._start()

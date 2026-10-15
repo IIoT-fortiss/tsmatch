@@ -97,19 +97,28 @@ class SerialBridge:
         Always waits _RECONNECT_DELAY seconds between attempts to avoid
         hammering the IoT-LAB one-shot serial proxy during node reboots.
         """
+        _dead_count = 0
         while self._running:
             try:
                 self._connect_and_read()
+                _dead_count = 0
             except RuntimeError as e:
                 if "dead state" in str(e):
-                    logging.error(f"[SerialBridge] {e}")
-                    self._running = False
-                    if self._dead_experiment_cb:
-                        self._dead_experiment_cb()
-                    return
-                if self._running:
+                    _dead_count += 1
+                    if _dead_count >= 2:
+                        logging.error(f"[SerialBridge] {e}")
+                        self._running = False
+                        if self._dead_experiment_cb:
+                            self._dead_experiment_cb()
+                        return
+                    logging.warning(
+                        f"[SerialBridge] Quick connection failure ({_dead_count}/2) — "
+                        f"retrying after {_RECONNECT_DELAY}s: {e}"
+                    )
+                elif self._running:
                     logging.warning(f"[SerialBridge] Session error: {e}")
             except Exception as e:
+                _dead_count = 0
                 if self._running:
                     logging.warning(f"[SerialBridge] Session error: {e}")
             if self._running:
