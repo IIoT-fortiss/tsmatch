@@ -36,10 +36,13 @@ DISCOVERY format (matches what semantic_matchmaking expects from things):
 import json
 import logging
 import os
+import threading
 import time
 
 from util.FeatureDetector import FEATURE_MAP, features_for_arch, parse_serial_line
 import util.Neo4jWriter as Neo4jWriter
+
+_STATUS_INTERVAL = 60  # seconds between timer-driven status publishes
 
 
 class ObservationPublisher:
@@ -69,6 +72,31 @@ class ObservationPublisher:
         self._last_reading_ms: int = 0
         # Diagnostic: log first N raw serial lines at INFO to verify data format
         self._diag_lines_remaining: int = 10
+        # Timer-based status publish — fires every 60s regardless of data flow
+        self._status_timer: threading.Timer | None = None
+        self._schedule_status_timer()
+
+    def _schedule_status_timer(self):
+        self._status_timer = threading.Timer(_STATUS_INTERVAL, self._status_tick)
+        self._status_timer.daemon = True
+        self._status_timer.start()
+
+    def _status_tick(self):
+        self.publish_status()
+        self._schedule_status_timer()
+
+    def publish_status(self):
+        """Publish current adapter status to FITIOT_STATUS. Safe to call at any time."""
+        now_ms = int(time.time() * 1000)
+        active_reqs = len(self._request_handler.active_requests()) if self._request_handler else 0
+        recent_data = self._last_reading_ms > 0 and (now_ms - self._last_reading_ms) < 120_000
+        topic = os.getenv("TOPIC_FITIOT_STATUS", "fortiss-org.TSMATCH.NDATA.FITIOT_STATUS")
+        self._mqtt.publish(topic, json.dumps({
+            "state": "running" if recent_data else "idle",
+            "sensors": len(self._registered),
+            "active_requests": active_reqs,
+            "ts": now_ms,
+        }))
 
     def set_request_handler(self, handler):
         """Wire the ServiceRequestHandler so aggregation can query active FIT-IoT requests."""

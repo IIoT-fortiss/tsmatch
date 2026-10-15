@@ -21,6 +21,7 @@ export default class MQTTClientService {
   static observationsByRequest = {};
   static observationLogTimer = null;
   static lastResubmitTime = {};
+  static sendFitIoTStartOnConnect = false;
 
   static mqtt = null;
   static QOS = 1;   // QoS 2 is too heavy over WebSocket; 1 is sufficient
@@ -164,6 +165,10 @@ export default class MQTTClientService {
   static onMQTTSuccess = () => {
     console.log('Connected to broker.');
     store.dispatch({ type: 'BROKER_CONNECTED' });
+    if (this.sendFitIoTStartOnConnect) {
+      this.sendFitIoTStartOnConnect = false;
+      this.sendFitIoTCommand('start');
+    }
 
     const topics = [
       Constants.constants.DISCOVERY_TOPIC,

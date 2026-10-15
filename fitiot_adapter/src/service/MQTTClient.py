@@ -89,6 +89,7 @@ class MQTTClientService:
         # already connected gets the sensor list without having to ask again.
         if self.publisher:
             self.publisher.republish_all()
+            self.publisher.publish_status()
 
     def _on_message(self, client, userdata, msg):
         try:

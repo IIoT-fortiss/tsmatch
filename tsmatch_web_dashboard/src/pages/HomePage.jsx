@@ -83,12 +83,9 @@ export default function HomePage() {
     Constants.switchToFITIoT();
     setConnecting('fitiot');
     setFeedback(null);
+    MQTTClientService.sendFitIoTStartOnConnect = true;
     MQTTClientService.connect();
-    // Send start command once connected so the adapter ensures its experiment is running
-    setTimeout(() => {
-      MQTTClientService.sendFitIoTCommand('start');
-      setConnecting(null);
-    }, 2000);
+    setTimeout(() => setConnecting(null), 2000);
   }
 
   // ── custom broker ────────────────────────────────────────────────────────
