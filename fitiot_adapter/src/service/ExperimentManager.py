@@ -66,6 +66,7 @@ class ExperimentManager:
         self._lock = threading.Lock()
         self._stopping = False
         self._start_ms: int = 0
+        self._failed_exp_ids: set[int] = set()
 
     # ── public API ────────────────────────────────────────────────────────────
 
@@ -114,7 +115,7 @@ class ExperimentManager:
                 self._fitiot.get_waiting_experiments(),
             ):
                 for exp in state_list:
-                    if exp.get("name", "").startswith(self._exp_name):
+                    if exp.get("name", "").startswith(self._exp_name) and exp["id"] not in self._failed_exp_ids:
                         self._exp_id = exp["id"]
                         logging.info(
                             f"[ExpManager] Reusing experiment id={self._exp_id} "
@@ -148,6 +149,7 @@ class ExperimentManager:
                 f"[ExpManager] Experiment {self._exp_id} never reached Running — cancelling"
             )
             self._fitiot.stop_experiment(self._exp_id)
+            self._failed_exp_ids.add(self._exp_id)
             self._exp_id = None
             return
 
@@ -171,6 +173,7 @@ class ExperimentManager:
         # Start serial bridge
         self._start_bridge()
         self._start_ms = int(time.time() * 1000)
+        self._failed_exp_ids.clear()
 
     def _flash_firmware(self, exp_id: int) -> bool:
         """
