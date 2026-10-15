@@ -47,10 +47,12 @@ class SerialBridge:
     def __init__(
         self,
         site: str,
+        username: str | None = None,
         ssh_key_path: str | None = None,
         dead_experiment_callback=None,
     ):
         self._site = site
+        self._username = username or None
         self._ssh_key_path = ssh_key_path if ssh_key_path else None
         self._dead_experiment_cb = dead_experiment_callback
         self._exp_id: int | None = None
@@ -121,6 +123,8 @@ class SerialBridge:
             "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=yes",
         ]
+        if self._username:
+            ssh_cmd += ["-l", self._username]
 
         if self._ssh_key_path:
             key_file = os.path.expanduser(self._ssh_key_path)

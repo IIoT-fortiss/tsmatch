@@ -288,10 +288,8 @@ class ExperimentManager:
 
         self._bridge = SerialBridge(
             site=self._site,
-            username=iotlab_user,
-            password=iotlab_pass,
+            username=iotlab_user or None,
             ssh_key_path=ssh_key,
-            ssh_key_passphrase=ssh_passphrase,
             dead_experiment_callback=_on_dead_experiment,
         )
 
