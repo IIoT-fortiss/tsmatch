@@ -41,11 +41,22 @@ export default function HomePage() {
   }
 
   // ── preset: FIT IoT-LAB ──────────────────────────────────────────────────
-  function connectFITIoT() {
+  async function connectFITIoT() {
     MQTTClientService.close();
     Constants.switchToFITIoT();
     setConnecting('fitiot');
     setFeedback(null);
+
+    // POST to the adapter's HTTP control endpoint — triggers ensure_experiment_running()
+    // even before the MQTT handshake completes. Falls back to the MQTT command path.
+    const reached = await MQTTClientService.startFitIoTAdapter(FITIOT_HOST);
+    if (!reached) {
+      setFeedback({
+        type: 'warning',
+        msg: 'Adapter HTTP endpoint not reachable — if the container is stopped, run start_fitiot_adapter.sh on the NUC first.',
+      });
+    }
+
     MQTTClientService.sendFitIoTStartOnConnect = true;
     MQTTClientService.connect();
     setTimeout(() => setConnecting(null), 2000);

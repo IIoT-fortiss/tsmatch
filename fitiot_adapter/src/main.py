@@ -40,6 +40,7 @@ from service.ExperimentManager import ExperimentManager
 from service.MQTTClient import MQTTClientService
 from service.MDNSDiscovery import MDNSDiscovery
 from service.WoTTDPublisher import WoTTDPublisher
+from service.ControlServer import ControlServer
 from handler.ObservationPublisher import ObservationPublisher
 from handler.ServiceRequestHandler import ServiceRequestHandler
 from util.IotlabAuth import read_iotlabrc
@@ -156,6 +157,9 @@ def main():
 
     # Start watchdog regardless of mode
     exp_manager.start_watchdog()
+
+    # ── HTTP control server ───────────────────────────────────────────────────
+    ControlServer(exp_manager, publisher).start()
 
     # ── publish WoT TDs after broker connects (mdns mode) ────────────────────
     if discovery_mode == "mdns":

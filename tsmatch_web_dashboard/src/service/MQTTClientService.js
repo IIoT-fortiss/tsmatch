@@ -588,6 +588,24 @@ export default class MQTTClientService {
     this.send(Constants.constants.FITIOT_COMMAND_TOPIC, JSON.stringify({ command }));
   }
 
+  static async startFitIoTAdapter(host) {
+    const port = parseInt(import.meta.env.VITE_FITIOT_CONTROL_PORT || '8765', 10);
+    const url = `http://${host}:${port}/start`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (res.ok) {
+        console.log('[FIT IoT] start sent via HTTP control endpoint');
+        return true;
+      }
+    } catch (e) {
+      console.warn('[FIT IoT] HTTP control endpoint not reachable:', e.message);
+    }
+    return false;
+  }
+
   static rediscoverSensors() {
     if (!this.mqtt || !this.mqtt.connected) {
       this.connect();
