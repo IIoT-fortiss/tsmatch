@@ -11,7 +11,7 @@ const FITIOT_HOST  = import.meta.env.VITE_FITIOT_BROKER_URL  || '10.0.32.39';
 
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { Wifi, WifiOff, Zap, Cpu, Settings, ChevronRight, Info, AlertCircle, Radio } from 'lucide-react';
+import { Wifi, WifiOff, Zap, Cpu, Settings, ChevronRight, Info, AlertCircle, Radio, Activity, CheckCircle, Clock } from 'lucide-react';
 import Constants from '../constant/constants.js';
 import MQTTClientService from '../service/MQTTClientService.js';
 
@@ -20,6 +20,9 @@ const LS_KEY = 'tsmatch_last_broker';
 export default function HomePage() {
   const connected     = useSelector((state) => state.broker.connected);
   const constantsObj  = useSelector((state) => state.constants.constantsObject);
+  const fitiotStatus  = useSelector((state) => state.fitiot?.status);
+  const deviceList    = useSelector((state) => state.device.deviceList);
+  const activeSensors = useSelector((state) => state.device.activeSensors);
 
   const [form, setForm] = useState({
     BROKER_URL: '', BROKER_PORT: '', BROKER_USERNAME: '', BROKER_PASSWORD: '',
@@ -81,7 +84,11 @@ export default function HomePage() {
     setConnecting('fitiot');
     setFeedback(null);
     MQTTClientService.connect();
-    setTimeout(() => setConnecting(null), 2000);
+    // Send start command once connected so the adapter ensures its experiment is running
+    setTimeout(() => {
+      MQTTClientService.sendFitIoTCommand('start');
+      setConnecting(null);
+    }, 2000);
   }
 
   // ── custom broker ────────────────────────────────────────────────────────
@@ -119,6 +126,14 @@ export default function HomePage() {
   const currentUrl = Constants.constants.BROKER_URL
     ? `ws://${Constants.constants.BROKER_URL}:${Constants.constants.BROKER_PORT}/mqtt`
     : 'Not configured';
+
+  const isFitIoTActive = connected && Constants.constants.BROKER_URL === FITIOT_HOST;
+  const now = Date.now();
+  const ACTIVE_MS = 120000;
+  const fitIoTSensors = deviceList.filter((d) => d.objectId?.startsWith('urn:fitiot:'));
+  const fitIoTActive  = fitIoTSensors.filter((d) => activeSensors[d.objectId] && (now - activeSensors[d.objectId]) < ACTIVE_MS);
+  const statusAge = fitiotStatus ? now - fitiotStatus.ts : Infinity;
+  const adapterAlive = statusAge < 90000; // status is published every 60s
 
   return (
     <div className="page-container">
@@ -178,10 +193,15 @@ export default function HomePage() {
         </div>
 
         {/* ── Panel 2: FIT IoT-LAB ── */}
-        <div className="card card--fitiot">
+        <div className={'card card--fitiot' + (isFitIoTActive ? ' card--fitiot-active' : '')}>
           <div className="card-header">
             <Cpu size={20} className="card-header-icon card-header-icon--teal" />
             <h2 className="card-title card-title--teal">FIT IoT-LAB</h2>
+            {isFitIoTActive && (
+              <span className={'fitiot-status-badge' + (adapterAlive ? ' fitiot-status-badge--running' : ' fitiot-status-badge--idle')}>
+                {adapterAlive ? <><Activity size={11} /> Running</> : <><Clock size={11} /> Idle</>}
+              </span>
+            )}
           </div>
           <p className="card-description">
             Connect to the local TSMatch broker and stream live sensor data from FIT IoT-LAB M3 nodes
@@ -201,16 +221,47 @@ export default function HomePage() {
               <span className="value">grenoble m3-103–106</span>
             </div>
           </div>
-          <div className="fitiot-note">
-            <AlertCircle size={13} />
-            Requires <code>fitiot_adapter</code> to be running locally.
-          </div>
+
+          {isFitIoTActive && (
+            <div className="fitiot-live-status">
+              <div className="fitiot-live-row">
+                <CheckCircle size={13} className="fitiot-live-icon fitiot-live-icon--sensors" />
+                <span>{fitIoTSensors.length} sensors discovered</span>
+                {fitIoTActive.length > 0 && (
+                  <span className="fitiot-live-active-badge">{fitIoTActive.length} active</span>
+                )}
+              </div>
+              {adapterAlive && fitiotStatus && (
+                <div className="fitiot-live-row">
+                  <Activity size={13} className="fitiot-live-icon fitiot-live-icon--readings" />
+                  <span>{fitiotStatus.readings_per_min} readings/min</span>
+                  {fitiotStatus.active_requests > 0 && (
+                    <span className="fitiot-live-req-badge">{fitiotStatus.active_requests} requests</span>
+                  )}
+                </div>
+              )}
+              {!adapterAlive && (
+                <div className="fitiot-live-row fitiot-live-row--warn">
+                  <AlertCircle size={13} />
+                  <span>Adapter not responding — check fitiot_adapter logs</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!isFitIoTActive && (
+            <div className="fitiot-note">
+              <AlertCircle size={13} />
+              Requires <code>fitiot_adapter</code> to be running locally.
+            </div>
+          )}
+
           <button
             className="btn btn-fitiot btn-full"
             onClick={connectFITIoT}
             disabled={connecting !== null}
           >
-            {connecting === 'fitiot' ? 'Connecting…' : 'Connect to FIT IoT-LAB'}
+            {connecting === 'fitiot' ? 'Connecting…' : isFitIoTActive ? 'Reconnect / Start' : 'Connect to FIT IoT-LAB'}
             <ChevronRight size={16} />
           </button>
         </div>

@@ -10,6 +10,7 @@ MQTTClient so the adapter integrates uniformly with the rest of the engine.
 import json
 import logging
 import os
+import threading
 
 import paho.mqtt.client as paho_mqtt
 
@@ -34,6 +35,7 @@ class MQTTClientService:
         # Set externally before connect() is called
         self.request_handler: ServiceRequestHandler | None = None
         self.publisher: ObservationPublisher | None = None
+        self.experiment_manager = None  # ExperimentManager — set in main.py
 
     def connect(self, host: str | None = None, port: int | None = None):
         """Connect to the broker and block in loop_forever().
@@ -80,7 +82,9 @@ class MQTTClientService:
                                    "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST"))
         client.subscribe(os.getenv("TOPIC_REQUEST_DISCOVERY_ALL",
                                    "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL"))
-        logging.info("[MQTT] Subscribed to SERVICE_REQUEST, DELETE_REQUEST, REQUEST_DISCOVERY_ALL")
+        client.subscribe(os.getenv("TOPIC_FITIOT_COMMAND",
+                                   "fortiss-org.TSMATCH.NDATA.FITIOT_COMMAND"))
+        logging.info("[MQTT] Subscribed to SERVICE_REQUEST, DELETE_REQUEST, REQUEST_DISCOVERY_ALL, FITIOT_COMMAND")
         # Re-announce all known sensors on (re)connect so a dashboard that is
         # already connected gets the sensor list without having to ask again.
         if self.publisher:
@@ -100,6 +104,8 @@ class MQTTClientService:
                                "fortiss-org.TSMATCH.NDATA.DELETE_SERVICE_REQUEST")
         disc_all_topic = os.getenv("TOPIC_REQUEST_DISCOVERY_ALL",
                                     "fortiss-org.TSMATCH.NDATA.REQUEST_DISCOVERY_ALL")
+        cmd_topic = os.getenv("TOPIC_FITIOT_COMMAND",
+                               "fortiss-org.TSMATCH.NDATA.FITIOT_COMMAND")
 
         if topic == sr_topic:
             logging.info(f"[MQTT] SERVICE_REQUEST: {json.dumps(payload)[:120]}")
@@ -113,6 +119,15 @@ class MQTTClientService:
             logging.info("[MQTT] REQUEST_DISCOVERY_ALL received — republishing registered sensors")
             if self.publisher:
                 self.publisher.republish_all()
+        elif topic == cmd_topic:
+            command = payload.get("command", "")
+            logging.info(f"[MQTT] FITIOT_COMMAND received: {command}")
+            if command == "start" and self.experiment_manager:
+                threading.Thread(
+                    target=self.experiment_manager.ensure_experiment_running,
+                    name="fitiot-cmd-start",
+                    daemon=True,
+                ).start()
 
     def _on_disconnect(self, client, userdata, rc):
         self.is_connected = False

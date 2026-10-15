@@ -137,6 +137,7 @@ def main():
     # wire handlers into MQTT client
     mqtt.request_handler = request_handler
     mqtt.publisher = publisher
+    mqtt.experiment_manager = exp_manager
 
     # wire request_handler into publisher so it can publish FIT-IoT aggregated observations
     publisher.set_request_handler(request_handler)

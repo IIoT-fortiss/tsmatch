@@ -173,6 +173,7 @@ export default class MQTTClientService {
       Constants.constants.RAW_OBSERVATION_TOPIC,
       Constants.constants.DISCOVERY_ALL_RESPONSE_TOPIC,
       Constants.constants.OBSERVATION_REQUEST_TOPIC,
+      Constants.constants.FITIOT_STATUS_TOPIC,
       // Native Coaty channel observations — used to detect active sensors
       // Must use +/+ (full levels) — CHN:+ is invalid MQTT wildcard syntax
       `coaty/3/${Constants.constants.COATY_NAMESPACE}/+/+`,
@@ -544,6 +545,10 @@ export default class MQTTClientService {
         DeviceService.storeDevice(payload);
         break;
 
+      case Constants.constants.FITIOT_STATUS_TOPIC:
+        store.dispatch({ type: 'UPDATE_FITIOT_STATUS', status: payload });
+        break;
+
       case Constants.constants.DEADVERTISE_TOPIC:
         store.getState().device.deviceList.forEach((device) => {
           if (
@@ -573,6 +578,10 @@ export default class MQTTClientService {
         break;
     }
   };
+
+  static sendFitIoTCommand(command) {
+    this.send(Constants.constants.FITIOT_COMMAND_TOPIC, JSON.stringify({ command }));
+  }
 
   static rediscoverSensors() {
     if (!this.mqtt || !this.mqtt.connected) {

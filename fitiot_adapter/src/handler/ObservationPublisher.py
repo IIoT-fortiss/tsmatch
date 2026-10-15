@@ -98,8 +98,17 @@ class ObservationPublisher:
                 f"{len(self._registered)} sensors registered, "
                 f"{active_reqs} active requests"
             )
+            readings_this_min = self._reading_count
             self._reading_count = 0
             self._last_heartbeat_ms = now_ms
+            status_topic = os.getenv("TOPIC_FITIOT_STATUS", "fortiss-org.TSMATCH.NDATA.FITIOT_STATUS")
+            self._mqtt.publish(status_topic, json.dumps({
+                "state": "running",
+                "sensors": len(self._registered),
+                "readings_per_min": readings_this_min,
+                "active_requests": active_reqs,
+                "ts": now_ms,
+            }))
 
         for feature, value in readings.items():
             if feature not in FEATURE_MAP:
