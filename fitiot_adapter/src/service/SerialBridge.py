@@ -130,7 +130,7 @@ class SerialBridge:
         ssh_cmd = [
             "ssh", "-tt",
             "-o", "BatchMode=yes",
-            "-o", "StrictHostKeyChecking=yes",
+            "-o", "StrictHostKeyChecking=accept-new",
         ]
         if self._username:
             ssh_cmd += ["-l", self._username]
