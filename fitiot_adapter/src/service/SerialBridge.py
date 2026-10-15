@@ -129,7 +129,6 @@ class SerialBridge:
         host = f"{self._site}.iot-lab.info"
         ssh_cmd = [
             "ssh", "-tt",
-            "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=accept-new",
         ]
         if self._username:
