@@ -27,7 +27,7 @@ class ControlServer:
     def __init__(self, experiment_manager, publisher):
         self._exp_manager = experiment_manager
         self._publisher = publisher
-        port = int(os.getenv("FITIOT_CONTROL_PORT", "8765"))
+        port = int(os.getenv("FITIOT_CONTROL_PORT", "8766"))
         handler = self._make_handler(experiment_manager, publisher)
         self._server = HTTPServer(("0.0.0.0", port), handler)
         self._thread = threading.Thread(

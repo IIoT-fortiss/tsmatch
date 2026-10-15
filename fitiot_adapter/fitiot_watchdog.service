@@ -1,0 +1,18 @@
+[Unit]
+Description=FIT IoT-LAB adapter watchdog (HTTP start/status control)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=tsmatch
+WorkingDirectory=/home/tsmatch/Documents/tsmatch2026/tsmatch/fitiot_adapter
+ExecStart=/usr/bin/python3 /home/tsmatch/Documents/tsmatch2026/tsmatch/fitiot_adapter/watchdog.py
+Restart=always
+RestartSec=5
+Environment=FITIOT_WATCHDOG_PORT=8765
+Environment=FITIOT_CONTROL_PORT=8766
+Environment=FITIOT_CONTAINER_NAME=fitiot_adapter
+
+[Install]
+WantedBy=multi-user.target
