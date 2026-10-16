@@ -74,7 +74,7 @@ mirror_to_external:
   script:
     - git clone --no-local "https://oauth2:${REPO_ACCESS_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" repo
     - cd repo
-    - git push "https://oauth2:${EXTERNAL_TOKEN}@git.fortiss.org/iiot_external/tsmatch.git" refs/heads/main:refs/heads/master --force
+    - git push "https://oauth2:${CI_ACCESS_TOKEN}@git.fortiss.org/iiot_external/tsmatch.git" refs/heads/main:refs/heads/master --force
   rules:
     - when: manual
       allow_failure: true
